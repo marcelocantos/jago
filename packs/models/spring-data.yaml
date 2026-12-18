@@ -1,0 +1,41 @@
+# Model entries for the Spring Data types the JDBC repositories of
+# spring-petclinic-rest call while paging. The Go side is rt/jdbc
+# (page.go). A member that is not listed is not modelled.
+#
+# Sort.by(String...) is what the v2 controllers call. PageRequest.of
+# builds the Pageable those repositories read (page size and offset
+# only; their SQL names its own ORDER BY). PageImpl is what they
+# return, and Page's getters are what the mappers read.
+pack: spring-data
+imports:
+  java: rt/java
+  jdbc: rt/jdbc
+
+types:
+  org/springframework/data/domain/Sort:
+    go: "*jdbc.Sort"
+    members:
+      "by([Ljava/lang/String;)Lorg/springframework/data/domain/Sort;": {go: "jdbc.SortBy($0)"}
+  org/springframework/data/domain/Pageable:
+    go: jdbc.Pageable
+    members:
+      "getPageSize()I": {go: GetPageSize}
+      "getOffset()J": {go: GetOffset}
+  org/springframework/data/domain/PageRequest:
+    go: "*jdbc.PageRequest"
+    supers: [org/springframework/data/domain/Pageable]
+    members:
+      "of(IILorg/springframework/data/domain/Sort;)Lorg/springframework/data/domain/PageRequest;": {go: "jdbc.PageRequestOf($0, $1, $2)"}
+  org/springframework/data/domain/Page:
+    go: jdbc.Page
+    members:
+      "getContent()Ljava/util/List;": {go: GetContent}
+      "getNumber()I": {go: GetNumber}
+      "getSize()I": {go: GetSize}
+      "getTotalElements()J": {go: GetTotalElements}
+      "getTotalPages()I": {go: GetTotalPages}
+  org/springframework/data/domain/PageImpl:
+    go: "*jdbc.PageImpl"
+    supers: [org/springframework/data/domain/Page]
+    members:
+      "<init>(Ljava/util/List;Lorg/springframework/data/domain/Pageable;J)V": {go: "jdbc.NewPage($0, $1, $2)"}

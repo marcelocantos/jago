@@ -1,0 +1,3547 @@
+[
+  {
+    "seed": "bind-pet-name",
+    "kind": "bind value replaced",
+    "operations": [
+      "PUT /api/pets/{petId}",
+      "POST /api/owners/{ownerId}/pets"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state"
+    ],
+    "casesFailing": [
+      "pet-add-ok",
+      "pet-update-ok"
+    ],
+    "casesReplayed": 6
+  },
+  {
+    "seed": "bind-user-role",
+    "kind": "bind value replaced",
+    "operations": [
+      "POST /api/users"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "user-add-ok",
+      "user-add-duplicate"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "bind-visit-description",
+    "kind": "bind value replaced",
+    "operations": [
+      "POST /api/visits",
+      "PUT /api/visits/{visitId}",
+      "POST /api/owners/{ownerId}/pets/{petId}/visits"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state"
+    ],
+    "casesFailing": [
+      "visit-rollback",
+      "visit-ok",
+      "visit-unknown-owner",
+      "visit-post-ok",
+      "visit-post-fail",
+      "visit-update-ok",
+      "owner-visit-roles"
+    ],
+    "casesReplayed": 11
+  },
+  {
+    "seed": "commit-on-failure-saveOwner",
+    "kind": "commits on a failing request",
+    "operations": [
+      "POST /api/owners",
+      "PUT /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "tx",
+    "verdict": "missed",
+    "casesReplayed": 15
+  },
+  {
+    "seed": "commit-on-failure-savePet",
+    "kind": "commits on a failing request",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets",
+      "PUT /api/pets/{petId}"
+    ],
+    "expectedChannel": "tx",
+    "verdict": "caught",
+    "channels": [
+      "tx"
+    ],
+    "casesFailing": [
+      "pet-add-fail",
+      "pet-update-fail"
+    ],
+    "casesReplayed": 6
+  },
+  {
+    "seed": "commit-on-failure-savePetType",
+    "kind": "commits on a failing request",
+    "operations": [
+      "POST /api/pettypes",
+      "PUT /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "tx",
+    "verdict": "missed",
+    "casesReplayed": 5
+  },
+  {
+    "seed": "commit-on-failure-saveSpecialty",
+    "kind": "commits on a failing request",
+    "operations": [
+      "POST /api/specialties",
+      "PUT /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "tx",
+    "verdict": "missed",
+    "casesReplayed": 5
+  },
+  {
+    "seed": "commit-on-failure-saveUser",
+    "kind": "commits on a failing request",
+    "operations": [
+      "POST /api/users"
+    ],
+    "expectedChannel": "tx",
+    "verdict": "missed",
+    "casesReplayed": 3
+  },
+  {
+    "seed": "commit-on-failure-saveVisit",
+    "kind": "commits on a failing request",
+    "operations": [
+      "POST /api/visits",
+      "POST /api/owners/{ownerId}/pets/{petId}/visits"
+    ],
+    "expectedChannel": "tx",
+    "verdict": "caught",
+    "channels": [
+      "peer"
+    ],
+    "casesFailing": [
+      "visit-rollback"
+    ],
+    "casesReplayed": 8
+  },
+  {
+    "seed": "missing-*",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "* /"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__RootRestControllerV1.go: not applicable: redirectToSwagger has no 404"
+  },
+  {
+    "seed": "missing-delete-api-owners-ownerid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "DELETE /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-delete-fail"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "missing-delete-api-pets-petid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "DELETE /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pet-delete-fail"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "missing-delete-api-pettypes-pettypeid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "DELETE /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pettype-delete-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-delete-api-specialties-specialtyid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "DELETE /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "specialty-delete-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-delete-api-vets-vetid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "DELETE /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "vet-delete-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-delete-api-visits-visitid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "DELETE /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "visit-delete-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-get-api-owners",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owners-list-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-get-api-owners-ownerid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-get-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "missing-get-api-owners-ownerid-pets-petid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-pet-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-get-api-pets",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pets-list-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "missing-get-api-pets-petid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pet-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-get-api-pettypes",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pettype-list-empty"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-get-api-pettypes-pettypeid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pettype-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-get-api-specialties",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "specialty-list-empty"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-get-api-specialties-specialtyid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "specialty-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-get-api-v2-owners",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/v2/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v2__OwnerRestControllerV2.go: not applicable: listOwnersPage has no 404"
+  },
+  {
+    "seed": "missing-get-api-v2-pets",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/v2/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v2__PetRestControllerV2.go: not applicable: listPetsPage has no 404"
+  },
+  {
+    "seed": "missing-get-api-vets",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "vet-list-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "missing-get-api-vets-vetid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "vet-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-get-api-visits",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "visit-list-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "missing-get-api-visits-visitid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "GET /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "visit-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-post-api-owners",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "POST /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 11,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: addOwner has no 404"
+  },
+  {
+    "seed": "missing-post-api-owners-ownerid-pets",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pet-add-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-post-api-owners-ownerid-pets-petid-visits",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets/{petId}/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 6,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: addVisitToOwner has no 404"
+  },
+  {
+    "seed": "missing-post-api-pettypes",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "POST /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: addPetType has no 404"
+  },
+  {
+    "seed": "missing-post-api-specialties",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "POST /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: addSpecialty has no 404"
+  },
+  {
+    "seed": "missing-post-api-users",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "POST /api/users"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__UserRestControllerV1.go: not applicable: addUser has no 404"
+  },
+  {
+    "seed": "missing-post-api-vets",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "POST /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: addVet has no 404"
+  },
+  {
+    "seed": "missing-post-api-visits",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "POST /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: addVisit has no 404"
+  },
+  {
+    "seed": "missing-put-api-owners-ownerid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "PUT /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-update-fail"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "missing-put-api-owners-ownerid-pets-petid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "PUT /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-pet-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-put-api-pets-petid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "PUT /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pet-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-put-api-pettypes-pettypeid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "PUT /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pettype-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-put-api-specialties-specialtyid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "PUT /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "specialty-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-put-api-vets-vetid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "PUT /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "vet-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "missing-put-api-visits-visitid",
+    "kind": "wrong status on a missing id",
+    "operations": [
+      "PUT /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "visit-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "redirect-context-*",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "* /"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "root-redirect-ok",
+      "root-redirect-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "redirect-context-delete-api-owners-ownerid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "DELETE /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 4,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: deleteOwner does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-delete-api-pets-petid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "DELETE /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 4,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetRestControllerV1.go: not applicable: deletePet does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-delete-api-pettypes-pettypeid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "DELETE /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: deletePetType does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-delete-api-specialties-specialtyid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "DELETE /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: deleteSpecialty does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-delete-api-vets-vetid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "DELETE /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: deleteVet does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-delete-api-visits-visitid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "DELETE /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: deleteVisit does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-owners",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: listOwners does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-owners-ownerid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: getOwner does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-owners-ownerid-pets-petid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: getOwnersPet does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-pets",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetRestControllerV1.go: not applicable: listPets does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-pets-petid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetRestControllerV1.go: not applicable: getPet does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-pettypes",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: listPetTypes does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-pettypes-pettypeid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: getPetType does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-specialties",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: listSpecialties does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-specialties-specialtyid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: getSpecialty does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-v2-owners",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/v2/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v2__OwnerRestControllerV2.go: not applicable: listOwnersPage does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-v2-pets",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/v2/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v2__PetRestControllerV2.go: not applicable: listPetsPage does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-vets",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: listVets does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-vets-vetid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: getVet does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-visits",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: listVisits does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-get-api-visits-visitid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "GET /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: getVisit does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-post-api-owners",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "POST /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 11,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: addOwner does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-post-api-owners-ownerid-pets",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: addPetToOwner does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-post-api-owners-ownerid-pets-petid-visits",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets/{petId}/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 6,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: addVisitToOwner does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-post-api-pettypes",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "POST /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: addPetType does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-post-api-specialties",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "POST /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: addSpecialty does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-post-api-users",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "POST /api/users"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__UserRestControllerV1.go: not applicable: addUser does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-post-api-vets",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "POST /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: addVet does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-post-api-visits",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "POST /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: addVisit does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-put-api-owners-ownerid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "PUT /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 4,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: updateOwner does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-put-api-owners-ownerid-pets-petid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "PUT /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: updateOwnersPet does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-put-api-pets-petid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "PUT /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetRestControllerV1.go: not applicable: updatePet does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-put-api-pettypes-pettypeid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "PUT /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: updatePetType does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-put-api-specialties-specialtyid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "PUT /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: updateSpecialty does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-put-api-vets-vetid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "PUT /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: updateVet does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-context-put-api-visits-visitid",
+    "kind": "redirect loses the context path",
+    "operations": [
+      "PUT /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: updateVisit does not redirect under the context path"
+  },
+  {
+    "seed": "redirect-target-*",
+    "kind": "redirect to another page",
+    "operations": [
+      "* /"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "root-redirect-ok",
+      "root-redirect-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "redirect-target-delete-api-owners-ownerid",
+    "kind": "redirect to another page",
+    "operations": [
+      "DELETE /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 4,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: deleteOwner does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-delete-api-pets-petid",
+    "kind": "redirect to another page",
+    "operations": [
+      "DELETE /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 4,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetRestControllerV1.go: not applicable: deletePet does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-delete-api-pettypes-pettypeid",
+    "kind": "redirect to another page",
+    "operations": [
+      "DELETE /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: deletePetType does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-delete-api-specialties-specialtyid",
+    "kind": "redirect to another page",
+    "operations": [
+      "DELETE /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: deleteSpecialty does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-delete-api-vets-vetid",
+    "kind": "redirect to another page",
+    "operations": [
+      "DELETE /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: deleteVet does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-delete-api-visits-visitid",
+    "kind": "redirect to another page",
+    "operations": [
+      "DELETE /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: deleteVisit does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-owners",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: listOwners does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-owners-ownerid",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: getOwner does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-owners-ownerid-pets-petid",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: getOwnersPet does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-pets",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetRestControllerV1.go: not applicable: listPets does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-pets-petid",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetRestControllerV1.go: not applicable: getPet does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-pettypes",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: listPetTypes does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-pettypes-pettypeid",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: getPetType does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-specialties",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: listSpecialties does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-specialties-specialtyid",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: getSpecialty does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-v2-owners",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/v2/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v2__OwnerRestControllerV2.go: not applicable: listOwnersPage does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-v2-pets",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/v2/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v2__PetRestControllerV2.go: not applicable: listPetsPage does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-vets",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: listVets does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-vets-vetid",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: getVet does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-visits",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: listVisits does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-get-api-visits-visitid",
+    "kind": "redirect to another page",
+    "operations": [
+      "GET /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: getVisit does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-post-api-owners",
+    "kind": "redirect to another page",
+    "operations": [
+      "POST /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 11,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: addOwner does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-post-api-owners-ownerid-pets",
+    "kind": "redirect to another page",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: addPetToOwner does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-post-api-owners-ownerid-pets-petid-visits",
+    "kind": "redirect to another page",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets/{petId}/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 6,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: addVisitToOwner does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-post-api-pettypes",
+    "kind": "redirect to another page",
+    "operations": [
+      "POST /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: addPetType does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-post-api-specialties",
+    "kind": "redirect to another page",
+    "operations": [
+      "POST /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: addSpecialty does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-post-api-users",
+    "kind": "redirect to another page",
+    "operations": [
+      "POST /api/users"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__UserRestControllerV1.go: not applicable: addUser does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-post-api-vets",
+    "kind": "redirect to another page",
+    "operations": [
+      "POST /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: addVet does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-post-api-visits",
+    "kind": "redirect to another page",
+    "operations": [
+      "POST /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: addVisit does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-put-api-owners-ownerid",
+    "kind": "redirect to another page",
+    "operations": [
+      "PUT /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 4,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: updateOwner does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-put-api-owners-ownerid-pets-petid",
+    "kind": "redirect to another page",
+    "operations": [
+      "PUT /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: updateOwnersPet does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-put-api-pets-petid",
+    "kind": "redirect to another page",
+    "operations": [
+      "PUT /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetRestControllerV1.go: not applicable: updatePet does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-put-api-pettypes-pettypeid",
+    "kind": "redirect to another page",
+    "operations": [
+      "PUT /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__PetTypeRestControllerV1.go: not applicable: updatePetType does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-put-api-specialties-specialtyid",
+    "kind": "redirect to another page",
+    "operations": [
+      "PUT /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__SpecialtyRestControllerV1.go: not applicable: updateSpecialty does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-put-api-vets-vetid",
+    "kind": "redirect to another page",
+    "operations": [
+      "PUT /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VetRestControllerV1.go: not applicable: updateVet does not redirect to the swagger page"
+  },
+  {
+    "seed": "redirect-target-put-api-visits-visitid",
+    "kind": "redirect to another page",
+    "operations": [
+      "PUT /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__VisitRestControllerV1.go: not applicable: updateVisit does not redirect to the swagger page"
+  },
+  {
+    "seed": "reorder-pet-delete",
+    "kind": "statements reordered (pet deleted before its visits)",
+    "operations": [
+      "DELETE /api/pets/{petId}"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "pet-delete-ok",
+      "pet-delete-ack-lost"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "reorder-pet-lookups",
+    "kind": "statements reordered (owners read before the types)",
+    "operations": [
+      "GET /api/pets"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "pets-list-ok",
+      "pets-list-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "reorder-user-roles",
+    "kind": "statements reordered (roles inserted before the old ones are deleted)",
+    "operations": [
+      "POST /api/users"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "user-add-ok",
+      "user-add-duplicate"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-*",
+    "kind": "dropped role check",
+    "operations": [
+      "* /"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/jago_proxies.go: not applicable: RootRestControllerV1 has no method proxy, its access is decided by the filter chain"
+  },
+  {
+    "seed": "role-delete-api-owners-ownerid",
+    "kind": "dropped role check",
+    "operations": [
+      "DELETE /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "owner-delete-fail"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "role-delete-api-pets-petid",
+    "kind": "dropped role check",
+    "operations": [
+      "DELETE /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "pet-delete-fail"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "role-delete-api-pettypes-pettypeid",
+    "kind": "dropped role check",
+    "operations": [
+      "DELETE /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "pettype-delete-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-delete-api-specialties-specialtyid",
+    "kind": "dropped role check",
+    "operations": [
+      "DELETE /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "specialty-delete-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-delete-api-vets-vetid",
+    "kind": "dropped role check",
+    "operations": [
+      "DELETE /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "vet-delete-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-delete-api-visits-visitid",
+    "kind": "dropped role check",
+    "operations": [
+      "DELETE /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "visit-delete-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-get-api-owners",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "owners-list-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-get-api-owners-ownerid",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "owner-get-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "role-get-api-owners-ownerid-pets-petid",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "owner-pet-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-get-api-pets",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "pets-list-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "role-get-api-pets-petid",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "pet-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-get-api-pettypes",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "pettype-list-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-get-api-pettypes-pettypeid",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "pettype-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-get-api-specialties",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "specialty-list-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-get-api-specialties-specialtyid",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "specialty-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-get-api-v2-owners",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/v2/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "owners-page-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "role-get-api-v2-pets",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/v2/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "pets-page-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "role-get-api-vets",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "vet-list-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "role-get-api-vets-vetid",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "vet-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-get-api-visits",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "visit-list-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "role-get-api-visits-visitid",
+    "kind": "dropped role check",
+    "operations": [
+      "GET /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "visit-get-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-post-api-owners",
+    "kind": "dropped role check",
+    "operations": [
+      "POST /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "owner-create-forbidden"
+    ],
+    "casesReplayed": 11
+  },
+  {
+    "seed": "role-post-api-owners-ownerid-pets",
+    "kind": "dropped role check",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "pet-add-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-post-api-owners-ownerid-pets-petid-visits",
+    "kind": "dropped role check",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets/{petId}/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "owner-visit-roles"
+    ],
+    "casesReplayed": 6
+  },
+  {
+    "seed": "role-post-api-pettypes",
+    "kind": "dropped role check",
+    "operations": [
+      "POST /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "pettype-add-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "role-post-api-specialties",
+    "kind": "dropped role check",
+    "operations": [
+      "POST /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "specialty-add-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "role-post-api-users",
+    "kind": "dropped role check",
+    "operations": [
+      "POST /api/users"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "user-add-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-post-api-vets",
+    "kind": "dropped role check",
+    "operations": [
+      "POST /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "vet-add-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "role-post-api-visits",
+    "kind": "dropped role check",
+    "operations": [
+      "POST /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "visit-post-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "role-put-api-owners-ownerid",
+    "kind": "dropped role check",
+    "operations": [
+      "PUT /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "owner-update-fail"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "role-put-api-owners-ownerid-pets-petid",
+    "kind": "dropped role check",
+    "operations": [
+      "PUT /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "owner-pet-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-put-api-pets-petid",
+    "kind": "dropped role check",
+    "operations": [
+      "PUT /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "pet-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-put-api-pettypes-pettypeid",
+    "kind": "dropped role check",
+    "operations": [
+      "PUT /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "pettype-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-put-api-specialties-specialtyid",
+    "kind": "dropped role check",
+    "operations": [
+      "PUT /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "specialty-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-put-api-vets-vetid",
+    "kind": "dropped role check",
+    "operations": [
+      "PUT /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "vet-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "role-put-api-visits-visitid",
+    "kind": "dropped role check",
+    "operations": [
+      "PUT /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "visit-update-fail"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-*",
+    "kind": "wrong success status",
+    "operations": [
+      "* /"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__RootRestControllerV1.go: not applicable: no success status in redirectToSwagger"
+  },
+  {
+    "seed": "status-delete-api-owners-ownerid",
+    "kind": "wrong success status",
+    "operations": [
+      "DELETE /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-delete-ok"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "status-delete-api-pets-petid",
+    "kind": "wrong success status",
+    "operations": [
+      "DELETE /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pet-delete-ok"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "status-delete-api-pettypes-pettypeid",
+    "kind": "wrong success status",
+    "operations": [
+      "DELETE /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pettype-delete-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-delete-api-specialties-specialtyid",
+    "kind": "wrong success status",
+    "operations": [
+      "DELETE /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "specialty-delete-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-delete-api-vets-vetid",
+    "kind": "wrong success status",
+    "operations": [
+      "DELETE /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "vet-delete-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-delete-api-visits-visitid",
+    "kind": "wrong success status",
+    "operations": [
+      "DELETE /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "visit-delete-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-get-api-owners",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owners-list-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-get-api-owners-ownerid",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-get-ok",
+      "owner-get-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "status-get-api-owners-ownerid-pets-petid",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-pet-get-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-get-api-pets",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pets-list-ok"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "status-get-api-pets-petid",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pet-get-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-get-api-pettypes",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pettype-list-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-get-api-pettypes-pettypeid",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pettype-get-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-get-api-specialties",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "specialty-list-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-get-api-specialties-specialtyid",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "specialty-get-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-get-api-v2-owners",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/v2/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owners-page-ok"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "status-get-api-v2-pets",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/v2/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pets-page-ok"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "status-get-api-vets",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "vet-list-ok"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "status-get-api-vets-vetid",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "vet-get-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-get-api-visits",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "visit-list-ok"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "status-get-api-visits-visitid",
+    "kind": "wrong success status",
+    "operations": [
+      "GET /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "visit-get-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-post-api-owners",
+    "kind": "wrong success status",
+    "operations": [
+      "POST /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-create",
+      "owner-create-readback",
+      "owner-create-invalid",
+      "owner-create-unknown-field",
+      "owner-create-content-type",
+      "owner-create-concurrent"
+    ],
+    "casesReplayed": 11
+  },
+  {
+    "seed": "status-post-api-owners-ownerid-pets",
+    "kind": "wrong success status",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pet-add-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-post-api-owners-ownerid-pets-petid-visits",
+    "kind": "wrong success status",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets/{petId}/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "visit-ok",
+      "visit-unknown-owner",
+      "owner-visit-roles"
+    ],
+    "casesReplayed": 6
+  },
+  {
+    "seed": "status-post-api-pettypes",
+    "kind": "wrong success status",
+    "operations": [
+      "POST /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pettype-add-ok"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "status-post-api-specialties",
+    "kind": "wrong success status",
+    "operations": [
+      "POST /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "specialty-add-ok"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "status-post-api-users",
+    "kind": "wrong success status",
+    "operations": [
+      "POST /api/users"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "user-add-ok",
+      "user-add-duplicate"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-post-api-vets",
+    "kind": "wrong success status",
+    "operations": [
+      "POST /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "vet-add-ok",
+      "vet-add-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "status-post-api-visits",
+    "kind": "wrong success status",
+    "operations": [
+      "POST /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "visit-post-ok"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "status-put-api-owners-ownerid",
+    "kind": "wrong success status",
+    "operations": [
+      "PUT /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-update-ok"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "status-put-api-owners-ownerid-pets-petid",
+    "kind": "wrong success status",
+    "operations": [
+      "PUT /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owner-pet-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-put-api-pets-petid",
+    "kind": "wrong success status",
+    "operations": [
+      "PUT /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pet-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-put-api-pettypes-pettypeid",
+    "kind": "wrong success status",
+    "operations": [
+      "PUT /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pettype-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-put-api-specialties-specialtyid",
+    "kind": "wrong success status",
+    "operations": [
+      "PUT /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "specialty-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-put-api-vets-vetid",
+    "kind": "wrong success status",
+    "operations": [
+      "PUT /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "vet-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "status-put-api-visits-visitid",
+    "kind": "wrong success status",
+    "operations": [
+      "PUT /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "visit-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "update-column-owners-put-api-owners-ownerid",
+    "kind": "statement changed (UPDATE loses a column)",
+    "operations": [
+      "PUT /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state"
+    ],
+    "casesFailing": [
+      "owner-update-ok",
+      "owner-update-commit-dropped"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "update-column-pets-put-api-owners-ownerid-pets-petid",
+    "kind": "statement changed (UPDATE loses a column)",
+    "operations": [
+      "PUT /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "sql"
+    ],
+    "casesFailing": [
+      "owner-pet-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "update-column-pets-put-api-pets-petid",
+    "kind": "statement changed (UPDATE loses a column)",
+    "operations": [
+      "PUT /api/pets/{petId}"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "sql"
+    ],
+    "casesFailing": [
+      "pet-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "update-column-visits-put-api-visits-visitid",
+    "kind": "statement changed (UPDATE loses a column)",
+    "operations": [
+      "PUT /api/visits/{visitId}"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "sql"
+    ],
+    "casesFailing": [
+      "visit-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "update-value-specialties-put-api-specialties-specialtyid",
+    "kind": "statement changed (UPDATE stores lower(name))",
+    "operations": [
+      "PUT /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "sql"
+    ],
+    "casesFailing": [
+      "specialty-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "update-value-types-put-api-pettypes-pettypeid",
+    "kind": "statement changed (UPDATE stores lower(name))",
+    "operations": [
+      "PUT /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "sql",
+    "verdict": "caught",
+    "channels": [
+      "sql"
+    ],
+    "casesFailing": [
+      "pettype-update-ok"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-*",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "* /"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: redirectToSwagger has no constrained parameter"
+  },
+  {
+    "seed": "validation-delete-api-owners-ownerid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "DELETE /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-delete"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "validation-delete-api-pets-petid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "DELETE /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pet-delete"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "validation-delete-api-pettypes-pettypeid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "DELETE /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pettype-delete"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-delete-api-specialties-specialtyid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "DELETE /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-specialty-delete"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-delete-api-vets-vetid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "DELETE /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-vet-delete"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-delete-api-visits-visitid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "DELETE /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-visit-delete"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-get-api-owners",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "not applicable: listOwners has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-owners-ownerid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "owner-get-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "validation-get-api-owners-ownerid-pets-petid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-pet-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-get-api-pets",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: listPets has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-pets-petid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pet-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-get-api-pettypes",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "not applicable: listPetTypes has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-pettypes-pettypeid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pettype-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-get-api-specialties",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "not applicable: listSpecialties has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-specialties-specialtyid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-specialty-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-get-api-v2-owners",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/v2/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "owners-page-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "validation-get-api-v2-pets",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/v2/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http"
+    ],
+    "casesFailing": [
+      "pets-page-fail"
+    ],
+    "casesReplayed": 2
+  },
+  {
+    "seed": "validation-get-api-vets",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: listVets has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-vets-vetid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-vet-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-get-api-visits",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: listVisits has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-visits-visitid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-visit-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-post-api-owners",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 11,
+    "detail": "not applicable: addOwner has no constrained parameter"
+  },
+  {
+    "seed": "validation-post-api-owners-ownerid-pets",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-pet-add"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-post-api-owners-ownerid-pets-petid-visits",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets/{petId}/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-visit-add"
+    ],
+    "casesReplayed": 6
+  },
+  {
+    "seed": "validation-post-api-pettypes",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: addPetType has no constrained parameter"
+  },
+  {
+    "seed": "validation-post-api-specialties",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: addSpecialty has no constrained parameter"
+  },
+  {
+    "seed": "validation-post-api-users",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/users"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "not applicable: addUser has no constrained parameter"
+  },
+  {
+    "seed": "validation-post-api-vets",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/vets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: addVet has no constrained parameter"
+  },
+  {
+    "seed": "validation-post-api-visits",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: addVisit has no constrained parameter"
+  },
+  {
+    "seed": "validation-put-api-owners-ownerid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-update"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "validation-put-api-owners-ownerid-pets-petid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-pet-update"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-put-api-pets-petid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pet-update"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-put-api-pettypes-pettypeid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pettype-update"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-put-api-specialties-specialtyid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-specialty-update"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-put-api-vets-vetid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/vets/{vetId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-vet-update"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-put-api-visits-visitid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-visit-update"
+    ],
+    "casesReplayed": 3
+  }
+]

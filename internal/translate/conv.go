@@ -400,6 +400,10 @@ func (f *fn) conv(code string, from, to *jtype, cast bool, n *frontend.Node) str
 			if gf == gt {
 				return code
 			}
+			if tmpl, ok := tr.packs.Types[from.name].Widen[to.name]; ok && from.k == 'L' {
+				// Java widens it with no cast; the Go types differ.
+				return strings.ReplaceAll(tmpl, "$x", code)
+			}
 			return f.castFromAny(tr.ptrAny(code, from), to, n)
 		case rAny:
 			if cast && !tr.subtype(from, to) {

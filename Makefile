@@ -236,11 +236,11 @@ petclinic-rest-reference: pilot-jar oracle-bin
 	rm -rf corpus/suites/spring-petclinic-rest/reference/noise.json.controls; \
 	mkdir -p corpus/suites/spring-petclinic-rest/reports; \
 	$(ORACLE_BIN) replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json --report corpus/suites/spring-petclinic-rest/reports/replay-1.json; \
-	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-1.json.recording; \
+	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-1.json.recording corpus/suites/spring-petclinic-rest/reports/replay-1.json.recording.repeat; \
 	$(ORACLE_BIN) replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json --report corpus/suites/spring-petclinic-rest/reports/replay-2.json; \
-	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-2.json.recording; \
+	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-2.json.recording corpus/suites/spring-petclinic-rest/reports/replay-2.json.recording.repeat; \
 	$(ORACLE_BIN) replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json --report corpus/suites/spring-petclinic-rest/reports/replay-3.json; \
-	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-3.json.recording
+	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-3.json.recording corpus/suites/spring-petclinic-rest/reports/replay-3.json.recording.repeat
 
 # The translator's differential generators (internal/translate/README.md,
 # "Generators"). translate-diff replays every family's committed JVM traces

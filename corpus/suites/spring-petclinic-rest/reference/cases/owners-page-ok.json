@@ -1,0 +1,2770 @@
+{
+  "case": "owners-page-ok",
+  "operation": "GET /petclinic/api/v2/owners",
+  "sqlMode": "exact",
+  "stand": "petclinic-jvm",
+  "steps": [
+    {
+      "index": 0,
+      "kind": "request",
+      "name": "default",
+      "seqStart": 19,
+      "seqEnd": 46,
+      "start": "2026-12-17T07:56:42.800851Z",
+      "end": "2026-12-17T07:56:43.297369Z"
+    },
+    {
+      "index": 1,
+      "kind": "request",
+      "name": "by-last-name",
+      "seqStart": 46,
+      "seqEnd": 56,
+      "start": "2026-12-17T07:56:43.297369Z",
+      "end": "2026-12-17T07:56:43.466435Z"
+    },
+    {
+      "index": 2,
+      "kind": "request",
+      "name": "middle",
+      "seqStart": 56,
+      "seqEnd": 68,
+      "start": "2026-12-17T07:56:43.466435Z",
+      "end": "2026-12-17T07:56:43.57348Z"
+    },
+    {
+      "index": 3,
+      "kind": "request",
+      "name": "past-the-end",
+      "seqStart": 68,
+      "seqEnd": 74,
+      "start": "2026-12-17T07:56:43.57348Z",
+      "end": "2026-12-17T07:56:43.668534Z"
+    },
+    {
+      "index": 4,
+      "kind": "request",
+      "name": "one-row",
+      "seqStart": 74,
+      "seqEnd": 82,
+      "start": "2026-12-17T07:56:43.668534Z",
+      "end": "2026-12-17T07:56:43.800703Z"
+    },
+    {
+      "index": 5,
+      "kind": "request",
+      "name": "unknown-last-name",
+      "seqStart": 82,
+      "seqEnd": 88,
+      "start": "2026-12-17T07:56:43.800703Z",
+      "end": "2026-12-17T07:56:44.419978Z"
+    }
+  ],
+  "http": [
+    {
+      "step": 0,
+      "name": "default",
+      "method": "GET",
+      "path": "/petclinic/api/v2/owners",
+      "requestHeaders": {
+        "Authorization": "Basic YWRtaW46YWRtaW4="
+      },
+      "requestBody": {
+        "kind": "empty"
+      },
+      "status": 200,
+      "headers": {
+        "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+        "Content-Type": "application/json",
+        "Date": "Thu, 17 Dec 2026 07:56:43 GMT",
+        "Expires": "0",
+        "Pragma": "no-cache",
+        "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "X-Xss-Protection": "0"
+      },
+      "body": {
+        "kind": "json",
+        "value": {
+          "content": [
+            {
+              "address": "110 W. Liberty St.",
+              "city": "Madison",
+              "firstName": "George",
+              "id": 1,
+              "lastName": "Franklin",
+              "pets": [
+                {
+                  "birthDate": "2000-09-07",
+                  "id": 1,
+                  "name": "Leo",
+                  "ownerId": 1,
+                  "type": {
+                    "id": 1,
+                    "name": "cat"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085551023"
+            },
+            {
+              "address": "638 Cardinal Ave.",
+              "city": "Sun Prairie",
+              "firstName": "Betty",
+              "id": 2,
+              "lastName": "Davis",
+              "pets": [
+                {
+                  "birthDate": "2002-08-06",
+                  "id": 2,
+                  "name": "Basil",
+                  "ownerId": 2,
+                  "type": {
+                    "id": 6,
+                    "name": "hamster"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085551749"
+            },
+            {
+              "address": "2693 Commerce St.",
+              "city": "McFarland",
+              "firstName": "Eduardo",
+              "id": 3,
+              "lastName": "Rodriquez",
+              "pets": [
+                {
+                  "birthDate": "2000-03-07",
+                  "id": 4,
+                  "name": "Jewel",
+                  "ownerId": 3,
+                  "type": {
+                    "id": 2,
+                    "name": "dog"
+                  },
+                  "visits": []
+                },
+                {
+                  "birthDate": "2001-04-17",
+                  "id": 3,
+                  "name": "Rosy",
+                  "ownerId": 3,
+                  "type": {
+                    "id": 2,
+                    "name": "dog"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085558763"
+            },
+            {
+              "address": "563 Friendly St.",
+              "city": "Windsor",
+              "firstName": "Harold",
+              "id": 4,
+              "lastName": "Davis",
+              "pets": [
+                {
+                  "birthDate": "2000-11-30",
+                  "id": 5,
+                  "name": "Iggy",
+                  "ownerId": 4,
+                  "type": {
+                    "id": 3,
+                    "name": "lizard"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085553198"
+            },
+            {
+              "address": "2387 S. Fair Way",
+              "city": "Madison",
+              "firstName": "Peter",
+              "id": 5,
+              "lastName": "McTavish",
+              "pets": [
+                {
+                  "birthDate": "2000-01-20",
+                  "id": 6,
+                  "name": "George",
+                  "ownerId": 5,
+                  "type": {
+                    "id": 4,
+                    "name": "snake"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085552765"
+            },
+            {
+              "address": "105 N. Lake St.",
+              "city": "Monona",
+              "firstName": "Jean",
+              "id": 6,
+              "lastName": "Coleman",
+              "pets": [
+                {
+                  "birthDate": "1995-09-04",
+                  "id": 8,
+                  "name": "Max",
+                  "ownerId": 6,
+                  "type": {
+                    "id": 1,
+                    "name": "cat"
+                  },
+                  "visits": [
+                    {
+                      "date": "2011-03-04",
+                      "description": "rabies shot",
+                      "id": 2,
+                      "petId": 8
+                    },
+                    {
+                      "date": "2009-06-04",
+                      "description": "neutered",
+                      "id": 3,
+                      "petId": 8
+                    }
+                  ]
+                },
+                {
+                  "birthDate": "1995-09-04",
+                  "id": 7,
+                  "name": "Samantha",
+                  "ownerId": 6,
+                  "type": {
+                    "id": 1,
+                    "name": "cat"
+                  },
+                  "visits": [
+                    {
+                      "date": "2010-03-04",
+                      "description": "rabies shot",
+                      "id": 1,
+                      "petId": 7
+                    },
+                    {
+                      "date": "2008-09-04",
+                      "description": "spayed",
+                      "id": 4,
+                      "petId": 7
+                    }
+                  ]
+                }
+              ],
+              "telephone": "6085552654"
+            },
+            {
+              "address": "1450 Oak Blvd.",
+              "city": "Monona",
+              "firstName": "Jeff",
+              "id": 7,
+              "lastName": "Black",
+              "pets": [
+                {
+                  "birthDate": "1999-08-06",
+                  "id": 9,
+                  "name": "Lucky",
+                  "ownerId": 7,
+                  "type": {
+                    "id": 5,
+                    "name": "bird"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085555387"
+            },
+            {
+              "address": "345 Maple St.",
+              "city": "Madison",
+              "firstName": "Maria",
+              "id": 8,
+              "lastName": "Escobito",
+              "pets": [
+                {
+                  "birthDate": "1997-02-24",
+                  "id": 10,
+                  "name": "Mulligan",
+                  "ownerId": 8,
+                  "type": {
+                    "id": 2,
+                    "name": "dog"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085557683"
+            },
+            {
+              "address": "2749 Blackhawk Trail",
+              "city": "Madison",
+              "firstName": "David",
+              "id": 9,
+              "lastName": "Schroeder",
+              "pets": [
+                {
+                  "birthDate": "2000-03-09",
+                  "id": 11,
+                  "name": "Freddy",
+                  "ownerId": 9,
+                  "type": {
+                    "id": 5,
+                    "name": "bird"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085559435"
+            },
+            {
+              "address": "2335 Independence La.",
+              "city": "Waunakee",
+              "firstName": "Carlos",
+              "id": 10,
+              "lastName": "Estaban",
+              "pets": [
+                {
+                  "birthDate": "2000-06-24",
+                  "id": 12,
+                  "name": "Lucky",
+                  "ownerId": 10,
+                  "type": {
+                    "id": 2,
+                    "name": "dog"
+                  },
+                  "visits": []
+                },
+                {
+                  "birthDate": "2002-06-08",
+                  "id": 13,
+                  "name": "Sly",
+                  "ownerId": 10,
+                  "type": {
+                    "id": 1,
+                    "name": "cat"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085555487"
+            }
+          ],
+          "page": 0,
+          "size": 20,
+          "totalElements": 10,
+          "totalPages": 1
+        }
+      },
+      "sent": "2026-12-17T07:56:42.800893Z",
+      "received": "2026-12-17T07:56:43.297217Z"
+    },
+    {
+      "step": 1,
+      "name": "by-last-name",
+      "method": "GET",
+      "path": "/petclinic/api/v2/owners?lastName=Davis",
+      "requestHeaders": {
+        "Authorization": "Basic YWRtaW46YWRtaW4="
+      },
+      "requestBody": {
+        "kind": "empty"
+      },
+      "status": 200,
+      "headers": {
+        "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+        "Content-Type": "application/json",
+        "Date": "Thu, 17 Dec 2026 07:56:43 GMT",
+        "Expires": "0",
+        "Pragma": "no-cache",
+        "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "X-Xss-Protection": "0"
+      },
+      "body": {
+        "kind": "json",
+        "value": {
+          "content": [
+            {
+              "address": "638 Cardinal Ave.",
+              "city": "Sun Prairie",
+              "firstName": "Betty",
+              "id": 2,
+              "lastName": "Davis",
+              "pets": [
+                {
+                  "birthDate": "2002-08-06",
+                  "id": 2,
+                  "name": "Basil",
+                  "ownerId": 2,
+                  "type": {
+                    "id": 6,
+                    "name": "hamster"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085551749"
+            },
+            {
+              "address": "563 Friendly St.",
+              "city": "Windsor",
+              "firstName": "Harold",
+              "id": 4,
+              "lastName": "Davis",
+              "pets": [
+                {
+                  "birthDate": "2000-11-30",
+                  "id": 5,
+                  "name": "Iggy",
+                  "ownerId": 4,
+                  "type": {
+                    "id": 3,
+                    "name": "lizard"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085553198"
+            }
+          ],
+          "page": 0,
+          "size": 20,
+          "totalElements": 2,
+          "totalPages": 1
+        }
+      },
+      "sent": "2026-12-17T07:56:43.297377Z",
+      "received": "2026-12-17T07:56:43.466387Z"
+    },
+    {
+      "step": 2,
+      "name": "middle",
+      "method": "GET",
+      "path": "/petclinic/api/v2/owners?page=1&size=3",
+      "requestHeaders": {
+        "Authorization": "Basic YWRtaW46YWRtaW4="
+      },
+      "requestBody": {
+        "kind": "empty"
+      },
+      "status": 200,
+      "headers": {
+        "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+        "Content-Type": "application/json",
+        "Date": "Thu, 17 Dec 2026 07:56:43 GMT",
+        "Expires": "0",
+        "Pragma": "no-cache",
+        "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "X-Xss-Protection": "0"
+      },
+      "body": {
+        "kind": "json",
+        "value": {
+          "content": [
+            {
+              "address": "563 Friendly St.",
+              "city": "Windsor",
+              "firstName": "Harold",
+              "id": 4,
+              "lastName": "Davis",
+              "pets": [
+                {
+                  "birthDate": "2000-11-30",
+                  "id": 5,
+                  "name": "Iggy",
+                  "ownerId": 4,
+                  "type": {
+                    "id": 3,
+                    "name": "lizard"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085553198"
+            },
+            {
+              "address": "2387 S. Fair Way",
+              "city": "Madison",
+              "firstName": "Peter",
+              "id": 5,
+              "lastName": "McTavish",
+              "pets": [
+                {
+                  "birthDate": "2000-01-20",
+                  "id": 6,
+                  "name": "George",
+                  "ownerId": 5,
+                  "type": {
+                    "id": 4,
+                    "name": "snake"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085552765"
+            },
+            {
+              "address": "105 N. Lake St.",
+              "city": "Monona",
+              "firstName": "Jean",
+              "id": 6,
+              "lastName": "Coleman",
+              "pets": [
+                {
+                  "birthDate": "1995-09-04",
+                  "id": 8,
+                  "name": "Max",
+                  "ownerId": 6,
+                  "type": {
+                    "id": 1,
+                    "name": "cat"
+                  },
+                  "visits": [
+                    {
+                      "date": "2011-03-04",
+                      "description": "rabies shot",
+                      "id": 2,
+                      "petId": 8
+                    },
+                    {
+                      "date": "2009-06-04",
+                      "description": "neutered",
+                      "id": 3,
+                      "petId": 8
+                    }
+                  ]
+                },
+                {
+                  "birthDate": "1995-09-04",
+                  "id": 7,
+                  "name": "Samantha",
+                  "ownerId": 6,
+                  "type": {
+                    "id": 1,
+                    "name": "cat"
+                  },
+                  "visits": [
+                    {
+                      "date": "2010-03-04",
+                      "description": "rabies shot",
+                      "id": 1,
+                      "petId": 7
+                    },
+                    {
+                      "date": "2008-09-04",
+                      "description": "spayed",
+                      "id": 4,
+                      "petId": 7
+                    }
+                  ]
+                }
+              ],
+              "telephone": "6085552654"
+            }
+          ],
+          "page": 1,
+          "size": 3,
+          "totalElements": 10,
+          "totalPages": 4
+        }
+      },
+      "sent": "2026-12-17T07:56:43.466442Z",
+      "received": "2026-12-17T07:56:43.573417Z"
+    },
+    {
+      "step": 3,
+      "name": "past-the-end",
+      "method": "GET",
+      "path": "/petclinic/api/v2/owners?page=9&size=5",
+      "requestHeaders": {
+        "Authorization": "Basic YWRtaW46YWRtaW4="
+      },
+      "requestBody": {
+        "kind": "empty"
+      },
+      "status": 200,
+      "headers": {
+        "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+        "Content-Type": "application/json",
+        "Date": "Thu, 17 Dec 2026 07:56:43 GMT",
+        "Expires": "0",
+        "Pragma": "no-cache",
+        "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "X-Xss-Protection": "0"
+      },
+      "body": {
+        "kind": "json",
+        "value": {
+          "content": [],
+          "page": 9,
+          "size": 5,
+          "totalElements": 10,
+          "totalPages": 2
+        }
+      },
+      "sent": "2026-12-17T07:56:43.573486Z",
+      "received": "2026-12-17T07:56:43.668504Z"
+    },
+    {
+      "step": 4,
+      "name": "one-row",
+      "method": "GET",
+      "path": "/petclinic/api/v2/owners?page=2&size=1",
+      "requestHeaders": {
+        "Authorization": "Basic YWRtaW46YWRtaW4="
+      },
+      "requestBody": {
+        "kind": "empty"
+      },
+      "status": 200,
+      "headers": {
+        "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+        "Content-Type": "application/json",
+        "Date": "Thu, 17 Dec 2026 07:56:43 GMT",
+        "Expires": "0",
+        "Pragma": "no-cache",
+        "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "X-Xss-Protection": "0"
+      },
+      "body": {
+        "kind": "json",
+        "value": {
+          "content": [
+            {
+              "address": "2693 Commerce St.",
+              "city": "McFarland",
+              "firstName": "Eduardo",
+              "id": 3,
+              "lastName": "Rodriquez",
+              "pets": [
+                {
+                  "birthDate": "2000-03-07",
+                  "id": 4,
+                  "name": "Jewel",
+                  "ownerId": 3,
+                  "type": {
+                    "id": 2,
+                    "name": "dog"
+                  },
+                  "visits": []
+                },
+                {
+                  "birthDate": "2001-04-17",
+                  "id": 3,
+                  "name": "Rosy",
+                  "ownerId": 3,
+                  "type": {
+                    "id": 2,
+                    "name": "dog"
+                  },
+                  "visits": []
+                }
+              ],
+              "telephone": "6085558763"
+            }
+          ],
+          "page": 2,
+          "size": 1,
+          "totalElements": 10,
+          "totalPages": 10
+        }
+      },
+      "sent": "2026-12-17T07:56:43.668539Z",
+      "received": "2026-12-17T07:56:43.800631Z"
+    },
+    {
+      "step": 5,
+      "name": "unknown-last-name",
+      "method": "GET",
+      "path": "/petclinic/api/v2/owners?lastName=Nobody",
+      "requestHeaders": {
+        "Authorization": "Basic YWRtaW46YWRtaW4="
+      },
+      "requestBody": {
+        "kind": "empty"
+      },
+      "status": 200,
+      "headers": {
+        "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+        "Content-Type": "application/json",
+        "Date": "Thu, 17 Dec 2026 07:56:43 GMT",
+        "Expires": "0",
+        "Pragma": "no-cache",
+        "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "X-Xss-Protection": "0"
+      },
+      "body": {
+        "kind": "json",
+        "value": {
+          "content": [],
+          "page": 0,
+          "size": 20,
+          "totalElements": 0,
+          "totalPages": 0
+        }
+      },
+      "sent": "2026-12-17T07:56:43.800725Z",
+      "received": "2026-12-17T07:56:43.896597Z"
+    }
+  ],
+  "sql": [
+    {
+      "seq": 9,
+      "step": -1,
+      "conn": 1,
+      "tx": 1,
+      "kind": "read",
+      "sql": "select string_agg(word, ',') from pg_catalog.pg_get_keywords() where word <> ALL ('{a,abs,absolute,action,ada,add,admin,after,all,allocate,alter,always,and,any,are,array,as,asc,asensitive,assertion,assignment,asymmetric,at,atomic,attribute,attributes,authorization,avg,before,begin,bernoulli,between,bigint,binary,blob,boolean,both,breadth,by,c,call,called,cardinality,cascade,cascaded,case,cast,catalog,catalog_name,ceil,ceiling,chain,char,char_length,character,character_length,character_set_catalog,character_set_name,character_set_schema,characteristics,characters,check,checked,class_origin,clob,close,coalesce,cobol,code_units,collate,collation,collation_catalog,collation_name,collation_schema,collect,column,column_name,command_function,command_function_code,commit,committed,condition,condition_number,connect,connection_name,constraint,constraint_catalog,constraint_name,constraint_schema,constraints,constructors,contains,continue,convert,corr,corresponding,count,covar_pop,covar_samp,create,cross,cube,cume_dist,current,current_collation,current_date,current_default_transform_group,current_path,current_role,current_time,current_timestamp,current_transform_group_for_type,current_user,cursor,cursor_name,cycle,data,date,datetime_interval_code,datetime_interval_precision,day,deallocate,dec,decimal,declare,default,defaults,deferrable,deferred,defined,definer,degree,delete,dense_rank,depth,deref,derived,desc,describe,descriptor,deterministic,diagnostics,disconnect,dispatch,distinct,domain,double,drop,dynamic,dynamic_function,dynamic_function_code,each,element,else,end,end-exec,equals,escape,every,except,exception,exclude,excluding,exec,execute,exists,exp,external,extract,false,fetch,filter,final,first,float,floor,following,for,foreign,fortran,found,free,from,full,function,fusion,g,general,get,global,go,goto,grant,granted,group,grouping,having,hierarchy,hold,hour,identity,immediate,implementation,in,including,increment,indicator,initially,inner,inout,input,insensitive,insert,instance,instantiable,int,integer,intersect,intersection,interval,into,invoker,is,isolation,join,k,key,key_member,key_type,language,large,last,lateral,leading,left,length,level,like,ln,local,localtime,localtimestamp,locator,lower,m,map,match,matched,max,maxvalue,member,merge,message_length,message_octet_length,message_text,method,min,minute,minvalue,mod,modifies,module,month,more,multiset,mumps,name,names,national,natural,nchar,nclob,nesting,new,next,no,none,normalize,normalized,not,\"null\",nullable,nullif,nulls,number,numeric,object,octet_length,octets,of,old,on,only,open,option,options,or,order,ordering,ordinality,others,out,outer,output,over,overlaps,overlay,overriding,pad,parameter,parameter_mode,parameter_name,parameter_ordinal_position,parameter_specific_catalog,parameter_specific_name,parameter_specific_schema,partial,partition,pascal,path,percent_rank,percentile_cont,percentile_disc,placing,pli,position,power,preceding,precision,prepare,preserve,primary,prior,privileges,procedure,public,range,rank,read,reads,real,recursive,ref,references,referencing,regr_avgx,regr_avgy,regr_count,regr_intercept,regr_r2,regr_slope,regr_sxx,regr_sxy,regr_syy,relative,release,repeatable,restart,result,return,returned_cardinality,returned_length,returned_octet_length,returned_sqlstate,returns,revoke,right,role,rollback,rollup,routine,routine_catalog,routine_name,routine_schema,row,row_count,row_number,rows,savepoint,scale,schema,schema_name,scope_catalog,scope_name,scope_schema,scroll,search,second,section,security,select,self,sensitive,sequence,serializable,server_name,session,session_user,set,sets,similar,simple,size,smallint,some,source,space,specific,specific_name,specifictype,sql,sqlexception,sqlstate,sqlwarning,sqrt,start,state,statement,static,stddev_pop,stddev_samp,structure,style,subclass_origin,submultiset,substring,sum,symmetric,system,system_user,table,table_name,tablesample,temporary,then,ties,time,timestamp,timezone_hour,timezone_minute,to,top_level_count,trailing,transaction,transaction_active,transactions_committed,transactions_rolled_back,transform,transforms,translate,translation,treat,trigger,trigger_catalog,trigger_name,trigger_schema,trim,true,type,uescape,unbounded,uncommitted,under,union,unique,unknown,unnamed,unnest,update,upper,usage,user,user_defined_type_catalog,user_defined_type_code,user_defined_type_name,user_defined_type_schema,using,value,values,var_pop,var_samp,varchar,varying,view,when,whenever,where,width_bucket,window,with,within,without,work,write,year,zone}'::text[])",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:39.503207Z"
+    },
+    {
+      "seq": 20,
+      "step": 0,
+      "conn": 1,
+      "tx": 2,
+      "kind": "read",
+      "sql": "select username,password,enabled from users where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:42.887351Z"
+    },
+    {
+      "seq": 21,
+      "step": 0,
+      "conn": 1,
+      "tx": 3,
+      "kind": "read",
+      "sql": "select username,role from roles where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 3"
+      ],
+      "rows": 3,
+      "at": "2026-12-17T07:56:42.892655Z"
+    },
+    {
+      "seq": 22,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "tx",
+      "sql": "BEGIN READ ONLY",
+      "tags": [
+        "BEGIN"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:43.087591Z"
+    },
+    {
+      "seq": 23,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, first_name, last_name, address, city, telephone FROM owners ORDER BY id LIMIT $1 OFFSET $2",
+      "params": [
+        "int:20",
+        "int:0"
+      ],
+      "tags": [
+        "SELECT 10"
+      ],
+      "rows": 10,
+      "at": "2026-12-17T07:56:43.087612Z"
+    },
+    {
+      "seq": 24,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:1"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.099216Z"
+    },
+    {
+      "seq": 25,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "at": "2026-12-17T07:56:43.116513Z"
+    },
+    {
+      "seq": 26,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:2"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.127873Z"
+    },
+    {
+      "seq": 27,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "at": "2026-12-17T07:56:43.138711Z"
+    },
+    {
+      "seq": 28,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:3"
+      ],
+      "tags": [
+        "SELECT 2"
+      ],
+      "rows": 2,
+      "at": "2026-12-17T07:56:43.143182Z"
+    },
+    {
+      "seq": 29,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "at": "2026-12-17T07:56:43.155027Z"
+    },
+    {
+      "seq": 30,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:4"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.17173Z"
+    },
+    {
+      "seq": 31,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "at": "2026-12-17T07:56:43.174903Z"
+    },
+    {
+      "seq": 32,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:5"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.177535Z"
+    },
+    {
+      "seq": 33,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.180043Z"
+    },
+    {
+      "seq": 34,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:6"
+      ],
+      "tags": [
+        "SELECT 4"
+      ],
+      "rows": 4,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.184439Z"
+    },
+    {
+      "seq": 35,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.186314Z"
+    },
+    {
+      "seq": 36,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:7"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.189311Z"
+    },
+    {
+      "seq": 37,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.191199Z"
+    },
+    {
+      "seq": 38,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:8"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.192187Z"
+    },
+    {
+      "seq": 39,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.193851Z"
+    },
+    {
+      "seq": 40,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:9"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.195128Z"
+    },
+    {
+      "seq": 41,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.19638Z"
+    },
+    {
+      "seq": 42,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:10"
+      ],
+      "tags": [
+        "SELECT 2"
+      ],
+      "rows": 2,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.197209Z"
+    },
+    {
+      "seq": 43,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.198304Z"
+    },
+    {
+      "seq": 44,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "SELECT COUNT(*) FROM owners",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.200566Z"
+    },
+    {
+      "seq": 45,
+      "step": 0,
+      "conn": 1,
+      "tx": 4,
+      "kind": "tx",
+      "sql": "COMMIT",
+      "tags": [
+        "COMMIT"
+      ],
+      "name": "S_3",
+      "at": "2026-12-17T07:56:43.209054Z"
+    },
+    {
+      "seq": 46,
+      "step": 1,
+      "conn": 1,
+      "tx": 5,
+      "kind": "read",
+      "sql": "select username,password,enabled from users where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.306626Z"
+    },
+    {
+      "seq": 47,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "read",
+      "sql": "select username,role from roles where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 3"
+      ],
+      "rows": 3,
+      "at": "2026-12-17T07:56:43.308393Z"
+    },
+    {
+      "seq": 48,
+      "step": 1,
+      "conn": 1,
+      "tx": 7,
+      "kind": "tx",
+      "sql": "BEGIN READ ONLY",
+      "tags": [
+        "BEGIN"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:43.449025Z"
+    },
+    {
+      "seq": 49,
+      "step": 1,
+      "conn": 1,
+      "tx": 7,
+      "kind": "read",
+      "sql": "SELECT id, first_name, last_name, address, city, telephone FROM owners WHERE last_name like $1 ORDER BY id LIMIT $2 OFFSET $3",
+      "params": [
+        "text:Davis%",
+        "int:20",
+        "int:0"
+      ],
+      "tags": [
+        "SELECT 2"
+      ],
+      "rows": 2,
+      "at": "2026-12-17T07:56:43.449041Z"
+    },
+    {
+      "seq": 50,
+      "step": 1,
+      "conn": 1,
+      "tx": 7,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:2"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.453879Z"
+    },
+    {
+      "seq": 51,
+      "step": 1,
+      "conn": 1,
+      "tx": 7,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.455037Z"
+    },
+    {
+      "seq": 52,
+      "step": 1,
+      "conn": 1,
+      "tx": 7,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:4"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.457809Z"
+    },
+    {
+      "seq": 53,
+      "step": 1,
+      "conn": 1,
+      "tx": 7,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.459065Z"
+    },
+    {
+      "seq": 54,
+      "step": 1,
+      "conn": 1,
+      "tx": 7,
+      "kind": "read",
+      "sql": "SELECT COUNT(*) FROM owners WHERE last_name like $1",
+      "params": [
+        "text:Davis%"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.460508Z"
+    },
+    {
+      "seq": 55,
+      "step": 1,
+      "conn": 1,
+      "tx": 7,
+      "kind": "tx",
+      "sql": "COMMIT",
+      "tags": [
+        "COMMIT"
+      ],
+      "name": "S_3",
+      "at": "2026-12-17T07:56:43.462496Z"
+    },
+    {
+      "seq": 56,
+      "step": 2,
+      "conn": 1,
+      "tx": 8,
+      "kind": "read",
+      "sql": "select username,password,enabled from users where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.467867Z"
+    },
+    {
+      "seq": 57,
+      "step": 2,
+      "conn": 1,
+      "tx": 9,
+      "kind": "read",
+      "sql": "select username,role from roles where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 3"
+      ],
+      "rows": 3,
+      "at": "2026-12-17T07:56:43.469386Z"
+    },
+    {
+      "seq": 58,
+      "step": 2,
+      "conn": 1,
+      "tx": 10,
+      "kind": "tx",
+      "sql": "BEGIN READ ONLY",
+      "tags": [
+        "BEGIN"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:43.550371Z"
+    },
+    {
+      "seq": 59,
+      "step": 2,
+      "conn": 1,
+      "tx": 10,
+      "kind": "read",
+      "sql": "SELECT id, first_name, last_name, address, city, telephone FROM owners ORDER BY id LIMIT $1 OFFSET $2",
+      "params": [
+        "int:3",
+        "int:3"
+      ],
+      "tags": [
+        "SELECT 3"
+      ],
+      "rows": 3,
+      "at": "2026-12-17T07:56:43.550385Z"
+    },
+    {
+      "seq": 60,
+      "step": 2,
+      "conn": 1,
+      "tx": 10,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:4"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.553319Z"
+    },
+    {
+      "seq": 61,
+      "step": 2,
+      "conn": 1,
+      "tx": 10,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.555325Z"
+    },
+    {
+      "seq": 62,
+      "step": 2,
+      "conn": 1,
+      "tx": 10,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:5"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.560391Z"
+    },
+    {
+      "seq": 63,
+      "step": 2,
+      "conn": 1,
+      "tx": 10,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.562367Z"
+    },
+    {
+      "seq": 64,
+      "step": 2,
+      "conn": 1,
+      "tx": 10,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:6"
+      ],
+      "tags": [
+        "SELECT 4"
+      ],
+      "rows": 4,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.564156Z"
+    },
+    {
+      "seq": 65,
+      "step": 2,
+      "conn": 1,
+      "tx": 10,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.567415Z"
+    },
+    {
+      "seq": 66,
+      "step": 2,
+      "conn": 1,
+      "tx": 10,
+      "kind": "read",
+      "sql": "SELECT COUNT(*) FROM owners",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.569167Z"
+    },
+    {
+      "seq": 67,
+      "step": 2,
+      "conn": 1,
+      "tx": 10,
+      "kind": "tx",
+      "sql": "COMMIT",
+      "tags": [
+        "COMMIT"
+      ],
+      "name": "S_3",
+      "at": "2026-12-17T07:56:43.570002Z"
+    },
+    {
+      "seq": 68,
+      "step": 3,
+      "conn": 1,
+      "tx": 11,
+      "kind": "read",
+      "sql": "select username,password,enabled from users where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.57508Z"
+    },
+    {
+      "seq": 69,
+      "step": 3,
+      "conn": 1,
+      "tx": 12,
+      "kind": "read",
+      "sql": "select username,role from roles where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 3"
+      ],
+      "rows": 3,
+      "at": "2026-12-17T07:56:43.576268Z"
+    },
+    {
+      "seq": 70,
+      "step": 3,
+      "conn": 1,
+      "tx": 13,
+      "kind": "tx",
+      "sql": "BEGIN READ ONLY",
+      "tags": [
+        "BEGIN"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:43.653136Z"
+    },
+    {
+      "seq": 71,
+      "step": 3,
+      "conn": 1,
+      "tx": 13,
+      "kind": "read",
+      "sql": "SELECT id, first_name, last_name, address, city, telephone FROM owners ORDER BY id LIMIT $1 OFFSET $2",
+      "params": [
+        "int:5",
+        "int:45"
+      ],
+      "tags": [
+        "SELECT 0"
+      ],
+      "at": "2026-12-17T07:56:43.653153Z"
+    },
+    {
+      "seq": 72,
+      "step": 3,
+      "conn": 1,
+      "tx": 13,
+      "kind": "read",
+      "sql": "SELECT COUNT(*) FROM owners",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.660651Z"
+    },
+    {
+      "seq": 73,
+      "step": 3,
+      "conn": 1,
+      "tx": 13,
+      "kind": "tx",
+      "sql": "COMMIT",
+      "tags": [
+        "COMMIT"
+      ],
+      "name": "S_3",
+      "at": "2026-12-17T07:56:43.662125Z"
+    },
+    {
+      "seq": 74,
+      "step": 4,
+      "conn": 1,
+      "tx": 14,
+      "kind": "read",
+      "sql": "select username,password,enabled from users where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_4",
+      "at": "2026-12-17T07:56:43.6697Z"
+    },
+    {
+      "seq": 75,
+      "step": 4,
+      "conn": 1,
+      "tx": 15,
+      "kind": "read",
+      "sql": "select username,role from roles where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 3"
+      ],
+      "rows": 3,
+      "name": "S_5",
+      "at": "2026-12-17T07:56:43.670779Z"
+    },
+    {
+      "seq": 76,
+      "step": 4,
+      "conn": 1,
+      "tx": 16,
+      "kind": "tx",
+      "sql": "BEGIN READ ONLY",
+      "tags": [
+        "BEGIN"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:43.765103Z"
+    },
+    {
+      "seq": 77,
+      "step": 4,
+      "conn": 1,
+      "tx": 16,
+      "kind": "read",
+      "sql": "SELECT id, first_name, last_name, address, city, telephone FROM owners ORDER BY id LIMIT $1 OFFSET $2",
+      "params": [
+        "int:1",
+        "int:2"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.765111Z"
+    },
+    {
+      "seq": 78,
+      "step": 4,
+      "conn": 1,
+      "tx": 16,
+      "kind": "read",
+      "sql": "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id, visits.id as visit_id, visit_date, description, visits.pet_id as visits_pet_id FROM pets LEFT OUTER JOIN visits ON pets.id = visits.pet_id WHERE owner_id=$1 ORDER BY pets.id",
+      "params": [
+        "int:3"
+      ],
+      "tags": [
+        "SELECT 2"
+      ],
+      "rows": 2,
+      "name": "S_1",
+      "at": "2026-12-17T07:56:43.794054Z"
+    },
+    {
+      "seq": 79,
+      "step": 4,
+      "conn": 1,
+      "tx": 16,
+      "kind": "read",
+      "sql": "SELECT id, name FROM types ORDER BY name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6,
+      "name": "S_2",
+      "at": "2026-12-17T07:56:43.796422Z"
+    },
+    {
+      "seq": 80,
+      "step": 4,
+      "conn": 1,
+      "tx": 16,
+      "kind": "read",
+      "sql": "SELECT COUNT(*) FROM owners",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.797424Z"
+    },
+    {
+      "seq": 81,
+      "step": 4,
+      "conn": 1,
+      "tx": 16,
+      "kind": "tx",
+      "sql": "COMMIT",
+      "tags": [
+        "COMMIT"
+      ],
+      "name": "S_3",
+      "at": "2026-12-17T07:56:43.798419Z"
+    },
+    {
+      "seq": 82,
+      "step": 5,
+      "conn": 1,
+      "tx": 17,
+      "kind": "read",
+      "sql": "select username,password,enabled from users where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_4",
+      "at": "2026-12-17T07:56:43.802427Z"
+    },
+    {
+      "seq": 83,
+      "step": 5,
+      "conn": 1,
+      "tx": 18,
+      "kind": "read",
+      "sql": "select username,role from roles where username=$1",
+      "params": [
+        "text:admin"
+      ],
+      "tags": [
+        "SELECT 3"
+      ],
+      "rows": 3,
+      "name": "S_5",
+      "at": "2026-12-17T07:56:43.803641Z"
+    },
+    {
+      "seq": 84,
+      "step": 5,
+      "conn": 1,
+      "tx": 19,
+      "kind": "tx",
+      "sql": "BEGIN READ ONLY",
+      "tags": [
+        "BEGIN"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:43.891957Z"
+    },
+    {
+      "seq": 85,
+      "step": 5,
+      "conn": 1,
+      "tx": 19,
+      "kind": "read",
+      "sql": "SELECT id, first_name, last_name, address, city, telephone FROM owners WHERE last_name like $1 ORDER BY id LIMIT $2 OFFSET $3",
+      "params": [
+        "text:Nobody%",
+        "int:20",
+        "int:0"
+      ],
+      "tags": [
+        "SELECT 0"
+      ],
+      "at": "2026-12-17T07:56:43.891965Z"
+    },
+    {
+      "seq": 86,
+      "step": 5,
+      "conn": 1,
+      "tx": 19,
+      "kind": "read",
+      "sql": "SELECT COUNT(*) FROM owners WHERE last_name like $1",
+      "params": [
+        "text:Nobody%"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:43.893441Z"
+    },
+    {
+      "seq": 87,
+      "step": 5,
+      "conn": 1,
+      "tx": 19,
+      "kind": "tx",
+      "sql": "COMMIT",
+      "tags": [
+        "COMMIT"
+      ],
+      "name": "S_3",
+      "at": "2026-12-17T07:56:43.894501Z"
+    }
+  ],
+  "tx": [
+    {
+      "id": 1,
+      "step": -1,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        9
+      ]
+    },
+    {
+      "id": 2,
+      "step": 0,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        20
+      ]
+    },
+    {
+      "id": 3,
+      "step": 0,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        21
+      ]
+    },
+    {
+      "id": 4,
+      "step": 0,
+      "conn": 1,
+      "isolation": "read committed",
+      "readOnly": true,
+      "outcome": "commit",
+      "statements": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ]
+    },
+    {
+      "id": 5,
+      "step": 1,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        46
+      ]
+    },
+    {
+      "id": 6,
+      "step": 1,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        47
+      ]
+    },
+    {
+      "id": 7,
+      "step": 1,
+      "conn": 1,
+      "isolation": "read committed",
+      "readOnly": true,
+      "outcome": "commit",
+      "statements": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "id": 8,
+      "step": 2,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        56
+      ]
+    },
+    {
+      "id": 9,
+      "step": 2,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        57
+      ]
+    },
+    {
+      "id": 10,
+      "step": 2,
+      "conn": 1,
+      "isolation": "read committed",
+      "readOnly": true,
+      "outcome": "commit",
+      "statements": [
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67
+      ]
+    },
+    {
+      "id": 11,
+      "step": 3,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        68
+      ]
+    },
+    {
+      "id": 12,
+      "step": 3,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        69
+      ]
+    },
+    {
+      "id": 13,
+      "step": 3,
+      "conn": 1,
+      "isolation": "read committed",
+      "readOnly": true,
+      "outcome": "commit",
+      "statements": [
+        70,
+        71,
+        72,
+        73
+      ]
+    },
+    {
+      "id": 14,
+      "step": 4,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        74
+      ]
+    },
+    {
+      "id": 15,
+      "step": 4,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        75
+      ]
+    },
+    {
+      "id": 16,
+      "step": 4,
+      "conn": 1,
+      "isolation": "read committed",
+      "readOnly": true,
+      "outcome": "commit",
+      "statements": [
+        76,
+        77,
+        78,
+        79,
+        80,
+        81
+      ]
+    },
+    {
+      "id": 17,
+      "step": 5,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        82
+      ]
+    },
+    {
+      "id": 18,
+      "step": 5,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        83
+      ]
+    },
+    {
+      "id": 19,
+      "step": 5,
+      "conn": 1,
+      "isolation": "read committed",
+      "readOnly": true,
+      "outcome": "commit",
+      "statements": [
+        84,
+        85,
+        86,
+        87
+      ]
+    }
+  ],
+  "messages": [],
+  "outbound": [],
+  "state": {
+    "owners": {
+      "columns": [
+        "id",
+        "first_name",
+        "last_name",
+        "address",
+        "city",
+        "telephone"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "address": "text:110 W. Liberty St.",
+          "city": "text:Madison",
+          "first_name": "text:George",
+          "id": "int:1",
+          "last_name": "text:Franklin",
+          "telephone": "text:6085551023"
+        },
+        {
+          "address": "text:638 Cardinal Ave.",
+          "city": "text:Sun Prairie",
+          "first_name": "text:Betty",
+          "id": "int:2",
+          "last_name": "text:Davis",
+          "telephone": "text:6085551749"
+        },
+        {
+          "address": "text:2693 Commerce St.",
+          "city": "text:McFarland",
+          "first_name": "text:Eduardo",
+          "id": "int:3",
+          "last_name": "text:Rodriquez",
+          "telephone": "text:6085558763"
+        },
+        {
+          "address": "text:563 Friendly St.",
+          "city": "text:Windsor",
+          "first_name": "text:Harold",
+          "id": "int:4",
+          "last_name": "text:Davis",
+          "telephone": "text:6085553198"
+        },
+        {
+          "address": "text:2387 S. Fair Way",
+          "city": "text:Madison",
+          "first_name": "text:Peter",
+          "id": "int:5",
+          "last_name": "text:McTavish",
+          "telephone": "text:6085552765"
+        },
+        {
+          "address": "text:105 N. Lake St.",
+          "city": "text:Monona",
+          "first_name": "text:Jean",
+          "id": "int:6",
+          "last_name": "text:Coleman",
+          "telephone": "text:6085552654"
+        },
+        {
+          "address": "text:1450 Oak Blvd.",
+          "city": "text:Monona",
+          "first_name": "text:Jeff",
+          "id": "int:7",
+          "last_name": "text:Black",
+          "telephone": "text:6085555387"
+        },
+        {
+          "address": "text:345 Maple St.",
+          "city": "text:Madison",
+          "first_name": "text:Maria",
+          "id": "int:8",
+          "last_name": "text:Escobito",
+          "telephone": "text:6085557683"
+        },
+        {
+          "address": "text:2749 Blackhawk Trail",
+          "city": "text:Madison",
+          "first_name": "text:David",
+          "id": "int:9",
+          "last_name": "text:Schroeder",
+          "telephone": "text:6085559435"
+        },
+        {
+          "address": "text:2335 Independence La.",
+          "city": "text:Waunakee",
+          "first_name": "text:Carlos",
+          "id": "int:10",
+          "last_name": "text:Estaban",
+          "telephone": "text:6085555487"
+        }
+      ]
+    },
+    "pets": {
+      "columns": [
+        "id",
+        "name",
+        "birth_date",
+        "type_id",
+        "owner_id"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "birth_date": "date:2000-09-07",
+          "id": "int:1",
+          "name": "text:Leo",
+          "owner_id": "int:1",
+          "type_id": "int:1"
+        },
+        {
+          "birth_date": "date:2002-08-06",
+          "id": "int:2",
+          "name": "text:Basil",
+          "owner_id": "int:2",
+          "type_id": "int:6"
+        },
+        {
+          "birth_date": "date:2001-04-17",
+          "id": "int:3",
+          "name": "text:Rosy",
+          "owner_id": "int:3",
+          "type_id": "int:2"
+        },
+        {
+          "birth_date": "date:2000-03-07",
+          "id": "int:4",
+          "name": "text:Jewel",
+          "owner_id": "int:3",
+          "type_id": "int:2"
+        },
+        {
+          "birth_date": "date:2000-11-30",
+          "id": "int:5",
+          "name": "text:Iggy",
+          "owner_id": "int:4",
+          "type_id": "int:3"
+        },
+        {
+          "birth_date": "date:2000-01-20",
+          "id": "int:6",
+          "name": "text:George",
+          "owner_id": "int:5",
+          "type_id": "int:4"
+        },
+        {
+          "birth_date": "date:1995-09-04",
+          "id": "int:7",
+          "name": "text:Samantha",
+          "owner_id": "int:6",
+          "type_id": "int:1"
+        },
+        {
+          "birth_date": "date:1995-09-04",
+          "id": "int:8",
+          "name": "text:Max",
+          "owner_id": "int:6",
+          "type_id": "int:1"
+        },
+        {
+          "birth_date": "date:1999-08-06",
+          "id": "int:9",
+          "name": "text:Lucky",
+          "owner_id": "int:7",
+          "type_id": "int:5"
+        },
+        {
+          "birth_date": "date:1997-02-24",
+          "id": "int:10",
+          "name": "text:Mulligan",
+          "owner_id": "int:8",
+          "type_id": "int:2"
+        },
+        {
+          "birth_date": "date:2000-03-09",
+          "id": "int:11",
+          "name": "text:Freddy",
+          "owner_id": "int:9",
+          "type_id": "int:5"
+        },
+        {
+          "birth_date": "date:2000-06-24",
+          "id": "int:12",
+          "name": "text:Lucky",
+          "owner_id": "int:10",
+          "type_id": "int:2"
+        },
+        {
+          "birth_date": "date:2002-06-08",
+          "id": "int:13",
+          "name": "text:Sly",
+          "owner_id": "int:10",
+          "type_id": "int:1"
+        }
+      ]
+    },
+    "roles": {
+      "columns": [
+        "id",
+        "username",
+        "role"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "int:1",
+          "role": "text:ROLE_OWNER_ADMIN",
+          "username": "text:admin"
+        },
+        {
+          "id": "int:2",
+          "role": "text:ROLE_VET_ADMIN",
+          "username": "text:admin"
+        },
+        {
+          "id": "int:3",
+          "role": "text:ROLE_ADMIN",
+          "username": "text:admin"
+        }
+      ]
+    },
+    "specialties": {
+      "columns": [
+        "id",
+        "name"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "int:1",
+          "name": "text:radiology"
+        },
+        {
+          "id": "int:2",
+          "name": "text:surgery"
+        },
+        {
+          "id": "int:3",
+          "name": "text:dentistry"
+        }
+      ]
+    },
+    "types": {
+      "columns": [
+        "id",
+        "name"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "int:1",
+          "name": "text:cat"
+        },
+        {
+          "id": "int:2",
+          "name": "text:dog"
+        },
+        {
+          "id": "int:3",
+          "name": "text:lizard"
+        },
+        {
+          "id": "int:4",
+          "name": "text:snake"
+        },
+        {
+          "id": "int:5",
+          "name": "text:bird"
+        },
+        {
+          "id": "int:6",
+          "name": "text:hamster"
+        }
+      ]
+    },
+    "users": {
+      "columns": [
+        "username",
+        "password",
+        "enabled"
+      ],
+      "primaryKey": [
+        "username"
+      ],
+      "rows": [
+        {
+          "enabled": "bool:true",
+          "password": "text:$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS",
+          "username": "text:admin"
+        }
+      ]
+    },
+    "vet_specialties": {
+      "columns": [
+        "vet_id",
+        "specialty_id"
+      ],
+      "rows": [
+        {
+          "specialty_id": "int:1",
+          "vet_id": "int:2"
+        },
+        {
+          "specialty_id": "int:2",
+          "vet_id": "int:3"
+        },
+        {
+          "specialty_id": "int:3",
+          "vet_id": "int:3"
+        },
+        {
+          "specialty_id": "int:2",
+          "vet_id": "int:4"
+        },
+        {
+          "specialty_id": "int:1",
+          "vet_id": "int:5"
+        }
+      ]
+    },
+    "vets": {
+      "columns": [
+        "id",
+        "first_name",
+        "last_name"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "first_name": "text:James",
+          "id": "int:1",
+          "last_name": "text:Carter"
+        },
+        {
+          "first_name": "text:Helen",
+          "id": "int:2",
+          "last_name": "text:Leary"
+        },
+        {
+          "first_name": "text:Linda",
+          "id": "int:3",
+          "last_name": "text:Douglas"
+        },
+        {
+          "first_name": "text:Rafael",
+          "id": "int:4",
+          "last_name": "text:Ortega"
+        },
+        {
+          "first_name": "text:Henry",
+          "id": "int:5",
+          "last_name": "text:Stevens"
+        },
+        {
+          "first_name": "text:Sharon",
+          "id": "int:6",
+          "last_name": "text:Jenkins"
+        }
+      ]
+    },
+    "visits": {
+      "columns": [
+        "id",
+        "pet_id",
+        "visit_date",
+        "description"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "description": "text:rabies shot",
+          "id": "int:1",
+          "pet_id": "int:7",
+          "visit_date": "date:2010-03-04"
+        },
+        {
+          "description": "text:rabies shot",
+          "id": "int:2",
+          "pet_id": "int:8",
+          "visit_date": "date:2011-03-04"
+        },
+        {
+          "description": "text:neutered",
+          "id": "int:3",
+          "pet_id": "int:8",
+          "visit_date": "date:2009-06-04"
+        },
+        {
+          "description": "text:spayed",
+          "id": "int:4",
+          "pet_id": "int:7",
+          "visit_date": "date:2008-09-04"
+        }
+      ]
+    }
+  },
+  "peer": [],
+  "housekeeping": [
+    {
+      "seq": 1,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.056091Z"
+    },
+    {
+      "seq": 2,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "",
+      "tags": [
+        ""
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.08014Z"
+    },
+    {
+      "seq": 3,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+      "tags": [
+        "SHOW"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:39.103545Z"
+    },
+    {
+      "seq": 4,
+      "step": -1,
+      "conn": 2,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.253833Z"
+    },
+    {
+      "seq": 5,
+      "step": -1,
+      "conn": 3,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.29934Z"
+    },
+    {
+      "seq": 6,
+      "step": -1,
+      "conn": 4,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.350961Z"
+    },
+    {
+      "seq": 7,
+      "step": -1,
+      "conn": 5,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.396749Z"
+    },
+    {
+      "seq": 8,
+      "step": -1,
+      "conn": 6,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.449808Z"
+    },
+    {
+      "seq": 10,
+      "step": -1,
+      "conn": 7,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.515692Z"
+    },
+    {
+      "seq": 11,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select version()",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:39.517411Z"
+    },
+    {
+      "seq": 12,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select current_schema()",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:39.527532Z"
+    },
+    {
+      "seq": 13,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select current_catalog",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:39.529405Z"
+    },
+    {
+      "seq": 14,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SELECT setting FROM pg_catalog.pg_settings WHERE name='default_transaction_isolation'",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:39.530633Z"
+    },
+    {
+      "seq": 15,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+      "tags": [
+        "SHOW"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:56:39.533336Z"
+    },
+    {
+      "seq": 16,
+      "step": -1,
+      "conn": 8,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.636739Z"
+    },
+    {
+      "seq": 17,
+      "step": -1,
+      "conn": 9,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.696378Z"
+    },
+    {
+      "seq": 18,
+      "step": -1,
+      "conn": 10,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:39.771711Z"
+    },
+    {
+      "seq": 19,
+      "step": 0,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "",
+      "tags": [
+        ""
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:56:42.883382Z"
+    }
+  ],
+  "sessions": [
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "1",
+      "database": "case_085",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "2",
+      "database": "case_085",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "3",
+      "database": "case_085",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "4",
+      "database": "case_085",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "5",
+      "database": "case_085",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "6",
+      "database": "case_085",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "7",
+      "database": "case_085",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "8",
+      "database": "case_085",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "9",
+      "database": "case_085",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "10",
+      "database": "case_085",
+      "user": "petclinic"
+    }
+  ],
+  "log": "logs/owners-page-ok.log",
+  "started": "2026-12-17T07:56:35.891701Z",
+  "dumped": "2026-12-17T07:56:44.534449Z",
+  "clock": {
+    "service": "host: listener pid [71865] is in the implementation's process group",
+    "dbOffsetNs": -3625,
+    "dbUncertaintyNs": 277625,
+    "dbSamples": 10
+  }
+}

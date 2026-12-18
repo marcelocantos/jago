@@ -62,6 +62,39 @@ type Decision struct {
 	// Evidence is required before a replacement or an assertion is
 	// honoured. It is not part of the build identity (Identity).
 	Evidence *Evidence `yaml:"evidence,omitempty" json:"evidence,omitempty"`
+	// Measurement is required of an assertion that a participant
+	// changes nothing the converted operations do. Like Evidence it is
+	// not part of the build identity.
+	Measurement *Measurement `yaml:"measurement,omitempty" json:"measurement,omitempty"`
+}
+
+// Measurement ties an assertion about a participant to the real JVM
+// run without it: the report of `jago-oracle replay` of the suite
+// against the original application with the participant's beans
+// removed, as pilots/petclinic-rest/measure writes it (the report with
+// a "measurement" member naming the participant and the beans left
+// out, and each difference tied to the request it was found at). An assertion is a claim; this is the observation that a claim
+// about "does not affect" has to rest on (🎯T29.1: three of sixteen
+// assertions written from reasoning were refuted when the participant
+// was left out of a real boot).
+type Measurement struct {
+	// Report is the path of the measurement, relative to the decisions
+	// file.
+	Report string `yaml:"report"`
+	// ReportSHA256 pins it.
+	ReportSHA256 string `yaml:"report_sha256"`
+}
+
+// Replay is the replay a measurement must be, as the build knows it
+// (not as the measurement reports it): this build's suite, run against
+// this build's jar.
+type Replay struct {
+	// JarSHA256 is the application's jar, as the witness recorded it.
+	JarSHA256 string
+	// Suite is the oracle suite's name, and Cases the names of every
+	// case of its reference recording.
+	Suite string
+	Cases []string
 }
 
 // Evidence ties a risky decision to an oracle run of this build and to
@@ -176,6 +209,7 @@ func (f *File) Identity() []byte {
 	copy(ds, f.Decisions)
 	for i := range ds {
 		ds[i].Evidence = nil
+		ds[i].Measurement = nil
 	}
 	sort.Slice(ds, func(i, j int) bool { return ds[i].ID < ds[j].ID })
 	data, err := yaml.Marshal(&File{Schema: f.Schema, Decisions: ds})
@@ -198,6 +232,9 @@ type Resolver struct {
 	// configurations serve under: an oracle case names the request it
 	// made ("POST /petclinic/api/owners"), an operation does not.
 	ContextPaths []string
+	// Replay is what this build says a measurement must be a replay
+	// of; with none, no measurement is accepted.
+	Replay *Replay
 	// Provisional honours a replacement or assertion whose evidence
 	// does not pass the checks (jago build -provisional); each such
 	// decision is listed in ProvisionalHonoured.
@@ -288,6 +325,145 @@ func (r *Resolver) Refuse(q Question, why string) {
 			return
 		}
 	}
+}
+
+// MeasurementProblem says why an assertion about a participant is not
+// backed by a measurement of the real JVM without it, or returns "". It
+// applies in every build, -provisional included: reasoning about a
+// participant is the thing that was wrong. A measurement is accepted
+// only if it is the whole replay of this build's suite against this
+// build's jar (r.Replay) with every bean the participant contributes
+// (beans, computed by the build) removed, whatever the report says about
+// itself: the same suite and jar, exactly the suite's cases, totals
+// that agree with the cases, and every bean omitted. Every case passed,
+// except that a difference may lie in a request no converted operation
+// serves, and there is a passed case for every converted operation the
+// decision can affect. A JVM that does not start without the
+// participant has no passed case, so it fails here too.
+func (r *Resolver) MeasurementProblem(d *Decision, affects, beans []string) string {
+	m := d.Measurement
+	if m == nil || m.Report == "" {
+		return "no present-versus-absent measurement: an assertion that " + d.ID + " changes nothing is accepted only with the oracle's replay of the suite against the real JVM with it left out (pilots/petclinic-rest/measure)"
+	}
+	path := m.Report
+	if r.Dir != "" && !filepath.IsAbs(path) {
+		path = filepath.Join(r.Dir, path)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "measurement not readable: " + err.Error()
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != strings.ToLower(m.ReportSHA256) {
+		return "measurement " + m.Report + " does not match the recorded sha256"
+	}
+	rep, err := ReadReport(data)
+	if err != nil {
+		return "measurement " + m.Report + ": " + err.Error()
+	}
+	switch {
+	case rep.Measurement == nil:
+		return "measurement " + m.Report + " records no omission: it is not a replay with the participant left out"
+	case rep.Measurement.Participant != d.ID:
+		return fmt.Sprintf("measurement %s measures %s, not %s", m.Report, rep.Measurement.Participant, d.ID)
+	case len(rep.Measurement.Omitted) == 0:
+		return "measurement " + m.Report + " omitted no bean: it measures nothing"
+	}
+	if problem := r.replayProblem(rep, beans); problem != "" {
+		return "measurement " + m.Report + " " + problem
+	}
+	if problem := rep.measurementProblem(affects, r.ContextPaths); problem != "" {
+		return "measurement " + m.Report + " " + problem + ": the JVM answered differently, or did not start, without " + d.ID
+	}
+	for _, op := range affects {
+		if !rep.Covers(op, r.ContextPaths) {
+			return fmt.Sprintf("measurement %s has no passed case for %s, which this decision can affect", m.Report, op)
+		}
+	}
+	return ""
+}
+
+// replayProblem says why a measurement is not the whole replay of this
+// build's suite against this build's jar with the participant's beans
+// removed, or returns "".
+func (r *Resolver) replayProblem(rep *Report, beans []string) string {
+	want := r.Replay
+	if want == nil || want.Suite == "" || want.JarSHA256 == "" || len(want.Cases) == 0 {
+		return "cannot be checked: this build does not know which suite and jar a measurement must replay"
+	}
+	if rep.Suite != want.Suite {
+		return fmt.Sprintf("replays suite %q, not this build's %q", rep.Suite, want.Suite)
+	}
+	if !strings.EqualFold(rep.Measurement.JarSHA256, want.JarSHA256) {
+		return fmt.Sprintf("replays jar %q, not this build's %q", rep.Measurement.JarSHA256, want.JarSHA256)
+	}
+	if rep.Errors != 0 || rep.Result == "error" {
+		return fmt.Sprintf("records %d errors: the application did not run the suite without the participant", rep.Errors)
+	}
+	// What ran, case by case: the suite's own case set, each once.
+	inSuite := map[string]bool{}
+	for _, c := range want.Cases {
+		inSuite[c] = true
+	}
+	seen := map[string]bool{}
+	var passed, failed, errored int
+	for _, c := range rep.Cases {
+		switch {
+		case !inSuite[c.Case]:
+			return fmt.Sprintf("has case %q, which the suite does not", c.Case)
+		case seen[c.Case]:
+			return fmt.Sprintf("has case %q twice", c.Case)
+		}
+		seen[c.Case] = true
+		switch {
+		case c.Error != "":
+			errored++
+		case c.Result == "pass":
+			passed++
+		default:
+			failed++
+		}
+	}
+	for _, c := range want.Cases {
+		if !seen[c] {
+			return fmt.Sprintf("has no case %q: the suite has %d cases and the replay %d", c, len(want.Cases), len(rep.Cases))
+		}
+	}
+	// The totals and the verdict agree with the cases.
+	switch {
+	case rep.PassedCount != passed:
+		return fmt.Sprintf("says %d cases passed but %d did", rep.PassedCount, passed)
+	case rep.Failed != failed:
+		return fmt.Sprintf("says %d cases failed but %d did", rep.Failed, failed)
+	case rep.Errors != errored:
+		return fmt.Sprintf("says %d cases are errors but %d are", rep.Errors, errored)
+	}
+	verdict := "pass"
+	if failed+errored > 0 {
+		verdict = "fail"
+	}
+	if errored > 0 {
+		verdict = "error"
+	}
+	if rep.Result != verdict {
+		return fmt.Sprintf("says result %q but its cases make it %q", rep.Result, verdict)
+	}
+	// Every bean the participant contributes is out.
+	if len(beans) == 0 {
+		return "cannot be checked: the build names no bean for this participant"
+	}
+	omitted := map[string]bool{}
+	for _, o := range rep.Measurement.Omitted {
+		// "bean -> replacement" is a bean put back as a plainer type.
+		name, _, _ := strings.Cut(o, " -> ")
+		omitted[strings.TrimSpace(name)] = true
+	}
+	for _, b := range beans {
+		if !omitted[b] {
+			return fmt.Sprintf("does not omit %q, a bean this participant contributes", b)
+		}
+	}
+	return ""
 }
 
 // evidenceProblem says why a replacement or assertion is not honoured,

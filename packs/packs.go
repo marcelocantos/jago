@@ -123,6 +123,15 @@ type ModelType struct {
 	// AllMembers models every member of the type (annotations, plain
 	// value types). Otherwise only the members listed are modelled.
 	AllMembers bool `yaml:"all_members"`
+	// BareAnnotation models an annotation only when it carries no
+	// explicit element: a use that sets one (as written in the class
+	// file) is a blocker naming the element.
+	BareAnnotation bool `yaml:"bare_annotation"`
+	// RefusedWith lists classes that, present on the application's class
+	// path, change what the type does and which the model does not
+	// cover: every use of the type is then a blocker naming the class
+	// (a Jackson module that reads the annotation).
+	RefusedWith []string `yaml:"refused_with"`
 	// Go is the Go type that stands for this type in translated code
 	// (docs/design/encoding.md), empty when the type never appears as
 	// a value (an annotation).
@@ -137,6 +146,11 @@ type ModelType struct {
 	// not Go (a concrete class whose static Go type is an interface),
 	// or "fn:pkg.Func" for a predicate func(any) bool.
 	Is string `yaml:"is"`
+	// Widen converts a value of this type, where Java widens it to a
+	// supertype whose Go type differs (a java.sql.Date as a
+	// java.util.Date), by supertype internal name. The template's $x is
+	// the value; it must pass nil through.
+	Widen map[string]string `yaml:"widen"`
 	// Supers are the modelled supertypes of the type, by internal
 	// name. A member that is not listed on a type is looked up on its
 	// supers; for types in dependency jars the class files' own

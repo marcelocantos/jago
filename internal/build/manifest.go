@@ -47,6 +47,10 @@ type Manifest struct {
 	ReferenceConfigs []ReferenceConfig `yaml:"reference_configs"`
 	// Decisions is the decisions file.
 	Decisions string `yaml:"decisions"`
+	// Suite is the oracle suite directory (suite.yaml and reference/)
+	// that the measurements behind participant assertions must replay
+	// in full. Without it no such assertion is accepted.
+	Suite string `yaml:"suite"`
 	// Output is the directory the Go module is written to, and
 	// GoModule its module path.
 	Output   string `yaml:"output"`

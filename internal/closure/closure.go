@@ -740,6 +740,7 @@ func (w *walker) useType(name string, at sweep.Where) {
 func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 	for _, an := range as {
 		w.useType(an.TypeName(), at)
+		w.checkAnnotationModel(an, at)
 		if an.TypeName() == spring.AnnTransactional {
 			w.tx = true
 		}
@@ -753,6 +754,28 @@ func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 		}
 		for _, el := range an.Elements {
 			w.element(el.Value, at)
+		}
+	}
+}
+
+// checkAnnotationModel applies the limits a model puts on an
+// annotation it covers: only a bare use (BareAnnotation), and not with
+// a class on the class path that reads the annotation (RefusedWith).
+func (w *walker) checkAnnotationModel(an *classfile.Annotation, at sweep.Where) {
+	name := an.TypeName()
+	mt, ok := w.a.Model.Types[name]
+	if !ok {
+		return
+	}
+	fw := w.a.Cat.FrameworkOf(name)
+	if mt.BareAnnotation {
+		for _, el := range an.Elements {
+			w.block(Blocker{Kind: BlockSeamMember, Name: name + "." + el.Name, Framework: fw, Where: at})
+		}
+	}
+	for _, c := range mt.RefusedWith {
+		if _, onPath := w.a.App.Classes[c]; onPath {
+			w.block(Blocker{Kind: BlockSeamType, Name: c, Framework: fw, Where: at})
 		}
 	}
 }

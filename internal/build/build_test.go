@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -708,7 +709,85 @@ func TestT9UnmodelledParticipantIsAQuestion(t *testing.T) {
 	// An assertion that it changes nothing (provisional here): the bean
 	// the witness saw with no candidate joins the wiring as presence.
 	assert := fmt.Sprintf("  - id: participant:seed.config.StampRegistrar\n    kind: assertion\n    fingerprint: %s\n    answer: {holds: true}\n    by: build_test\n    reason: test\n", q.Fingerprint)
-	res, err = Build(mk(assert), &Options{Version: "test", WiringOnly: true, Provisional: true})
+	//
+	// Not on reasoning, though: without the measurement of the real JVM
+	// run with the participant left out, even a provisional build
+	// refuses it (🎯T29.1).
+	_, err = Build(mk(assert), &Options{Version: "test", WiringOnly: true, Provisional: true})
+	if !errors.As(err, &qe) {
+		t.Fatalf("an assertion about a participant with no measurement was honoured: %v", err)
+	}
+	if q := questionByID(qe.Questions, "participant:seed.config.StampRegistrar"); q == nil || !strings.Contains(q.Refused, "present-versus-absent measurement") {
+		t.Fatalf("the registrar's assertion was not refused for want of a measurement: %v", qe.Questions)
+	}
+	// The measurement has to be the whole replay of the manifest's suite
+	// against this jar, with the registrar's bean out (🎯T29.1).
+	m, dir := manifest(t, registrarSeed.jar, "")
+	jarSum, err := witness.JarSHA256(m.Path(m.Jar))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "suite", "reference"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "suite", "reference", "manifest.json"), []byte(`{"suite":"seed","cases":["greeting"]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	report := func(suite, jar string, omitted string) string {
+		return fmt.Sprintf(`{"suite":%q,"measurement":{"participant":"participant:seed.config.StampRegistrar","omitted":[%s],"jar_sha256":%q},"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"greeting","operation":"GET /greeting","result":"pass"}]}`, suite, omitted, jar)
+	}
+	build := func(measurement string) error {
+		sum := sha256.Sum256([]byte(measurement))
+		withMeasurement := strings.TrimSuffix(assert, "\n") + fmt.Sprintf("\n    measurement: {report: measurement.json, report_sha256: %x}\n", sum)
+		m, dir := manifest(t, registrarSeed.jar, decisionsFile(withMeasurement))
+		m.Facts, m.Suite = registrarSeed.facts, filepath.Join(dir, "suite")
+		if err := os.MkdirAll(filepath.Join(dir, "suite", "reference"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "suite", "reference", "manifest.json"), []byte(`{"suite":"seed","cases":["greeting"]}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "measurement.json"), []byte(measurement), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		res, err = Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+		return err
+	}
+	// A registrar names no bean of its own, so every bean the witness saw
+	// with no static candidate has to be out: its filter, and the
+	// infrastructure beans the seed app registers the same way. The
+	// build names the next one it finds missing; the report is accepted
+	// once it has them all, and not before.
+	omitted := []string{"stampFilter"}
+	quote := func(names []string) string { return `"` + strings.Join(names, `","`) + `"` }
+	for name, bad := range map[string]string{
+		"another suite": report("other", jarSum, quote(omitted)),
+		"another jar":   report("seed", "deadbeef", quote(omitted)),
+		"a decoy bean":  report("seed", jarSum, `"decoyBean"`),
+	} {
+		if err := build(bad); !errors.As(err, &qe) {
+			t.Fatalf("%s: a measurement that is not the replay was honoured: %v", name, err)
+		}
+	}
+	missing := regexp.MustCompile(`does not omit "([^"]+)"`)
+	for round := 0; ; round++ {
+		err = build(report("seed", jarSum, quote(omitted)))
+		if err == nil {
+			break
+		}
+		if !errors.As(err, &qe) || round > 20 {
+			t.Fatal(err)
+		}
+		q := questionByID(qe.Questions, "participant:seed.config.StampRegistrar")
+		m := missing.FindStringSubmatch(q.Refused)
+		if q == nil || m == nil {
+			t.Fatalf("the registrar's measurement was refused for another reason: %v", qe.Questions)
+		}
+		omitted = append(omitted, m[1])
+	}
+	if len(omitted) < 2 {
+		t.Errorf("a registrar's measurement was accepted with only its own filter out: %v", omitted)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}

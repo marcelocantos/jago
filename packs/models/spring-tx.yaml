@@ -56,6 +56,17 @@ types:
     all_members: true
   org/springframework/transaction/annotation/EnableTransactionManagement:
     all_members: true
+  # jakarta.transaction.Transactional, as Spring's
+  # JtaTransactionAnnotationParser reads it: value is TxType (there is
+  # no NESTED), rollbackOn and dontRollbackOn are the rollback rules,
+  # and an exception no rule names rolls back only when it is unchecked.
+  # The generator emits the same tx.Attributes a Spring @Transactional
+  # proxy uses. javax.transaction.Transactional is not this annotation
+  # and is not modelled.
+  jakarta/transaction/Transactional:
+    all_members: true
+  jakarta/transaction/Transactional$TxType:
+    all_members: true
 
   # Every transaction manager a JDBC service sees is the same Go type.
   org/springframework/transaction/TransactionManager:

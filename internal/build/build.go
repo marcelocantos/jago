@@ -130,6 +130,9 @@ func Build(m *Manifest, opt *Options) (*Result, error) {
 		return nil, err
 	}
 	st.contextPaths = contextPaths(refs)
+	if st.replay, err = measurementReplay(m, refs); err != nil {
+		return nil, err
+	}
 	st.jpaProvider = jpaProvider(refs)
 	universe := st.Analysis.Ix.Candidates()
 	inactive, registered, participants, err := inactiveSources(st, universe, refs)
@@ -745,6 +748,30 @@ func classFingerprint(st *State, class string) string {
 		}
 	}
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// measurementReplay is what a measurement behind a participant
+// assertion must be a replay of: the manifest's suite, whose reference
+// recording names every case, against this build's jar (the digest every
+// reference configuration's facts were checked against). Nil when the
+// manifest names no suite.
+func measurementReplay(m *Manifest, refs []*referenceEnv) (*decisions.Replay, error) {
+	if m.Suite == "" || len(refs) == 0 {
+		return nil, nil
+	}
+	path := filepath.Join(m.Path(m.Suite), "reference", "manifest.json")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("the suite's reference recording: %w", err)
+	}
+	var rec struct {
+		Suite string   `json:"suite"`
+		Cases []string `json:"cases"`
+	}
+	if err := json.Unmarshal(data, &rec); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return &decisions.Replay{JarSHA256: refs[0].facts.JarSHA256, Suite: rec.Suite, Cases: rec.Cases}, nil
 }
 
 // loadReferences builds each reference configuration's environment

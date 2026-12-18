@@ -658,3 +658,33 @@ func isoOffset(seconds int) string {
 	}
 	return s
 }
+
+// DateToUtil, TimeToUtil and TimestampToUtil are the widening of a
+// java.sql.Date, Time or Timestamp to the java.util.Date they extend
+// (the translator emits one where Java assigns one to the other with no
+// cast). The Go types differ, so the java.util.Date is a new value of
+// the same millisecond: a setTime on it does not reach the sql value,
+// and it is not an instance of the sql class. A null passes through.
+func DateToUtil(d *Date) *java.Date {
+	if d == nil {
+		return nil
+	}
+	return java.NewDateMillis(d.GetTime())
+}
+
+// TimeToUtil is DateToUtil for a java.sql.Time.
+func TimeToUtil(t *Time) *java.Date {
+	if t == nil {
+		return nil
+	}
+	return java.NewDateMillis(t.GetTime())
+}
+
+// TimestampToUtil is DateToUtil for a java.sql.Timestamp; its
+// nanoseconds beyond the millisecond are not part of a java.util.Date.
+func TimestampToUtil(t *Timestamp) *java.Date {
+	if t == nil {
+		return nil
+	}
+	return java.NewDateMillis(t.GetTime())
+}

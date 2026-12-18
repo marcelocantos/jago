@@ -302,3 +302,10 @@ types:
       "getServerName()Ljava/lang/String;": {go: GetServerName}
       "getServerPort()I": {go: GetServerPort}
       "getRemoteAddr()Ljava/lang/String;": {go: GetRemoteAddr}
+
+  # Only sendRedirect. Every other method of the response stays
+  # unmodelled, so an operation that calls one stays on Java.
+  jakarta/servlet/http/HttpServletResponse:
+    go: security.HttpServletResponse
+    members:
+      "sendRedirect(Ljava/lang/String;)V": {go: SendRedirect}

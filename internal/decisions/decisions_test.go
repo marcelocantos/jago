@@ -238,3 +238,17 @@ func TestDuplicateDecisionsAreRejected(t *testing.T) {
 		t.Error("two decisions for one question were accepted")
 	}
 }
+
+// An assertion that a participant changes nothing the converted
+// operations do is not accepted on reasoning (🎯T29.1: three of the
+// sixteen petclinic assertions were refuted when the real JVM was run
+// without the participant). It needs a present-versus-absent
+// measurement: the oracle's replay of the suite against the real JVM
+// with the participant's beans removed, every case the same.
+func TestMeasurementIsNotPartOfTheBuildIdentity(t *testing.T) {
+	a := &File{Schema: 1, Decisions: []Decision{{ID: "participant:x", Kind: KindAssertion, Fingerprint: "f", By: "b", Reason: "r"}}}
+	b := &File{Schema: 1, Decisions: []Decision{{ID: "participant:x", Kind: KindAssertion, Fingerprint: "f", By: "b", Reason: "r", Measurement: &Measurement{Report: "m.json", ReportSHA256: "00"}}}}
+	if string(a.Identity()) != string(b.Identity()) {
+		t.Error("recording a measurement changed the build identity")
+	}
+}

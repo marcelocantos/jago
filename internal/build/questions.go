@@ -502,7 +502,7 @@ func (st *State) participantQuestions(a *convertArgs, ops map[string]*opWork, op
 				"active_in": ap.activeIn,
 				"why":       ap.Why,
 				"witness_beans_without_a_static_candidate": witnessOnly(a),
-				"answer": "keep-on-java: every converted operation stays on Java while it is active. assertion with holds: true: it changes nothing the converted operations do (risky: an oracle report of this build with a passed case for every converted operation); the beans the witness saw with no static candidate are then added to the wiring as presence-only beans",
+				"answer": "keep-on-java: every converted operation stays on Java while it is active. assertion with holds: true: it changes nothing the converted operations do (risky: an oracle report of this build with a passed case for every converted operation, and a measurement: the oracle's replay against the real JVM with the participant left out, every case the same); the beans the witness saw with no static candidate are then added to the wiring as presence-only beans",
 			},
 			Permitted:   []string{decisions.KindKeepOnJava, decisions.KindAssertion},
 			Fingerprint: hex.EncodeToString(fp.Sum(nil)),
@@ -522,6 +522,21 @@ func (st *State) participantQuestions(a *convertArgs, ops map[string]*opWork, op
 		case decisions.KindAssertion:
 			if v, ok := d.Answer["holds"].(bool); !ok || !v {
 				st.Resolver.Refuse(q, "an assertion about a participant answers holds: true (it changes nothing the converted operations do); otherwise keep them on Java")
+				continue
+			}
+			// Never on reasoning alone, -provisional or not: the
+			// real JVM, run without the participant, has to answer
+			// the suite the same (🎯T29.1).
+			// The beans the participant contributes, from the build: the
+			// bean a processor is registered as; for a selector or
+			// registrar, which names none of its own, every bean the
+			// witness saw that no static candidate accounts for.
+			beans := witnessOnly(a)
+			if ap.Kind == "processor" {
+				beans = []string{ap.Bean}
+			}
+			if why := st.Resolver.MeasurementProblem(d, q.Affects, beans); why != "" {
+				st.Resolver.Refuse(q, why)
 				continue
 			}
 			asserted = true

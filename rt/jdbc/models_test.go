@@ -60,6 +60,11 @@ func init() {
 	modelType[*jdbc.MapSqlParameterSource]()
 	modelType[*jdbc.BeanPropertySqlParameterSource]()
 	modelType[jdbc.SqlParameterSource]()
+	modelType[*jdbc.Sort]()
+	modelType[*jdbc.PageRequest]()
+	modelType[*jdbc.PageImpl]()
+	modelType[jdbc.Pageable]()
+	modelType[jdbc.Page]()
 	modelType[*tx.Manager]()
 	modelType[*tx.Definition]()
 	modelType[*tx.Status]()
@@ -208,7 +213,7 @@ func TestModelTemplates(t *testing.T) {
 		}
 	}
 	members := 0
-	for _, name := range []string{"spring-jdbc.yaml", "spring-tx.yaml"} {
+	for _, name := range []string{"spring-jdbc.yaml", "spring-tx.yaml", "spring-data.yaml"} {
 		data, err := os.ReadFile(filepath.Join(models, name))
 		if err != nil {
 			t.Fatal(err)
@@ -232,7 +237,7 @@ func TestModelTemplates(t *testing.T) {
 					t.Errorf("%s: embed %s is not in the test's table", where, e.Embed)
 					continue
 				}
-			case strings.HasPrefix(e.Go, "*") || e.Go == "jdbc.SqlParameterSource":
+			case strings.HasPrefix(e.Go, "*") || e.Go == "jdbc.SqlParameterSource" || e.Go == "jdbc.Pageable" || e.Go == "jdbc.Page":
 				if recv = modelTypes[e.Go]; recv == nil {
 					t.Errorf("%s: Go type %s is not in the test's table", where, e.Go)
 					continue

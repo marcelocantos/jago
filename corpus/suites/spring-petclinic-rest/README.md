@@ -39,6 +39,7 @@ flag and variable:
 | JVM flags | `-XX:TieredStopAtLevel=1`, `-Xshare:auto` |
 | Jar | `${PILOT_JAR}` |
 | `--server.port` | the oracle's `${HTTP_PORT}` |
+| `--server.address` | `127.0.0.1` (added 17 December 2026: without it the JVM listens on every interface and macOS asks the owner to allow incoming connections; it changes where the server listens, nothing a request or a response shows) |
 | `--spring.profiles.active` | `postgres,jdbc` |
 | `--petclinic.security.enable` | `true` |
 | `--spring.docker.compose.enabled` | `false` |
@@ -149,14 +150,14 @@ pilot-jar` does the clone, the checkout, and that build.
 
 Noise from 3 runs, 0 unstable subtrees
 ([reference/noise.json](reference/noise.json)). `jago-oracle
-selfcheck` on that noise: 251 checks, 0 missed. Three fresh JVMs
+selfcheck` on that noise: 2508 checks, 100 missed, every one `tx leaf: no position outside the noise` (the 114-case recording of 17 December 2026; the 251-check figure belonged to the 17-case reference and is not comparable). Three fresh JVMs
 replayed against the reference:
 
 | Report | Result |
 |---|---|
-| [reports/replay-1.json](reports/replay-1.json) | PASS, 17 passed, 0 failed, 0 errors |
-| [reports/replay-2.json](reports/replay-2.json) | PASS, 17 passed, 0 failed, 0 errors |
-| [reports/replay-3.json](reports/replay-3.json) | PASS, 17 passed, 0 failed, 0 errors |
+| [reports/replay-1.json](reports/replay-1.json) | PASS, 114 passed, 0 failed, 0 errors |
+| [reports/replay-2.json](reports/replay-2.json) | PASS, 114 passed, 0 failed, 0 errors |
+| [reports/replay-3.json](reports/replay-3.json) | PASS, 114 passed, 0 failed, 0 errors |
 
 `sqlMode: exact` is set on the three recorded operations only. Every other case
 uses the suite default, `writes`.
@@ -329,3 +330,16 @@ those tokens. The rest of the body is compared.
 - `before-commit` on the rollback is `fired: false`. `after-end` does
   not run for `owner-create-commit-dropped`, because the transaction
   ended by disconnection.
+
+## Added by T29.1 (17 December 2026)
+
+The reference was recorded again with 76 new cases for the 22
+operations that had none, the twelve that T29.2 closes, and three that
+close gaps the seeded faults found (`owners-list-ok`,
+`owner-visit-roles`, `user-add-duplicate`): 93 cases in all. Adding cases
+re-records reference, noise and replays. Every case has its own data
+keys. The recording used the census jar, not a rebuild, and the JVM
+bound to 127.0.0.1 (`--server.address=127.0.0.1` is in every stand).
+The suite now sets `ignoreResponseHeaders: [Set-Cookie]`: the random
+JSESSIONID hex broke the noise model's run tokenisation and 7 of 90
+cases failed JVM against JVM; the model itself is the oracle's to fix.

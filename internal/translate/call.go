@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/packs"
 	rtjava "github.com/marcelocantos/jago/rt/java"
@@ -57,6 +58,28 @@ func (tr *translator) samOf(name string) *samInfo {
 				found = &samInfo{owner: n, name: k[:i], desc: k[i:], member: mt.Members[k]}
 				return
 			}
+			// A type that models instance methods of its own, none of
+			// them a functional method, has more than one abstract
+			// method (Spring Data's Page: getContent, getNumber, ...
+			// beside the Supplier.get of its Streamable ancestor), so
+			// what its supertypes make functional does not make it so.
+			// An instance method is modelled as a bare Go method name;
+			// a static one (UnaryOperator.identity) is a Go expression.
+			for k, mm := range mt.Members {
+				if strings.Contains(k, "(") && !strings.HasPrefix(k, "<") && isBareGoName(mm.Go) {
+					return
+				}
+			}
+		}
+		// A type of a dependency jar that is a class, or an interface
+		// that declares abstract methods of its own, is not functional
+		// whatever its supertypes are: Spring Data's Sort and Slice
+		// reach Supplier.get through Streamable, and have a use as a
+		// lambda target in no program.
+		if tr.m != nil && tr.m.App != nil && tr.classes[n] == nil {
+			if e := tr.m.App.Classes[n]; e != nil && !interfaceMayBeFunctional(e.Class) {
+				return
+			}
 		}
 		for _, s := range tr.supersOf(n) {
 			walk(s)
@@ -65,6 +88,42 @@ func (tr *translator) samOf(name string) *samInfo {
 	walk(name)
 	tr.samCache[name] = found
 	return found
+}
+
+// interfaceMayBeFunctional reports whether a class file could be a
+// functional interface that takes its one method from a supertype: an
+// interface that declares no abstract method (static and default
+// methods, and the public methods of Object, do not count).
+func interfaceMayBeFunctional(c *classfile.Class) bool {
+	if c.Access&classfile.AccInterface == 0 {
+		return false
+	}
+	for _, m := range c.Methods {
+		if m.Access&classfile.AccAbstract == 0 || m.Access&classfile.AccStatic != 0 {
+			continue
+		}
+		switch m.Name + m.Descriptor {
+		case "equals(Ljava/lang/Object;)Z", "hashCode()I", "toString()Ljava/lang/String;":
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+// isBareGoName reports whether a model member's Go text is only a method
+// name, which is how the packs model a method called on the receiver.
+func isBareGoName(s string) bool {
+	if s == "" || strings.HasPrefix(s, "$") {
+		return false
+	}
+	for i, r := range s {
+		if r == '_' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || i > 0 && r >= '0' && r <= '9' {
+			continue
+		}
+		return false
+	}
+	return true
 }
 
 // lookupCovariant finds, on the owner or a modelled supertype, the

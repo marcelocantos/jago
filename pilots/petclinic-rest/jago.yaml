@@ -37,6 +37,9 @@ reference_configs:
 describe:
   - org.springframework.samples.petclinic.rest.dto.ValidationMessageDto
 decisions: decisions.yaml
+# The oracle suite that a participant assertion's measurement must
+# replay in full (every case, against this jar).
+suite: ../../corpus/suites/spring-petclinic-rest
 output: ${JAGO_INPUTS}/jago-out/petclinic
 go_module: example.com/petclinic
 facts: facts

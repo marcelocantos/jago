@@ -205,6 +205,11 @@ func exportCorpusAt(t testing.TB, work string, names []string, home, release str
 		if _, err := os.Stat(dir); err != nil {
 			dir = filepath.Join("testdata", "refusals", n)
 		}
+		if _, err := os.Stat(dir); err != nil {
+			// Sources that translate but whose runtime pack the
+			// differential module does not carry (rt/jdbc).
+			dir = filepath.Join("testdata", "modelled", n)
+		}
 		copyTree(t, dir, filepath.Join(src, "cases", n), ".java")
 	}
 	var cp []string

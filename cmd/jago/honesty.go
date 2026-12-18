@@ -273,8 +273,11 @@ type operationEvidence struct {
 // assume that a missing stage ran. Closure evidence is for this operation
 // and this archive only.
 func operationVerdict(e assessmentEvidence, op operationEvidence) string {
-	if len(e.missingStages()) != 0 || !op.registration.Covers(e.application.app, op.op) ||
-		!e.scan.Covers(e.application.app, op.op.Class) {
+	// The starter finds a workflow class by its own class path scan
+	// over the workflow packages, not the component scan; the
+	// registration attestation holds that (spring.temporalFacts).
+	componentScanned := op.op.Kind == "workflow" || e.scan.Covers(e.application.app, op.op.Class)
+	if len(e.missingStages()) != 0 || !op.registration.Covers(e.application.app, op.op) || !componentScanned {
 		return verdictUnconfirmed
 	}
 	closes, covered := op.closure.Covers(e.application.app, op.op)

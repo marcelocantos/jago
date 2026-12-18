@@ -26,10 +26,14 @@ const (
 // ScanAttestation binds the supported scan to the archive it was checked
 // against. A failed assessment supplies only diagnostic candidates.
 type ScanAttestation struct {
-	app             *appjar.App
-	classes         map[string]bool
-	beans           map[string]bool
-	explicit        map[string]bool
+	app      *appjar.App
+	classes  map[string]bool
+	beans    map[string]bool
+	explicit map[string]bool
+	// inactive are classes the scan finds and the wiring table decides are
+	// not registered (a condition that is false under the packaged
+	// configuration). They are in the scan's scope and are not beans.
+	inactive        map[string]bool
 	propertySources []string
 }
 
@@ -41,6 +45,12 @@ func (a ScanAttestation) Covers(app *appjar.App, name string) bool {
 // registers this class. Covers also includes non-beans in the scan scope.
 func (a ScanAttestation) Registers(app *appjar.App, name string) bool {
 	return a.Covers(app, name) && a.beans[name]
+}
+
+// Inactive reports whether a class's own conditions decide Spring does not
+// register it.
+func (a ScanAttestation) Inactive(app *appjar.App, name string) bool {
+	return app != nil && a.app == app && a.inactive[name]
 }
 
 // PropertySources lists packaged resources in supported @PropertySource
@@ -69,6 +79,9 @@ type AssessedOperation struct {
 func (ix *Index) AssessmentOperations(scan ScanAttestation) []AssessedOperation {
 	var operations []AssessedOperation
 	for _, op := range ix.Operations() {
+		if scan.Inactive(ix.App, op.Class) {
+			continue
+		}
 		if scan.Covers(ix.App, "") && (!scan.Covers(ix.App, op.Class) || op.Kind == "http" && !scan.Registers(ix.App, op.Class)) {
 			continue
 		}
@@ -82,13 +95,13 @@ func (ix *Index) AssessmentOperations(scan ScanAttestation) []AssessedOperation 
 func (a ScanAttestation) attestHTTP(ix *Index, op Operation) RegistrationAttestation {
 	if op.Kind != "http" || !a.Registers(ix.App, op.Class) ||
 		strings.Contains(op.Name, "${") || strings.Contains(op.Name, "#{") ||
-		ix.Has(ix.ClassAnnotations(op.Class), annConditional) {
+		ix.ClassCondition(op.Class).Outcome != ConditionActive {
 		return RegistrationAttestation{}
 	}
 	c := ix.App.Classes[op.Class].Class
 	for _, inner := range c.InnerClasses {
 		if inner.Inner == c.Name && (inner.Outer == "" || inner.Access&classfile.AccStatic == 0 ||
-			ix.Has(ix.ClassAnnotations(inner.Outer), annConditional)) {
+			ix.ClassCondition(inner.Outer).Outcome != ConditionActive) {
 			return RegistrationAttestation{}
 		}
 	}

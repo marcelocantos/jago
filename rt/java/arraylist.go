@@ -424,7 +424,7 @@ func (l *ArrayList) Equals(o any) bool {
 	if al, ok := other.(*ArrayList); ok {
 		equal = l.sameElements(al)
 	} else {
-		equal = l.equalsRange(other, 0, l.size)
+		equal = l.sameAsRun(other, 0, l.size)
 	}
 	l.checkMod(expected)
 	return equal
@@ -449,9 +449,9 @@ func (l *ArrayList) sameElements(o *ArrayList) bool {
 	return equal
 }
 
-// equalsRange compares the elements from from to to with what o
+// sameAsRun compares the elements from from to to with what o
 // iterates.
-func (l *ArrayList) equalsRange(o List, from, to int32) bool {
+func (l *ArrayList) sameAsRun(o List, from, to int32) bool {
 	if int(to) > len(l.elems) {
 		panic(newConcurrentModification())
 	}
@@ -806,7 +806,7 @@ func (s *arraySubList) Equals(o any) bool {
 	if !ok {
 		return false
 	}
-	equal := s.root.equalsRange(other, s.offset, s.offset+s.size)
+	equal := s.root.sameAsRun(other, s.offset, s.offset+s.size)
 	s.check()
 	return equal
 }

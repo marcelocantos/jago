@@ -181,14 +181,14 @@ func (l *LinkedList) RemoveFirst() any {
 	if l.head == nil {
 		panic(noSuchElement())
 	}
-	return l.unlink(l.head)
+	return l.cutOut(l.head)
 }
 
 func (l *LinkedList) RemoveLast() any {
 	if l.tail == nil {
 		panic(noSuchElement())
 	}
-	return l.unlink(l.tail)
+	return l.cutOut(l.tail)
 }
 
 // push, append, insert and remove are the counted changes.
@@ -198,7 +198,7 @@ func (l *LinkedList) insert(e any, at *llNode) {
 	l.attachBefore(e, at)
 	l.modCount++
 }
-func (l *LinkedList) unlink(n *llNode) any {
+func (l *LinkedList) cutOut(n *llNode) any {
 	e := l.detach(n)
 	l.modCount++
 	return e
@@ -217,7 +217,7 @@ func (l *LinkedList) Add(e any) bool {
 func (l *LinkedList) Remove(o any) bool {
 	for n := l.head; n != nil; n = n.next {
 		if eq(o, n.item) {
-			l.unlink(n)
+			l.cutOut(n)
 			return true
 		}
 	}
@@ -286,7 +286,7 @@ func (l *LinkedList) AddAt(i int32, e any) {
 
 func (l *LinkedList) RemoveAt(i int32) any {
 	l.elementIndex(i)
-	return l.unlink(l.nodeAt(i))
+	return l.cutOut(l.nodeAt(i))
 }
 
 func (l *LinkedList) IndexOf(o any) int32 {
@@ -335,7 +335,7 @@ func (l *LinkedList) Poll() any {
 	if l.head == nil {
 		return nil
 	}
-	return l.unlink(l.head)
+	return l.cutOut(l.head)
 }
 
 func (l *LinkedList) Offer(e any) bool { return l.Add(e) }
@@ -365,7 +365,7 @@ func (l *LinkedList) PollLast() any {
 	if l.tail == nil {
 		return nil
 	}
-	return l.unlink(l.tail)
+	return l.cutOut(l.tail)
 }
 
 func (l *LinkedList) Push(e any) { l.push(e) }
@@ -376,7 +376,7 @@ func (l *LinkedList) RemoveFirstOccurrence(o any) bool { return l.Remove(o) }
 func (l *LinkedList) RemoveLastOccurrence(o any) bool {
 	for n := l.tail; n != nil; n = n.prev {
 		if eq(o, n.item) {
-			l.unlink(n)
+			l.cutOut(n)
 			return true
 		}
 	}
@@ -450,7 +450,7 @@ func (it *llItr) Remove() {
 		panic(New0((*IllegalStateException).Init0))
 	}
 	after := it.last.next
-	it.l.unlink(it.last)
+	it.l.cutOut(it.last)
 	if it.next == it.last {
 		it.next = after
 	} else {

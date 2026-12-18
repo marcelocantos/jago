@@ -201,7 +201,7 @@ func (c *registrationChannels) springProviderClass(class string) string {
 	}
 	outer := class[:i]
 	inner := outer + "$" + class[i+1:]
-	if e := c.ix.App.Classes[inner]; e != nil && e.Resource == "" && e.VersionDir == "" && len(c.ix.App.Variants[inner]) == 0 {
+	if e := c.ix.App.Classes[inner]; e != nil && c.ix.App.OrdinaryClass(inner) {
 		for _, member := range e.Class.InnerClasses {
 			if member.Inner == inner && member.Outer == outer {
 				return inner

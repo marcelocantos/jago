@@ -70,8 +70,8 @@ func (c *registrationChannels) routeEffect(provider, jar string) string {
 		if entry == nil || entry.Origin != jar {
 			continue // judged by name only, see below
 		}
-		if len(c.ix.App.Variants[name]) != 0 || entry.Resource != "" || entry.VersionDir != "" {
-			return name + " has more than one body"
+		if issue := c.ix.App.ClassIssue(name); issue != "" {
+			return name + " has no ordinary class definition: " + issue
 		}
 		index[name] = entry.Class
 		for _, ref := range classReferences(entry.Class) {

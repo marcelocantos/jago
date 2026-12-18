@@ -19,6 +19,14 @@ import org.springframework.web.bind.annotation.*;
 
 func fixtureModule(t *testing.T, fixture springFixture, name string, sources, resources map[string]string) string {
 	t.Helper()
+	return fixtureModuleDirs(t, fixture, name, sources, resources, true)
+}
+
+// fixtureModuleDirs builds a jar of the sources. With directories false the
+// jar has no directory records, as a jar built by many tools has: a
+// class-path scan that starts from a directory name does not find it.
+func fixtureModuleDirs(t *testing.T, fixture springFixture, name string, sources, resources map[string]string, directories bool) string {
+	t.Helper()
 	dir := t.TempDir()
 	classes := filepath.Join(dir, "classes")
 	fixture.compile(t, classes, sources)
@@ -35,7 +43,9 @@ func fixtureModule(t *testing.T, fixture springFixture, name string, sources, re
 			return err
 		}
 		if entry.IsDir() {
-			files[filepath.ToSlash(rel)+"/"] = ""
+			if directories {
+				files[filepath.ToSlash(rel)+"/"] = ""
+			}
 			return nil
 		}
 		body, err := os.ReadFile(name)

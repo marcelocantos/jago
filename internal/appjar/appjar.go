@@ -50,8 +50,8 @@ type Entry struct {
 // Which body a JVM loads depends on the runtime's version, on the
 // loader and on the order it gives the class path; four rounds of
 // review each found a case where choosing one was wrong, so a caller
-// that must not miss code reads App.Classes (the first body met) and
-// Variants (every other). Only ClassIssue says when the first body is
+// that must not miss code reads AllBodies (the first body met, then every
+// other). Only ClassIssue says when the first body is
 // proven to be the one that loads: an ordinary class-path copy in
 // another jar is shadowed by it, as the JVM resolves it.
 type Variant struct {
@@ -103,10 +103,11 @@ type App struct {
 	// nil when it has none. It is not in Classes: it is no class of
 	// the application's code, but it carries annotations.
 	ModuleDescriptor *classfile.Class
-	// Variants are the alternative bodies of classes, by internal
-	// name, in the order found. Anything that must not miss code a
-	// JVM can run (the sweep) reads them as well as Classes.
-	Variants map[string][]*Variant
+	// variants are the alternative bodies of classes, by internal
+	// name, in the order found. They are private: whether a class has one
+	// definition is ClassIssue's answer, and a caller that must not miss
+	// code a JVM can run (the sweep) reads AllBodies.
+	variants map[string][]*Variant
 	// Modules are the dependency jars adopted as the project's own
 	// modules (see AdoptModules), sorted.
 	Modules []string
@@ -129,7 +130,7 @@ func LoadArchive(data []byte) (*App, error) {
 }
 
 func newApp() *App {
-	return &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}, LibDirectories: map[string]map[string]bool{}, Variants: map[string][]*Variant{}}
+	return &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}, LibDirectories: map[string]map[string]bool{}, variants: map[string][]*Variant{}}
 }
 
 // Load reads a Spring Boot executable jar (BOOT-INF layout), a plain
@@ -286,7 +287,7 @@ func (app *App) loadJar(data []byte, origin string) error {
 			app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: v.data, VersionDir: v.dir}
 			continue
 		}
-		app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: versionsPrefix + v.dir + " in " + origin, Raw: v.data})
+		app.variants[c.Name] = append(app.variants[c.Name], &Variant{Class: c, Label: versionsPrefix + v.dir + " in " + origin, Raw: v.data})
 	}
 	if idx, ok := app.Resources["BOOT-INF/classpath.idx"]; ok && origin == OriginApp {
 		order := map[string]int{}
@@ -400,7 +401,7 @@ func (app *App) add(name string, data []byte, origin string) {
 		if bytes.HasPrefix(data, classMagic) {
 			if c, err := classfile.Parse(data); err == nil {
 				if _, ok := app.Classes[c.Name]; ok {
-					app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: "the resource " + name + " in " + origin, Raw: data})
+					app.variants[c.Name] = append(app.variants[c.Name], &Variant{Class: c, Label: "the resource " + name + " in " + origin, Raw: data})
 				} else {
 					app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data, Resource: name}
 				}
@@ -452,14 +453,45 @@ func (app *App) add(name string, data []byte, origin string) {
 			if prev.Resource != "" {
 				priorOrigin = ""
 			}
-			app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: prev.Class, Origin: priorOrigin, Label: "an earlier entry of the same name in " + origin, Raw: prev.Raw})
+			app.variants[c.Name] = append(app.variants[c.Name], &Variant{Class: prev.Class, Origin: priorOrigin, Label: "an earlier entry of the same name in " + origin, Raw: prev.Raw})
 			prev.Class, prev.Raw, prev.Resource = c, data, resource
 			return
 		}
-		app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Origin: entryOrigin, Label: "the copy in " + origin, Raw: data})
+		app.variants[c.Name] = append(app.variants[c.Name], &Variant{Class: c, Origin: entryOrigin, Label: "the copy in " + origin, Raw: data})
 		return
 	}
 	app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data, Resource: resource}
+}
+
+// AllBodies returns every body the archive holds for a class: the first
+// in class-path order, then each variant. The sweep reads it so that it
+// misses no code a JVM could run, whichever body loads.
+func (app *App) AllBodies(name string) []*classfile.Class {
+	entry := app.Classes[name]
+	if entry == nil {
+		return nil
+	}
+	out := []*classfile.Class{entry.Class}
+	for _, v := range app.variants[name] {
+		out = append(out, v.Class)
+	}
+	return out
+}
+
+// Alternates returns the bodies of a class other than the first. A caller
+// that needs only to know whether the class is one definition asks
+// ClassIssue, not this: it exists for the class-path scan, which reads
+// every copy it can see.
+func (app *App) Alternates(name string) []*Variant { return app.variants[name] }
+
+// AddVariant records another body of a class, as the loader does for a
+// copy it meets after the first. A test that needs a class with a second
+// body builds it with this.
+func (app *App) AddVariant(name string, v *Variant) {
+	if app.variants == nil {
+		app.variants = map[string][]*Variant{}
+	}
+	app.variants[name] = append(app.variants[name], v)
 }
 
 // ClassIssue says why the class has no single ordinary class-path
@@ -485,7 +517,7 @@ func (app *App) ClassIssue(name string) string {
 	case entry.VersionDir != "":
 		reason = "its first body is a copy under " + versionsPrefix + entry.VersionDir
 	}
-	for _, v := range app.Variants[name] {
+	for _, v := range app.variants[name] {
 		if reason != "" {
 			break
 		}
@@ -539,7 +571,7 @@ func (app *App) ClassConflict(name string) string {
 		return ""
 	}
 	differ := false
-	for _, v := range app.Variants[name] {
+	for _, v := range app.variants[name] {
 		differ = differ || !bytes.Equal(v.Raw, entry.Raw)
 	}
 	if !differ {
@@ -564,7 +596,7 @@ func (app *App) ClassConflicts(names []string) []string {
 		entry := app.Classes[name]
 		var shadowed, digests []string
 		seen := map[string]bool{}
-		for _, v := range app.Variants[name] {
+		for _, v := range app.variants[name] {
 			jar := v.Origin
 			if bytes.Equal(v.Raw, entry.Raw) || seen[jar] {
 				continue
@@ -614,7 +646,7 @@ func (app *App) bodyList(name string) []string {
 		where = versionsPrefix + entry.VersionDir + " in " + where
 	}
 	out := []string{"loads first: " + where + " sha256:" + ShortDigest(entry.Raw)}
-	for _, v := range app.Variants[name] {
+	for _, v := range app.variants[name] {
 		out = append(out, v.Label+" sha256:"+ShortDigest(v.Raw))
 	}
 	return out

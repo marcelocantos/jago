@@ -221,3 +221,55 @@ import org.springframework.web.bind.annotation.*;
 		})
 	}
 }
+
+// Whether Spring's class-path scan reads a copy depends on the jar having a
+// directory record for the scanned package (it finds jars by the directory,
+// then matches class names inside them), so the JVM, not a guess about the
+// jar, decides which copies a scan reads. Over every pairing of jars with
+// and without directory records, and of annotations that differ the scan's
+// view, jago may decide the route only when the JVM maps it and serves the
+// first jar's body; it may refuse anything else. (Measured: a copy in a jar
+// without the directory record is not read, so the directory-record rule of
+// classpathScanCanSee matches the JVM; the class-file name alone does not.)
+func TestTryDuplicateScannedClassesWithoutDirectoryRecords(t *testing.T) {
+	fixture := newSpringFixture(t)
+	const handler = `package example.feature;
+import org.springframework.web.bind.annotation.*;
+%s public class Hello { @GetMapping("/hello") public String hello() { return "%s"; } }`
+	for _, ann := range []struct{ name, first, second string }{
+		{"same_view", "@RestController", "@RestController"},
+		{"first_hidden", "@Deprecated", "@RestController"},
+		{"second_hidden", "@RestController", "@Deprecated"},
+	} {
+		for _, dirs := range []struct {
+			name          string
+			first, second bool
+		}{{"both_dirs", true, true}, {"first_only", true, false}, {"second_only", false, true}, {"neither", false, false}} {
+			t.Run(ann.name+"/"+dirs.name, func(t *testing.T) {
+				t.Parallel()
+				first := fixtureModuleDirs(t, fixture, "first.jar", map[string]string{"example/feature/Hello.java": fmt.Sprintf(handler, ann.first, "first")}, nil, dirs.first)
+				second := fixtureModuleDirs(t, fixture, "second.jar", map[string]string{"example/feature/Hello.java": fmt.Sprintf(handler, ann.second, "second")}, nil, dirs.second)
+				compiled := fixture
+				compiled.cp = first + string(os.PathListSeparator) + fixture.cp
+				jar := compiled.jar(t, "example.App", map[string]string{"example/App.java": moduleWitness("/hello", "")},
+					map[string][]byte{"BOOT-INF/classpath.idx": []byte("- \"BOOT-INF/lib/first.jar\"\n- \"BOOT-INF/lib/second.jar\"\n")},
+					map[string]string{"BOOT-INF/lib/first.jar": first, "BOOT-INF/lib/second.jar": second})
+				jvm, _ := fixture.boot(t, jar, "example.App", []string{first, second})
+				mapped := strings.Contains(jvm, "GET [/hello]")
+				served := strings.Contains(jvm, "RESULT=200 first")
+				t.Logf("JVM mapped=%v served-first=%v", mapped, served)
+				rep, err := assess(tryOptions{Path: jar})
+				decided := err == nil && rep != nil && rep.Status == "complete" && len(rep.Operations) == 1 &&
+					rep.Operations[0].Name == "GET /hello" && rep.Operations[0].Verdict != verdictUnconfirmed
+				// The reviewer's case: the jar that loads has the directory record
+				// and the scan reads only it; the JVM maps the route from that body.
+				if mustDecide := ann.name == "second_hidden" && dirs.name == "first_only" || ann.name == "same_view" && dirs.name == "both_dirs"; mustDecide && !decided {
+					t.Fatalf("jago refused a route the JVM maps from the jar that loads:\n%v\n%s", err, renderTry(rep))
+				}
+				if decided && !(mapped && served) {
+					t.Fatalf("jago decided GET /hello but the JVM mapped=%v served-first=%v:\n%s\n%s", mapped, served, jvm, renderTry(rep))
+				}
+			})
+		}
+	}
+}

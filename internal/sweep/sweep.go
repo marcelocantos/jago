@@ -412,7 +412,7 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 			}
 		}
 		sweepBody(name, e.Origin, e.Class, "")
-		for _, v := range app.Variants[name] {
+		for _, v := range app.Alternates(name) {
 			sweepBody(name, e.Origin, v.Class, v.Label)
 		}
 		// A kept class that is itself a class loader defines classes.
@@ -1808,10 +1808,7 @@ func (s *sweeper) closeKept() {
 			name := work[len(work)-1]
 			work = work[:len(work)-1]
 			// Every body a JVM may load for this class counts.
-			bodies := []*classfile.Class{s.app.Classes[name].Class}
-			for _, v := range s.app.Variants[name] {
-				bodies = append(bodies, v.Class)
-			}
+			bodies := s.app.AllBodies(name)
 			var refs []string
 			for _, body := range bodies {
 				refs = append(refs, classRefs(body)...)
@@ -1993,15 +1990,7 @@ func jdkPackage(name string) bool {
 // bodies returns every body the archive holds for a class: the one in
 // app.Classes and its variants.
 func (s *sweeper) bodies(name string) []*classfile.Class {
-	e, ok := s.app.Classes[name]
-	if !ok {
-		return nil
-	}
-	out := []*classfile.Class{e.Class}
-	for _, v := range s.app.Variants[name] {
-		out = append(out, v.Class)
-	}
-	return out
+	return s.app.AllBodies(name)
 }
 
 // supers returns every supertype any body of the class, or of a

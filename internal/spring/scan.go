@@ -274,7 +274,7 @@ func (ix *Index) scanDefinitionIssue(name, pkg string) string {
 		return ""
 	}
 	loaded := readScanView(ix.App.Classes[name].Class)
-	for _, alternate := range ix.App.Variants[name] {
+	for _, alternate := range ix.App.Alternates(name) {
 		visible := alternate.Origin == appjar.OriginApp || ix.App.LibDirectories[alternate.Origin][pkg]
 		if visible && !reflect.DeepEqual(loaded, readScanView(alternate.Class)) {
 			return "the scan of " + pkg + " reads the copies differently: " + conflict
@@ -314,7 +314,7 @@ func (ix *Index) classpathScanCanSee(name, pkg string) bool {
 	if e.Origin == appjar.OriginApp || ix.App.LibDirectories[e.Origin][pkg] {
 		return true
 	}
-	for _, alternate := range ix.App.Variants[name] {
+	for _, alternate := range ix.App.Alternates(name) {
 		if ix.App.LibDirectories[alternate.Origin][pkg] {
 			return true
 		}

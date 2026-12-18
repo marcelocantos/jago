@@ -1,85 +1,27 @@
 // Copyright 2026 Marcelo Cantos
 // SPDX-License-Identifier: Apache-2.0
 
-package appjar
+package appjar_test
 
 import (
 	"archive/zip"
 	"bytes"
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
-	"sort"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/appjar/appjartest"
 )
-
-// classBytes builds the smallest class file the parser accepts. note is
-// a constant-pool string, so two calls with different notes give two
-// different bodies of one class.
-func classBytes(name, note string) []byte {
-	var b bytes.Buffer
-	u2 := func(v int) { binary.Write(&b, binary.BigEndian, uint16(v)) }
-	utf := func(s string) { b.WriteByte(1); u2(len(s)); b.WriteString(s) }
-	b.Write([]byte{0xCA, 0xFE, 0xBA, 0xBE})
-	u2(0)
-	u2(52)
-	u2(6)
-	utf(name)
-	b.WriteByte(7)
-	u2(1)
-	utf("java/lang/Object")
-	b.WriteByte(7)
-	u2(3)
-	utf(note)
-	u2(0x21)
-	u2(2)
-	u2(4)
-	u2(0)
-	u2(0)
-	u2(0)
-	u2(0)
-	return b.Bytes()
-}
-
-func zipBytes(t *testing.T, files map[string][]byte, order []string) []byte {
-	t.Helper()
-	var out bytes.Buffer
-	w := zip.NewWriter(&out)
-	for _, name := range order {
-		f, err := w.Create(name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		f.Write(files[name])
-	}
-	if err := w.Close(); err != nil {
-		t.Fatal(err)
-	}
-	return out.Bytes()
-}
 
 // bootArchive packs libs, in class-path order, as nested jars of a Boot
 // archive whose classpath.idx lists them in that order.
-func bootArchive(t *testing.T, libs ...map[string][]byte) *App {
+func bootArchive(t *testing.T, libs ...map[string][]byte) *appjar.App {
 	t.Helper()
-	files := map[string][]byte{}
-	var order []string
-	var idx strings.Builder
-	for i, lib := range libs {
-		name := "BOOT-INF/lib/lib" + string(rune('a'+i)) + ".jar"
-		var names []string
-		for n := range lib {
-			names = append(names, n)
-		}
-		sort.Strings(names)
-		files[name] = zipBytes(t, lib, names)
-		order = append(order, name)
-		idx.WriteString("- \"" + name + "\"\n")
-	}
-	files["BOOT-INF/classpath.idx"] = []byte(idx.String())
-	order = append(order, "BOOT-INF/classpath.idx")
-	app, err := LoadArchive(zipBytes(t, files, order))
+	app, err := appjar.LoadArchive(appjartest.BootArchive(t, true, libs...))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +34,7 @@ func digest(b []byte) string {
 }
 
 func TestIdenticalCopiesAreOneDefinition(t *testing.T) {
-	body := classBytes("demo/Same", "x")
+	body := appjartest.ClassBytes("demo/Same", "x")
 	app := bootArchive(t, map[string][]byte{"demo/Same.class": body}, map[string][]byte{"demo/Same.class": body})
 	if issue := app.ClassIssue("demo/Same"); issue != "" {
 		t.Fatalf("identical copies refused: %s", issue)
@@ -103,7 +45,7 @@ func TestIdenticalCopiesAreOneDefinition(t *testing.T) {
 }
 
 func TestDifferingCopiesUseClassPathOrderAndNameBoth(t *testing.T) {
-	first, second := classBytes("demo/Two", "one"), classBytes("demo/Two", "two")
+	first, second := appjartest.ClassBytes("demo/Two", "one"), appjartest.ClassBytes("demo/Two", "two")
 	app := bootArchive(t, map[string][]byte{"demo/Two.class": first}, map[string][]byte{"demo/Two.class": second})
 	if issue := app.ClassIssue("demo/Two"); issue != "" {
 		t.Fatalf("differing ordinary copies are still refused: %s", issue)
@@ -124,7 +66,7 @@ func TestDifferingCopiesUseClassPathOrderAndNameBoth(t *testing.T) {
 }
 
 func TestOtherBodiesStayRefusedByName(t *testing.T) {
-	body, other := classBytes("demo/Odd", "one"), classBytes("demo/Odd", "two")
+	body, other := appjartest.ClassBytes("demo/Odd", "one"), appjartest.ClassBytes("demo/Odd", "two")
 	for _, tc := range []struct {
 		name string
 		libs []map[string][]byte
@@ -152,7 +94,7 @@ func TestOtherBodiesStayRefusedByName(t *testing.T) {
 }
 
 func TestTwoEntriesInOneJarStayRefusedByName(t *testing.T) {
-	first, second := classBytes("demo/Odd", "one"), classBytes("demo/Odd", "two")
+	first, second := appjartest.ClassBytes("demo/Odd", "one"), appjartest.ClassBytes("demo/Odd", "two")
 	var lib bytes.Buffer
 	w := zip.NewWriter(&lib)
 	for _, body := range [][]byte{first, second} {
@@ -165,7 +107,7 @@ func TestTwoEntriesInOneJarStayRefusedByName(t *testing.T) {
 	f, _ := z.Create("BOOT-INF/lib/liba.jar")
 	f.Write(lib.Bytes())
 	z.Close()
-	app, err := LoadArchive(out.Bytes())
+	app, err := appjar.LoadArchive(out.Bytes())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -178,9 +120,9 @@ func TestTwoEntriesInOneJarStayRefusedByName(t *testing.T) {
 }
 
 func TestConflictsAreGroupedByJars(t *testing.T) {
-	a1, a2 := classBytes("demo/A", "1"), classBytes("demo/A", "2")
-	b1, b2 := classBytes("demo/B", "1"), classBytes("demo/B", "2")
-	same := classBytes("demo/Same", "s")
+	a1, a2 := appjartest.ClassBytes("demo/A", "1"), appjartest.ClassBytes("demo/A", "2")
+	b1, b2 := appjartest.ClassBytes("demo/B", "1"), appjartest.ClassBytes("demo/B", "2")
+	same := appjartest.ClassBytes("demo/Same", "s")
 	app := bootArchive(t,
 		map[string][]byte{"demo/A.class": a1, "demo/B.class": b1, "demo/Same.class": same},
 		map[string][]byte{"demo/A.class": a2, "demo/B.class": b2, "demo/Same.class": same})
@@ -193,9 +135,9 @@ func TestConflictsAreGroupedByJars(t *testing.T) {
 }
 
 // archive packs the given files into a Boot archive in the given order.
-func archive(t *testing.T, files map[string][]byte, order ...string) *App {
+func archive(t *testing.T, files map[string][]byte, order ...string) *appjar.App {
 	t.Helper()
-	app, err := LoadArchive(zipBytes(t, files, order))
+	app, err := appjar.LoadArchive(appjartest.ZipBytes(t, files, order))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -203,9 +145,9 @@ func archive(t *testing.T, files map[string][]byte, order ...string) *App {
 }
 
 func TestClassPathOrderMustBeStated(t *testing.T) {
-	one, two := classBytes("demo/Order", "one"), classBytes("demo/Order", "two")
-	libA := zipBytes(t, map[string][]byte{"demo/Order.class": one}, []string{"demo/Order.class"})
-	libB := zipBytes(t, map[string][]byte{"demo/Order.class": two}, []string{"demo/Order.class"})
+	one, two := appjartest.ClassBytes("demo/Order", "one"), appjartest.ClassBytes("demo/Order", "two")
+	libA := appjartest.ZipBytes(t, map[string][]byte{"demo/Order.class": one}, []string{"demo/Order.class"})
+	libB := appjartest.ZipBytes(t, map[string][]byte{"demo/Order.class": two}, []string{"demo/Order.class"})
 	const a, b, idx = "BOOT-INF/lib/liba.jar", "BOOT-INF/lib/libb.jar", "BOOT-INF/classpath.idx"
 	libs := map[string][]byte{a: libA, b: libB}
 	with := func(index string) map[string][]byte {
@@ -234,13 +176,70 @@ func TestClassPathOrderMustBeStated(t *testing.T) {
 		}
 	})
 	t.Run("the application's classes come first", func(t *testing.T) {
-		own := classBytes("demo/Order", "own")
+		own := appjartest.ClassBytes("demo/Order", "own")
 		app := archive(t, map[string][]byte{"BOOT-INF/classes/demo/Order.class": own, a: libA}, "BOOT-INF/classes/demo/Order.class", a)
 		if issue := app.ClassIssue("demo/Order"); issue != "" {
 			t.Fatal(issue)
 		}
 		if c := app.ClassConflicts([]string{"demo/Order"}); len(c) != 1 || !strings.Contains(c[0], "the application's own classes loads first and shadows liba.jar") {
 			t.Fatalf("conflicts %q", c)
+		}
+	})
+}
+
+// Jars handed to Load beside the application are on no stated class path:
+// the order the caller lists them in is not the launcher's, so only
+// byte-identical copies are one definition.
+func TestExtraJarsHaveNoStatedOrder(t *testing.T) {
+	one, two := appjartest.ClassBytes("demo/Extra", "one"), appjartest.ClassBytes("demo/Extra", "two")
+	dir := t.TempDir()
+	write := func(name string, body []byte) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, appjartest.Jar(t, map[string][]byte{"demo/Extra.class": body}), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	plain := write("plain.jar", one)
+	same, other := write("same.jar", one), write("other.jar", two)
+	for _, tc := range []struct {
+		name   string
+		extras []string
+		refuse bool
+	}{
+		{"identical copies", []string{same}, false},
+		{"differing against the application", []string{other}, true},
+		{"differing against each other", []string{same, other}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			app, err := appjar.Load(plain, tc.extras)
+			if err != nil {
+				t.Fatal(err)
+			}
+			issue := app.ClassIssue("demo/Extra")
+			if tc.refuse != (issue != "") {
+				t.Fatalf("refuse=%v, issue %q", tc.refuse, issue)
+			}
+			if tc.refuse {
+				for _, want := range []string{"other.jar", "classpath.idx", appjar.ShortDigest(one), appjar.ShortDigest(two)} {
+					if !strings.Contains(issue, want) {
+						t.Fatalf("refusal %q does not name %q", issue, want)
+					}
+				}
+			}
+		})
+	}
+	t.Run("nested jar against an extra one", func(t *testing.T) {
+		boot := filepath.Join(dir, "boot.jar")
+		if err := os.WriteFile(boot, appjartest.BootArchive(t, true, map[string][]byte{"demo/Extra.class": one}), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		app, err := appjar.Load(boot, []string{other})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if app.ClassIssue("demo/Extra") == "" {
+			t.Fatal("an indexed jar was ordered against a jar the index does not list")
 		}
 	})
 }

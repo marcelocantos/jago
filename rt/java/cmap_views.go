@@ -175,7 +175,7 @@ func (it *cmapIterator) Remove() {
 		panic(New0((*IllegalStateException).Init0))
 	}
 	it.lastReturned = nil
-	it.m.replaceNode(cmapSpread(HashCode(p.key)), p.key, nil, nil)
+	it.m.swapOrRemove(cmapSpread(HashCode(p.key)), p.key, nil, nil)
 }
 
 // --- entries ---
@@ -304,7 +304,7 @@ func (v *cmapView) Add(e any) bool {
 		if v.addValue == nil {
 			panic(unsupported())
 		}
-		return v.m.putVal(e, v.addValue, true) == nil
+		return v.m.storeEntry(e, v.addValue, true) == nil
 	case viewValues:
 		panic(unsupported())
 	}
@@ -312,7 +312,7 @@ func (v *cmapView) Add(e any) bool {
 	if !ok {
 		panic(NewNullPointerException(`Cannot invoke "java.util.Map$Entry.getKey()" because "e" is null`))
 	}
-	return v.m.putVal(ent.GetKey(), ent.GetValue(), false) == nil
+	return v.m.storeEntry(ent.GetKey(), ent.GetValue(), false) == nil
 }
 
 func (v *cmapView) AddAll(c Collection) bool {
@@ -400,13 +400,13 @@ func (v *cmapView) RemoveIf(p Predicate) bool {
 		}
 	case viewValues:
 		v.m.walkNodes(func(k, w any) {
-			if p(w) && v.m.replaceNode(cmapSpread(HashCode(k)), k, nil, w) != nil {
+			if p(w) && v.m.swapOrRemove(cmapSpread(HashCode(k)), k, nil, w) != nil {
 				removed = true
 			}
 		})
 	default:
 		v.m.walkNodes(func(k, w any) {
-			if p(&SimpleImmutableEntry{k, w}) && v.m.replaceNode(cmapSpread(HashCode(k)), k, nil, w) != nil {
+			if p(&SimpleImmutableEntry{k, w}) && v.m.swapOrRemove(cmapSpread(HashCode(k)), k, nil, w) != nil {
 				removed = true
 			}
 		})

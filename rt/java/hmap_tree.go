@@ -24,7 +24,7 @@ package java
 //     as a chain, copied, if its tree has become too thin; otherwise it
 //     takes the node out of the chain and the tree, and moves the root to
 //     the front;
-//   - a bin that a resize splits keeps the order of its chain in both
+//   - a bin that a growTable splits keeps the order of its chain in both
 //     halves; a half of 6 or fewer nodes is a chain again, a longer half
 //     is a tree: the same one when the other half is empty, a rebuilt
 //     one (root first) when it is not.
@@ -42,9 +42,9 @@ var comparableSelfJDK = map[string]bool{
 	"java.util.Date": true, "java.util.UUID": true,
 }
 
-// comparableClassFor is the class of x when it declares "implements
+// selfComparableClass is the class of x when it declares "implements
 // Comparable<itself>", else nil.
-func comparableClassFor(x any) *Class {
+func selfComparableClass(x any) *Class {
 	switch x.(type) {
 	case string:
 		return stringClass
@@ -68,9 +68,9 @@ func compareSameClass(kc *Class, k, x any) int32 {
 	return CompareTo(k, x)
 }
 
-// tieBreakOrder orders two keys the natural order does not: by class
+// breakTie orders two keys the natural order does not: by class
 // name, then by identity hash.
-func tieBreakOrder(a, b any) int32 {
+func breakTie(a, b any) int32 {
 	if a != nil && b != nil {
 		if d := StringCompareTo(GetClass(a).GetName(), GetClass(b).GetName()); d != 0 {
 			return d
@@ -90,8 +90,8 @@ func treeRoot(n *hashNode) *hashNode {
 	return n
 }
 
-// treeFind looks for the key k of hash h in the subtree p.
-func treeFind(p *hashNode, h int32, k any, kc *Class, kcKnown bool) *hashNode {
+// findInTree looks for the key k of hash h in the subtree p.
+func findInTree(p *hashNode, h int32, k any, kc *Class, kcKnown bool) *hashNode {
 	for p != nil {
 		switch {
 		case p.hash > h:
@@ -110,7 +110,7 @@ func treeFind(p *hashNode, h int32, k any, kc *Class, kcKnown bool) *hashNode {
 			continue
 		}
 		if !kcKnown {
-			kc, kcKnown = comparableClassFor(k), true
+			kc, kcKnown = selfComparableClass(k), true
 		}
 		if kc != nil {
 			if d := compareSameClass(kc, k, p.key); d != 0 {
@@ -122,7 +122,7 @@ func treeFind(p *hashNode, h int32, k any, kc *Class, kcKnown bool) *hashNode {
 				continue
 			}
 		}
-		if q := treeFind(p.ext.right, h, k, kc, kcKnown); q != nil {
+		if q := findInTree(p.ext.right, h, k, kc, kcKnown); q != nil {
 			return q
 		}
 		p = p.ext.left
@@ -132,11 +132,11 @@ func treeFind(p *hashNode, h int32, k any, kc *Class, kcKnown bool) *hashNode {
 
 // treeLookup is the node of key k in the bin that starts at first.
 func treeLookup(first *hashNode, h int32, k any) *hashNode {
-	return treeFind(treeRoot(first), h, k, nil, false)
+	return findInTree(treeRoot(first), h, k, nil, false)
 }
 
-// moveRootToFront makes the root of a tree the first node of its bin.
-func moveRootToFront(tab []*hashNode, root *hashNode) {
+// rootToFront makes the root of a tree the first node of its bin.
+func rootToFront(tab []*hashNode, root *hashNode) {
 	if root == nil || len(tab) == 0 {
 		return
 	}
@@ -159,9 +159,9 @@ func moveRootToFront(tab []*hashNode, root *hashNode) {
 	root.ext.prev = nil
 }
 
-// replaceNode makes the node that takes the place of p, as a tree node
+// copyNode makes the node that takes the place of p, as a tree node
 // or a chain node; in a linked map it takes p's place in the order too.
-func (m *hashMapBase) replaceNode(p *hashNode, tree bool) *hashNode {
+func (m *hashMapBase) copyNode(p *hashNode, tree bool) *hashNode {
 	var q *hashNode
 	if tree || m.linked {
 		q = newExtNode(p.hash, p.key, p.value)
@@ -185,11 +185,11 @@ func (m *hashMapBase) replaceNode(p *hashNode, tree bool) *hashNode {
 	return q
 }
 
-// untreeify gives a bin's nodes back as a chain of copies.
-func (m *hashMapBase) untreeify(first *hashNode) *hashNode {
+// toChain gives a bin's nodes back as a chain of copies.
+func (m *hashMapBase) toChain(first *hashNode) *hashNode {
 	var hd, tl *hashNode
 	for e := first; e != nil; e = e.next {
-		q := m.replaceNode(e, false)
+		q := m.copyNode(e, false)
 		if tl == nil {
 			hd = q
 		} else {
@@ -200,18 +200,18 @@ func (m *hashMapBase) untreeify(first *hashNode) *hashNode {
 	return hd
 }
 
-// treeifyBin handles the bin of hash h that has grown long: a small
+// toTreeBin handles the bin of hash h that has grown long: a small
 // table grows instead, a large one turns the bin into a tree.
-func (m *hashMapBase) treeifyBin(h int32) {
+func (m *hashMapBase) toTreeBin(h int32) {
 	tab := m.table
 	if len(tab) < minTreeifyCapacity {
-		m.resize()
+		m.growTable()
 		return
 	}
 	i := int(h) & (len(tab) - 1)
 	var hd, tl *hashNode
 	for e := tab[i]; e != nil; e = e.next {
-		q := m.replaceNode(e, true)
+		q := m.copyNode(e, true)
 		q.ext.prev = tl
 		if tl == nil {
 			hd = q
@@ -231,7 +231,7 @@ func (m *hashMapBase) treeifyBin(h int32) {
 // prev and next set) into a red-black tree and moves its root to the
 // front of the chain.
 func buildTree(tab []*hashNode, hd *hashNode) {
-	moveRootToFront(tab, treeFromChain(hd))
+	rootToFront(tab, treeFromChain(hd))
 }
 
 // treeFromChain inserts the nodes of the chain hd into a red-black tree,
@@ -258,29 +258,29 @@ func treeFromChain(hd *hashNode) *hashNode {
 				dir = 1
 			default:
 				if !kcKnown {
-					kc, kcKnown = comparableClassFor(k), true
+					kc, kcKnown = selfComparableClass(k), true
 				}
 				if kc != nil {
 					dir = compareSameClass(kc, k, p.key)
 				}
 				if dir == 0 {
-					dir = tieBreakOrder(k, p.key)
+					dir = breakTie(k, p.key)
 				}
 			}
-			xp := p
+			par := p
 			if dir <= 0 {
 				p = p.ext.left
 			} else {
 				p = p.ext.right
 			}
 			if p == nil {
-				x.ext.parent = xp
+				x.ext.parent = par
 				if dir <= 0 {
-					xp.ext.left = x
+					par.ext.left = x
 				} else {
-					xp.ext.right = x
+					par.ext.right = x
 				}
-				root = balanceInsertion(root, x)
+				root = fixAfterInsert(root, x)
 				break
 			}
 		}
@@ -289,9 +289,9 @@ func treeFromChain(hd *hashNode) *hashNode {
 	return root
 }
 
-// putTreeVal puts a key into the tree bin that starts at first: the node
+// insertInTree puts a key into the tree bin that starts at first: the node
 // of the key when it is there, or nil after adding one.
-func (m *hashMapBase) putTreeVal(first *hashNode, h int32, k, v any) *hashNode {
+func (m *hashMapBase) insertInTree(first *hashNode, h int32, k, v any) *hashNode {
 	root := treeRoot(first)
 	kc, kcKnown, searched := (*Class)(nil), false, false
 	p := root
@@ -306,7 +306,7 @@ func (m *hashMapBase) putTreeVal(first *hashNode, h int32, k, v any) *hashNode {
 			return p
 		default:
 			if !kcKnown {
-				kc, kcKnown = comparableClassFor(k), true
+				kc, kcKnown = selfComparableClass(k), true
 			}
 			if kc != nil {
 				dir = compareSameClass(kc, k, p.key)
@@ -314,17 +314,17 @@ func (m *hashMapBase) putTreeVal(first *hashNode, h int32, k, v any) *hashNode {
 			if dir == 0 {
 				if !searched {
 					searched = true
-					if q := treeFind(p.ext.left, h, k, kc, kcKnown); q != nil {
+					if q := findInTree(p.ext.left, h, k, kc, kcKnown); q != nil {
 						return q
 					}
-					if q := treeFind(p.ext.right, h, k, kc, kcKnown); q != nil {
+					if q := findInTree(p.ext.right, h, k, kc, kcKnown); q != nil {
 						return q
 					}
 				}
-				dir = tieBreakOrder(k, p.key)
+				dir = breakTie(k, p.key)
 			}
 		}
-		xp := p
+		par := p
 		if dir <= 0 {
 			p = p.ext.left
 		} else {
@@ -333,30 +333,30 @@ func (m *hashMapBase) putTreeVal(first *hashNode, h int32, k, v any) *hashNode {
 		if p != nil {
 			continue
 		}
-		x := m.newNodeIn(h, k, v, true)
+		x := m.makeNodeIn(h, k, v, true)
 		x.tree = true
-		xpn := xp.next
-		xp.next = x
+		xpn := par.next
+		par.next = x
 		x.next = xpn
-		x.ext.prev = xp
+		x.ext.prev = par
 		if xpn != nil {
 			xpn.ext.prev = x
 		}
-		x.ext.parent = xp
+		x.ext.parent = par
 		if dir <= 0 {
-			xp.ext.left = x
+			par.ext.left = x
 		} else {
-			xp.ext.right = x
+			par.ext.right = x
 		}
-		moveRootToFront(m.table, balanceInsertion(root, x))
+		rootToFront(m.table, fixAfterInsert(root, x))
 		return nil
 	}
 }
 
-// removeTreeNode takes node p out of the tree bin at slot i. A
+// deleteTreeNode takes node p out of the tree bin at slot i. A
 // movable removal may turn a thin tree back into a chain and puts the
 // root first; an iterator's leaves the shape of the bin alone.
-func (m *hashMapBase) removeTreeNode(p *hashNode, i int, movable bool) {
+func (m *hashMapBase) deleteTreeNode(p *hashNode, i int, movable bool) {
 	tab := m.table
 	first := tab[i]
 	succ, pred := p.next, p.ext.prev
@@ -374,40 +374,40 @@ func (m *hashMapBase) removeTreeNode(p *hashNode, i int, movable bool) {
 	}
 	root := treeRoot(first)
 	if movable && (root.ext.right == nil || root.ext.left == nil || root.ext.left.ext.left == nil) {
-		tab[i] = m.untreeify(first)
+		tab[i] = m.toChain(first)
 		return
 	}
 	root = deleteFromTree(root, p)
 	if movable {
-		moveRootToFront(tab, root)
+		rootToFront(tab, root)
 	}
 }
 
-// splitTree divides the tree bin that starts at first (slot j of a table
-// of oldCap slots) between slots j and j+oldCap of the new table.
-func (m *hashMapBase) splitTree(newTab []*hashNode, first *hashNode, j, oldCap int) {
-	var loHead, loTail, hiHead, hiTail *hashNode
+// divideTreeBin divides the tree bin that starts at first (slot j of a table
+// of prevLen slots) between slots j and j+prevLen of the new table.
+func (m *hashMapBase) divideTreeBin(newTab []*hashNode, first *hashNode, j, prevLen int) {
+	var lowFirst, lowLast, highFirst, highLast *hashNode
 	lo, hi := 0, 0
 	for e := first; e != nil; {
 		next := e.next
 		e.next = nil
-		if int(e.hash)&oldCap == 0 {
-			e.ext.prev = loTail
-			if loTail == nil {
-				loHead = e
+		if int(e.hash)&prevLen == 0 {
+			e.ext.prev = lowLast
+			if lowLast == nil {
+				lowFirst = e
 			} else {
-				loTail.next = e
+				lowLast.next = e
 			}
-			loTail = e
+			lowLast = e
 			lo++
 		} else {
-			e.ext.prev = hiTail
-			if hiTail == nil {
-				hiHead = e
+			e.ext.prev = highLast
+			if highLast == nil {
+				highFirst = e
 			} else {
-				hiTail.next = e
+				highLast.next = e
 			}
-			hiTail = e
+			highLast = e
 			hi++
 		}
 		e = next
@@ -417,7 +417,7 @@ func (m *hashMapBase) splitTree(newTab []*hashNode, first *hashNode, j, oldCap i
 			return
 		}
 		if n <= untreeifyThreshold {
-			newTab[slot] = m.untreeify(head)
+			newTab[slot] = m.toChain(head)
 			return
 		}
 		newTab[slot] = head
@@ -425,8 +425,8 @@ func (m *hashMapBase) splitTree(newTab []*hashNode, first *hashNode, j, oldCap i
 			buildTree(newTab, head)
 		}
 	}
-	place(loHead, lo, j, hiHead)
-	place(hiHead, hi, j+oldCap, loHead)
+	place(lowFirst, lo, j, highFirst)
+	place(highFirst, hi, j+prevLen, lowFirst)
 }
 
 // ---- the red-black tree (CLRS) --------------------------------------
@@ -473,41 +473,41 @@ func rotateRight(root, p *hashNode) *hashNode {
 
 func isRed(n *hashNode) bool { return n != nil && n.red }
 
-// balanceInsertion restores the red-black properties after x, a leaf,
+// fixAfterInsert restores the red-black properties after x, a leaf,
 // was linked in; it returns the root.
-func balanceInsertion(root, x *hashNode) *hashNode {
+func fixAfterInsert(root, x *hashNode) *hashNode {
 	x.red = true
 	for x != root && x.ext.parent.red {
-		xp := x.ext.parent
-		xpp := xp.ext.parent
-		if xp == xpp.ext.left {
-			if u := xpp.ext.right; isRed(u) {
-				xp.red, u.red, xpp.red = false, false, true
-				x = xpp
+		par := x.ext.parent
+		grand := par.ext.parent
+		if par == grand.ext.left {
+			if u := grand.ext.right; isRed(u) {
+				par.red, u.red, grand.red = false, false, true
+				x = grand
 				continue
 			}
-			if x == xp.ext.right {
-				x = xp
+			if x == par.ext.right {
+				x = par
 				root = rotateLeft(root, x)
-				xp = x.ext.parent
-				xpp = xp.ext.parent
+				par = x.ext.parent
+				grand = par.ext.parent
 			}
-			xp.red, xpp.red = false, true
-			root = rotateRight(root, xpp)
+			par.red, grand.red = false, true
+			root = rotateRight(root, grand)
 		} else {
-			if u := xpp.ext.left; isRed(u) {
-				xp.red, u.red, xpp.red = false, false, true
-				x = xpp
+			if u := grand.ext.left; isRed(u) {
+				par.red, u.red, grand.red = false, false, true
+				x = grand
 				continue
 			}
-			if x == xp.ext.left {
-				x = xp
+			if x == par.ext.left {
+				x = par
 				root = rotateRight(root, x)
-				xp = x.ext.parent
-				xpp = xp.ext.parent
+				par = x.ext.parent
+				grand = par.ext.parent
 			}
-			xp.red, xpp.red = false, true
-			root = rotateLeft(root, xpp)
+			par.red, grand.red = false, true
+			root = rotateLeft(root, grand)
 		}
 	}
 	root.red = false
@@ -563,62 +563,62 @@ func deleteFromTree(root, z *hashNode) *hashNode {
 		y.red = z.red
 	}
 	if !removedRed {
-		root = balanceDeletion(root, x, xParent)
+		root = fixAfterDelete(root, x, xParent)
 	}
 	return root
 }
 
-// balanceDeletion restores the properties after a black node was removed:
-// x is the node that took its place (possibly nil) and xp x's parent.
-func balanceDeletion(root, x, xp *hashNode) *hashNode {
+// fixAfterDelete restores the properties after a black node was removed:
+// x is the node that took its place (possibly nil) and par x's parent.
+func fixAfterDelete(root, x, par *hashNode) *hashNode {
 	for x != root && !isRed(x) {
-		if xp == nil {
+		if par == nil {
 			break
 		}
-		if x == xp.ext.left {
-			w := xp.ext.right
+		if x == par.ext.left {
+			w := par.ext.right
 			if isRed(w) {
-				w.red, xp.red = false, true
-				root = rotateLeft(root, xp)
-				w = xp.ext.right
+				w.red, par.red = false, true
+				root = rotateLeft(root, par)
+				w = par.ext.right
 			}
 			if !isRed(w.ext.left) && !isRed(w.ext.right) {
 				w.red = true
-				x, xp = xp, xp.ext.parent
+				x, par = par, par.ext.parent
 				continue
 			}
 			if !isRed(w.ext.right) {
 				w.ext.left.red, w.red = false, true
 				root = rotateRight(root, w)
-				w = xp.ext.right
+				w = par.ext.right
 			}
-			w.red, xp.red = xp.red, false
+			w.red, par.red = par.red, false
 			if w.ext.right != nil {
 				w.ext.right.red = false
 			}
-			root = rotateLeft(root, xp)
+			root = rotateLeft(root, par)
 		} else {
-			w := xp.ext.left
+			w := par.ext.left
 			if isRed(w) {
-				w.red, xp.red = false, true
-				root = rotateRight(root, xp)
-				w = xp.ext.left
+				w.red, par.red = false, true
+				root = rotateRight(root, par)
+				w = par.ext.left
 			}
 			if !isRed(w.ext.left) && !isRed(w.ext.right) {
 				w.red = true
-				x, xp = xp, xp.ext.parent
+				x, par = par, par.ext.parent
 				continue
 			}
 			if !isRed(w.ext.left) {
 				w.ext.right.red, w.red = false, true
 				root = rotateLeft(root, w)
-				w = xp.ext.left
+				w = par.ext.left
 			}
-			w.red, xp.red = xp.red, false
+			w.red, par.red = par.red, false
 			if w.ext.left != nil {
 				w.ext.left.red = false
 			}
-			root = rotateRight(root, xp)
+			root = rotateRight(root, par)
 		}
 		x = root
 		break

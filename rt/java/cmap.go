@@ -36,7 +36,7 @@ package java
 //     code with its high half folded into the low (and the sign bit
 //     cleared);
 //   - a new node goes to the tail of its bin; the table doubles when the
-//     count reaches sizeCtl (0.75 of the table), and keeps doing so
+//     count reaches ctl (0.75 of the table), and keeps doing so
 //     while the count is still at or over it;
 //   - a bin splits in two at a doubling: the run of nodes at the end of
 //     the chain that all go the same way is reused as it is, and the
@@ -125,7 +125,7 @@ func NewConcurrentHashMapCapLoad(n int32, load float32) Map {
 	if math.IsNaN(size) || size >= float64(hashMaxCapacity) {
 		m.ctl = hashMaxCapacity
 	} else {
-		m.ctl = tableSizeFor(int32(size))
+		m.ctl = powerOfTwoAtLeast(int32(size))
 	}
 	return m
 }
@@ -216,7 +216,7 @@ func cmapFind(tab []*hashNode, h int32, key any) *hashNode {
 				tab = e.value.([]*hashNode)
 				continue
 			}
-			return treeFind(e.value.(*cmapTree).root, h, key, nil, false)
+			return findInTree(e.value.(*cmapTree).root, h, key, nil, false)
 		}
 		for ; e != nil; e = e.next {
 			if e.hash == h && keysMatch(key, e.key) {
@@ -263,7 +263,7 @@ func (m *ConcurrentHashMap) Contains(value any) bool { return m.ContainsValue(va
 
 // --- table ---
 
-func (m *ConcurrentHashMap) initTable() {
+func (m *ConcurrentHashMap) allocTable() {
 	n := m.ctl
 	if n <= 0 {
 		n = hashDefaultCapacity
@@ -272,15 +272,15 @@ func (m *ConcurrentHashMap) initTable() {
 	m.ctl = n - n>>2
 }
 
-// tryPresize makes room for size mappings: it creates the table, or
+// makeRoomFor makes room for size mappings: it creates the table, or
 // doubles it until it is at least 1.5 * size + 1 long (rounded up to a
-// power of two) or sizeCtl has reached that.
-func (m *ConcurrentHashMap) tryPresize(size int32) {
+// power of two) or ctl has reached that.
+func (m *ConcurrentHashMap) makeRoomFor(size int32) {
 	var c int32
 	if size >= hashMaxCapacity>>1 {
 		c = hashMaxCapacity
 	} else {
-		c = tableSizeFor(size + size>>1 + 1)
+		c = powerOfTwoAtLeast(size + size>>1 + 1)
 	}
 	for {
 		sc := m.ctl
@@ -293,26 +293,26 @@ func (m *ConcurrentHashMap) tryPresize(size int32) {
 		case c <= sc || n >= hashMaxCapacity:
 			return
 		default:
-			m.transfer()
+			m.moveToNext()
 		}
 	}
 }
 
-// addCount adds x to the count and, unless check is negative, doubles the
-// table while the count is at or over sizeCtl.
-func (m *ConcurrentHashMap) addCount(x int64, check int) {
+// adjustCount adds x to the count and, unless check is negative, doubles the
+// table while the count is at or over ctl.
+func (m *ConcurrentHashMap) adjustCount(x int64, check int) {
 	m.count += x
 	if check < 0 {
 		return
 	}
 	for m.table != nil && m.count >= int64(m.ctl) && len(m.table) < hashMaxCapacity {
-		m.transfer()
+		m.moveToNext()
 	}
 }
 
-// transfer moves every bin to a table twice as long. The old table is left
+// moveToNext moves every bin to a table twice as long. The old table is left
 // with forwarding nodes, which a walker that began on it follows.
-func (m *ConcurrentHashMap) transfer() {
+func (m *ConcurrentHashMap) moveToNext() {
 	tab := m.table
 	n := len(tab)
 	next := make([]*hashNode, n<<1)
@@ -389,7 +389,7 @@ func splitTreeBin(slot *hashNode, n int32) (lo, hi *hashNode) {
 	}
 	switch {
 	case lc <= untreeifyThreshold:
-		lo = cmapUntreeify(lh)
+		lo = cmapToChain(lh)
 	case hc != 0:
 		lo = newCMapTreeBin(lh)
 	default:
@@ -397,7 +397,7 @@ func splitTreeBin(slot *hashNode, n int32) (lo, hi *hashNode) {
 	}
 	switch {
 	case hc <= untreeifyThreshold:
-		hi = cmapUntreeify(hh)
+		hi = cmapToChain(hh)
 	case lc != 0:
 		hi = newCMapTreeBin(hh)
 	default:
@@ -406,8 +406,8 @@ func splitTreeBin(slot *hashNode, n int32) (lo, hi *hashNode) {
 	return lo, hi
 }
 
-// cmapUntreeify is a chain of plain nodes in place of a chain of tree nodes.
-func cmapUntreeify(first *hashNode) *hashNode {
+// cmapToChain is a chain of plain nodes in place of a chain of tree nodes.
+func cmapToChain(first *hashNode) *hashNode {
 	var hd, tl *hashNode
 	for q := first; q != nil; q = q.next {
 		p := &hashNode{hash: q.hash, key: q.key, value: q.value}
@@ -427,11 +427,11 @@ func newCMapTreeBin(first *hashNode) *hashNode {
 	return &hashNode{hash: cmapTreeBin, value: &cmapTree{first: first, root: treeFromChain(first)}}
 }
 
-// treeifyBin turns the chain in slot i of tab into a tree bin, or, when
+// toTreeBin turns the chain in slot i of tab into a tree bin, or, when
 // the table is shorter than 64 slots, doubles the table instead.
-func (m *ConcurrentHashMap) treeifyBin(tab []*hashNode, i int) {
+func (m *ConcurrentHashMap) toTreeBin(tab []*hashNode, i int) {
 	if len(tab) < minTreeifyCapacity {
-		m.tryPresize(int32(len(tab)) << 1)
+		m.makeRoomFor(int32(len(tab)) << 1)
 		return
 	}
 	b := tab[i]
@@ -474,7 +474,7 @@ func (t *cmapTree) put(h int32, k, v any) *hashNode {
 			return p
 		default:
 			if !kcKnown {
-				kc, kcKnown = comparableClassFor(k), true
+				kc, kcKnown = selfComparableClass(k), true
 			}
 			if kc != nil {
 				dir = compareSameClass(kc, k, p.key)
@@ -482,17 +482,17 @@ func (t *cmapTree) put(h int32, k, v any) *hashNode {
 			if dir == 0 {
 				if !searched {
 					searched = true
-					if q := treeFind(p.ext.left, h, k, kc, kcKnown); q != nil {
+					if q := findInTree(p.ext.left, h, k, kc, kcKnown); q != nil {
 						return q
 					}
-					if q := treeFind(p.ext.right, h, k, kc, kcKnown); q != nil {
+					if q := findInTree(p.ext.right, h, k, kc, kcKnown); q != nil {
 						return q
 					}
 				}
-				dir = tieBreakOrder(k, p.key)
+				dir = breakTie(k, p.key)
 			}
 		}
-		xp := p
+		par := p
 		if dir <= 0 {
 			p = p.ext.left
 		} else {
@@ -503,17 +503,17 @@ func (t *cmapTree) put(h int32, k, v any) *hashNode {
 		}
 		f := t.first
 		x := newExtNode(h, k, v)
-		x.tree, x.next, x.ext.parent = true, f, xp
+		x.tree, x.next, x.ext.parent = true, f, par
 		t.first = x
 		if f != nil {
 			f.ext.prev = x
 		}
 		if dir <= 0 {
-			xp.ext.left = x
+			par.ext.left = x
 		} else {
-			xp.ext.right = x
+			par.ext.right = x
 		}
-		t.root = balanceInsertion(t.root, x)
+		t.root = fixAfterInsert(t.root, x)
 		return nil
 	}
 }
@@ -544,7 +544,7 @@ func (t *cmapTree) remove(p *hashNode) bool {
 
 // --- put ---
 
-func (m *ConcurrentHashMap) putVal(key, value any, onlyIfAbsent bool) any {
+func (m *ConcurrentHashMap) storeEntry(key, value any, onlyIfAbsent bool) any {
 	if key == nil || value == nil {
 		panic(cmapNPE())
 	}
@@ -556,7 +556,7 @@ func (m *ConcurrentHashMap) putVal(key, value any, onlyIfAbsent bool) any {
 		tab := m.table
 		n := len(tab)
 		if n == 0 {
-			m.initTable()
+			m.allocTable()
 			continue
 		}
 		i := int(h) & (n - 1)
@@ -592,40 +592,40 @@ func (m *ConcurrentHashMap) putVal(key, value any, onlyIfAbsent bool) any {
 			}
 		}
 		if binCount >= binTreeLen {
-			m.treeifyBin(tab, i)
+			m.toTreeBin(tab, i)
 		}
 		if old != nil {
 			return old
 		}
 		break
 	}
-	m.addCount(1, binCount)
+	m.adjustCount(1, binCount)
 	return nil
 }
 
-func (m *ConcurrentHashMap) Put(key, value any) any         { return m.putVal(key, value, false) }
-func (m *ConcurrentHashMap) PutIfAbsent(key, value any) any { return m.putVal(key, value, true) }
+func (m *ConcurrentHashMap) Put(key, value any) any         { return m.storeEntry(key, value, false) }
+func (m *ConcurrentHashMap) PutIfAbsent(key, value any) any { return m.storeEntry(key, value, true) }
 
 func (m *ConcurrentHashMap) PutAll(src Map) {
 	if src == nil {
 		panic(nullMapArg())
 	}
 	m.lock()
-	m.tryPresize(src.Size())
+	m.makeRoomFor(src.Size())
 	m.unlock()
 	for it := src.EntrySet().Iterator(); it.HasNext(); {
 		e := it.Next().(MapEntry)
-		m.putVal(e.GetKey(), e.GetValue(), false)
+		m.storeEntry(e.GetKey(), e.GetValue(), false)
 	}
 }
 
 // --- remove and replace ---
 
-// replaceNode is the one method behind remove and replace: the node of key
+// swapOrRemove is the one method behind remove and replace: the node of key
 // takes value (or goes, when value is nil), provided cv is nil or matches
 // the node's value. It returns the value the node had, or nil if there was
 // no change.
-func (m *ConcurrentHashMap) replaceNode(h int32, key, value, cv any) any {
+func (m *ConcurrentHashMap) swapOrRemove(h int32, key, value, cv any) any {
 	m.lock()
 	defer m.unlock()
 	tab := m.table
@@ -660,39 +660,39 @@ func (m *ConcurrentHashMap) replaceNode(h int32, key, value, cv any) any {
 		}
 	} else {
 		t := f.value.(*cmapTree)
-		if p := treeFind(t.root, h, key, nil, false); p != nil {
+		if p := findInTree(t.root, h, key, nil, false); p != nil {
 			if pv := p.value; cv == nil || valueMatches(cv, pv) {
 				old = pv
 				if value != nil {
 					p.value = value
 				} else if t.remove(p) {
-					tab[i] = cmapUntreeify(t.first)
+					tab[i] = cmapToChain(t.first)
 				}
 			}
 		}
 	}
 	if old != nil && value == nil {
-		m.addCount(-1, -1)
+		m.adjustCount(-1, -1)
 	}
 	return old
 }
 
 func (m *ConcurrentHashMap) Remove(key any) any {
-	return m.replaceNode(cmapKeyHash(key), key, nil, nil)
+	return m.swapOrRemove(cmapKeyHash(key), key, nil, nil)
 }
 
 func (m *ConcurrentHashMap) RemoveEntry(key, value any) bool {
 	if key == nil {
 		panic(cmapNPE())
 	}
-	return value != nil && m.replaceNode(cmapSpread(HashCode(key)), key, nil, value) != nil
+	return value != nil && m.swapOrRemove(cmapSpread(HashCode(key)), key, nil, value) != nil
 }
 
 func (m *ConcurrentHashMap) Replace(key, value any) any {
 	if key == nil || value == nil {
 		panic(cmapNPE())
 	}
-	return m.replaceNode(cmapSpread(HashCode(key)), key, value, nil)
+	return m.swapOrRemove(cmapSpread(HashCode(key)), key, value, nil)
 }
 
 // ReplaceEntry is replace(key, oldValue, newValue).
@@ -700,7 +700,7 @@ func (m *ConcurrentHashMap) ReplaceEntry(key, old, value any) bool {
 	if key == nil || old == nil || value == nil {
 		panic(cmapNPE())
 	}
-	return m.replaceNode(cmapSpread(HashCode(key)), key, value, old) != nil
+	return m.swapOrRemove(cmapSpread(HashCode(key)), key, value, old) != nil
 }
 
 func (m *ConcurrentHashMap) Clear() {
@@ -721,7 +721,7 @@ func (m *ConcurrentHashMap) Clear() {
 		m.table[i] = nil
 	}
 	if delta != 0 {
-		m.addCount(delta, -1)
+		m.adjustCount(delta, -1)
 	}
 }
 
@@ -786,7 +786,7 @@ func (m *ConcurrentHashMap) ComputeIfAbsent(key any, f Function) any {
 		tab := m.table
 		n := len(tab)
 		if n == 0 {
-			m.initTable()
+			m.allocTable()
 			continue
 		}
 		i := int(h) & (n - 1)
@@ -817,7 +817,7 @@ func (m *ConcurrentHashMap) ComputeIfAbsent(key any, f Function) any {
 		} else {
 			binCount = 2
 			t := first.value.(*cmapTree)
-			if p := treeFind(t.root, h, key, nil, false); p != nil {
+			if p := findInTree(t.root, h, key, nil, false); p != nil {
 				val = p.value
 			} else if val = l.call(func() any { return f(key) }); val != nil {
 				added = true
@@ -825,7 +825,7 @@ func (m *ConcurrentHashMap) ComputeIfAbsent(key any, f Function) any {
 			}
 		}
 		if binCount >= binTreeLen {
-			m.treeifyBin(tab, i)
+			m.toTreeBin(tab, i)
 		}
 		if !added {
 			return val
@@ -833,7 +833,7 @@ func (m *ConcurrentHashMap) ComputeIfAbsent(key any, f Function) any {
 		break
 	}
 	if val != nil {
-		m.addCount(1, binCount)
+		m.adjustCount(1, binCount)
 	}
 	return val
 }
@@ -852,7 +852,7 @@ func (m *ConcurrentHashMap) ComputeIfPresent(key any, f BiFunction) any {
 		tab := m.table
 		n := len(tab)
 		if n == 0 {
-			m.initTable()
+			m.allocTable()
 			continue
 		}
 		i := int(h) & (n - 1)
@@ -882,14 +882,14 @@ func (m *ConcurrentHashMap) ComputeIfPresent(key any, f BiFunction) any {
 		} else {
 			binCount = 2
 			t := first.value.(*cmapTree)
-			if p := treeFind(t.root, h, key, nil, false); p != nil {
+			if p := findInTree(t.root, h, key, nil, false); p != nil {
 				old := p.value
 				if val = l.call(func() any { return f(key, old) }); val != nil {
 					p.value = val
 				} else {
 					delta = -1
 					if t.remove(p) {
-						tab[i] = cmapUntreeify(t.first)
+						tab[i] = cmapToChain(t.first)
 					}
 				}
 			}
@@ -899,7 +899,7 @@ func (m *ConcurrentHashMap) ComputeIfPresent(key any, f BiFunction) any {
 		}
 	}
 	if delta != 0 {
-		m.addCount(int64(delta), binCount)
+		m.adjustCount(int64(delta), binCount)
 	}
 	return val
 }
@@ -918,7 +918,7 @@ func (m *ConcurrentHashMap) Compute(key any, f BiFunction) any {
 		tab := m.table
 		n := len(tab)
 		if n == 0 {
-			m.initTable()
+			m.allocTable()
 			continue
 		}
 		i := int(h) & (n - 1)
@@ -957,7 +957,7 @@ func (m *ConcurrentHashMap) Compute(key any, f BiFunction) any {
 		} else {
 			binCount = 1
 			t := first.value.(*cmapTree)
-			p := treeFind(t.root, h, key, nil, false)
+			p := findInTree(t.root, h, key, nil, false)
 			var pv any
 			if p != nil {
 				pv = p.value
@@ -972,17 +972,17 @@ func (m *ConcurrentHashMap) Compute(key any, f BiFunction) any {
 			case p != nil:
 				delta = -1
 				if t.remove(p) {
-					tab[i] = cmapUntreeify(t.first)
+					tab[i] = cmapToChain(t.first)
 				}
 			}
 		}
 		if binCount >= binTreeLen {
-			m.treeifyBin(tab, i)
+			m.toTreeBin(tab, i)
 		}
 		break
 	}
 	if delta != 0 {
-		m.addCount(int64(delta), binCount)
+		m.adjustCount(int64(delta), binCount)
 	}
 	return val
 }
@@ -1001,7 +1001,7 @@ func (m *ConcurrentHashMap) Merge(key, value any, f BiFunction) any {
 		tab := m.table
 		n := len(tab)
 		if n == 0 {
-			m.initTable()
+			m.allocTable()
 			continue
 		}
 		i := int(h) & (n - 1)
@@ -1035,7 +1035,7 @@ func (m *ConcurrentHashMap) Merge(key, value any, f BiFunction) any {
 		} else {
 			binCount = 2
 			t := first.value.(*cmapTree)
-			p := treeFind(t.root, h, key, nil, false)
+			p := findInTree(t.root, h, key, nil, false)
 			val = value
 			if p != nil {
 				old := p.value
@@ -1050,17 +1050,17 @@ func (m *ConcurrentHashMap) Merge(key, value any, f BiFunction) any {
 			case p != nil:
 				delta = -1
 				if t.remove(p) {
-					tab[i] = cmapUntreeify(t.first)
+					tab[i] = cmapToChain(t.first)
 				}
 			}
 		}
 		if binCount >= binTreeLen {
-			m.treeifyBin(tab, i)
+			m.toTreeBin(tab, i)
 		}
 		break
 	}
 	if delta != 0 {
-		m.addCount(int64(delta), binCount)
+		m.adjustCount(int64(delta), binCount)
 	}
 	return val
 }
@@ -1083,7 +1083,7 @@ func (m *ConcurrentHashMap) ReplaceAll(f BiFunction) {
 			if v == nil {
 				panic(cmapNPE())
 			}
-			if m.replaceNode(cmapSpread(HashCode(key)), key, v, old) != nil {
+			if m.swapOrRemove(cmapSpread(HashCode(key)), key, v, old) != nil {
 				return true
 			}
 			if old = m.Get(key); old == nil {

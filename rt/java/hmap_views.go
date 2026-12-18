@@ -127,7 +127,7 @@ func (it *hashIterator) Remove() {
 		panic(newConcurrentModification())
 	}
 	it.current = nil
-	it.m.removeNodeHash(e.hash, e.key, false, nil, false)
+	it.m.deleteNodeHash(e.hash, e.key, false, nil, false)
 	it.expected = it.m.modCount
 }
 
@@ -197,7 +197,7 @@ func (v *mapView) Contains(o any) bool {
 	if !ok {
 		return false
 	}
-	n := v.hashed().getNode(e.GetKey())
+	n := v.hashed().findNode(e.GetKey())
 	return n != nil && n.Equals(e)
 }
 
@@ -207,12 +207,12 @@ func (v *mapView) AddAll(c Collection) bool { return abstractAddAll(v, c) }
 func (v *mapView) Remove(o any) bool {
 	switch v.kind {
 	case viewKeys:
-		return v.hashed().removeNode(o, false, nil) != nil
+		return v.hashed().deleteNode(o, false, nil) != nil
 	case viewValues:
 		return abstractRemove(v, o)
 	}
 	e, ok := o.(MapEntry)
-	return ok && v.hashed().removeNode(e.GetKey(), true, e.GetValue()) != nil
+	return ok && v.hashed().deleteNode(e.GetKey(), true, e.GetValue()) != nil
 }
 
 func (v *mapView) RemoveAll(c Collection) bool {

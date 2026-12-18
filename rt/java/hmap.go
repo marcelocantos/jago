@@ -23,7 +23,7 @@ import "math/bits"
 //     capacity * load factor, and past 16 slots it is doubled with the
 //     table (so a load factor that is not a power of two drifts from
 //     capacity * load factor);
-//   - a split at a resize keeps the relative order of the nodes;
+//   - a split at a growTable keeps the relative order of the nodes;
 //   - a bin that a put makes nine nodes long (compute, computeIfAbsent
 //     and merge: eight) is made a red-black tree when the table has 64
 //     slots or more, and otherwise grows the table (hmap_tree.go).
@@ -67,7 +67,7 @@ const (
 	binTreeLen         = 8
 	minTreeifyCapacity = 64
 	// untreeifyThreshold is the length at or under which a bin split off
-	// by a resize goes back to a chain.
+	// by a growTable goes back to a chain.
 	untreeifyThreshold = 6
 )
 
@@ -183,7 +183,7 @@ func (m *hashMapBase) presize(n int32) {
 	if n > hashMaxCapacity {
 		n = hashMaxCapacity
 	}
-	m.threshold = tableSizeFor(n)
+	m.threshold = powerOfTwoAtLeast(n)
 }
 
 // NewHashMapCap is `new HashMap<>(n)`.
@@ -249,9 +249,9 @@ func NewLinkedHashMapOf(src Map) Map {
 	return m
 }
 
-// tableSizeFor is the smallest power of two that is at least c (1 for
+// powerOfTwoAtLeast is the smallest power of two that is at least c (1 for
 // c <= 1), at most 2^30.
-func tableSizeFor(c int32) int32 {
+func powerOfTwoAtLeast(c int32) int32 {
 	if c <= 1 {
 		return 1
 	}
@@ -262,9 +262,9 @@ func tableSizeFor(c int32) int32 {
 	return 1 << n
 }
 
-// spread is the hash a key has in a table: its hashCode with the high
+// mixedHash is the hash a key has in a table: its hashCode with the high
 // half folded into the low.
-func spread(key any) int32 {
+func mixedHash(key any) int32 {
 	if key == nil {
 		return 0
 	}
@@ -298,13 +298,13 @@ func (m *hashMapBase) writable() {
 	}
 }
 
-// getNode is the node of key, or nil.
-func (m *hashMapBase) getNode(key any) *hashNode {
+// findNode is the node of key, or nil.
+func (m *hashMapBase) findNode(key any) *hashNode {
 	tab := m.table
 	if len(tab) == 0 {
 		return nil
 	}
-	h := spread(key)
+	h := mixedHash(key)
 	e := tab[int(h)&(len(tab)-1)]
 	if e == nil {
 		return nil
@@ -321,7 +321,7 @@ func (m *hashMapBase) getNode(key any) *hashNode {
 }
 
 func (m *hashMapBase) Get(key any) any {
-	e := m.getNode(key)
+	e := m.findNode(key)
 	if e == nil {
 		return nil
 	}
@@ -331,10 +331,10 @@ func (m *hashMapBase) Get(key any) any {
 	return e.value
 }
 
-func (m *hashMapBase) ContainsKey(key any) bool { return m.getNode(key) != nil }
+func (m *hashMapBase) ContainsKey(key any) bool { return m.findNode(key) != nil }
 
 func (m *hashMapBase) GetOrDefault(key, def any) any {
-	e := m.getNode(key)
+	e := m.findNode(key)
 	if e == nil {
 		return def
 	}
@@ -388,48 +388,48 @@ func (m *hashMapBase) fromSlot(i int) *hashNode {
 
 // newTableSize is what the table grows to (and what its threshold
 // becomes) from the present state.
-func (m *hashMapBase) nextGeometry() (newCap, newThr int32, ok bool) {
-	oldCap := int32(len(m.table))
+func (m *hashMapBase) nextGeometry() (nextLen, nextLimit int32, ok bool) {
+	prevLen := int32(len(m.table))
 	switch {
-	case oldCap > 0:
-		if oldCap >= hashMaxCapacity {
+	case prevLen > 0:
+		if prevLen >= hashMaxCapacity {
 			m.threshold = 1<<31 - 1
 			return 0, 0, false
 		}
-		newCap = oldCap << 1
-		if newCap < hashMaxCapacity && oldCap >= hashDefaultCapacity {
-			newThr = m.threshold << 1
+		nextLen = prevLen << 1
+		if nextLen < hashMaxCapacity && prevLen >= hashDefaultCapacity {
+			nextLimit = m.threshold << 1
 		}
 	case m.threshold > 0:
-		newCap = m.threshold
+		nextLen = m.threshold
 	default:
-		newCap, newThr = hashDefaultCapacity, int32(hashDefaultCapacity*hashLoadFactor)
+		nextLen, nextLimit = hashDefaultCapacity, int32(hashDefaultCapacity*hashLoadFactor)
 	}
-	if newThr == 0 {
-		ft := float32(newCap) * m.loadFactor
-		if newCap < hashMaxCapacity && ft < hashMaxCapacity {
-			newThr = int32(ft)
+	if nextLimit == 0 {
+		ft := float32(nextLen) * m.loadFactor
+		if nextLen < hashMaxCapacity && ft < hashMaxCapacity {
+			nextLimit = int32(ft)
 		} else {
-			newThr = 1<<31 - 1
+			nextLimit = 1<<31 - 1
 		}
 	}
-	return newCap, newThr, true
+	return nextLen, nextLimit, true
 }
 
-// resize allocates the table or doubles it, splitting each bin in two
+// growTable allocates the table or doubles it, splitting each bin in two
 // with the relative order of its nodes kept.
-func (m *hashMapBase) resize() {
-	newCap, newThr, ok := m.nextGeometry()
+func (m *hashMapBase) growTable() {
+	nextLen, nextLimit, ok := m.nextGeometry()
 	if !ok {
 		return
 	}
-	m.threshold = newThr
+	m.threshold = nextLimit
 	old := m.table
-	m.table = make([]*hashNode, newCap)
+	m.table = make([]*hashNode, nextLen)
 	if len(old) == 0 {
 		return
 	}
-	oldCap := len(old)
+	prevLen := len(old)
 	for j, e := range old {
 		if e == nil {
 			continue
@@ -438,45 +438,45 @@ func (m *hashMapBase) resize() {
 		switch {
 		case e.next == nil:
 			// A lone node moves as it is, a tree node still marked as one.
-			m.table[int(e.hash)&(int(newCap)-1)] = e
+			m.table[int(e.hash)&(int(nextLen)-1)] = e
 		case e.tree:
-			m.splitTree(m.table, e, j, oldCap)
+			m.divideTreeBin(m.table, e, j, prevLen)
 		default:
-			var loHead, loTail, hiHead, hiTail *hashNode
+			var lowFirst, lowLast, highFirst, highLast *hashNode
 			for e != nil {
 				next := e.next
 				e.next = nil
-				if int(e.hash)&oldCap == 0 {
-					if loTail == nil {
-						loHead = e
+				if int(e.hash)&prevLen == 0 {
+					if lowLast == nil {
+						lowFirst = e
 					} else {
-						loTail.next = e
+						lowLast.next = e
 					}
-					loTail = e
+					lowLast = e
 				} else {
-					if hiTail == nil {
-						hiHead = e
+					if highLast == nil {
+						highFirst = e
 					} else {
-						hiTail.next = e
+						highLast.next = e
 					}
-					hiTail = e
+					highLast = e
 				}
 				e = next
 			}
-			m.table[j] = loHead
-			m.table[j+oldCap] = hiHead
+			m.table[j] = lowFirst
+			m.table[j+prevLen] = highFirst
 		}
 	}
 }
 
-// newNode makes the node of a key put into the map, and links it into
+// makeNode makes the node of a key put into the map, and links it into
 // the insertion order of a linked map.
-func (m *hashMapBase) newNode(h int32, key, value any) *hashNode {
-	return m.newNodeIn(h, key, value, false)
+func (m *hashMapBase) makeNode(h int32, key, value any) *hashNode {
+	return m.makeNodeIn(h, key, value, false)
 }
 
-// newNodeIn is newNode, for a node of a tree bin when tree is set.
-func (m *hashMapBase) newNodeIn(h int32, key, value any, tree bool) *hashNode {
+// makeNodeIn is makeNode, for a node of a tree bin when tree is set.
+func (m *hashMapBase) makeNodeIn(h int32, key, value any, tree bool) *hashNode {
 	var n *hashNode
 	if m.linked || tree {
 		n = newExtNode(h, key, value)
@@ -506,21 +506,21 @@ func (m *hashMapBase) newNodeIn(h int32, key, value any, tree bool) *hashNode {
 	return n
 }
 
-func (m *hashMapBase) putVal(key, value any, onlyIfAbsent bool) any {
+func (m *hashMapBase) storeEntry(key, value any, onlyIfAbsent bool) any {
 	m.writable()
-	h := spread(key)
+	h := mixedHash(key)
 	if len(m.table) == 0 {
-		m.resize()
+		m.growTable()
 	}
 	tab := m.table
 	i := int(h) & (len(tab) - 1)
 	first := tab[i]
 	if first == nil {
-		tab[i] = m.newNode(h, key, value)
+		tab[i] = m.makeNode(h, key, value)
 	} else {
 		var e *hashNode
 		if first.tree {
-			e = m.putTreeVal(first, h, key, value)
+			e = m.insertInTree(first, h, key, value)
 		} else {
 			held := 1
 			for p := first; ; p = p.next {
@@ -529,9 +529,9 @@ func (m *hashMapBase) putVal(key, value any, onlyIfAbsent bool) any {
 					break
 				}
 				if p.next == nil {
-					p.next = m.newNode(h, key, value)
+					p.next = m.makeNode(h, key, value)
 					if held >= binTreeLen {
-						m.treeifyBin(h)
+						m.toTreeBin(h)
 					}
 					break
 				}
@@ -550,14 +550,14 @@ func (m *hashMapBase) putVal(key, value any, onlyIfAbsent bool) any {
 	m.modCount++
 	m.size++
 	if m.size > m.threshold {
-		m.resize()
+		m.growTable()
 	}
 	return nil
 }
 
-func (m *hashMapBase) Put(key, value any) any { return m.putVal(key, value, false) }
+func (m *hashMapBase) Put(key, value any) any { return m.storeEntry(key, value, false) }
 
-func (m *hashMapBase) PutIfAbsent(key, value any) any { return m.putVal(key, value, true) }
+func (m *hashMapBase) PutIfAbsent(key, value any) any { return m.storeEntry(key, value, true) }
 
 // putAllFrom fills a map that has not been used (a constructor's copy).
 func (m *hashMapBase) putAllFrom(src Map) {
@@ -583,12 +583,12 @@ func (m *hashMapBase) copyEntries(src Map) {
 		}
 	} else {
 		for s > m.threshold && len(m.table) < hashMaxCapacity {
-			m.resize()
+			m.growTable()
 		}
 	}
 	for it := src.EntrySet().Iterator(); it.HasNext(); {
 		e := it.Next().(MapEntry)
-		m.putVal(e.GetKey(), e.GetValue(), false)
+		m.storeEntry(e.GetKey(), e.GetValue(), false)
 	}
 }
 
@@ -613,15 +613,15 @@ func (m *hashMapBase) PutAll(src Map) {
 	m.copyEntries(src)
 }
 
-// removeNode takes the node of key out of the map (the one with this
+// deleteNode takes the node of key out of the map (the one with this
 // value when matchValue) and returns it.
-func (m *hashMapBase) removeNode(key any, matchValue bool, value any) *hashNode {
-	return m.removeNodeHash(spread(key), key, matchValue, value, true)
+func (m *hashMapBase) deleteNode(key any, matchValue bool, value any) *hashNode {
+	return m.deleteNodeHash(mixedHash(key), key, matchValue, value, true)
 }
 
-// removeNodeHash is removeNode with the hash computed. A removal that is
+// deleteNodeHash is deleteNode with the hash computed. A removal that is
 // not movable (an iterator's) leaves the bin's order and shape alone.
-func (m *hashMapBase) removeNodeHash(h int32, key any, matchValue bool, value any, movable bool) *hashNode {
+func (m *hashMapBase) deleteNodeHash(h int32, key any, matchValue bool, value any, movable bool) *hashNode {
 	tab := m.table
 	if len(tab) == 0 {
 		return nil
@@ -647,7 +647,7 @@ func (m *hashMapBase) removeNodeHash(h int32, key any, matchValue bool, value an
 	}
 	switch {
 	case node.tree:
-		m.removeTreeNode(node, i, movable)
+		m.deleteTreeNode(node, i, movable)
 	case pred == nil:
 		tab[i] = node.next
 	default:
@@ -680,7 +680,7 @@ func (m *hashMapBase) unlink(e *hashNode) {
 
 func (m *hashMapBase) Remove(key any) any {
 	m.writable()
-	if e := m.removeNode(key, false, nil); e != nil {
+	if e := m.deleteNode(key, false, nil); e != nil {
 		return e.value
 	}
 	return nil
@@ -688,12 +688,12 @@ func (m *hashMapBase) Remove(key any) any {
 
 func (m *hashMapBase) RemoveEntry(key, value any) bool {
 	m.writable()
-	return m.removeNode(key, true, value) != nil
+	return m.deleteNode(key, true, value) != nil
 }
 
 func (m *hashMapBase) Replace(key, value any) any {
 	m.writable()
-	e := m.getNode(key)
+	e := m.findNode(key)
 	if e == nil {
 		return nil
 	}
@@ -705,7 +705,7 @@ func (m *hashMapBase) Replace(key, value any) any {
 
 func (m *hashMapBase) ReplaceIf(key, old, value any) bool {
 	m.writable()
-	e := m.getNode(key)
+	e := m.findNode(key)
 	if e == nil || !valueMatches(e.value, old) {
 		return false
 	}
@@ -728,7 +728,7 @@ func (m *hashMapBase) Clear() {
 // for a key: a table that is missing or already over its threshold grows.
 func (m *hashMapBase) readyForInsert() {
 	if len(m.table) == 0 || m.size > m.threshold {
-		m.resize()
+		m.growTable()
 	}
 }
 
@@ -740,11 +740,11 @@ func (m *hashMapBase) insertAbsent(h int32, key, value any) {
 	first := tab[i]
 	switch {
 	case first == nil:
-		tab[i] = m.newNode(h, key, value)
+		tab[i] = m.makeNode(h, key, value)
 	case first.tree:
-		m.putTreeVal(first, h, key, value)
+		m.insertInTree(first, h, key, value)
 	default:
-		n := m.newNode(h, key, value)
+		n := m.makeNode(h, key, value)
 		n.next = first
 		tab[i] = n
 		length := 0
@@ -752,7 +752,7 @@ func (m *hashMapBase) insertAbsent(h int32, key, value any) {
 			length++
 		}
 		if length >= binTreeLen-1 {
-			m.treeifyBin(h)
+			m.toTreeBin(h)
 		}
 	}
 	m.modCount++
@@ -762,7 +762,7 @@ func (m *hashMapBase) insertAbsent(h int32, key, value any) {
 // lookupFor finds the node of key for a compute-family method, with the
 // hash.
 func (m *hashMapBase) lookupFor(key any) (int32, *hashNode) {
-	h := spread(key)
+	h := mixedHash(key)
 	tab := m.table
 	e := tab[int(h)&(len(tab)-1)]
 	if e != nil && e.tree {
@@ -805,7 +805,7 @@ func (m *hashMapBase) ComputeIfAbsent(key any, f Function) any {
 func (m *hashMapBase) ComputeIfPresent(key any, f BiFunction) any {
 	m.writable()
 	needFn(f == nil)
-	e := m.getNode(key)
+	e := m.findNode(key)
 	if e == nil || e.value == nil {
 		return nil
 	}
@@ -819,7 +819,7 @@ func (m *hashMapBase) ComputeIfPresent(key any, f BiFunction) any {
 		m.afterNodeAccess(e)
 		return v
 	}
-	m.removeNode(key, false, nil)
+	m.deleteNode(key, false, nil)
 	return nil
 }
 
@@ -842,7 +842,7 @@ func (m *hashMapBase) Compute(key any, f BiFunction) any {
 		e.value = v
 		m.afterNodeAccess(e)
 	case e != nil:
-		m.removeNodeHash(h, key, false, nil, true)
+		m.deleteNodeHash(h, key, false, nil, true)
 	case v != nil:
 		m.insertAbsent(h, key, v)
 	}
@@ -871,7 +871,7 @@ func (m *hashMapBase) Merge(key, value any, f BiFunction) any {
 		e.value = v
 		m.afterNodeAccess(e)
 	} else {
-		m.removeNodeHash(h, key, false, nil, true)
+		m.deleteNodeHash(h, key, false, nil, true)
 	}
 	return v
 }

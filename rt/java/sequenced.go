@@ -121,7 +121,7 @@ func (m *LinkedHashMap) PollFirstEntry() MapEntry {
 		return nil
 	}
 	e := snapshot(n)
-	m.removeNode(n.key, false, nil)
+	m.deleteNode(n.key, false, nil)
 	return e
 }
 
@@ -132,7 +132,7 @@ func (m *LinkedHashMap) PollLastEntry() MapEntry {
 		return nil
 	}
 	e := snapshot(n)
-	m.removeNode(n.key, false, nil)
+	m.deleteNode(n.key, false, nil)
 	return e
 }
 
@@ -219,7 +219,7 @@ func (v *seqView) RemoveFirst() any {
 		panic(noSuchElement())
 	}
 	r := v.pick(n)
-	v.base.removeNode(n.key, false, nil)
+	v.base.deleteNode(n.key, false, nil)
 	return r
 }
 
@@ -229,7 +229,7 @@ func (v *seqView) RemoveLast() any {
 		panic(noSuchElement())
 	}
 	r := v.pick(n)
-	v.base.removeNode(n.key, false, nil)
+	v.base.deleteNode(n.key, false, nil)
 	return r
 }
 
@@ -365,7 +365,7 @@ func (s *LinkedHashSet) GetLast() any {
 func (s *LinkedHashSet) RemoveFirst() any {
 	k := s.GetFirst()
 	s.writable()
-	s.lhm().removeNode(k, false, nil)
+	s.lhm().deleteNode(k, false, nil)
 	return k
 }
 
@@ -373,7 +373,7 @@ func (s *LinkedHashSet) RemoveFirst() any {
 func (s *LinkedHashSet) RemoveLast() any {
 	k := s.GetLast()
 	s.writable()
-	s.lhm().removeNode(k, false, nil)
+	s.lhm().deleteNode(k, false, nil)
 	return k
 }
 

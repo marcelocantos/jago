@@ -55,14 +55,14 @@ func NewHashSetOf(c Collection) Set {
 	if c == nil {
 		panic(nullCollectionSize())
 	}
-	s := newHashSet(NewHashMapCap(calculateHashMapCapacity(max(c.Size(), 12))))
+	s := newHashSet(NewHashMapCap(capacityForCount(max(c.Size(), 12))))
 	abstractAddAll(s, c)
 	return s
 }
 
-// calculateHashMapCapacity is the capacity of a table that holds n
+// capacityForCount is the capacity of a table that holds n
 // entries without growing.
-func calculateHashMapCapacity(n int32) int32 { return ceilDiv(float64(n), hashLoadFactor) }
+func capacityForCount(n int32) int32 { return ceilDiv(float64(n), hashLoadFactor) }
 
 func newLinkedHashSet(m Map) *LinkedHashSet {
 	s := &LinkedHashSet{}
@@ -89,7 +89,7 @@ func NewLinkedHashSetOf(c Collection) Set {
 func (s *setBase) Class_() *Class      { return s.class }
 func (s *setBase) Size() int32         { return s.hb.size }
 func (s *setBase) IsEmpty() bool       { return s.hb.size == 0 }
-func (s *setBase) Contains(o any) bool { return s.hb.getNode(o) != nil }
+func (s *setBase) Contains(o any) bool { return s.hb.findNode(o) != nil }
 
 func (s *setBase) writable() {
 	if s.fixed {
@@ -99,12 +99,12 @@ func (s *setBase) writable() {
 
 func (s *setBase) Add(e any) bool {
 	s.writable()
-	return s.hb.putVal(e, present, false) == nil
+	return s.hb.storeEntry(e, present, false) == nil
 }
 
 func (s *setBase) Remove(o any) bool {
 	s.writable()
-	return s.hb.removeNode(o, false, nil) != nil
+	return s.hb.deleteNode(o, false, nil) != nil
 }
 
 func (s *setBase) Clear() {

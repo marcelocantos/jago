@@ -19,3 +19,4 @@ java.lang.Error: custom error false
 4 6 Index 3 out of bounds for length 3
 / by zero 2 Infinity
 throw null: Cannot throw exception because "null" is null
+explicit 3 | java.lang.ClassCastException: explicit 3

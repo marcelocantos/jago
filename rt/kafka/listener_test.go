@@ -132,12 +132,18 @@ func TestSeededFaultsAreCaught(t *testing.T) {
 	}
 	out := make([]outcome, len(impls))
 	errs := make([]error, len(impls))
-	// A seed that never reaches the end offsets is caught by the limit;
-	// the JVM finishes in about 15 s.
-	sc := fixtureScenario
-	sc.limit = 60 * time.Second
+	// A seed that never reaches the end offsets is caught by its limit.
+	// The Go side settles in about 3 s (measured: retries are in place,
+	// then 1.5 s of quiet), so 20 s is generous; the JVM keeps the
+	// default, since it alone takes about 15 s to start.
+	seeded := fixtureScenario
+	seeded.limit = 20 * time.Second
 	var wg sync.WaitGroup
 	for i, im := range impls {
+		sc := fixtureScenario
+		if i > 0 {
+			sc = seeded
+		}
 		wg.Go(func() { out[i], _, errs[i] = run(context.Background(), sc, im) })
 	}
 	wg.Wait()

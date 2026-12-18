@@ -783,7 +783,7 @@ targets:
     achieved: 2026-12-19
   T39:
     name: A workflow type converts only when its closure is deterministic, and a converted workflow replays JVM-recorded histories
-    status: identified
+    status: achieved
     value: 0.0
     cost: 0.0
     acceptance:
@@ -807,12 +807,13 @@ targets:
       Fourth review 2026-12-19 (Cursor Grok, of 8fc30f0f..33b04581): not approved, M1-M3 closed. Fixed in 26eaa555..b5eb5198. M-a and L2, as a class: Replay rebuilds each activity's ScheduleActivityTaskCommandAttributes as the Go SDK does, normalises it as the server does (timeouts deduced and capped by the run timeout; retry defaults 1s, 2, 100 initial intervals), and compares every field with the event; the fields not compared are named, and TestActivityFieldsAccounted fails on a field the API adds. An activity on the workflow's queue is held to the queue in WorkflowExecutionStarted (the payments case). The live comparisons replay the JVM's histories with every field equal. M-b: the bytecode reader knows a parameter's class wherever its slot is never stored to, an aaload's element class, and a cast's class over any declared bound. L1: rtgraph names the pure objects of context, sync, reflect and weak; six runtime functions that use an address or weak pointer only as a key or for identity, or call generated As_ views, are listed with why. L3: internal/rtgraph has its own classification test. Seeds: 27, each caught. Gates on b5eb5198: cv 5884 gate, 5885 temporal-test, 5886 kafka-test, all green.
 
       Fifth review 2026-12-19 (Cursor Grok): not approved on two Mediums, the rest closed. Fixed in 18831441..4dac2251. M1: the activity normalisation now copies Temporal Server 1.33.0 (chasm/lib/activity/validator.go), which caps the heartbeat by start-to-close after the other timeouts, not by schedule-to-close as the Go SDK's test copy does; the copy is pinned (normalisedFor), TestNormalisationMatchesTheServer holds it to temporaltest.ServerVersion, and TestImageRunsServerVersion holds that to the version the image's server reports. M2: the bytecode reader's locals hold only references, so a store no longer forgets the slot before it, nor a one-slot store the slot after; a parameter keeps its class past int n = 0, Object o = null and a catch handler. jsr/ret still clears every local (noted in the design doc). Seeds: 11, each caught. Gates on 4dac2251: cv 5887 gate, 5888 temporal-test, 5889 kafka-test, all green.
-    depends_on:
-    - T40
+
+      Achieved 2026-12-19 on 4dac2251 (gates cv 5887 gate, 5888 temporal-test, 5889 kafka-test, all green), accepted by the Overseer after five Cursor Grok reviews (of 206038a8..0313aac5, f53e88af..35e37005, 35e37005..8fc30f0f, 8fc30f0f..33b04581 and the fixes up to b5eb5198; each round's faults fixed with seeded tests, the fifth's two Mediums in 18831441..4dac2251), under the owner's rule of 2026-12-19 that reviews converge in at most three rounds and leftovers become follow-ups (🎯T47 to 🎯T50, and 🎯T46 for timers). Criterion 4 is met with the workflow in a Go worker and its activity on the JVM worker (TestWorkflowFromGoMatchesJVM, TestGeneratedTemporalServiceMatchesJVM); the activity in Go is 🎯T40's, so the dependency on 🎯T40 is dropped.
     tags:
     - temporal
     origin: Overseer brief 2026-12-18 (Temporal runtime)
     discovered: 2026-12-18
+    achieved: 2026-12-19
   T4:
     name: The decision-point sweep lists every point in a built app where code can enter or be chosen by name
     status: converging
@@ -855,7 +856,7 @@ targets:
     discovered: 2026-12-18
   T41:
     name: Signals, queries, updates, child workflows, Async and Promise, and search attributes are modeled or refused by name
-    status: identified
+    status: achieved
     value: 0.0
     cost: 0.0
     acceptance:
@@ -867,12 +868,15 @@ targets:
       Restored from git revision 15be5205b31a0c94c5ac78881a5b1e9c860ba24d on 2026-12-19: Temporal client branch: T37-T42 from jago/ledger-integration (15be5205), as T43/T44 were restored
 
       Progress 2026-12-19 (not achieved: awaits the confirming review). Built in 0313aac5: @SignalMethod, @QueryMethod, @UpdateMethod and @UpdateValidatorMethod reported once each by name at the method; newChildWorkflowStub, Async, Promise and upsertSearchAttributes refused by name at the call. The Temporal Java SDK samples are vendored as public fixtures (cmd/jago/testdata/temporal-samples, Apache-2.0, full licence text and change notes in 35e37005). Gates with f53e88af: cv gate 5870 (gate-tree 427d81a1), temporal-test 5871 green; with the review fixes on 35e37005: cv 5874, 5875 green.
+
+      Achieved 2026-12-19 with 🎯T39 on 4dac2251 (cv 5887, 5888, 5889 green; the same five reviews): signals, queries, updates and the validator, child workflows, Async and Promise and upsertSearchAttributes are refused by name at their place (TestTryTemporalWorkflowDeterminism), none modelled.
     depends_on:
     - T39
     tags:
     - temporal
     origin: Overseer brief 2026-12-18 (Temporal runtime)
     discovered: 2026-12-18
+    achieved: 2026-12-19
   T42:
     name: The oracle records and compares a Temporal history channel, and GET /start replays green against the JVM with its history
     status: identified
@@ -983,6 +987,65 @@ targets:
     tags:
     - temporal
     origin: Overseer ruling on Workflow.sleep, 2026-12-19
+    discovered: 2026-12-19
+  T47:
+    name: A Java == between Strings converts only where identity and value agree, and is refused by name elsewhere
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'A reference comparison of two Strings (if_acmpeq/if_acmpne on String operands) converts where the JVM''s answer is fixed by the program (both constants of one class, which the JVM interns; one operand null) and is refused by name, at the place, where the JVM compares identities Go cannot reproduce (a computed String against a constant or another computed one).'
+    - 'Each converted shape is held to the JVM by a recorded run; a seeded change of the rule is caught.'
+    context: 'Leftover of 🎯T39''s reviews (2026-12-19). Go compares strings by value; the JVM compares references, which differ for equal computed strings, so a translated == can answer true where the JVM answered false. Applies beyond workflow code.'
+    tags:
+    - translate
+    origin: 🎯T39 review leftovers, Overseer 2026-12-19
+    discovered: 2026-12-19
+  T48:
+    name: The JVM replays a history a Go workflow worker wrote, so a queue can move back from Go to the JVM
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'For each converted fixture workflow, a history recorded with the workflow in a Go worker replays in the Java SDK''s WorkflowReplayer without a nondeterminism error, and a seeded change in the Go workflow fails it.'
+    - 'The fields the Java SDK''s replayer does not compare (as the Go replayer compares activities by id and type only) are compared by the harness, every field accounted for as rt/temporal''s replay_activity.go does.'
+    context: 'Leftover of 🎯T39''s reviews (2026-12-19); docs/design/temporal.md section 5 names it. Today only Go replays JVM histories (--jago.temporal-replay).'
+    depends_on:
+    - T39
+    tags:
+    - temporal
+    origin: 🎯T39 review leftovers, Overseer 2026-12-19
+    discovered: 2026-12-19
+  T49:
+    name: A generated binary declares jago_probe_3 for --jago.temporal-replay, so a jago command asks it only of binaries that answer it
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'internal/cut''s ProbeTag becomes jago_probe_3 (ProbeTags keeps 1 and 2), jago build sets it, and the probe comment names --jago.temporal-replay as its addition.'
+    - 'A jago command that runs --jago.temporal-replay on a built binary checks the probe version first and refuses a jago_probe_2 binary by name; a test builds both and shows it.'
+    context: 'Leftover of 🎯T39 (2026-12-19): --jago.temporal-replay shipped under jago_probe_2, which jago_probe_2 binaries built before it do not answer. No jago command runs it yet, so nothing misreads today; the bump is due before one does.'
+    depends_on:
+    - T39
+    tags:
+    - temporal
+    - hybrid
+    origin: 🎯T39 review leftovers, Overseer 2026-12-19
+    discovered: 2026-12-19
+  T50:
+    name: Workflow code that holds a value by a java.io interface carrying no I/O (Serializable) converts
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'The workflow profile''s package refusal of java.io exempts the interfaces that name no I/O (java.io.Serializable, and any other listed with why), so concatenating or calling toString on a value declared Serializable is checked by its class as any other, not refused as I/O; a jago try case shows it.'
+    - 'java.io types that do I/O (File, streams, readers, writers) stay refused by name.'
+    context: 'Leftover of 🎯T39''s reviews (2026-12-19). Found with the conversion check: a Serializable field concatenated in workflow code is refused as java.io I/O, a false refusal; a cast to the concrete class avoids it.'
+    depends_on:
+    - T39
+    tags:
+    - temporal
+    origin: 🎯T39 review leftovers, Overseer 2026-12-19
     discovered: 2026-12-19
   T5:
     name: jago reads a built Spring Boot app into a fully typed model of the app's own code

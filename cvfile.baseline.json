@@ -11,6 +11,10 @@
     "kafka-test": {
       "floor": "90s",
       "reason": "Critical path, not the sum of the steps. Quiet-ish runs: cv 5861 (load 49.7) took 135s and cv 5869 (load 162) 159s; per package rt/kafka 40s and 45s, cmd/jago TestTryKafka 7s and 9s, internal/build TestGeneratedKafkaListenerMatchesJVM 79s and 92s, the rest (offline bootJar, vet, kafkatest) a few seconds. The steps share only the listener jar, so laid across 16 cores the path is the jar plus the E2E: about 85s, rounded to 90s. The gap between 90s and the measured ~135s is that the rule runs the three test steps one after another; running them at once needs evidence they do not collide over the broker or ports, and is not done here. The E2E's 79s is measured, not yet derived from its work (one Go build, one JVM start, one broker). cv 5876 ran over 10m at load 105 because it waited for capacity and was starved, not because the work grew."
+    },
+    "temporal-test": {
+      "floor": "85s",
+      "reason": "Critical path, not the sum of the steps. cv 5888 (load 39.6, 172s wall; nine runs so far, fastest 118s, median 160s) per package: cmd/jago TestTryTemporal 79s, rt/temporal 42s, internal/build TestGeneratedTemporalServiceMatchesJVM 40s, temporaltest 4s, rt/wiring 1s, the rest (starter classpaths, printClasspath, vet) a few seconds. Each Go test package starts its own Temporal dev server on a port it picks, so the steps share no server state and, laid across 16 cores, the path is the setup plus the longest step: about 83s, rounded to 85s. The gap to the measured 118-172s is that the rule runs the test steps one after another; running them at once needs evidence they do not contend for Docker and the JVM, and is not done here. TestTryTemporal's 79s is measured, not yet derived from its work (one jago try per workflow fixture, each compiling and classifying the fixture's bytecode); that derivation is the next step toward lowering it."
     }
   }
 }

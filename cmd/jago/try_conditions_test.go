@@ -569,3 +569,25 @@ func TestTryConditionWithFailedReferenceStaysUnknown(t *testing.T) {
 		}
 	}
 }
+
+// A condition's reason names the property, never the value the
+// reference configuration gives it: --config-env values are not echoed.
+func TestTryConditionReasonDoesNotEchoReferenceValues(t *testing.T) {
+	fixture := newSpringFixture(t)
+	jar := fixture.jar(t, "example.App", map[string]string{
+		"example/App.java":    condApp,
+		"example/Always.java": condAlways,
+		"example/Gated.java":  condGated(`@ConditionalOnProperty(prefix = "fixture", name = "mode", havingValue = "fast")`),
+	}, nil, nil)
+	app, err := appjar.Load(jar, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []string{"s3cr3t-value", "FALSE"} {
+		ix := &spring.Index{App: app, Reference: &spring.ReferenceConfig{Environ: []string{"FIXTURE_MODE=" + value}}}
+		c := ix.ClassCondition("example/Gated")
+		if c.Outcome != spring.ConditionInactive || strings.Contains(c.Why, value) || !strings.Contains(c.Why, "fixture.mode") {
+			t.Fatalf("want inactive naming fixture.mode without its value %q, got %+v", value, c)
+		}
+	}
+}

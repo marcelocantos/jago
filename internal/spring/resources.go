@@ -69,3 +69,9 @@ func eachLibMeta(app *appjar.App, f func(name string, files []appjar.LibFile)) {
 		}
 	}
 }
+
+// duplicatedResources names the resources the application packages more
+// than once: names, not contents.
+func duplicatedResources(app *appjar.App) []string {
+	return append([]string(nil), app.DuplicateConfiguration...)
+}

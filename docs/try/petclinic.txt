@@ -1,12 +1,14 @@
 jago try version 1
-tool: jago 0.1.0-dev 2857fe9c4d9326ebec475d709e30643840cf377b
-revision: 2857fe9c4d9326ebec475d709e30643840cf377b
+tool: jago 0.7.0 48b923afc439183aaa29278e44cf68411dc35090
+revision: 48b923afc439183aaa29278e44cf68411dc35090
 input: /Volumes/Storage/worktrees/jago-census/spring-petclinic/src/target/spring-petclinic-4.0.0-SNAPSHOT.jar
 kind: executable-jar
 status: complete
 static: true
 network: false
 build: Not run. The default executes nothing from the project and makes no network calls. --build is opt-in: it runs Maven or Gradle and may download dependencies.
+reference configuration: 0 arguments, 0 environment variables, 0 system properties, directory /var/folders/fn/8ffdcmbd13lfwzsm2h93xrx00000gn/T/tmp.04fIepxn5n
+  assumes the java command line sets no -D system property beyond the 0 properties given with --config-sysprop; -D options in JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS and _JAVA_OPTIONS are read from --config-env
 
 Operations: 17 (would convert 0, would not 17)
 Closure claims are static: they come from the class files in the jar, not from a boot.

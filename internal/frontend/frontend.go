@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -30,6 +31,10 @@ type Args struct {
 	// SourceRoots are directories of Java sources (src/main/java and
 	// any generated-source directories).
 	SourceRoots []string
+	// Sources are the files to compile, when the caller has already
+	// listed the roots' (the build compiles exactly what it hashed);
+	// nil lists them here.
+	Sources []string
 	// Classpath is the compile class path, including annotation
 	// processors such as Lombok.
 	Classpath []string
@@ -42,7 +47,7 @@ type Args struct {
 	// passes and that change what is compiled: annotation-processor
 	// options above all (-Amapstruct.defaultComponentModel=spring).
 	// The model's cross-check against the built classes fails when
-	// they are missing.
+	// they are missing. CheckJavacArgs says which are accepted.
 	JavacArgs []string
 	// WorkDir holds the compiled plugin and javac's class output.
 	WorkDir string
@@ -62,6 +67,9 @@ type Summary struct {
 
 // Export compiles the sources with the export plugin.
 func Export(args *Args) (*Summary, error) {
+	if _, err := CheckJavacArgs(args.JavacArgs); err != nil {
+		return nil, fmt.Errorf("frontend: %w", err)
+	}
 	javac, err := jdk.Tool("javac")
 	if err != nil {
 		return nil, err
@@ -70,19 +78,18 @@ func Export(args *Args) (*Summary, error) {
 	if err != nil {
 		return nil, err
 	}
-	var sources []string
-	for _, root := range args.SourceRoots {
-		err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+	sources := slices.Clone(args.Sources)
+	if args.Sources == nil {
+		for _, root := range args.SourceRoots {
+			err := Walk(root, func(p, _ string, info fs.FileInfo) error {
+				if !info.IsDir() && IsSource(info.Name()) {
+					sources = append(sources, p)
+				}
+				return nil
+			})
 			if err != nil {
-				return err
+				return nil, err
 			}
-			if !d.IsDir() && strings.HasSuffix(p, ".java") && d.Name() != "module-info.java" {
-				sources = append(sources, p)
-			}
-			return nil
-		})
-		if err != nil {
-			return nil, err
 		}
 	}
 	sort.Strings(sources)

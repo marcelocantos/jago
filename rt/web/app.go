@@ -76,6 +76,11 @@ type Config struct {
 	// that no converted operation handles go there unchanged. Empty when
 	// the whole service is converted.
 	Upstream string
+	// HandlerHeader makes a converted handler name itself in the
+	// response (ServedByHeader). Off by default: the header is not the
+	// application's and shows clients an internal method name. An oracle
+	// replay turns it on to record which requests Go served.
+	HandlerHeader bool
 	// Filter is the servlet filter hook: it runs around the dispatcher
 	// for every request this App answers itself (not for proxied ones),
 	// on the request dispatch and again on the error dispatch, as Boot
@@ -721,6 +726,22 @@ func requestHeadSize(r *http.Request) int {
 // mapping Spring would choose is not converted and no upstream is
 // configured; its value is the handler method.
 const NotConvertedHeader = "X-Jago-Not-Converted"
+
+// ServedByHeader is the response header a converted Go handler sets to
+// its method key before it runs, when the application was started with
+// Config.HandlerHeader (the generated binary's
+// jago.served-by-header=true). The oracle records it. A response proxied
+// from Java does not have it, so a recording shows which requests the Go
+// handler served. A suite that replays with it on names it in
+// ignoreResponseHeaders.
+const ServedByHeader = "X-Jago-Handler"
+
+// ServedBy is what generated handlers call before they run.
+func (c *Ctx) ServedBy(method string) {
+	if c.app.cfg.HandlerHeader {
+		c.res.header.Set(ServedByHeader, method)
+	}
+}
 
 // tomcatErrorPage is the page Tomcat's error report valve writes, as
 // Boot configures it (no report, no server information).

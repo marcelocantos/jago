@@ -105,11 +105,6 @@ type referenceEnv struct {
 // *QuestionsError when decision points are open.
 func Build(m *Manifest, opt *Options) (*Result, error) {
 	version := opt.Version
-	st, err := newState(m, version)
-	if err != nil {
-		return nil, err
-	}
-	st.provisional = opt.Provisional
 	out := opt.Output
 	if out == "" {
 		out = m.Path(m.Output)
@@ -118,6 +113,11 @@ func Build(m *Manifest, opt *Options) (*Result, error) {
 	if work == "" {
 		work = out + ".work"
 	}
+	st, err := newStateWriting(m, version, []string{out, work})
+	if err != nil {
+		return nil, err
+	}
+	st.provisional = opt.Provisional
 	if err := os.MkdirAll(work, 0o755); err != nil {
 		return nil, err
 	}
@@ -809,9 +809,15 @@ func loadReferences(st *State, work string) ([]*referenceEnv, error) {
 		for _, a := range rc.Args {
 			args = append(args, os.ExpandEnv(a))
 		}
-		env, err := config.Load(&config.Args{Dir: dir, Classpath: fs.FS(resources), Environ: environ, Args: args})
+		var read []string
+		env, err := config.Load(&config.Args{Dir: dir, Classpath: fs.FS(resources), Environ: environ, Args: args, ReadFile: func(p string) { read = append(read, p) }})
 		if err != nil {
 			return nil, fmt.Errorf("stage 2: reference configuration %q: %w", rc.Name, err)
+		}
+		for _, p := range read {
+			if rc.Dir == "" || !within(dir, p) {
+				return nil, fmt.Errorf("stage 2: reference configuration %q reads %s, which is outside its dir and so not covered by the build identity: put it under the configuration's dir", rc.Name, p)
+			}
 		}
 		if m.Facts == "" {
 			return nil, fmt.Errorf("stage 2: the manifest names no facts directory; run jago witness for each reference configuration")
@@ -837,6 +843,10 @@ func loadReferences(st *State, work string) ([]*referenceEnv, error) {
 			return nil, fmt.Errorf("stage 2: %s was recorded with arguments %q, and reference configuration %q has %q: run jago witness again", path, f.Args, rc.Name, args)
 		}
 		out = append(out, &referenceEnv{rc: rc, env: env, facts: f})
+	}
+	// The jar, the facts and the working directories are read by now.
+	if err := st.inputs.verify(); err != nil {
+		return nil, err
 	}
 	return out, nil
 }
@@ -1035,23 +1045,12 @@ func wildcard(u *spring.Universe, answer wiring.CustomCondition) map[string]wiri
 }
 
 // frontEnd runs javac's export over the source roots and joins the
-// trees with the class files.
+// trees with the class files. javac is handed the lists the identity was
+// computed from, and the inputs are checked again once it has read them.
 func frontEnd(st *State, work string) (*model.Model, error) {
 	m := st.Manifest
 	if len(m.SourceRoots) == 0 {
 		return nil, fmt.Errorf("stage 4: the manifest names no source roots: nothing can take the faithful source lane")
-	}
-	var cp []string
-	if m.ClasspathFile != "" {
-		data, err := os.ReadFile(m.Path(m.ClasspathFile))
-		if err != nil {
-			return nil, err
-		}
-		for _, e := range strings.FieldsFunc(string(data), func(r rune) bool { return r == '\n' || r == os.PathListSeparator }) {
-			if e = strings.TrimSpace(e); e != "" {
-				cp = append(cp, e)
-			}
-		}
 	}
 	var roots []string
 	for _, r := range m.SourceRoots {
@@ -1059,7 +1058,11 @@ func frontEnd(st *State, work string) (*model.Model, error) {
 	}
 	trees := filepath.Join(work, "trees")
 	os.RemoveAll(trees)
-	sum, err := frontend.Export(&frontend.Args{SourceRoots: roots, Classpath: cp, OutDir: trees, WorkDir: filepath.Join(work, "javac"), Release: m.Release, JavacArgs: m.JavacArgs})
+	sum, err := frontend.Export(&frontend.Args{SourceRoots: roots, Sources: st.inputs.javaSources(), Classpath: st.inputs.classpathPaths(), OutDir: trees, WorkDir: filepath.Join(work, "javac"), Release: m.Release, JavacArgs: m.JavacArgs})
+	// A change under javac explains its failure better than javac does.
+	if changed := st.inputs.verify(); changed != nil {
+		return nil, fmt.Errorf("stage 4: %w", changed)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("stage 4: the source front end: %w", err)
 	}
@@ -1071,6 +1074,20 @@ func frontEnd(st *State, work string) (*model.Model, error) {
 		return nil, err
 	}
 	return model.Build(st.App, units), nil
+}
+
+// within reports whether path is dir or under it.
+func within(dir, path string) bool {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return false
+	}
+	d, err := filepath.Abs(dir)
+	if err != nil {
+		return false
+	}
+	rel, err := filepath.Rel(d, abs)
+	return err == nil && filepath.IsLocal(rel)
 }
 
 // runtimePacks lists the runtime packages the output imports.

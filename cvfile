@@ -311,3 +311,13 @@ jdbcBoot ?= 3.5.16
     JAGO_KAFKA_FIXTURE_JAR="$$scratch/listener/libs/listener.jar" go test -count=1 -timeout 15m ./rt/kafka/... && \
     JAGO_KAFKA_FIXTURE_JAR="$$scratch/listener/libs/listener.jar" go test -count=1 -run 'TestTryKafka' ./cmd/jago && \
     JAGO_KAFKA_E2E=1 go test -count=1 -timeout 10m -run 'TestGeneratedKafkaListenerMatchesJVM' ./internal/build
+
+# The build identity and the handler header (🎯T25): every source and
+# embedded file of cmd/jago moves the identity, shown on built binaries;
+# unreadable inputs stop the build; X-Jago-Handler is sent only when
+# asked for, and the seed replay passes with it off and on. The -v log
+# holds the identity table. Needs Gradle and JDK 21.
+!identity-test [pool: default] [needs: cpu=2 mem=3G]:
+    go vet . ./internal/build ./rt/web
+    go test -count=1 -run '^TestHandlerHeaderIsOptIn$$' ./rt/web
+    go test -count=1 -v -timeout 20m -run '^(TestIdentity|TestConverterSources|TestEditedConverter|TestSeedVerifiedReplay)' ./internal/build

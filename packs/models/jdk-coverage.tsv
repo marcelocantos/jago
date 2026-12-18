@@ -816,6 +816,7 @@ java/time/Duration.minusDays(J)Ljava/time/Duration;	gen	gen time seed 1 skip
 java/time/Duration.minusHours(J)Ljava/time/Duration;	gen	gen time seed 1 skip
 java/time/Duration.minusMillis(J)Ljava/time/Duration;	gen	gen time seed 1 skip
 java/time/Duration.minusMinutes(J)Ljava/time/Duration;	gen	gen time seed 1 skip
+java/time/Duration.minusNanos(J)Ljava/time/Duration;	gen	gen timeb seed 1 skip
 java/time/Duration.minusSeconds(J)Ljava/time/Duration;	case	case time_more skip
 java/time/Duration.multipliedBy(J)Ljava/time/Duration;	case	case time_basic skip
 java/time/Duration.negated()Ljava/time/Duration;	case	case time_basic skip
@@ -828,6 +829,7 @@ java/time/Duration.ofNanos(J)Ljava/time/Duration;	case	case behind_refusals_revi
 java/time/Duration.ofSeconds(J)Ljava/time/Duration;	case	case jdk_additions skip
 java/time/Duration.ofSeconds(JJ)Ljava/time/Duration;	case	case behind_refusals_reviewer skip
 java/time/Duration.parse(Ljava/lang/CharSequence;)Ljava/time/Duration;	case	case time_more skip
+java/time/Duration.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Duration;	gen	gen timeb seed 1 skip
 java/time/Duration.plus(Ljava/time/Duration;)Ljava/time/Duration;	gen	gen time seed 1 skip
 java/time/Duration.plusDays(J)Ljava/time/Duration;	gen	gen time seed 1 skip
 java/time/Duration.plusHours(J)Ljava/time/Duration;	gen	gen time seed 1 skip
@@ -861,6 +863,7 @@ java/time/Instant.isBefore(Ljava/time/Instant;)Z	case	case jdk_additions skip
 java/time/Instant.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;	gen	gen time seed 1 skip
 java/time/Instant.minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/Instant;	case	case jdk_additions skip
 java/time/Instant.minusMillis(J)Ljava/time/Instant;	case	case time_more skip
+java/time/Instant.minusNanos(J)Ljava/time/Instant;	gen	gen timeb seed 1 skip
 java/time/Instant.minusSeconds(J)Ljava/time/Instant;	gen	gen time seed 1 skip
 java/time/Instant.now()Ljava/time/Instant;	case	case jdk_additions skip
 java/time/Instant.now(Ljava/time/Clock;)Ljava/time/Instant;	case	case zoned_datetime skip
@@ -876,6 +879,7 @@ java/time/Instant.plusSeconds(J)Ljava/time/Instant;	case	case time_basic skip
 java/time/Instant.toEpochMilli()J	case	case time_basic skip
 java/time/Instant.toString()Ljava/lang/String;	gen	gen time seed 1 skip
 java/time/Instant.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/Instant;	case	case time_basic skip
+java/time/Instant.until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J	gen	gen timeb seed 1 skip
 java/time/LocalDate.EPOCH	case	case time_more skip
 java/time/LocalDate.MAX	gen	gen time seed 1 skip
 java/time/LocalDate.MIN	case	case time_more skip
@@ -954,10 +958,12 @@ java/time/LocalDateTime.isAfter(Ljava/time/chrono/ChronoLocalDateTime;)Z	case	ca
 java/time/LocalDateTime.isBefore(Ljava/time/chrono/ChronoLocalDateTime;)Z	case	case date_business skip
 java/time/LocalDateTime.isEqual(Ljava/time/chrono/ChronoLocalDateTime;)Z	gen	gen time seed 1 skip
 java/time/LocalDateTime.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;	gen	gen time seed 1 skip
+java/time/LocalDateTime.minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDateTime;	gen	gen timeb seed 1 skip
 java/time/LocalDateTime.minusDays(J)Ljava/time/LocalDateTime;	case	case time_basic skip
 java/time/LocalDateTime.minusHours(J)Ljava/time/LocalDateTime;	gen	gen time seed 1 skip
 java/time/LocalDateTime.minusMinutes(J)Ljava/time/LocalDateTime;	gen	gen time seed 1 skip
 java/time/LocalDateTime.minusMonths(J)Ljava/time/LocalDateTime;	gen	gen time seed 1 skip
+java/time/LocalDateTime.minusNanos(J)Ljava/time/LocalDateTime;	gen	gen timeb seed 1 skip
 java/time/LocalDateTime.minusSeconds(J)Ljava/time/LocalDateTime;	gen	gen time seed 1 skip
 java/time/LocalDateTime.minusWeeks(J)Ljava/time/LocalDateTime;	gen	gen time seed 1 skip
 java/time/LocalDateTime.minusYears(J)Ljava/time/LocalDateTime;	gen	gen time seed 1 skip
@@ -972,6 +978,7 @@ java/time/LocalDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/ti
 java/time/LocalDateTime.parse(Ljava/lang/CharSequence;)Ljava/time/LocalDateTime;	case	case time_basic skip
 java/time/LocalDateTime.parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalDateTime;	case	case time_basic skip
 java/time/LocalDateTime.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;	gen	gen time seed 1 skip
+java/time/LocalDateTime.plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDateTime;	gen	gen timeb seed 1 skip
 java/time/LocalDateTime.plusDays(J)Ljava/time/LocalDateTime;	case	case time_basic skip
 java/time/LocalDateTime.plusHours(J)Ljava/time/LocalDateTime;	case	case time_basic skip
 java/time/LocalDateTime.plusMinutes(J)Ljava/time/LocalDateTime;	case	case time_basic skip
@@ -1010,8 +1017,10 @@ java/time/LocalTime.getSecond()I	case	case time_basic skip
 java/time/LocalTime.hashCode()I	case	case time_basic skip
 java/time/LocalTime.isAfter(Ljava/time/LocalTime;)Z	case	case time_more skip
 java/time/LocalTime.isBefore(Ljava/time/LocalTime;)Z	case	case time_basic skip
+java/time/LocalTime.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalTime;	gen	gen timeb seed 1 skip
 java/time/LocalTime.minusHours(J)Ljava/time/LocalTime;	case	case time_basic skip
 java/time/LocalTime.minusMinutes(J)Ljava/time/LocalTime;	gen	gen time seed 1 skip
+java/time/LocalTime.minusNanos(J)Ljava/time/LocalTime;	gen	gen timeb seed 1 skip
 java/time/LocalTime.minusSeconds(J)Ljava/time/LocalTime;	gen	gen time seed 1 skip
 java/time/LocalTime.of(II)Ljava/time/LocalTime;	case	case date_business skip
 java/time/LocalTime.of(III)Ljava/time/LocalTime;	case	case time_basic skip
@@ -1019,6 +1028,7 @@ java/time/LocalTime.of(IIII)Ljava/time/LocalTime;	case	case jdk_additions skip
 java/time/LocalTime.ofSecondOfDay(J)Ljava/time/LocalTime;	case	case time_more skip
 java/time/LocalTime.parse(Ljava/lang/CharSequence;)Ljava/time/LocalTime;	case	case time_basic skip
 java/time/LocalTime.parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalTime;	case	case time_basic skip
+java/time/LocalTime.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalTime;	gen	gen timeb seed 1 skip
 java/time/LocalTime.plusHours(J)Ljava/time/LocalTime;	gen	gen time seed 1 skip
 java/time/LocalTime.plusMinutes(J)Ljava/time/LocalTime;	case	case time_basic skip
 java/time/LocalTime.plusNanos(J)Ljava/time/LocalTime;	gen	gen time seed 1 skip
@@ -1027,6 +1037,7 @@ java/time/LocalTime.toNanoOfDay()J	gen	gen time seed 1 skip
 java/time/LocalTime.toSecondOfDay()I	case	case time_more skip
 java/time/LocalTime.toString()Ljava/lang/String;	gen	gen time seed 1 skip
 java/time/LocalTime.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/LocalTime;	case	case time_more skip
+java/time/LocalTime.until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J	gen	gen timeb seed 1 skip
 java/time/LocalTime.withHour(I)Ljava/time/LocalTime;	gen	gen time seed 1 skip
 java/time/LocalTime.withMinute(I)Ljava/time/LocalTime;	gen	gen time seed 1 skip
 java/time/LocalTime.withNano(I)Ljava/time/LocalTime;	case	case time_more skip

@@ -310,6 +310,10 @@ types:
       "minusHours(J)Ljava/time/LocalTime;": {go: MinusHours}
       "minusMinutes(J)Ljava/time/LocalTime;": {go: MinusMinutes}
       "minusSeconds(J)Ljava/time/LocalTime;": {go: MinusSeconds}
+      "minusNanos(J)Ljava/time/LocalTime;": {go: MinusNanos}
+      "plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalTime;": {go: Plus}
+      "minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalTime;": {go: Minus}
+      "until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J": {go: UntilTemporal}
       "withHour(I)Ljava/time/LocalTime;": {go: WithHour}
       "withMinute(I)Ljava/time/LocalTime;": {go: WithMinute}
       "withSecond(I)Ljava/time/LocalTime;": {go: WithSecond}
@@ -366,6 +370,9 @@ types:
       "minusHours(J)Ljava/time/LocalDateTime;": {go: MinusHours}
       "minusMinutes(J)Ljava/time/LocalDateTime;": {go: MinusMinutes}
       "minusSeconds(J)Ljava/time/LocalDateTime;": {go: MinusSeconds}
+      "minusNanos(J)Ljava/time/LocalDateTime;": {go: MinusNanos}
+      "plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDateTime;": {go: PlusAmount}
+      "minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDateTime;": {go: MinusAmount}
       "plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;": {go: Plus}
       "minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;": {go: Minus}
       "withHour(I)Ljava/time/LocalDateTime;": {go: WithHour}
@@ -415,6 +422,8 @@ types:
       "plusNanos(J)Ljava/time/Instant;": {go: PlusNanos}
       "minusSeconds(J)Ljava/time/Instant;": {go: MinusSeconds}
       "minusMillis(J)Ljava/time/Instant;": {go: MinusMillis}
+      "minusNanos(J)Ljava/time/Instant;": {go: MinusNanos}
+      "until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J": {go: UntilTemporal}
       "plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;": {go: Plus}
       "minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;": {go: Minus}
       "truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/Instant;": {go: TruncatedTo}
@@ -467,6 +476,8 @@ types:
       "minusMinutes(J)Ljava/time/Duration;": {go: MinusMinutes}
       "minusSeconds(J)Ljava/time/Duration;": {go: MinusSeconds}
       "minusMillis(J)Ljava/time/Duration;": {go: MinusMillis}
+      "minusNanos(J)Ljava/time/Duration;": {go: MinusNanos}
+      "plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Duration;": {go: PlusUnit}
       "multipliedBy(J)Ljava/time/Duration;": {go: MultipliedBy}
       "dividedBy(J)Ljava/time/Duration;": {go: DividedBy}
       "negated()Ljava/time/Duration;": {go: Negated}

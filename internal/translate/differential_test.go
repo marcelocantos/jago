@@ -430,10 +430,15 @@ func emitCaseCover(t testing.TB, m *model.Model, pm *packs.Model, root, name str
 	return res
 }
 
+// goCmd runs the go tool in a generated module under a test's temporary
+// directory. -trimpath keeps that directory out of what the compiler
+// records, so the runtime package, which every generated module carries a
+// copy of, compiles to the same cache entry on every run; without it each
+// run left about 1.6 GB of entries nothing could reuse.
 func goCmd(dir string, args ...string) *exec.Cmd {
 	cmd := exec.Command("go", args...)
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
+	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod -trimpath")
 	return cmd
 }
 

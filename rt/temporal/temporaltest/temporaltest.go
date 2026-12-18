@@ -11,6 +11,7 @@ package temporaltest
 import (
 	"bytes"
 	"context"
+	"crypto/md5"
 	stdjson "encoding/json"
 	"errors"
 	"fmt"
@@ -101,6 +102,19 @@ type Run struct {
 	From, To time.Time
 }
 
+// Proto is the run's history as the Go SDK's replayer reads it.
+func (r Run) Proto() (*historypb.History, error) {
+	raw, err := stdjson.Marshal(map[string]any{"events": r.Events})
+	if err != nil {
+		return nil, err
+	}
+	var h historypb.History
+	if err := protojson.Unmarshal(raw, &h); err != nil {
+		return nil, err
+	}
+	return &h, nil
+}
+
 // History reads an execution's events with the stock Go client: the
 // observer, not the implementation under test.
 func (s *Server) History(ctx context.Context, namespace, workflowID string) (Run, error) {
@@ -143,12 +157,18 @@ type Comparison struct {
 }
 
 // SetAside reports a field that names the implementation, not its
-// behaviour, and is not compared (docs/design/temporal.md section 7): a
-// failure's stack trace. The JVM's lists the application's frame and
-// then its own reflection and Temporal worker frames; a Go worker has
-// neither, and rt/java keeps no frames, so it writes none. Present or
-// absent, it is listed in Comparison.SetAside.
-func SetAside(key string) bool { return strings.HasSuffix(key, ".stackTrace") }
+// behaviour, and is not compared (docs/design/temporal.md section 7),
+// present or absent, and lists it in Comparison.SetAside:
+//   - a failure's stack trace. The JVM's lists the application's frame
+//     and then its own reflection and Temporal worker frames; a Go
+//     worker has neither, and rt/java keeps no frames, so it writes none.
+//   - a completed workflow task's SDK metadata (🎯T39): the SDK's name
+//     and version, and the SDK's own replay flags, which each SDK
+//     numbers for itself. A Go worker must write its own: the Go SDK
+//     reads these flags back when it replays.
+func SetAside(key string) bool {
+	return strings.HasSuffix(key, ".stackTrace") || strings.Contains(key, "workflowTaskCompletedEventAttributes.sdkMetadata")
+}
 
 // Compare holds a candidate history to a reference one. A field is noise
 // when the two reference runs disagree on it, and it must be one of
@@ -257,9 +277,12 @@ const (
 	// request ids and sticky queue suffixes.
 	FormRandomUUID Form = "uuid4"
 	// FormJavaActivityID is the Java SDK's activity id:
-	// Workflow.randomUUID(), a name-based (version 3) UUID from the
-	// workflow's seeded random. The Go SDK numbers activities instead;
-	// a Go workflow (T39) must make the Java form.
+	// WorkflowStateMachines.randomUUID, the name-based (version 3) UUID
+	// of "<originalExecutionRunId>:<n>", n counting the execution's
+	// calls (javap, temporal-sdk 1.38.0). The value must be one of
+	// these for the run's own id: the Go SDK numbers activities
+	// instead, and a Go workflow (🎯T39) that does not count as Java
+	// does could not replay the JVM's histories.
 	FormJavaActivityID Form = "uuid3"
 	// FormStickyQueue is a sticky task queue, identity:uuid4, as the
 	// Java SDK names it. A workflow task on the workflow's own queue
@@ -365,10 +388,42 @@ func forms(r Run, h map[string]string) []string {
 			times[eventIndex(k)] = t
 		}
 	}
+	javaIDs := javaActivityIDs(r)
+	for _, k := range sortedKeys(h) {
+		if noiseByPath[fieldPath(k)].Form != FormJavaActivityID {
+			continue
+		}
+		var v string
+		stdjson.Unmarshal([]byte(h[k]), &v)
+		if !javaIDs[v] {
+			out = append(out, fmt.Sprintf("%s: %s is not the Java SDK's id for this run (a name UUID of the original run id and a counter)", k, h[k]))
+		}
+	}
 	for i := 1; i < len(r.Events); i++ {
 		if a, b := times[i-1], times[i]; b.Before(a) {
 			out = append(out, fmt.Sprintf("event %d at %s is before event %d at %s", i, b.Format(time.RFC3339Nano), i-1, a.Format(time.RFC3339Nano)))
 		}
+	}
+	return out
+}
+
+// javaActivityIDs are the ids the Java SDK can make in the run: one per
+// counter value up to the number of events, each call taking one.
+func javaActivityIDs(r Run) map[string]bool {
+	out := map[string]bool{}
+	if len(r.Events) == 0 {
+		return out
+	}
+	attrs, _ := r.Events[0]["workflowExecutionStartedEventAttributes"].(map[string]any)
+	run, _ := attrs["originalExecutionRunId"].(string)
+	if run == "" {
+		return out
+	}
+	for n := range len(r.Events) {
+		h := md5.Sum([]byte(fmt.Sprintf("%s:%d", run, n)))
+		h[6] = h[6]&0x0f | 0x30
+		h[8] = h[8]&0x3f | 0x80
+		out[fmt.Sprintf("%x-%x-%x-%x-%x", h[0:4], h[4:6], h[6:8], h[8:10], h[10:16])] = true
 	}
 	return out
 }

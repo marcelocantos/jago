@@ -11,6 +11,10 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	sdkpb "go.temporal.io/api/sdk/v1"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 )
 
 // The three histories were recorded by internal/build's
@@ -224,4 +228,77 @@ func TestNoiseThatCoincides(t *testing.T) {
 	if d := Compare(ref, control, g).Diffs; len(d) == 0 {
 		t.Error("the first workflow task's queue is not compared")
 	}
+}
+
+// An activity id must be the Java SDK's for the run: a version 3 UUID
+// of another string has the form and is still a difference (🎯T39: a
+// Go workflow that counts otherwise could not replay the JVM's
+// histories).
+func TestJavaActivityIDsDerived(t *testing.T) {
+	ref, control := load(t, "JVM-reference"), load(t, "JVM-control")
+	for i, ev := range ref.Events {
+		if _, ok := ev["activityTaskScheduledEventAttributes"]; !ok {
+			continue
+		}
+		g := load(t, "generated-Go")
+		// uuid3("other:0"), from java.util.UUID.nameUUIDFromBytes.
+		set(g, i, "activityTaskScheduledEventAttributes.activityId", "e58e8591-6276-394d-aa2e-f9abfee3a31b")
+		d := Compare(ref, control, g).Diffs
+		if len(d) == 0 || !strings.Contains(strings.Join(d, "\n"), "not the Java SDK's id") {
+			t.Fatalf("an activity id the Java SDK would not make passed: %v", d)
+		}
+		return
+	}
+	t.Fatal("the recorded history schedules no activity")
+}
+
+// A completed workflow task's SDK metadata names the SDK and is set
+// aside, present or absent; the field next to it is still compared.
+func TestSDKMetadataSetAside(t *testing.T) {
+	ref, control := load(t, "JVM-reference"), load(t, "JVM-control")
+	for i, ev := range ref.Events {
+		if _, ok := ev["workflowTaskCompletedEventAttributes"]; !ok {
+			continue
+		}
+		g := load(t, "generated-Go")
+		// The Go SDK's metadata, and the history size the server would
+		// record after it: the sizes count the metadata's bytes.
+		before := len(sdkMetadataBytes(t, ev["workflowTaskCompletedEventAttributes"].(map[string]any)["sdkMetadata"]))
+		goMeta := map[string]any{"sdkName": "temporal-go", "sdkVersion": "1.53.0", "langUsedFlags": []any{3}}
+		grow := len(sdkMetadataBytes(t, goMeta)) - before
+		set(g, i, "workflowTaskCompletedEventAttributes.sdkMetadata", goMeta)
+		for j := i + 1; j < len(g.Events); j++ {
+			if a, ok := g.Events[j]["workflowTaskStartedEventAttributes"].(map[string]any); ok {
+				var n int
+				fmt.Sscan(fmt.Sprint(a["historySizeBytes"]), &n)
+				a["historySizeBytes"] = fmt.Sprint(n + grow)
+			}
+		}
+		if d := Compare(ref, control, g).Diffs; len(d) != 0 {
+			t.Errorf("SDK metadata compared: %s", strings.Join(d, "\n"))
+		}
+		set(g, i, "workflowTaskCompletedEventAttributes.scheduledEventId", "99")
+		if d := Compare(ref, control, g).Diffs; len(d) == 0 {
+			t.Error("a field beside the SDK metadata was set aside too")
+		}
+		return
+	}
+	t.Fatal("the recorded history completes no workflow task")
+}
+
+func sdkMetadataBytes(t *testing.T, m any) []byte {
+	t.Helper()
+	raw, err := json.Marshal(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pb sdkpb.WorkflowTaskCompletedMetadata
+	if err := protojson.Unmarshal(raw, &pb); err != nil {
+		t.Fatal(err)
+	}
+	out, err := proto.Marshal(&pb)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
 }

@@ -628,6 +628,7 @@ func (e *ExecutorService) schedule(call Callable, delay, period int64, u *TimeUn
 	}
 	e.sch.tasks[t] = true
 	e.sch.mu.Unlock()
+	nondeterministic("a scheduled executor task")
 	go t.loop()
 	return t
 }

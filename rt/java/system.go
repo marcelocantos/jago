@@ -164,12 +164,18 @@ func (p *PrintStream) Printf(format string, args []any) *PrintStream {
 }
 
 // CurrentTimeMillis is System.currentTimeMillis.
-func CurrentTimeMillis() int64 { return time.Now().UnixMilli() }
+func CurrentTimeMillis() int64 {
+	nondeterministic("System.currentTimeMillis")
+	return time.Now().UnixMilli()
+}
 
 var nanoBase = time.Now()
 
 // NanoTime is System.nanoTime.
-func NanoTime() int64 { return int64(time.Since(nanoBase)) }
+func NanoTime() int64 {
+	nondeterministic("System.nanoTime")
+	return int64(time.Since(nanoBase))
+}
 
 // SystemExit is System.exit.
 func SystemExit(status int32) {
@@ -233,6 +239,9 @@ type Thread struct {
 	// running marks a token made for a goroutine that already runs
 	// (main, a request): such a thread is alive without being started.
 	running bool
+	// workflow marks a thread that runs a Temporal workflow's code
+	// (BindWorkflow): the clock, randomness and new threads fail on it.
+	workflow bool
 	// For threads the program creates.
 	target  Runnable
 	daemon  bool
@@ -302,6 +311,7 @@ func (t *Thread) Interrupted() bool { return t.interrupted.Swap(false) }
 // InterruptedException when the thread is interrupted or its context
 // is cancelled.
 func ThreadSleep(t *Thread, millis int64) {
+	nondeterministic("Thread.sleep")
 	if millis < 0 {
 		panic(NewIllegalArgumentException("timeout value is negative"))
 	}

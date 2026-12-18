@@ -2402,7 +2402,8 @@ order before checking sizes, including dimensions after a zero.
   (key set, values, entry set; 261), `treemap_sub.go` (one sub-map type for
   ascending, descending and nested ranges; 602), `treeset.go` (102) and
   `timsort.go` (542): 2,468 lines for the two files' 2,421, plus
-  `sortcmp.go` (71, see disclosures). The tree is the red-black tree of
+  `sortcmp.go` (119; the comparison adapters, rewritten from the natural-order
+  probe, see *Natural order* below). The tree is the red-black tree of
   CLRS, one node type, parent pointers, rotations, the fix-ups of the
   book. The sort is Tim Peters' design from `listsort.txt`: natural runs
   extended to a minimum length by binary insertion, a stack of pending
@@ -2417,27 +2418,47 @@ order before checking sizes, including dimensions after a zero.
   the old `treemap.go` and `timsort.go`. Of the old files I read exported
   declarations and signatures and their callers.
 - **Disclosures** (so a reviewer can weigh them).
-  1. `sortcmp.go` is lines 19-84 of the old `timsort.go` moved by `sed`
-     without being read: the comparator adapters (`sortCmp`,
-     `comparatorCmp`, `naturalCmp`) and `naturalCompare`, which shapes the
-     NullPointerException and ClassCastException a natural-order compare
-     raises (messages are the JVM's, but the code is the old file's). It is
-     71 lines of the 2,421 and is **not** clean-room; a follow-up should
-     rewrite it from the JVM's messages.
-  2. While looking for a line number I displayed about 16 lines of the
+  1. While looking for a line number I displayed about 16 lines of the
      old `timSort` start (doc comment, the `n < 2` return, the short-array
      branch, the run-length variable) and the 8-line `sortObjects`. The new
      `timSort` was written afterwards from the design and the probes, and
      its structure differs (a `sorter` type with methods, not a state
      struct and free functions).
-  3. The `NavigableMap` and `NavigableSet` interface declarations in
+  2. The `NavigableMap` and `NavigableSet` interface declarations in
      `treemap.go` are the declarations of the old file (exported API, read
      as such).
-  4. `scripts/sortedprobe/T.java` reads the private run-time field values
+  3. `scripts/sortedprobe/T.java` reads the private run-time field values
      of a live `java.util.TreeMap` (`root`, `left`, `right`, `key`,
      `value`, `color`) by reflection under `--add-opens`. That is the JVM's
      observable state, as in the regex data generators, not its source.
+  4. `sortcmp.go` was first kept from the old file (moved unread), and was
+     rewritten afterwards (the second round of this decision). The author
+     of the rewrite had printed the whole moved file (71 lines) to the
+     terminal once, in the earlier round, while checking a caller, so the
+     rewrite is not from a mind that had never seen the old text. It was
+     written from the probe's output, not from that text, and its
+     structure differs (a generic argument check, one function per
+     concern); a reviewer who wants to be sure can compare the two (the old
+     file is `sortcmp.go` in `daad4273`).
 - **Method.** Probe the JVM, write, diff, as in D88.
+  *Natural order* (`sortcmp.go`, second round). `scripts/sortedprobe/C.java`
+  runs 11,628 probes on the JVM, `rt/java/cmp_probe_test.go` runs them
+  through the Go code, `cdiff.sh` compares (`cmp-gen.py` writes the
+  probes): 17 comparison sites (five sort shapes, a sort with
+  `Comparator.naturalOrder()`, with `reverseOrder()` and with a comparator
+  that is always zero, `Collections.binarySearch` on an ArrayList and a
+  LinkedList, `max`, `min`, `TreeMap.put`, `naturalOrder().compare`,
+  `reverseOrder().compare`, `Map.Entry.comparingByKey` and
+  `comparingByValue`) against 28 element tokens (null, String, every box
+  type including NaN, `Object`, `ArrayList`, `StringBuilder`, `BigInteger`
+  and a class of the probe's own) in every pairing. The probes were written
+  first and failed against a stub that calls `CompareTo` (1,499 of 11,628
+  differ); against the file being replaced they failed 768 times, all of
+  them pairings that involve a `StringBuilder` or a `BigInteger` (where
+  the JVM throws a ClassCastException or a NullPointerException with a
+  message, the old code threw a NullPointerException with none). The rewrite
+  agrees on all 11,628, and the earlier sort probes (natural order with
+  nulls, 3,000; the three others, 7,300) still agree.
   *TimSort.* `scripts/sortedprobe/S.java` runs the JVM's sorts with a
   comparator that logs every call (and can flip one answer, answer
   inconsistently, or throw at the K-th call, printing the array left
@@ -2521,8 +2542,12 @@ order before checking sizes, including dimensions after a zero.
   compared every entry's key with its stop key even when there was none
   (iterate 1.11 before, 1.00 after); the compare is now skipped for an
   unbounded iterator.
-- **Cost.** 71 lines of `sortcmp.go` stay from the old file (disclosure 1).
-  The comparator equality that `putAll` and `TreeSet.addAll` use for
+- **Cost.** `StringBuilder.compareTo` and `BigInteger.compareTo` called
+  directly (not through a sort, a search or a tree) still give a
+  NullPointerException without the JVM's message and a ClassCastException
+  of the wrong shape: the fix for the sorted paths is in the adapters, the
+  methods are in `stringbuilder.go` and `bigdecimal.go`, which this round
+  did not touch. The comparator equality that `putAll` and `TreeSet.addAll` use for
   "same comparator" is a function-pointer identity (`funcID`), as before;
   two separately written but equal comparators are not equal, as in the
   JVM for lambdas. Iterator and view class names (the `getClass()` that

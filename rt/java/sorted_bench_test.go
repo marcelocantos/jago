@@ -4,6 +4,7 @@
 package java
 
 import (
+	"fmt"
 	"math/rand"
 	"testing"
 )
@@ -183,5 +184,34 @@ func BenchmarkArraysSortWith(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		copy(buf, src)
 		ArraysSortWith(buf, intCmp, id)
+	}
+}
+
+func BenchmarkSortStringsNatural(b *testing.B) {
+	r := rand.New(rand.NewSource(9))
+	src := make([]any, 20000)
+	for i := range src {
+		src[i] = fmt.Sprint("key", r.Int31())
+	}
+	buf := make([]any, len(src))
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		copy(buf, src)
+		sortObjects(buf, 0, len(buf), nil)
+	}
+}
+
+func BenchmarkTreeMapPutStrings(b *testing.B) {
+	r := rand.New(rand.NewSource(9))
+	ks := make([]any, 10000)
+	for i := range ks {
+		ks[i] = fmt.Sprint("key", r.Int31())
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		m := NewTreeMap()
+		for _, k := range ks {
+			m.Put(k, k)
+		}
 	}
 }

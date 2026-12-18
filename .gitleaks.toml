@@ -1,0 +1,15 @@
+# Reviewed 2026-12-19. Allowlist only; the default rules stay on.
+title = "jago fixture allowlist"
+[extend]
+useDefault = true
+
+# Frozen corpus reference logs of spring-petclinic-rest. Spring Boot prints a random
+# per-run password for its ephemeral in-memory user; the process is gone, the value
+# protects nothing. Both the path and the exact log line shape must match.
+[[allowlists]]
+description = "Spring Boot generated-password log line in frozen corpus reference logs"
+condition = "AND"
+regexTarget = "line"
+targetRules = ["generic-api-key"]
+paths = ['''^corpus/suites/spring-petclinic-rest/reference/logs/.*\.log$''']
+regexes = ['''Using generated security password: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}''']

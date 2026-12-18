@@ -40,6 +40,9 @@ type propertyState struct {
 	packaged        *config.Environment // packaged configuration alone, for quoting
 	packagedLoaded  bool
 	outside         map[string]bool // properties asked for with no reference given
+	// outsideEntries are entry properties (prefix -> family) asked for
+	// with no reference given.
+	outsideEntries map[string]string
 }
 
 // The one rule for a Spring property. This file is the only code in
@@ -69,7 +72,8 @@ type PropertyDecision struct {
 // Property decides one Spring property. Lists given as key[0], key[1]
 // are read with PropertyList.
 func (ix *Index) Property(key string) PropertyDecision {
-	env, d := ix.decider(key)
+	ix.noteOutside(key)
+	env, d := ix.environment(key)
 	if env == nil {
 		return d
 	}
@@ -85,7 +89,8 @@ func (ix *Index) Property(key string) PropertyDecision {
 // comma-separated value or as key[0], key[1], ..., supplies the whole
 // list. Set is true when the list has any entry; Value joins it.
 func (ix *Index) PropertyList(key string) (PropertyDecision, []string) {
-	env, d := ix.decider(key)
+	ix.noteOutside(key)
+	env, d := ix.environment(key)
 	if env == nil {
 		return d, nil
 	}
@@ -102,12 +107,20 @@ func (ix *Index) PropertyList(key string) (PropertyDecision, []string) {
 	return PropertyDecision{Decided: true, Set: len(out) != 0, Value: strings.Join(out, ",")}, out
 }
 
-// PropertyKeys decides which keys the reference configuration sets
-// under prefix, as the binder sees them (every source, relaxed names):
+// EntryKeys decides which keys the reference configuration sets under
+// prefix, a property that registers a family's entry points by name:
+// every key the binder sees there (every source, relaxed names),
 // sorted, each spelled prefix.rest. A prefix that a map cannot bind is
-// not decided.
-func (ix *Index) PropertyKeys(prefix string) (PropertyDecision, []string) {
-	env, d := ix.decider(prefix)
+// not decided. With no reference given the prefix is recorded for the
+// run's configuration gap under the family, whatever operations exist.
+func (ix *Index) EntryKeys(prefix, family string) (PropertyDecision, []string) {
+	if ix.Reference == nil {
+		if ix.props.outsideEntries == nil {
+			ix.props.outsideEntries = map[string]string{}
+		}
+		ix.props.outsideEntries[prefix] = family
+	}
+	env, d := ix.environment(prefix)
 	if env == nil {
 		return d, nil
 	}
@@ -123,17 +136,31 @@ func (ix *Index) PropertyKeys(prefix string) (PropertyDecision, []string) {
 	return PropertyDecision{Decided: true, Set: len(keys) != 0}, keys
 }
 
-// decider returns the reference environment a decision reads, or, with
-// none, the undecided answer. Asking with no reference given records
-// the key for the run's configuration gap.
-func (ix *Index) decider(key string) (*config.Environment, PropertyDecision) {
-	env, why := ix.referenceEnvironment()
+// OutsideEntries maps each entry property asked for with no reference
+// configuration to the family whose entry points it registers.
+func (ix *Index) OutsideEntries() map[string]string {
+	out := map[string]string{}
+	for k, v := range ix.props.outsideEntries {
+		out[k] = v
+	}
+	return out
+}
+
+// noteOutside records, when no reference was given, that a decision
+// asked for key, for the run's configuration gap.
+func (ix *Index) noteOutside(key string) {
 	if ix.Reference == nil {
 		if ix.props.outside == nil {
 			ix.props.outside = map[string]bool{}
 		}
 		ix.props.outside[key] = true
 	}
+}
+
+// environment returns the reference environment a decision reads, or,
+// with none, the undecided answer.
+func (ix *Index) environment(key string) (*config.Environment, PropertyDecision) {
+	env, why := ix.referenceEnvironment()
 	if env == nil {
 		return nil, PropertyDecision{Why: ix.undecided(key, why)}
 	}

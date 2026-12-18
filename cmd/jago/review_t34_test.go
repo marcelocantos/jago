@@ -42,3 +42,19 @@ import org.springframework.web.bind.annotation.*;
 		})
 	}
 }
+
+// Without a reference configuration spring.temporal.workers is not
+// decided from the packaged files: the run names it in its one
+// configuration gap.
+func TestTryTemporalWorkersWithoutReferenceAreNamed(t *testing.T) {
+	fixture, libs := publicStarterFixture(t, "JAGO_TEMPORAL_FIXTURE_CLASSPATH", "temporal-")
+	jar := fixture.jar(t, "example.App", temporalWitnessSources(bootDumpMain), nil, libs)
+	rep, _ := assess(tryOptions{Path: jar, NoReference: true})
+	named := false
+	for _, g := range configurationGaps(rep) {
+		named = named || strings.Contains(g.Reason, "spring.temporal.workers (temporal)")
+	}
+	if !named || rep.Status == "complete" {
+		t.Fatalf("no reference: want spring.temporal.workers named in the configuration gap; status=%s\n%s", rep.Status, renderTry(rep))
+	}
+}

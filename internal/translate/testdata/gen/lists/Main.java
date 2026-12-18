@@ -879,6 +879,232 @@ public class Main {
         showState(t.of);
     }
 
+    // ---- callbacks that fail or alter the list ------------------------
+    //
+    // A phase after the random walk (so the walk's traces stay prefixes):
+    // what a list is left holding when the function, comparator,
+    // predicate or collection it was handed throws, or changes the list
+    // from inside, on its nth call; and what a collection that lies
+    // about its size does to addAll and the copy constructors.
+
+    static final class Boom extends RuntimeException {
+        Boom(String m) {
+            super(m);
+        }
+    }
+
+    /** On its nth firing: nothing, throw, or change the lists. */
+    static final class Hook {
+        final int at;
+        final int mode;
+        final List<Object> list;
+        final List<Object> root;
+        int calls;
+
+        Hook(int at, int mode, List<Object> list, List<Object> root) {
+            this.at = at;
+            this.mode = mode;
+            this.list = list;
+            this.root = root;
+        }
+
+        String describe() {
+            String[] names = {"calm", "throw", "add", "remove", "clear", "set", "add-root", "remove-root", "clear-root"};
+            return names[mode] + "@" + at;
+        }
+
+        void fire() {
+            calls++;
+            if (calls != at) {
+                return;
+            }
+            switch (mode) {
+                case 1:
+                    throw new Boom("hook " + calls);
+                case 2:
+                    list.add("h");
+                    break;
+                case 3:
+                    if (!list.isEmpty()) {
+                        list.remove(0);
+                    }
+                    break;
+                case 4:
+                    list.clear();
+                    break;
+                case 5:
+                    if (!list.isEmpty()) {
+                        list.set(0, "s");
+                    }
+                    break;
+                case 6:
+                    root.add("h");
+                    break;
+                case 7:
+                    if (!root.isEmpty()) {
+                        root.remove(root.size() - 1);
+                    }
+                    break;
+                case 8:
+                    root.clear();
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    static Hook hook(List<Object> list, List<Object> root) {
+        int mode = rng.nextInt(9);
+        if (mode == 0 || rng.chance(15)) {
+            return new Hook(1 + rng.nextInt(4), 0, list, root);
+        }
+        return new Hook(1 + rng.nextInt(4), mode, list, root);
+    }
+
+    static void callbacks() {
+        for (int round = 0; round < 120; round++) {
+            boolean linked = rng.chance(40);
+            List<Object> base = linked ? new LinkedList<>() : new ArrayList<>();
+            int n = rng.between(0, 9);
+            for (int i = 0; i < n; i++) {
+                base.add(value());
+            }
+            List<Object> l = base;
+            String name = linked ? "ll" : "al";
+            int depth = rng.nextInt(3);
+            for (int d = 0; d < depth && l.size() > 0; d++) {
+                int a = rng.nextInt(l.size());
+                int b = a + rng.nextInt(l.size() - a + 1);
+                l = l.subList(a, b);
+                name += ".sub(" + a + "," + b + ")";
+            }
+            Hook h = hook(l, base);
+            int k = rng.nextInt(16);
+            Out.op("callbacks " + name + " " + base + " hook " + h.describe() + " case " + k);
+            try {
+                switch (k) {
+                    case 0:
+                        Out.val(l.removeIf(x -> {
+                            h.fire();
+                            return x == null || x.equals("a") || x.equals("c");
+                        }));
+                        break;
+                    case 1:
+                        l.replaceAll(x -> {
+                            h.fire();
+                            return x == null ? "n" : x + "!";
+                        });
+                        break;
+                    case 2: {
+                        StringBuilder b = new StringBuilder();
+                        l.forEach(x -> {
+                            h.fire();
+                            b.append(x).append(' ');
+                        });
+                        Out.val(b);
+                        break;
+                    }
+                    case 3:
+                        l.sort((x, y) -> {
+                            h.fire();
+                            return String.valueOf(x).compareTo(String.valueOf(y));
+                        });
+                        break;
+                    case 4:
+                        // List.of refuses contains(null): the list is
+                        // left as far as the batch got.
+                        Out.val(l.removeAll(List.of("a", "c", "e")));
+                        break;
+                    case 5:
+                        Out.val(l.retainAll(List.of("a", "b", "c", "d")));
+                        break;
+                    case 6:
+                        Out.val(l.addAll(freshElements()));
+                        h.fire();
+                        break;
+                    case 7:
+                        Out.val(l.addAll(rng.between(0, l.size()), freshElements()));
+                        h.fire();
+                        break;
+                    case 8:
+                        Out.val(l.containsAll(List.of("a", "b")));
+                        h.fire();
+                        break;
+                    case 9: {
+                        Iterator<Object> it = l.iterator();
+                        int adv = rng.nextInt(3);
+                        for (int i = 0; i < adv && it.hasNext(); i++) {
+                            it.next();
+                        }
+                        StringBuilder b = new StringBuilder();
+                        it.forEachRemaining(x -> {
+                            h.fire();
+                            b.append(x).append(' ');
+                        });
+                        Out.val(b);
+                        break;
+                    }
+                    case 10: {
+                        ListIterator<Object> it = l.listIterator();
+                        for (int i = rng.between(0, l.size()); i > 0; i--) {
+                            it.next();
+                        }
+                        StringBuilder b = new StringBuilder();
+                        it.forEachRemaining(x -> {
+                            h.fire();
+                            b.append(x).append(' ');
+                        });
+                        Out.val(b + " next " + it.nextIndex());
+                        break;
+                    }
+                    case 11: {
+                        StringBuilder b = new StringBuilder();
+                        l.stream().forEach(x -> {
+                            h.fire();
+                            b.append(x).append(' ');
+                        });
+                        Out.val(b);
+                        break;
+                    }
+                    case 12:
+                        Collections.sort(l, (x, y) -> {
+                            h.fire();
+                            return String.valueOf(y).compareTo(String.valueOf(x));
+                        });
+                        break;
+                    case 13:
+                        Out.val(l.equals(List.of("a", "b")) + " " + l.hashCode());
+                        h.fire();
+                        break;
+                    case 14: {
+                        Iterator<Object> it = l.iterator();
+                        StringBuilder b = new StringBuilder();
+                        while (it.hasNext()) {
+                            Object x = it.next();
+                            h.fire();
+                            b.append(x).append(' ');
+                            if (rng.chance(30)) {
+                                it.remove();
+                            }
+                        }
+                        Out.val(b);
+                        break;
+                    }
+                    default: {
+                        Object[] arr = new Object[rng.nextInt(4)];
+                        Out.val(Arrays.toString(l.toArray(arr)) + " " + (arr.length > 0 ? Arrays.toString(arr) : ""));
+                        h.fire();
+                        break;
+                    }
+                }
+            } catch (Throwable e) {
+                Out.ex(e);
+            }
+            Out.state(name + " " + state(l) + " | root " + state(base));
+        }
+    }
+
     public static void main(String[] args) {
         long seed = Long.parseLong(args[0]);
         int ops = Integer.parseInt(args[1]);
@@ -909,6 +1135,7 @@ public class Main {
             }
             showState(s);
         }
+        callbacks();
         Out.flush();
     }
 }

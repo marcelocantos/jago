@@ -271,6 +271,197 @@ public class Main {
         }
     }
 
+    // ---- layout and callbacks -----------------------------------------
+    //
+    // A phase after the random walk (so the walk's traces stay prefixes):
+    // an ArrayDeque grown past the sizes the walk reaches (its array grows
+    // by a different rule below and above 64 elements), iterators kept
+    // across the growth and read on (an iterator indexes the array, so
+    // what it yields afterwards shows where the elements were put), and
+    // what a deque is left holding when a predicate or action it was
+    // handed throws or changes the deque.
+
+    static final class Boom extends RuntimeException {
+        Boom(String m) {
+            super(m);
+        }
+    }
+
+    static void fill(Deque<Object> d, int n, int ends) {
+        for (int i = 0; i < n; i++) {
+            Object v = Integer.valueOf(i);
+            switch (ends == 2 ? rng.nextInt(2) : ends) {
+                case 0:
+                    d.addLast(v);
+                    break;
+                default:
+                    d.addFirst(v);
+                    break;
+            }
+        }
+    }
+
+    static void layout() {
+        for (int round = 0; round < 60; round++) {
+            int cap = rng.chance(30) ? rng.between(-1, 70) : 16;
+            ArrayDeque<Object> d = cap == 16 ? new ArrayDeque<>() : new ArrayDeque<>(cap);
+            int ends = rng.nextInt(3);
+            int n0 = rng.between(0, 70);
+            Out.op("layout new ArrayDeque(" + (cap == 16 ? "" : cap) + ") fill " + n0 + " ends " + ends);
+            fill(d, n0, ends);
+            // rotate the start around the array
+            for (int r = rng.nextInt(20); r > 0; r--) {
+                if (!d.isEmpty()) {
+                    d.addLast(d.pollFirst());
+                }
+            }
+            Iterator<Object> up = d.iterator();
+            Iterator<Object> down = d.descendingIterator();
+            int adv = rng.nextInt(5);
+            StringBuilder trail = new StringBuilder();
+            for (int i = 0; i < adv && up.hasNext(); i++) {
+                trail.append(up.next()).append(' ');
+            }
+            for (int i = 0; i < adv && down.hasNext(); i++) {
+                trail.append(down.next()).append(' ');
+            }
+            int more = rng.between(0, 90);
+            int where = rng.nextInt(3);
+            Out.op("layout fill " + more + " ends " + where + " after iterators advanced " + adv);
+            fill(d, more, where);
+            Out.state(show(d));
+            for (Iterator<Object> it : List.of(up, down)) {
+                StringBuilder b = new StringBuilder();
+                try {
+                    for (int i = 0; i < 200 && it.hasNext(); i++) {
+                        b.append(it.next()).append(' ');
+                        if (rng.chance(10)) {
+                            it.remove();
+                            b.append("x ");
+                        }
+                    }
+                    Out.val("iterator " + b);
+                } catch (Throwable e) {
+                    Out.val("iterator " + b);
+                    Out.ex(e);
+                }
+            }
+            Out.state(show(d));
+        }
+        for (int round = 0; round < 120; round++) {
+            ArrayDeque<Object> d = new ArrayDeque<>();
+            int n = rng.between(0, 12);
+            fill(d, n, 2);
+            for (int r = rng.nextInt(10); r > 0; r--) {
+                if (!d.isEmpty()) {
+                    d.addLast(d.pollFirst());
+                }
+            }
+            int at = 1 + rng.nextInt(4);
+            int mode = rng.nextInt(7);
+            int[] calls = {0};
+            Runnable fire = () -> {
+                if (++calls[0] != at) {
+                    return;
+                }
+                switch (mode) {
+                    case 1:
+                        throw new Boom("hook " + calls[0]);
+                    case 2:
+                        d.addLast("h");
+                        break;
+                    case 3:
+                        d.pollFirst();
+                        break;
+                    case 4:
+                        d.clear();
+                        break;
+                    case 5:
+                        d.addFirst("f");
+                        break;
+                    case 6:
+                        d.pollLast();
+                        break;
+                    default:
+                        break;
+                }
+            };
+            int k = rng.nextInt(9);
+            Out.op("callbacks " + d + " mode " + mode + "@" + at + " case " + k);
+            try {
+                switch (k) {
+                    case 0:
+                        Out.val(d.removeIf(x -> {
+                            fire.run();
+                            return x != null && x.hashCode() % 3 == 0;
+                        }));
+                        break;
+                    case 1: {
+                        StringBuilder b = new StringBuilder();
+                        d.forEach(x -> {
+                            fire.run();
+                            b.append(x).append(' ');
+                        });
+                        Out.val(b);
+                        break;
+                    }
+                    case 2: {
+                        StringBuilder b = new StringBuilder();
+                        d.stream().forEach(x -> {
+                            fire.run();
+                            b.append(x).append(' ');
+                        });
+                        Out.val(b);
+                        break;
+                    }
+                    case 3: {
+                        StringBuilder b = new StringBuilder();
+                        d.iterator().forEachRemaining(x -> {
+                            fire.run();
+                            b.append(x).append(' ');
+                        });
+                        Out.val(b);
+                        break;
+                    }
+                    case 4:
+                        Out.val(d.removeIf(x -> {
+                            fire.run();
+                            return true;
+                        }));
+                        break;
+                    case 5:
+                        Out.val(d.removeAll(List.of(0, 2, 4)));
+                        fire.run();
+                        break;
+                    case 6:
+                        Out.val(d.retainAll(List.of(1, 3, 5, 7)));
+                        fire.run();
+                        break;
+                    case 7: {
+                        Iterator<Object> it = d.descendingIterator();
+                        StringBuilder b = new StringBuilder();
+                        while (it.hasNext()) {
+                            b.append(it.next()).append(' ');
+                            fire.run();
+                            if (rng.chance(30)) {
+                                it.remove();
+                            }
+                        }
+                        Out.val(b);
+                        break;
+                    }
+                    default:
+                        Out.val(Arrays.toString(d.toArray(new Object[rng.nextInt(4)])));
+                        fire.run();
+                        break;
+                }
+            } catch (Throwable e) {
+                Out.ex(e);
+            }
+            Out.state(show(d));
+        }
+    }
+
     public static void main(String[] args) {
         long seed = Long.parseLong(args[0]);
         int ops = Integer.parseInt(args[1]);
@@ -286,6 +477,7 @@ public class Main {
                 op(subjects.get(rng.nextInt(subjects.size())));
             }
         }
+        layout();
         Out.flush();
     }
 }

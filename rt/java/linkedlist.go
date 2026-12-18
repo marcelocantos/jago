@@ -503,6 +503,40 @@ func (d *descendingItr) HasNext() bool { return d.it.HasPrevious() }
 func (d *descendingItr) Next() any     { return d.it.Previous() }
 func (d *descendingItr) Remove()       { d.it.Remove() }
 
+// Stream is stream(): the nodes are followed from the first as it was when
+// the terminal operation first asked, at most as many as the list then
+// held; a node taken out of the list on the way ends the walk early; and
+// the walk ends in a ConcurrentModificationException if the list changed.
+func (l *LinkedList) Stream() *Stream {
+	var at *llNode
+	var left, mc int32
+	bound := false
+	bind := func() {
+		if !bound {
+			bound = true
+			at, left, mc = l.head, l.size, l.modCount
+		}
+	}
+	st := newStream(func() (any, bool) {
+		bind()
+		if left > 0 && at != nil {
+			e := at.item
+			at = at.next
+			left--
+			return e, true
+		}
+		if l.modCount != mc {
+			panic(newConcurrentModification())
+		}
+		return nil, false
+	}, sizeLazy)
+	st.lazySize = func() int64 {
+		bind()
+		return int64(left)
+	}
+	return st
+}
+
 // --- reversed() ---
 
 // linkedReverse is LinkedList.ReverseOrderLinkedListView: a LinkedList that

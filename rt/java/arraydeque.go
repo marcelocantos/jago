@@ -434,7 +434,44 @@ func (d *ArrayDeque) ContainsAll(c Collection) bool { return containsAll(d, c) }
 func (d *ArrayDeque) Equals(o any) bool { return Same(o, any(d)) }
 func (d *ArrayDeque) HashCode() int32   { return identityHash(d) }
 func (d *ArrayDeque) ToString() string  { return collectionToString(d) }
-func (d *ArrayDeque) Stream() *Stream   { return streamOfIterable(d) }
+
+// Stream is stream(), late-binding: the range is the deque's when the
+// terminal operation first asks, and the elements are read from the array
+// as it was then. A deque whose ends are empty slots by then has been
+// changed under the stream: a ConcurrentModificationException. Slots
+// emptied after that are read as null.
+func (d *ArrayDeque) Stream() *Stream {
+	var es []any
+	var at, end int32
+	bound := false
+	bind := func() {
+		if !bound {
+			bound = true
+			es, at, end = d.slots, d.front, d.back
+		}
+	}
+	started := false
+	st := newStream(func() (any, bool) {
+		bind()
+		if at == end {
+			return nil, false
+		}
+		if !started {
+			started = true
+			if es[at] == nil || es[ringPrev(end, int32(len(es)))] == nil {
+				panic(newConcurrentModification())
+			}
+		}
+		e := es[at]
+		at = ringNext(at, int32(len(es)))
+		return e, true
+	}, sizeLazy)
+	st.lazySize = func() int64 {
+		bind()
+		return int64(gap(end, at, int32(len(es))))
+	}
+	return st
+}
 
 func (d *ArrayDeque) Clear() {
 	d.clearRange(d.front, d.back)
@@ -531,13 +568,19 @@ func (d *ArrayDeque) removeWhere(p Predicate) bool {
 	}
 }
 
+// bitset marks the elements to remove, by distance from the first.
+type bitset []uint64
+
+func (b bitset) set(i int32)      { b[i>>6] |= 1 << (uint(i) & 63) }
+func (b bitset) has(i int32) bool { return b[i>>6]&(1<<(uint(i)&63)) != 0 }
+
 // removeFrom is removeWhere once the element in slot first is known to go.
 func (d *ArrayDeque) removeFrom(p Predicate, first int32) bool {
 	es := d.slots
 	n := int32(len(es))
 	end := d.back
-	doomed := make([]bool, gap(end, first, n))
-	doomed[0] = true
+	doomed := make(bitset, (gap(end, first, n)+63)>>6)
+	doomed.set(0)
 	// k is first's distance, not index: slot i is element i-k, and after
 	// the wrap k is lowered by n.
 	k := first
@@ -548,7 +591,7 @@ func (d *ArrayDeque) removeFrom(p Predicate, first int32) bool {
 	for {
 		for ; i < to; i++ {
 			if p(es[i]) {
-				doomed[i-k] = true
+				doomed.set(i - k)
 			}
 		}
 		if to == end {
@@ -564,7 +607,7 @@ func (d *ArrayDeque) removeFrom(p Predicate, first int32) bool {
 	}
 	for ; ; w = 0 {
 		for ; i < to; i++ {
-			if !doomed[i-k] {
+			if !doomed.has(i - k) {
 				es[w] = es[i]
 				w++
 			}
@@ -573,7 +616,7 @@ func (d *ArrayDeque) removeFrom(p Predicate, first int32) bool {
 			break
 		}
 		for i, to, k = 0, end, k-n; i < to && w < n; i++ {
-			if !doomed[i-k] {
+			if !doomed.has(i - k) {
 				es[w] = es[i]
 				w++
 			}
@@ -633,14 +676,21 @@ func (it *deqItr) Next() any {
 		panic(noSuchElement())
 	}
 	es := it.d.slots
-	e := liveSlot(es, it.cursor)
-	it.last = it.cursor
-	if it.desc {
-		it.cursor = ringPrev(it.cursor, int32(len(es)))
-	} else {
-		it.cursor = ringNext(it.cursor, int32(len(es)))
+	c := it.cursor
+	e := es[c]
+	if e == nil {
+		panic(newConcurrentModification())
 	}
+	it.last = c
 	it.remaining--
+	if !it.desc {
+		if c++; int(c) == len(es) {
+			c = 0
+		}
+	} else if c--; c < 0 {
+		c = int32(len(es)) - 1
+	}
+	it.cursor = c
 	return e
 }
 

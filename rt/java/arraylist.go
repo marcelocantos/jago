@@ -612,6 +612,55 @@ func (it *arrayListItr) Add(e any) {
 	})
 }
 
+// arrayStream is the stream over the window [from, to) of an array list,
+// with the late binding and the checks of its spliterator: the window and
+// the modification count are taken when the terminal operation first asks,
+// the elements are read from the array as it was then, and the traversal
+// ends in a ConcurrentModificationException if the count has moved.
+func arrayStream(root *ArrayList, window func() (from, to int32), count func() int32) *Stream {
+	var a []any
+	var i, hi, mc int32
+	bound := false
+	bind := func() {
+		if !bound {
+			bound = true
+			a = root.elems
+			i, hi = window()
+			mc = count()
+			if hi > int32(len(a)) {
+				hi, i = 0, 0
+				mc = -1 << 31
+			}
+		}
+	}
+	st := newStream(func() (any, bool) {
+		bind()
+		if i < hi {
+			e := a[i]
+			i++
+			return e, true
+		}
+		if count() != mc {
+			panic(newConcurrentModification())
+		}
+		return nil, false
+	}, sizeLazy)
+	st.lazySize = func() int64 {
+		bind()
+		return int64(hi - i)
+	}
+	return st
+}
+
+func (l *ArrayList) Stream() *Stream {
+	return arrayStream(l, func() (int32, int32) { return 0, l.size }, func() int32 { return l.modCount })
+}
+
+func (s *arraySubList) Stream() *Stream {
+	s.check()
+	return arrayStream(s.root, func() (int32, int32) { return s.offset, s.offset + s.size }, func() int32 { return s.root.modCount })
+}
+
 // --- sub-lists ---
 
 // arraySubList is ArrayList.SubList: a window on root, itself a window on

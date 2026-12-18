@@ -227,8 +227,19 @@ with one case per rule, each seeded out and caught):
   `SplittableRandom`, `ThreadLocalRandom`, `Calendar`, `TimeZone`;
   `Math.random`, `new Date()`, `TimeUnit.sleep`, and the system-property
   readers `Integer.getInteger`, `Long.getLong` and `Boolean.getBoolean`;
-- `Workflow.randomUUID` and `Workflow.newRandom`, until Java's seeding
-  is reproduced and recorded (unmodelled);
+- the Temporal workflow API jago does not model, each with its reason
+  (🎯T41, `workflowTemporal`): `Async`, `Promise`; child and external
+  workflow stubs; search attributes and memos; `Workflow.await`;
+  dynamic handlers (`registerListener`); local activities; timers
+  (`sleep`, `newTimer`); `Workflow.randomUUID` and `newRandom`, until
+  Java's seeding is reproduced and recorded; continue-as-new; side
+  effects and version markers;
+- a signal, query or update handler, or an update validator, on the
+  workflow interface or class, refused once where its annotation is
+  written: the Go worker registers the workflow method alone, so a
+  signal would never reach the workflow, a query would fail with an
+  unknown type and an update would be rejected (🎯T41). The client side
+  already refuses a call of such a method on a stub (section 3);
 - every framework family but Temporal's own, logging and the pure
   value libraries (Jackson, Lombok): the others are I/O or a bean's
   state, which workflow code reaches only through activity stubs;
@@ -238,6 +249,15 @@ with one case per rule, each seeded out and caught):
   execution's instance with `createBean`, so a constructor with
   parameters, an injection or lifecycle annotation on a field or
   method, a Spring supertype, or any registered `@Aspect` is refused.
+
+The public fixtures for these refusals are the Temporal Java SDK's own
+samples (cmd/jago/testdata/temporal-samples, `TestTryTemporalSamples`):
+the Spring Boot module's update and Kafka samples unchanged, and the
+core `HelloQuery`, `HelloChild`, `HelloAsync` and
+`HelloTypedSearchAttributes` registered through `@WorkflowImpl`. A
+workflow class need not be under the component scan: the starter finds
+it by its own class path scan over the workflow packages, which the
+registration's facts hold.
 
 The mechanism is a profile on the closure walk for operations of kind
 `workflow`. Belt and braces: `rt/temporal.Run` binds the workflow's

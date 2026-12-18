@@ -5,6 +5,9 @@ package closure
 
 import (
 	"fmt"
+	"maps"
+	"path"
+	"slices"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/classfile"
@@ -42,6 +45,10 @@ func (w *walker) blockWorkflow(name string, at sweep.Where) {
 func (w *walker) workflowMember(owner string, ref classfile.MemberRef, at sweep.Where) bool {
 	if why := workflowPlatform(owner, ref.Name, ref.Descriptor); why != "" {
 		w.blockWorkflow(fmt.Sprintf("%s.%s%s in workflow code: %s, and %s", owner, ref.Name, ref.Descriptor, why, replayNote), at)
+		return true
+	}
+	if why := workflowTemporalRefusal(owner, ref.Name); why != "" {
+		w.blockWorkflow(fmt.Sprintf("%s.%s%s in workflow code: %s", owner, ref.Name, ref.Descriptor, why), at)
 		return true
 	}
 	if w.a.workflowForbidden(owner, ref.Name, ref.Descriptor, map[string]bool{}) {
@@ -118,6 +125,62 @@ func workflowPlatform(owner, name, desc string) string {
 	return ""
 }
 
+// workflowHandlers are the handler annotations of a workflow interface
+// or class. The Go worker registers the workflow method alone, so a
+// workflow with any handler is refused at the handler.
+var workflowHandlers = map[string]string{
+	"io/temporal/workflow/SignalMethod":          "signal handlers are not modelled: the Go worker would register none, and a signal sent to the workflow would never reach it",
+	"io/temporal/workflow/QueryMethod":           "query handlers are not modelled: a query of the workflow would fail with an unknown query type",
+	"io/temporal/workflow/UpdateMethod":          "update handlers are not modelled: an update of the workflow would be rejected",
+	"io/temporal/workflow/UpdateValidatorMethod": "update validators are not modelled, nor the updates they validate",
+}
+
+var workflowHandlerTypes = slices.Sorted(maps.Keys(workflowHandlers))
+
+// workflowTemporal names the Temporal workflow API jago does not model
+// and why, by type or by member name (every overload): refused at the
+// call with that reason rather than as an unmodelled member.
+var workflowTemporal = map[string]string{
+	"io/temporal/workflow/Async":                                   "Async and Promise are not modelled (🎯T41)",
+	"io/temporal/workflow/Promise":                                 "Async and Promise are not modelled (🎯T41)",
+	"io/temporal/workflow/CompletablePromise":                      "Async and Promise are not modelled (🎯T41)",
+	"io/temporal/workflow/ChildWorkflowOptions":                    "child workflows are not modelled (🎯T41)",
+	"io/temporal/workflow/ChildWorkflowStub":                       "child workflows are not modelled (🎯T41)",
+	"io/temporal/workflow/ExternalWorkflowStub":                    "signalling or cancelling another workflow is not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.newChildWorkflowStub":           "child workflows are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.newUntypedChildWorkflowStub":    "child workflows are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.newExternalWorkflowStub":        "signalling or cancelling another workflow is not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.newUntypedExternalWorkflowStub": "signalling or cancelling another workflow is not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.upsertSearchAttributes":         "search attributes are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.upsertTypedSearchAttributes":    "search attributes are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.getSearchAttributes":            "search attributes are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.getTypedSearchAttributes":       "search attributes are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.getSearchAttribute":             "search attributes are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.getSearchAttributeValues":       "search attributes are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.upsertMemo":                     "memos are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.await":                          "Workflow.await waits for state a signal or update handler changes, and handlers are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.registerListener":               "dynamic signal, query and update handlers are not modelled (🎯T41)",
+	"io/temporal/workflow/Workflow.newLocalActivityStub":           "local activities are not modelled",
+	"io/temporal/workflow/Workflow.sleep":                          "timers are not modelled: the Java SDK names each timer from the run's UUID counter and the Go SDK gives no way to set a timer's id, so neither SDK could replay the other's history",
+	"io/temporal/workflow/Workflow.newTimer":                       "timers are not modelled: the Java SDK names each timer from the run's UUID counter and the Go SDK gives no way to set a timer's id, so neither SDK could replay the other's history",
+	"io/temporal/workflow/Workflow.randomUUID":                     "the workflow's random UUIDs are not modelled until the Java SDK's seeding is reproduced and recorded",
+	"io/temporal/workflow/Workflow.newRandom":                      "the workflow's Random is not modelled until the Java SDK's seeding is reproduced and recorded",
+	"io/temporal/workflow/Workflow.continueAsNew":                  "continue-as-new is not modelled",
+	"io/temporal/workflow/Workflow.newContinueAsNewStub":           "continue-as-new is not modelled",
+	"io/temporal/workflow/Workflow.sideEffect":                     "side effects and their markers are not modelled",
+	"io/temporal/workflow/Workflow.mutableSideEffect":              "side effects and their markers are not modelled",
+	"io/temporal/workflow/Workflow.getVersion":                     "versioning markers are not modelled",
+}
+
+// workflowTemporalRefusal is why the profile names a Temporal workflow
+// member, or "".
+func workflowTemporalRefusal(owner, name string) string {
+	if why, ok := workflowTemporal[owner+"."+name]; ok {
+		return why
+	}
+	return workflowTemporal[owner]
+}
+
 // workflowRef refuses the instructions the profile marks: a
 // synchronized block, and a static field write outside the class
 // initialiser (state shared between executions, which a replay does not
@@ -168,6 +231,13 @@ func (w *walker) workflowInstance(op spring.Operation) {
 			where := sweep.Where{Class: n, Member: m.Name + m.Descriptor}
 			if m.Name == "<init>" && m.Access&classfile.AccSynthetic == 0 && !strings.HasPrefix(m.Descriptor, "()") && n == op.Class {
 				w.blockWorkflow(fmt.Sprintf("workflow class %s has constructor %s: the starter's createBean would autowire it (or @WorkflowInit would take the arguments)", op.Class, m.Descriptor), where)
+			}
+			// Where the handler annotation is written (the interface,
+			// usually), not again at each implementation.
+			for _, h := range workflowHandlerTypes {
+				if ix.Find(m.Annotations, h) != nil {
+					w.blockWorkflow(fmt.Sprintf("@%s %s.%s%s: %s (🎯T41)", path.Base(h), n, m.Name, m.Descriptor, workflowHandlers[h]), where)
+				}
 			}
 			for _, an := range ix.MethodAnnotations(n, m) {
 				if injecting(an.TypeName()) {

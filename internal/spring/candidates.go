@@ -1012,18 +1012,38 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 		}
 		mark = len(b.ambiguous)
 	}
-	present := func(n string) bool {
+	// present answers whether a class is on the class path, and whether
+	// the answer is the runtime's (a name the JDK may or may not supply).
+	present := func(n string) (found, runtime bool) {
 		n = strings.ReplaceAll(n, ".", "/")
 		if _, ok := ix.App.Classes[n]; ok {
-			return true
+			return true, false
 		}
 		if strings.HasPrefix(n, "java/") || isJDKJavax(n) {
-			return true
+			return true, false
 		}
-		if jdkMayProvide(n) {
-			b.ambiguous = append(b.ambiguous, "the JDK may provide "+strings.ReplaceAll(n, "/", "."))
+		return false, jdkMayProvide(n)
+	}
+	// classes folds @ConditionalOnClass (want true) or
+	// @ConditionalOnMissingClass (want false) over names. One name decided
+	// against the condition decides it false; only when none is does a
+	// name the runtime supplies leave it undecided, and only then is it
+	// logged as ambiguous.
+	classes := func(names []string, want bool) bool {
+		var runtime []string
+		for _, n := range names {
+			found, rt := present(n)
+			switch {
+			case rt:
+				runtime = append(runtime, strings.ReplaceAll(n, "/", "."))
+			case found != want:
+				return false
+			}
 		}
-		return false
+		for _, n := range runtime {
+			b.ambiguous = append(b.ambiguous, "the JDK may provide "+n)
+		}
+		return len(runtime) == 0
 	}
 	dotted := func(ss []string) string { return strings.ReplaceAll(strings.Join(ss, ", "), "/", ".") }
 	for _, a := range anns {
@@ -1036,18 +1056,10 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 		switch t {
 		case condPkg + "ConditionalOnClass":
 			names := append(at.Classes("value"), at.Strings("name")...)
-			ok := true
-			for _, n := range names {
-				ok = ok && present(n)
-			}
-			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: ok, Why: short + " " + dotted(names)})
+			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: classes(names, true), Why: short + " " + dotted(names)})
 		case condPkg + "ConditionalOnMissingClass":
 			names := at.Strings("value")
-			ok := true
-			for _, n := range names {
-				ok = ok && !present(n)
-			}
-			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: ok, Why: short + " " + dotted(names)})
+			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: classes(names, false), Why: short + " " + dotted(names)})
 		case condPkg + "ConditionalOnProperty", condPkg + "ConditionalOnBooleanProperty":
 			names := append(at.Strings("name"), at.Strings("value")...)
 			g := wiring.Guard{Kind: wiring.OnProperty, Prefix: at.String("prefix"), Names: dedupe(names), MatchIfMissing: at.Bool("matchIfMissing")}
@@ -1120,7 +1132,7 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: true, Why: short})
 		case condPkg + "ConditionalOnCheckpointRestore":
 			b.ambiguous = append(b.ambiguous, "checkpoint and restore belong to the runtime")
-			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: present("org/crac/Resource"), Why: short})
+			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: classes([]string{"org/crac/Resource"}, true), Why: short})
 		case condPkg + "ConditionalOnThreading":
 			mode := "PLATFORM"
 			if e := at.Enums("value"); len(e) > 0 {
@@ -1186,15 +1198,14 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 				expandedNotes = append(expandedNotes, notes[i])
 				continue
 			}
-			g.Why += " (" + why + ")"
+			if why != "" && !strings.Contains(g.Why, why) { // a composed annotation reaches here twice
+				g.Why += " (" + why + ")"
+			}
 		}
 		if g.Kind == wiring.Custom {
-			mark := len(b.ambiguous)
-			if gs, ok := b.nested(g.Class, source, beanType, 0); ok {
-				b.ambiguous = append(b.ambiguous, "nested conditions "+strings.ReplaceAll(g.Class, "/", ".")+" are folded without a witness")
-				n := append(append([]string(nil), notes[i]...), b.ambiguous[mark:]...)
-				for range gs {
-					expandedNotes = append(expandedNotes, n)
+			if gs, ns, ok := b.nested(g.Class, source, beanType, 0); ok {
+				for _, n := range ns {
+					expandedNotes = append(expandedNotes, append(append([]string(nil), notes[i]...), n...))
 				}
 				expanded = append(expanded, gs...)
 				continue
@@ -1225,10 +1236,14 @@ const (
 // that folds), since a disjunction of guards that the configuration
 // decides has no guard of its own. It reports false when the class
 // cannot be expressed so, and the condition stays opaque.
-func (b *universeBuilder) nested(class, source, beanType string, depth int) ([]wiring.Guard, bool) {
+//
+// Beside the guards it returns each guard's notes (universeBuilder.notes):
+// a member guard the runtime decides keeps its own, and a member decided
+// false decides the member whatever the guards beside it say.
+func (b *universeBuilder) nested(class, source, beanType string, depth int) ([]wiring.Guard, [][]string, bool) {
 	e, ok := b.ix.App.Classes[class]
 	if !ok || depth > 4 {
-		return nil, false
+		return nil, nil, false
 	}
 	kind := ""
 	switch {
@@ -1239,95 +1254,110 @@ func (b *universeBuilder) nested(class, source, beanType string, depth int) ([]w
 	case e.Class.Super == nestedNone:
 		kind = nestedNone
 	default:
-		return nil, false
+		return nil, nil, false
 	}
 	short := "@Conditional(" + strings.ReplaceAll(class, "/", ".") + ")"
 	// Member classes, in the order the class file lists them (Boot reads
 	// them through the class's metadata; the outcome does not depend on
 	// the order).
 	var members [][]wiring.Guard
+	var memberNotes [][][]string
 	for _, ic := range e.Class.InnerClasses {
 		if ic.Outer != class || ic.Inner == class {
 			continue
 		}
 		m, ok := b.ix.App.Classes[ic.Inner]
 		if !ok {
-			return nil, false
+			return nil, nil, false
 		}
 		gs := b.conditions(m.Class.Annotations, source, beanType)
 		if len(gs) == 0 {
 			continue
 		}
 		members = append(members, gs)
+		memberNotes = append(memberNotes, b.notes)
 	}
 	if len(members) == 0 {
-		return nil, false
+		return nil, nil, false
 	}
-	folded := func(gs []wiring.Guard) (value, decided bool) {
-		for _, g := range gs {
-			if g.Kind != wiring.Folded {
-				return false, false
-			}
-			if !g.Value {
+	// folded decides a member, the conjunction of its guards: one guard
+	// decided false decides it false; otherwise a guard that is not folded,
+	// or that the runtime decides (it has notes), leaves it undecided.
+	folded := func(m int) (value, decided bool) {
+		undecided := false
+		for i, g := range members[m] {
+			switch {
+			case g.Kind != wiring.Folded || len(memberNotes[m][i]) != 0:
+				undecided = true
+			case !g.Value:
 				return false, true
 			}
 		}
-		return true, true
+		return !undecided, !undecided
 	}
+	none := func(n int) [][]string { return make([][]string, n) }
 	switch kind {
 	case nestedAll:
 		var out []wiring.Guard
-		for _, gs := range members {
-			for _, g := range gs {
+		var notes [][]string
+		for m, gs := range members {
+			for i, g := range gs {
 				g.Why = short + ": " + g.Why
 				out = append(out, g)
+				notes = append(notes, memberNotes[m][i])
 			}
 		}
-		return out, true
+		return out, notes, true
 	case nestedAny:
 		undecided := 0
-		var last []wiring.Guard
-		for _, gs := range members {
-			v, decided := folded(gs)
+		last := -1
+		for m, gs := range members {
+			v, decided := folded(m)
 			if decided && v {
-				return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": a member holds on this class path (" + gs[0].Why + ")"}}, true
+				return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": a member holds on this class path (" + gs[0].Why + ")"}}, none(1), true
 			}
 			if !decided {
 				undecided++
-				last = gs
+				last = m
 			}
 		}
 		switch undecided {
 		case 0:
-			return []wiring.Guard{{Kind: wiring.Folded, Value: false, Why: short + ": no member holds on this class path"}}, true
+			return []wiring.Guard{{Kind: wiring.Folded, Value: false, Why: short + ": no member holds on this class path"}}, none(1), true
 		case 1:
-			out := make([]wiring.Guard, len(last))
-			for i, g := range last {
+			out := make([]wiring.Guard, len(members[last]))
+			for i, g := range members[last] {
 				g.Why = short + ": " + g.Why
 				out[i] = g
 			}
-			return out, true
+			return out, memberNotes[last], true
 		}
-		return nil, false
+		return nil, nil, false
 	case nestedNone:
-		for _, gs := range members {
-			v, decided := folded(gs)
+		for m := range members {
+			v, decided := folded(m)
 			if !decided {
-				return nil, false
+				return nil, nil, false
 			}
 			if v {
-				return []wiring.Guard{{Kind: wiring.Folded, Value: false, Why: short + ": a member holds on this class path"}}, true
+				return []wiring.Guard{{Kind: wiring.Folded, Value: false, Why: short + ": a member holds on this class path"}}, none(1), true
 			}
 		}
-		return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": no member holds on this class path"}}, true
+		return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": no member holds on this class path"}}, none(1), true
 	}
-	return nil, false
+	return nil, nil, false
 }
 
 // jdkMayProvide reports a name outside the archive that the JDK could
-// still supply, so its absence from the class path is no answer.
+// still supply, so its absence from the class path is no answer: the
+// JDK's internal and XML packages, and the javax packages Java 8 shipped
+// and later Javas removed (a Boot 2 application may still run on Java 8).
+// Every other javax package (javax.servlet, javax.persistence,
+// javax.inject...) has never been the JDK's, so its absence is decided.
 func jdkMayProvide(n string) bool {
-	for _, p := range []string{"javax/", "jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/", "org/omg/"} {
+	for _, p := range []string{"jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/", "org/omg/",
+		"javax/annotation/", "javax/activation/", "javax/activity/", "javax/jws/", "javax/rmi/",
+		"javax/transaction/", "javax/xml/bind/", "javax/xml/soap/", "javax/xml/ws/"} {
 		if strings.HasPrefix(n, p) {
 			return true
 		}
@@ -1336,7 +1366,13 @@ func jdkMayProvide(n string) bool {
 }
 
 func isJDKJavax(n string) bool {
-	for _, p := range []string{"javax/sql/", "javax/naming/", "javax/crypto/", "javax/net/", "javax/xml/", "javax/security/", "javax/management/", "javax/script/", "javax/transaction/xa/", "javax/annotation/processing/", "javax/tools/", "javax/imageio/", "javax/swing/", "javax/print/"} {
+	for _, p := range []string{"javax/xml/bind/", "javax/xml/soap/", "javax/xml/ws/"} {
+		if strings.HasPrefix(n, p) {
+			return false // Java 8's, removed in 11 (jdkMayProvide)
+		}
+	}
+	for _, p := range []string{"javax/sql/", "javax/naming/", "javax/crypto/", "javax/net/", "javax/xml/", "javax/security/", "javax/management/", "javax/script/", "javax/transaction/xa/", "javax/annotation/processing/", "javax/tools/", "javax/imageio/", "javax/swing/", "javax/print/",
+		"javax/accessibility/", "javax/lang/model/", "javax/rmi/ssl/", "javax/smartcardio/", "javax/sound/"} {
 		if strings.HasPrefix(n, p) {
 			return true
 		}

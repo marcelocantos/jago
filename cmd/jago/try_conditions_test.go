@@ -39,6 +39,21 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) @ConditionalOnProperty("fixture.on")
 @interface Feature {}`
 
+// condNested is a Boot nested condition of the given kind with one member
+// per class name, each gated by @ConditionalOnClass.
+func condNested(kind string, classes ...string) string {
+	src := `package example;
+import org.springframework.boot.autoconfigure.condition.*;
+import org.springframework.context.annotation.ConfigurationCondition.ConfigurationPhase;
+public class OnNested extends ` + kind + ` {
+  public OnNested() { super(ConfigurationPhase.PARSE_CONFIGURATION); }
+`
+	for i, c := range classes {
+		src += fmt.Sprintf("  @ConditionalOnClass(name = %s) static class M%d {}\n", c, i)
+	}
+	return src + "}"
+}
+
 func condGated(annotations string) string {
 	return `package example;
 import org.springframework.boot.autoconfigure.condition.*;
@@ -153,6 +168,24 @@ func TestTryClassConditionsAgainstJVM(t *testing.T) {
 		// The JVM running a different Java is not the packaged configuration.
 		{name: "java_version", annotation: `@ConditionalOnJava(JavaVersion.SEVENTEEN)`, registered: true, jago: unknown,
 			text: []string{"ConditionalOnJava"}},
+		// javax.servlet has never been the JDK's: on a Boot 3 or 4 class path
+		// it is absent, decided.
+		{name: "javax_servlet_absent", annotation: `@ConditionalOnClass(name = "javax.servlet.Filter")`, jago: omitted},
+		{name: "javax_servlet_missing", annotation: `@ConditionalOnMissingClass("javax.servlet.Filter")`, registered: true, jago: active},
+		// A nested condition the class path decides false is false.
+		{name: "nested_any_false", annotation: `@Conditional(OnNested.class)`,
+			extra: map[string]string{"example/OnNested.java": condNested("AnyNestedCondition", `"no.such.A"`, `"no.such.B"`)}, jago: omitted},
+		{name: "nested_all_false", annotation: `@Conditional(OnNested.class)`,
+			extra: map[string]string{"example/OnNested.java": condNested("AllNestedConditions", `"org.springframework.web.servlet.DispatcherServlet"`, `"no.such.B"`)}, jago: omitted},
+		{name: "nested_none_false", annotation: `@Conditional(OnNested.class)`,
+			extra: map[string]string{"example/OnNested.java": condNested("NoneNestedConditions", `"no.such.A"`, `"org.springframework.web.servlet.DispatcherServlet"`)}, jago: omitted},
+		{name: "nested_all_true", annotation: `@Conditional(OnNested.class)`,
+			extra:      map[string]string{"example/OnNested.java": condNested("AllNestedConditions", `"org.springframework.web.servlet.DispatcherServlet"`, `"org.springframework.web.bind.annotation.RestController"`)},
+			registered: true, jago: active},
+		// A member the runtime decides leaves an AnyNestedCondition undecided.
+		{name: "nested_any_runtime", annotation: `@Conditional(OnNested.class)`,
+			extra: map[string]string{"example/OnNested.java": condNested("AnyNestedCondition", `"no.such.A"`, `"javax.xml.bind.JAXBContext"`)},
+			jago:  unknown, text: []string{"javax.xml.bind.JAXBContext"}},
 		// No jndi.properties and no java.naming.factory.initial: no JNDI
 		// provider can exist, so the condition is false.
 		{name: "jndi_no_provider", annotation: `@ConditionalOnJndi`, jago: omitted},

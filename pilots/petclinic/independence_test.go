@@ -15,12 +15,12 @@ import (
 // for the first. Also guard the implementation boundaries against fixture
 // names, physical schema literals and a surviving pilot template.
 func TestNoFixtureInGenerator(t *testing.T) {
-	for _, root := range []string{"../../cmd/jago/jpa.go", "../../internal/gen/jpa.go", "../../internal/build/jpa.go", "../../internal/jparead", "../../rt/jpa", "."} {
+	for _, root := range []string{"../../cmd/jago/jpa.go", "../../internal/gen/jpa.go", "../../internal/build/jpa.go", "../../internal/jparead", "../../internal/jpawrite", "../../rt/jpa", "."} {
 		err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return err
 			}
-			if root == "." && d.IsDir() && (path == "catalog" || path == "orders") {
+			if root == "." && d.IsDir() && (path == "catalog" || path == "orders" || path == "stock") {
 				return filepath.SkipDir
 			}
 			if d.IsDir() || strings.HasSuffix(path, "_test.go") {
@@ -37,7 +37,7 @@ func TestNoFixtureInGenerator(t *testing.T) {
 			if err != nil {
 				return err
 			}
-			for _, name := range []string{"petclinic", "vetrepository", "specialties", "vetlist", "/vets", "first_name", "sample.library", "album", "musicians", "catalog_no", "stage_name", "sample.orders", "ticketservice", "ticket_id", "/counts", "/owners", "/oups", "ownercontroller", "vetcontroller", "findowners", "ticketcontroller"} {
+			for _, name := range []string{"petclinic", "vetrepository", "specialties", "vetlist", "/vets", "first_name", "sample.library", "album", "musicians", "catalog_no", "stage_name", "sample.orders", "ticketservice", "ticket_id", "/counts", "/owners", "/oups", "ownercontroller", "vetcontroller", "findowners", "ticketcontroller", "sample.stock", "stockservice", "stockcontroller", "/items", "absorb"} {
 				if strings.Contains(strings.ToLower(string(data)), name) {
 					t.Errorf("%s depends on %q", path, name)
 				}

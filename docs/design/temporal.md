@@ -133,8 +133,17 @@ reports it; that mapping needs its own fixtures (🎯T40).
 | any other `WorkflowOptions.Builder` setter | refused by name at the call until its effect on the start request is recorded (🎯T38) |
 | `client.newWorkflowStub(I.class, options)` | `client.NewWorkflowStub(I_class, options)`, which builds the stub jago build generated for `I` (`<I>__temporalStub` in `jago_temporal.go`, registered by class with `temporal.RegisterWorkflowStub`) |
 | `stub.method(args)` on a `@WorkflowMethod` | `client.Call(options, typeName, args…)`: `ExecuteWorkflow`, then `Get` into the result: synchronous, as the Java stub is. The type name is the annotation's `name`, else the method's simple name |
-| `Workflow.newActivityStub(I.class, ActivityOptions)` | a generated `<I>ActivityStub` calling `workflow.ExecuteActivity` with `workflow.ActivityOptions` (🎯T40) |
-| `ActivityOptions.Builder` setters | `StartToCloseTimeout`, `ScheduleToCloseTimeout`, `ScheduleToStartTimeout`, `HeartbeatTimeout`, `TaskQueue`, `RetryPolicy`; the rest refused by name |
+| `Workflow.newActivityStub(I.class, ActivityOptions)` | `temporal.NewActivityStub`, which builds the generated `<I>__temporalActivityStub`; each method calls `ActivityStub.Execute`, `workflow.ExecuteActivity` with the Java SDK's activity id (🎯T39) |
+| `ActivityOptions.Builder` setters | `setTaskQueue`, `setStartToCloseTimeout`, `setRetryOptions` (with `RetryOptions.setMaximumAttempts`), each recorded; the rest refused by name |
+
+**The failure-type note is the client's alone.** jago try notes on
+every converted `@WorkflowMethod` stub call that a failed start or run
+throws `RuntimeException` where Java throws `WorkflowFailedException`
+and its kin. `Workflow.newActivityStub` calls carry no such note, on
+purpose: in workflow code an activity's failure is the Java SDK's own
+`ActivityFailure` with its cause (`failures_java.go`, recorded), so
+there is no difference to name. `Workflow.newLocalActivityStub` is
+refused, so it needs none.
 
 **Bean wiring.** The starter's beans become `beans` entries in
 `packs/models/temporal.yaml` (runtime-packs.md, "Beans and conditions a
@@ -346,9 +355,14 @@ plus what the Temporal server recorded. The oracle gains a channel,
   `pid@host`; request ids and sticky queue suffixes are random UUIDs;
   the activity id is the Java SDK's name-based UUID; event times are in
   order and inside the run's window, from before its server started to
-  after its history was read). Sticky task-queue names and the SDK name and flags a worker
-  writes in `WorkflowTaskCompleted` are set aside and listed as not
-  compared: they name the implementation, not its behaviour. The event
+  after its history was read). Sticky task-queue names are noise of
+  that kind: each is checked to be `<identity>:<uuid>`, not compared.
+  Set aside, and listed as not compared (`temporaltest.SetAside`), are
+  only a failure's stack trace and a completed workflow task's
+  `sdkMetadata` (the SDK's name, version and its own replay flags,
+  which each SDK numbers for itself and a Go worker must write as the
+  Go SDK reads them back): they name the implementation, not its
+  behaviour. The event
   type sequence is compared exactly, so an extra workflow task, a
   marker or a missing timer is a difference.
 
@@ -361,10 +375,12 @@ claim with the same projection (`temporaltest.Compare`):
 rt/temporal for the runtime (each with seeded faults, each caught), and
 `TestGeneratedTemporalServiceMatchesJVM` in internal/build for jago
 build's output: the generated binary serves `GET /start` and runs the
-activity, and the JVM service, started with the arguments `jago hybrid`
-gives it (`cut.Launch`), runs the workflow. The history shows the
-binary's process took the activity task and the JVM's starter
-registered no activity; a seeded run without the cut fails that check.
+workflow and the activity, and the JVM service, started with the
+arguments `jago hybrid` gives it (`cut.Launch`), polls neither queue.
+The history shows the binary's process took every workflow and activity
+task and the JVM logged the cut of each queue; a seeded run without the
+cut fails that check. `TestWorkflowFromGoMatchesJVM` holds the workflow
+worker the same way.
 They run on dev servers in Docker, so they opt in with
 `JAGO_TEMPORAL_E2E=1` (`cv -d temporal-test`).
 

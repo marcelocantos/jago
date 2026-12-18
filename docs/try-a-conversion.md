@@ -6,11 +6,11 @@ One operation, checked against the JVM. The checked run is
 GOWORK=off go test -count=1 -timeout 20m -run '^TestSeedVerifiedReplay$' ./internal/build
 ```
 
-It records the seed application on the JVM, generates Go, serves `GET /greeting` from Go and `GET /env` from Java, replays that build, and fails the replay when the greeting body changes. On this machine that took 54s. JDK 21 and Gradle are required. Nothing here needs Docker.
+It records the seed application on the JVM, generates Go, serves `GET /greeting` from Go and `GET /env` from Java, replays that build, and fails the replay when the greeting body changes. __TIMING__ JDK 21 and Gradle are required. Nothing here needs Docker.
 
-`GET /greeting` is the operation that converts. `GET /env` stays on Java because it reads Spring's `Environment`. The Go handler sets `X-Jago-Handler` to its method key. The suite names that header in `ignoreResponseHeaders`, so the comparison is of the application's response, and the recording still shows which requests Go served. A proxied response does not have the header.
+`GET /greeting` is the operation that converts. `GET /env` stays on Java because it reads Spring's `Environment`. A client gets the same response headers Java sends. For a replay, `--jago.served-by-header=true` makes each converted handler set `X-Jago-Handler` to its method key: the recording then shows which requests Go served (a proxied response does not have it), and the suite names the header in `ignoreResponseHeaders`. It is off by default, because the method key is internal. A replay with it on and a suite that does not ignore the header fails.
 
-The build identity is the SHA-256 of the transpiler version, the converter's Go sources (`internal/gen`, `internal/translate`, `internal/build`, tests and testdata excluded), the embedded packs and runtime sources, the jar, each compile class-path jar's file name and content hash, and the other inputs in [docs/design/generator.md](design/generator.md). Adding oracle evidence does not change it. A dependency with the same file name and different bytes does (`TestChangedDependencyChangesIdentity`).
+The build identity covers the running `jago` binary (every source and embedded file it was compiled from, its toolchain and dependency versions), the jar, each compile class-path entry's name and content, and the other inputs in [docs/design/generator.md](design/generator.md). Adding oracle evidence does not change it. Rebuilding `jago` after editing any of its sources does (`TestEditedConverterHasAnotherBuildIdentity`), as does a dependency with the same file name and other bytes. The classpath file lists absolute paths; an entry that is relative, missing or unreadable stops the build.
 
 ## Commands
 
@@ -48,7 +48,7 @@ The suite (`suite.yaml`) is two cases, `GET /greeting` and `GET /env`, each expe
   --noise "$WORK/noise.json" --report "$WORK/report.json" --repeat=false
 ```
 
-`--repeat=false` is enough here: the seed's responses have no generated values. Put the report's sha256 and `candidate_identity` on the condition's `evidence`, with a reviewer other than the decision's author. Build again without `-provisional`. The identity does not change, and `REGION.md` does not say provisional. Replay that binary. Its recording has `X-Jago-Handler` on `/greeting` and not on `/env`.
+`--repeat=false` is enough here: the seed's responses have no generated values. Put the report's sha256 and `candidate_identity` on the condition's `evidence`, with a reviewer other than the decision's author. Build again without `-provisional`. The identity does not change, and `REGION.md` does not say provisional. Replay that binary with `--jago.served-by-header=true` after the `--` of the Go stand's `jago hybrid` command. Its recording has `X-Jago-Handler` on `/greeting` and not on `/env`.
 
 Changing the greeting body and replaying fails the greeting case on the HTTP body. `/env` still passes. The test does this with a proxy in front of the same binary.
 

@@ -94,11 +94,18 @@ output and at startup; never present such a build as accepted. `jago
 plan` prints the same plan without translating; `jago decide -refresh`
 re-records voided risk-free decisions with their new fingerprints.
 `-inputs DIR` sets `JAGO_INPUTS`, the root a manifest's
-`${JAGO_INPUTS}` paths name.
+`${JAGO_INPUTS}` paths name. The manifest's `classpath_file` lists
+absolute paths of jars and class directories that are there; a relative,
+missing or unreadable entry, or a wildcard, stops the build. The build
+identity covers the running `jago` binary, so evidence recorded with one
+build of `jago` does not carry to another built from other sources.
 
 `jago hybrid -go BIN -jar APP.jar -- [spring args]` runs the Java
 service on an internal port and the generated binary in front of it:
-one command line for an oracle stand.
+one command line for an oracle stand. Add
+`--jago.served-by-header=true` to the Spring arguments of a replay to
+have converted handlers set `X-Jago-Handler` (list it in the suite's
+`ignoreResponseHeaders`); without it no such header is sent.
 
 `jago wiringcheck [-bin BINARY] <jago.yaml> <facts.json>...` compares
 the beans the Go wiring registers with Spring's for each witness boot

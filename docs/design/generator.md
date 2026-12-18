@@ -115,17 +115,30 @@ neither 🎯T8 nor 🎯T9 could be marked achieved. These rulings answer
 its findings; they bind the maker as the section above does.
 
 - **Build identity.** A build has an identity: the SHA-256 of the
-  transpiler version, the converter's source digest (the Go sources of
-  `internal/gen`, `internal/translate` and `internal/build`, tests and
-  testdata excluded; the binary's VCS revision when those sources are
-  not beside it), the embedded packs and runtime sources, the jar's
-  hash, the source roots' content, each compile class-path jar's file
-  name and content hash (not its path), the reference configurations,
-  the facts files and the decisions file with every `evidence` entry
-  removed. `jago build` prints it, `REGION.md` carries it, and the
-  binary answers `--jago.identity` with it. Adding evidence does not
-  change it; any other change does, including a dependency whose bytes
-  changed and whose file name did not.
+  transpiler version, the running converter's digest, the embedded
+  packs and runtime sources, the jar's hash, the source roots' content,
+  each compile class-path entry's file name and content hash (not its
+  path), the reference configurations, the facts files and the
+  decisions file with every `evidence` entry removed. `jago build`
+  prints it, `REGION.md` carries it, and the binary answers
+  `--jago.identity` with it. Adding evidence does not change it; any
+  other change does.
+  - The converter's digest describes the running binary, not a
+    checkout beside it: the Go toolchain, the dependency versions, and
+    every source and embedded file `cmd/jago` is compiled from, taken
+    at compile time (`jago.ConverterSources`, `rt.Sources`; tests and
+    testdata excluded). `TestConverterSourcesCoverTheBinary` holds that
+    list to `go list -deps ./cmd/jago`;
+    `TestEditedConverterHasAnotherBuildIdentity` edits one file at a
+    time, builds `jago` and compares the identities. A commit that
+    changes no such file leaves the identity alone.
+  - An input that cannot be read stops the build, by name. A compile
+    class-path entry is an absolute path to a jar or a class directory
+    that is there; relative and missing entries and wildcards are
+    refused, and javac is given the same list the identity hashes.
+  - Not covered: the JDK that runs `javac` and the Go toolchain on
+    `PATH` that compiles the output (the one that compiled `jago` is
+    covered), and the host platform.
 - **Evidence covers the decision and the build.** An `assertion` or
   `replacement` is honoured only when its evidence names a report
   that (a) hashes to the recorded value, (b) passed with no failure

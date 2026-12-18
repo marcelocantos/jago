@@ -143,7 +143,9 @@ func newState(m *Manifest, version string) (*State, error) {
 	st.Analysis = closure.New(app, cat, model)
 	st.Analysis.Ix.Participants = parts
 	st.decisionsFile, st.decisionsDir = file, filepath.Dir(decPath)
-	st.identity = Identity(m, version, file)
+	if st.identity, err = Identity(m, version, file); err != nil {
+		return nil, err
+	}
 	st.witnessGuards = map[string]string{}
 	return st, nil
 }

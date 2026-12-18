@@ -5,13 +5,11 @@ package build
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"maps"
-	"os"
 	"path"
 	"path/filepath"
 	"reflect"
@@ -702,7 +700,9 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 	a.JPA = hibernate || st.jpaProvider != ""
 	a.Identity = st.identity
 	a.InactiveWhy = in.wplan.InactiveRefusals(in.region)
-	a.Region = st.regionDoc(in, a)
+	if a.Region, err = st.regionDoc(in, a); err != nil {
+		return nil, err
+	}
 	return a, nil
 }
 
@@ -800,54 +800,44 @@ func jsonEqual(a, b []byte) bool {
 	return bytes.Equal(x.Bytes(), y.Bytes())
 }
 
-func fileSum(path string) string {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return "(unreadable)"
-	}
-	h := sha256.Sum256(data)
-	return hex.EncodeToString(h[:])
-}
-
-// treeSum identifies a source tree: every file's path and content.
-func treeSum(root string) string {
-	h := sha256.New()
-	var paths []string
-	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if err == nil && !d.IsDir() {
-			paths = append(paths, p)
-		}
-		return nil
-	})
-	sort.Strings(paths)
-	for _, p := range paths {
-		rel, _ := filepath.Rel(root, p)
-		data, _ := os.ReadFile(p)
-		fmt.Fprintf(h, "%s %d\n", filepath.ToSlash(rel), len(data))
-		h.Write(data)
-	}
-	return hex.EncodeToString(h.Sum(nil))
-}
-
-func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
+func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) (*gen.RegionDoc, error) {
 	m := st.Manifest
 	d := &gen.RegionDoc{Application: m.Name, Version: st.Plan.Transpiler, Provisional: in.opt.Provisional, Decisions: st.Plan.Decisions.ByKind, Keys: in.region, Identity: st.identity, Transpiler: TranspilerDigest()}
 	for _, id := range sortedKeys(st.Plan.Decisions.Provisional) {
 		d.ProvisionalDecisions = append(d.ProvisionalDecisions, fmt.Sprintf("`%s`: %s", id, st.Plan.Decisions.Provisional[id]))
 	}
-	d.Inputs = append(d.Inputs, gen.Input{Name: "jar", Path: m.Jar, SHA256: fileSum(m.Path(m.Jar))})
+	// input records one input file or tree with its hash. The decisions
+	// file is the one input that may be absent.
+	var unread error
+	input := func(name, path string, sum func(string) (string, error)) {
+		s, err := sum(m.Path(path))
+		if err != nil && unread == nil {
+			unread = fmt.Errorf("REGION.md: %s: %w", name, err)
+		}
+		d.Inputs = append(d.Inputs, gen.Input{Name: name, Path: path, SHA256: s})
+	}
+	input("jar", m.Jar, fileSum)
 	for _, mod := range st.App.Modules {
 		d.Inputs = append(d.Inputs, gen.Input{Name: "project module (in the jar)", Path: mod, SHA256: "-"})
 	}
 	for _, r := range m.SourceRoots {
-		d.Inputs = append(d.Inputs, gen.Input{Name: "source root", Path: r, SHA256: treeSum(m.Path(r))})
+		input("source root", r, treeSum)
 	}
 	if m.ClasspathFile != "" {
-		d.Inputs = append(d.Inputs, gen.Input{Name: "compile class path", Path: m.ClasspathFile, SHA256: fileSum(m.Path(m.ClasspathFile))})
+		input("compile class path", m.ClasspathFile, fileSum)
 	}
-	d.Inputs = append(d.Inputs, gen.Input{Name: "decisions", Path: m.Decisions, SHA256: fileSum(m.Path(m.Decisions))})
+	input("decisions", m.Decisions, func(p string) (string, error) {
+		s, err := fileSum(p)
+		if errors.Is(err, fs.ErrNotExist) {
+			return "absent", nil
+		}
+		return s, err
+	})
 	for _, r := range in.refs {
-		d.Inputs = append(d.Inputs, gen.Input{Name: "witness facts, " + r.rc.Name, Path: filepath.Join(m.Facts, r.rc.Name+".json"), SHA256: fileSum(filepath.Join(m.Path(m.Facts), r.rc.Name+".json"))})
+		input("witness facts, "+r.rc.Name, filepath.Join(m.Facts, r.rc.Name+".json"), fileSum)
+	}
+	if unread != nil {
+		return nil, unread
 	}
 	for _, op := range st.Plan.Operations {
 		d.Operations = append(d.Operations, gen.OpLane{Name: op.Name, Lane: op.Lane, Reason: op.Reason})
@@ -899,7 +889,7 @@ func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
 		}
 		d.Notes = append(d.Notes, "Decisions honoured: "+strings.Join(kinds, ", ")+".")
 	}
-	return d
+	return d, nil
 }
 
 // adviceApplies is ControllerAdviceBean.isApplicableToBeanType for a

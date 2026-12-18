@@ -32,15 +32,23 @@ import (
 // No Docker. The changed-response replay is the check this test exists
 // to keep.
 func TestSeedVerifiedReplay(t *testing.T) {
+	// Each step's wall clock, so that a slow run says where it went.
+	last := time.Now()
+	step := func(what string) {
+		t.Logf("%6.1fs %s", time.Since(last).Seconds(), what)
+		last = time.Now()
+	}
 	seedApp(t)
+	step("seed application: Gradle and the witness boot")
 	fingerprints(t)
+	step("fingerprints")
 	home, err := java21()
 	if err != nil {
 		t.Fatal(err)
 	}
-	root := moduleRoot()
-	if root == "" {
-		t.Fatal("the converter sources are not beside this test")
+	root, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
 	}
 	work := t.TempDir()
 	jagoBin := filepath.Join(work, "jago")
@@ -64,13 +72,14 @@ func TestSeedVerifiedReplay(t *testing.T) {
 		}
 	}
 
+	step("go build jago and jago-oracle")
+
 	m, dir := manifest(t, seed.jar, decisionsFile(""))
-	t0 := time.Now()
 	provisional, err := Build(m, &Options{Version: "0.1.0-dev", Provisional: true})
 	if err != nil {
 		t.Fatalf("provisional build: %v", err)
 	}
-	t.Logf("provisional build %s in %s", provisional.Identity, time.Since(t0).Round(time.Second))
+	step("provisional build " + provisional.Identity)
 	lanes := map[string]string{}
 	for _, op := range provisional.State.Plan.Operations {
 		lanes[op.Name] = op.Lane
@@ -104,18 +113,28 @@ stop:
 	if code, out := runOracle(t, oracleBin, "record", "--suite", suitePath, "--stand", jvmStand, "--out", ref); code != 0 {
 		failOracle(t, "record", code, out)
 	}
+	step("record the JVM")
 	noise := filepath.Join(work, "noise.json")
 	if code, out := runOracle(t, oracleBin, "noise", "--suite", suitePath, "--stand", jvmStand, "--ref", ref, "--out", noise, "--controls", "1"); code != 0 {
 		failOracle(t, "noise", code, out)
 	}
+	step("noise: one control run")
+	// As a user runs it: no jago property. Every response header must be
+	// Java's, so the converted handler must not name itself.
 	report1 := filepath.Join(work, "report-provisional.json")
-	code, out := runOracle(t, oracleBin, "replay", "--suite", suitePath, "--stand", goStand, "--ref", ref, "--noise", noise, "--report", report1, "--repeat=false")
+	rec1 := report1 + ".recording"
+	code, out := runOracle(t, oracleBin, "replay", "--suite", suitePath, "--stand", goStand, "--ref", ref, "--noise", noise, "--report", report1, "--recording", rec1, "--repeat=false")
 	if code != 0 {
 		failOracle(t, "provisional replay", code, out)
 	}
+	step("replay, header off")
 	rep1 := readReport(t, report1)
 	if rep1.Result != "pass" || rep1.CandidateIdentity != provisional.Identity {
 		t.Fatalf("provisional replay result %s identity %s, build %s\n%s", rep1.Result, rep1.CandidateIdentity, provisional.Identity, out)
+	}
+
+	if marked := handlerMarks(t, rec1); len(marked) != 0 {
+		t.Fatalf("without jago.served-by-header a client is sent %s: %v", web.ServedByHeader, marked)
 	}
 
 	// The report covers this build. Evidence is not part of the identity,
@@ -137,12 +156,11 @@ stop:
 	if err != nil {
 		t.Fatal(err)
 	}
-	t0 = time.Now()
 	final, err := Build(m, &Options{Version: "0.1.0-dev"})
 	if err != nil {
 		t.Fatalf("build without -provisional: %v", err)
 	}
-	t.Logf("accepted build %s in %s", final.Identity, time.Since(t0).Round(time.Second))
+	step("accepted build " + final.Identity)
 	if final.Identity != provisional.Identity {
 		t.Fatalf("evidence changed the identity: provisional %s final %s", provisional.Identity, final.Identity)
 	}
@@ -156,19 +174,6 @@ stop:
 	if bytes.Contains(region, []byte("PROVISIONAL")) {
 		t.Fatal("REGION.md still says the build is provisional")
 	}
-
-	writeGoStand(t, goStand, jagoBin, final.Binary, seed.jar, home)
-	report2 := filepath.Join(work, "report-accepted.json")
-	rec2 := report2 + ".recording"
-	code, out = runOracle(t, oracleBin, "replay", "--suite", suitePath, "--stand", goStand, "--ref", ref, "--noise", noise, "--report", report2, "--recording", rec2, "--repeat=false")
-	if code != 0 {
-		failOracle(t, "accepted replay", code, out)
-	}
-	rep2 := readReport(t, report2)
-	if rep2.Result != "pass" || rep2.Passed != 2 || rep2.Failed != 0 || rep2.Errors != 0 || rep2.CandidateIdentity != final.Identity {
-		t.Fatalf("accepted replay %+v\n%s", rep2, out)
-	}
-	assertHandlerMark(t, rec2)
 
 	// The check written for the failure: the same build, with the
 	// greeting body changed on the way out, must not pass.
@@ -185,6 +190,7 @@ stop:
 	if data, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("mutant: %v\n%s", err, data)
 	}
+	step("go build the response mutator")
 	script := filepath.Join(work, "mutate.sh")
 	mustWrite(t, script, []byte(fmt.Sprintf(`#!/bin/bash
 set -euo pipefail
@@ -221,8 +227,43 @@ ready:
 stop:
   timeout: 30s
 `, os.Getenv("HOME"), os.TempDir(), script, os.Getenv("HOME"), os.TempDir(), final.Binary)))
+
+	// The same stand with the header asked for: the recording then shows
+	// which requests Go served. It and the changed response are separate
+	// stands with their own ports, so they replay together.
+	writeGoStand(t, goStand, jagoBin, final.Binary, seed.jar, home, "--jago.served-by-header=true")
+	report2 := filepath.Join(work, "report-accepted.json")
+	rec2 := report2 + ".recording"
 	report3 := filepath.Join(work, "report-changed.json")
-	code, out = runOracle(t, oracleBin, "replay", "--suite", suitePath, "--stand", mutStand, "--ref", ref, "--noise", noise, "--report", report3, "--repeat=false")
+	type ran struct {
+		code int
+		out  string
+	}
+	accepted := make(chan ran, 1)
+	go func() {
+		cmd := exec.Command(oracleBin, "replay", "--suite", suitePath, "--stand", goStand, "--ref", ref, "--noise", noise, "--report", report2, "--recording", rec2, "--repeat=false")
+		cmd.Env = append(os.Environ(), "GOWORK=off")
+		data, _ := cmd.CombinedOutput()
+		accepted <- ran{cmd.ProcessState.ExitCode(), string(data)}
+	}()
+	changedCode, changedOut := runOracle(t, oracleBin, "replay", "--suite", suitePath, "--stand", mutStand, "--ref", ref, "--noise", noise, "--report", report3, "--repeat=false")
+	ok := <-accepted
+	step("two replays together: header on, and a changed response")
+
+	if ok.code != 0 {
+		failOracle(t, "accepted replay", ok.code, ok.out)
+	}
+	rep2 := readReport(t, report2)
+	if rep2.Result != "pass" || rep2.Passed != 2 || rep2.Failed != 0 || rep2.Errors != 0 || rep2.CandidateIdentity != final.Identity {
+		t.Fatalf("accepted replay %+v\n%s", rep2, ok.out)
+	}
+	if marked := handlerMarks(t, rec2); marked["greeting"] == "" {
+		t.Fatalf("GET /greeting was not served by the Go handler: %v", marked)
+	} else if marked["env"] != "" {
+		t.Fatalf("GET /env was served by Go (%s); it must come from Java", marked["env"])
+	}
+
+	code, out = changedCode, changedOut
 	if code == 2 {
 		failOracle(t, "changed-response replay", code, out)
 	}
@@ -308,8 +349,12 @@ func main() {
 // writeGoStand starts the generated binary in front of the jar with a
 // clean environment. The runtime refuses a property it does not know,
 // and the process that runs the test carries many.
-func writeGoStand(t *testing.T, path, jagoBin, binary, jar, javaHome string) {
+func writeGoStand(t *testing.T, path, jagoBin, binary, jar, javaHome string, args ...string) {
 	t.Helper()
+	var more strings.Builder
+	for _, a := range args {
+		fmt.Fprintf(&more, "  - %s\n", a)
+	}
 	body := fmt.Sprintf(`name: seed-go
 command:
   - /usr/bin/env
@@ -331,7 +376,7 @@ command:
   - 180s
   - --
   - --server.port=${HTTP_PORT}
-identity:
+%sidentity:
   - /usr/bin/env
   - -i
   - HOME=%s
@@ -345,7 +390,7 @@ ready:
   timeout: 180s
 stop:
   timeout: 30s
-`, os.Getenv("HOME"), os.TempDir(), jagoBin, binary, jar, filepath.Join(javaHome, "bin", "java"), os.Getenv("HOME"), os.TempDir(), binary)
+`, os.Getenv("HOME"), os.TempDir(), jagoBin, binary, jar, filepath.Join(javaHome, "bin", "java"), more.String(), os.Getenv("HOME"), os.TempDir(), binary)
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -435,36 +480,32 @@ func readReport(t *testing.T, path string) seedReport {
 	return rep
 }
 
-func assertHandlerMark(t *testing.T, recDir string) {
+// handlerMarks is the X-Jago-Handler header of each case of a recording
+// that has one.
+func handlerMarks(t *testing.T, recDir string) map[string]string {
 	t.Helper()
-	type exchange struct {
-		Path    string            `json:"path"`
-		Headers map[string]string `json:"headers"`
-	}
-	type caseFile struct {
-		HTTP []exchange `json:"http"`
-	}
-	read := func(name string) caseFile {
-		t.Helper()
+	marks := map[string]string{}
+	for _, name := range []string{"greeting", "env"} {
 		data, err := os.ReadFile(filepath.Join(recDir, "cases", name+".json"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		var c caseFile
+		var c struct {
+			HTTP []struct {
+				Headers map[string]string `json:"headers"`
+			} `json:"http"`
+		}
 		if err := json.Unmarshal(data, &c); err != nil {
 			t.Fatal(err)
 		}
-		return c
+		if len(c.HTTP) != 1 || len(c.HTTP[0].Headers) == 0 {
+			t.Fatalf("%s recording: %+v", name, c.HTTP)
+		}
+		for k, v := range c.HTTP[0].Headers {
+			if strings.EqualFold(k, web.ServedByHeader) {
+				marks[name] = v
+			}
+		}
 	}
-	greet := read("greeting")
-	if len(greet.HTTP) != 1 || greet.HTTP[0].Headers[web.ServedByHeader] == "" {
-		t.Fatalf("GET /greeting was not marked by the Go handler: %+v", greet.HTTP)
-	}
-	env := read("env")
-	if len(env.HTTP) != 1 {
-		t.Fatalf("GET /env recording: %+v", env.HTTP)
-	}
-	if env.HTTP[0].Headers[web.ServedByHeader] != "" {
-		t.Fatalf("GET /env was served by Go (%s); it must come from Java", env.HTTP[0].Headers[web.ServedByHeader])
-	}
+	return marks
 }

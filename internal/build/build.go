@@ -1014,17 +1014,9 @@ func frontEnd(st *State, work string) (*model.Model, error) {
 	if len(m.SourceRoots) == 0 {
 		return nil, fmt.Errorf("stage 4: the manifest names no source roots: nothing can take the faithful source lane")
 	}
-	var cp []string
-	if m.ClasspathFile != "" {
-		data, err := os.ReadFile(m.Path(m.ClasspathFile))
-		if err != nil {
-			return nil, err
-		}
-		for _, e := range strings.FieldsFunc(string(data), func(r rune) bool { return r == '\n' || r == os.PathListSeparator }) {
-			if e = strings.TrimSpace(e); e != "" {
-				cp = append(cp, e)
-			}
-		}
+	cp, err := m.classpath()
+	if err != nil {
+		return nil, err
 	}
 	var roots []string
 	for _, r := range m.SourceRoots {

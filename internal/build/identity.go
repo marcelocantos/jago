@@ -6,9 +6,11 @@ package build
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
@@ -16,6 +18,7 @@ import (
 	"strings"
 	"sync"
 
+	jago "github.com/marcelocantos/jago"
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/packs"
 	"github.com/marcelocantos/jago/rt"
@@ -23,42 +26,46 @@ import (
 
 // Identity computes the build identity (docs/design/generator.md,
 // "Build identity"): the SHA-256 of the transpiler (its version, the
-// converter's source digest, the pack data and the runtime packs it
+// running converter's digest, the pack data and the runtime packs it
 // embeds), the jar, the project's own modules, the source roots'
 // content, the javac release and options, the reference configurations
 // (with the files of their working directories), the witness facts and
 // the decisions file with every evidence entry removed. Adding evidence
 // does not change it; any other change to an input does. The module
-// path and binary name are part of it. Each compile class-path jar
+// path and binary name are part of it. Each compile class-path entry
 // contributes its file name and its content hash, not its path, which
 // is a machine's.
-func Identity(m *Manifest, version string, dec *decisions.File) string {
+//
+// An input that cannot be read is an error: a placeholder in its place
+// would give two different builds one identity.
+func Identity(m *Manifest, version string, dec *decisions.File) (string, error) {
+	converter, err := ConverterDigest()
+	if err != nil {
+		return "", err
+	}
 	h := sha256.New()
 	fmt.Fprintf(h, "jago %s\n", version)
-	fmt.Fprintf(h, "converter %s\n", ConverterDigest())
+	fmt.Fprintf(h, "converter %s\n", converter)
 	fmt.Fprintf(h, "transpiler %s\n", TranspilerDigest())
-	fmt.Fprintf(h, "jar %s\n", fileSum(m.Path(m.Jar)))
+	jar, err := fileSum(m.Path(m.Jar))
+	if err != nil {
+		return "", fmt.Errorf("build identity: the jar: %w", err)
+	}
+	fmt.Fprintf(h, "jar %s\n", jar)
 	// Every manifest field that changes the output (second review,
 	// finding 6): the binary's name and module path, and the compile
-	// class path. A jar's path is a machine's, so it contributes its
-	// file name and the hash of its bytes. Two jars with one name and
-	// different bytes are different builds.
+	// class path.
 	fmt.Fprintf(h, "name %q module %q\n", m.Name, m.GoModule)
-	if m.ClasspathFile != "" {
-		if data, err := os.ReadFile(m.Path(m.ClasspathFile)); err == nil {
-			base := filepath.Dir(m.Path(m.ClasspathFile))
-			for _, e := range strings.FieldsFunc(string(data), func(r rune) bool { return r == '\n' || r == os.PathListSeparator }) {
-				if e = strings.TrimSpace(e); e != "" {
-					p := e
-					if !filepath.IsAbs(p) {
-						p = filepath.Join(base, p)
-					}
-					fmt.Fprintf(h, "classpath %s %s\n", filepath.Base(e), fileSum(p))
-				}
-			}
-		} else {
-			fmt.Fprintf(h, "classpath unreadable\n")
+	entries, err := m.classpath()
+	if err != nil {
+		return "", err
+	}
+	for _, e := range entries {
+		sum, err := entrySum(e)
+		if err != nil {
+			return "", fmt.Errorf("build identity: compile class path entry %s: %w", e, err)
 		}
+		fmt.Fprintf(h, "classpath %s %s\n", filepath.Base(e), sum)
 	}
 	for _, mod := range m.Modules {
 		fmt.Fprintf(h, "module %s\n", mod)
@@ -67,7 +74,11 @@ func Identity(m *Manifest, version string, dec *decisions.File) string {
 		fmt.Fprintf(h, "describe %s\n", d)
 	}
 	for _, r := range m.SourceRoots {
-		fmt.Fprintf(h, "source %s\n", treeSum(m.Path(r)))
+		sum, err := treeSum(m.Path(r))
+		if err != nil {
+			return "", fmt.Errorf("build identity: source root %s: %w", r, err)
+		}
+		fmt.Fprintf(h, "source %s\n", sum)
 	}
 	fmt.Fprintf(h, "release %q javac %q\n", m.Release, m.JavacArgs)
 	for _, rc := range m.ReferenceConfigs {
@@ -79,127 +90,109 @@ func Identity(m *Manifest, version string, dec *decisions.File) string {
 			fmt.Fprintf(h, " env %q=%q\n", k, os.ExpandEnv(rc.Env[k]))
 		}
 		if rc.Dir != "" {
-			fmt.Fprintf(h, " dir %s\n", treeSum(m.Path(rc.Dir)))
+			sum, err := treeSum(m.Path(rc.Dir))
+			if err != nil {
+				return "", fmt.Errorf("build identity: working directory of reference configuration %q: %w", rc.Name, err)
+			}
+			fmt.Fprintf(h, " dir %s\n", sum)
 		}
+		// Facts not yet witnessed are a state of their own (jago plan
+		// runs before jago witness; jago build stops for them later).
+		// Facts that are there and cannot be read are an error.
 		facts := ""
 		if m.Facts != "" {
-			facts = fileSum(filepath.Join(m.Path(m.Facts), rc.Name+".json"))
+			facts, err = fileSum(filepath.Join(m.Path(m.Facts), rc.Name+".json"))
+			if errors.Is(err, fs.ErrNotExist) {
+				facts = "absent"
+			} else if err != nil {
+				return "", fmt.Errorf("build identity: witness facts of reference configuration %q: %w", rc.Name, err)
+			}
 		}
 		fmt.Fprintf(h, " facts %s\n", facts)
 	}
 	ds := sha256.Sum256(dec.Identity())
 	fmt.Fprintf(h, "decisions %s\n", hex.EncodeToString(ds[:]))
-	return hex.EncodeToString(h.Sum(nil))
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-// converterRoots are the packages whose source is the converter: a
-// change there changes what a build emits, even when the version
-// string does not. Testdata and tests are not part of it.
-var converterRoots = []string{"internal/gen", "internal/translate", "internal/build"}
-
-var (
-	converterOnce   sync.Once
-	converterDigest string
-)
-
-// ConverterDigest identifies the converter that is running. It is the
-// SHA-256 of the converter packages' Go sources when those sources are
-// on disk beside this binary (a test, or jago built in its own tree).
-// Otherwise it is the binary's VCS revision and dirty bit, so a binary
-// built from another commit still differs. The version string alone
-// does not.
-func ConverterDigest() string {
-	converterOnce.Do(func() {
-		converterDigest = converterDigestAt(moduleRoot())
-	})
-	return converterDigest
-}
-
-// converterDigestAt hashes the converter sources under root, or the
-// VCS revision when root is empty or has none of those trees.
-func converterDigestAt(root string) string {
-	h := sha256.New()
-	if root != "" {
-		found := false
-		for _, rel := range converterRoots {
-			dir := filepath.Join(root, rel)
-			if st, err := os.Stat(dir); err != nil || !st.IsDir() {
-				fmt.Fprintf(h, "tree %s missing\n", rel)
-				continue
-			}
-			found = true
-			fmt.Fprintf(h, "tree %s\n", rel)
-			var paths []string
-			filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-				if err != nil {
-					return nil
-				}
-				if d.IsDir() {
-					if d.Name() == "testdata" || d.Name() == "vendor" {
-						return fs.SkipDir
-					}
-					return nil
-				}
-				if strings.HasSuffix(p, ".go") && !strings.HasSuffix(p, "_test.go") {
-					paths = append(paths, p)
-				}
-				return nil
-			})
-			sort.Strings(paths)
-			for _, p := range paths {
-				rel, _ := filepath.Rel(root, p)
-				data, _ := os.ReadFile(p)
-				fmt.Fprintf(h, "%s %d\n", filepath.ToSlash(rel), len(data))
-				h.Write(data)
-			}
-		}
-		if found {
-			return hex.EncodeToString(h.Sum(nil))
-		}
-	}
-	rev, modified := vcsRevision()
-	fmt.Fprintf(h, "revision %s modified %v\n", rev, modified)
-	return hex.EncodeToString(h.Sum(nil))
-}
-
-// moduleRoot is the directory of the jago module that contains this
-// file, when the binary was built with source paths. A trimpath binary
-// has none.
-func moduleRoot() string {
-	_, file, _, ok := runtime.Caller(0)
-	if !ok || !filepath.IsAbs(file) {
-		return ""
-	}
-	dir := filepath.Dir(file)
-	for {
-		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return dir
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return ""
-		}
-		dir = parent
-	}
-}
-
-func vcsRevision() (rev string, modified bool) {
-	rev = "unknown"
+var converterOnce = sync.OnceValues(func() (string, error) {
 	info, ok := debug.ReadBuildInfo()
 	if !ok {
-		return rev, false
+		return "", errors.New("build identity: this binary carries no build information, so its dependencies cannot be identified")
 	}
+	return converterDigest(runtime.Version(), info, converterFiles())
+})
+
+// ConverterDigest identifies the converter that is running: the SHA-256
+// of the Go toolchain that compiled it, the sources and embedded files
+// it was compiled from (taken at compile time: jago.ConverterSources and
+// rt.Sources) and the dependency versions linked into it. It reads
+// nothing from disk, so editing a checkout does not change what an
+// already built binary says about itself, and rebuilding it does. Two
+// uncommitted builds of one commit differ.
+func ConverterDigest() (string, error) { return converterOnce() }
+
+// converterFiles are the embedded sources by repository path.
+func converterFiles() map[string]fs.FS {
+	return map[string]fs.FS{"": jago.ConverterSources, "rt": rt.Sources}
+}
+
+// converterDigest hashes toolchain, the non-test files of each tree
+// (keyed by the directory it sits at) and the dependencies info links
+// that go.sum does not already pin.
+func converterDigest(toolchain string, info *debug.BuildInfo, trees map[string]fs.FS) (string, error) {
+	h := sha256.New()
+	fmt.Fprintf(h, "toolchain %s\n", toolchain)
 	for _, s := range info.Settings {
-		switch s.Key {
-		case "vcs.revision":
-			if s.Value != "" {
-				rev = s.Value
-			}
-		case "vcs.modified":
-			modified = s.Value == "true"
+		// Build tags select other files of the same sources.
+		if s.Key == "-tags" {
+			fmt.Fprintf(h, "tags %s\n", s.Value)
 		}
 	}
-	return rev, modified
+	var lines []string
+	for dir, tree := range trees {
+		err := fs.WalkDir(tree, ".", func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if d.IsDir() {
+				if d.Name() == "testdata" {
+					return fs.SkipDir
+				}
+				return nil
+			}
+			if strings.HasSuffix(p, "_test.go") {
+				return nil
+			}
+			data, err := fs.ReadFile(tree, p)
+			if err != nil {
+				return err
+			}
+			s := sha256.Sum256(data)
+			lines = append(lines, fmt.Sprintf("%s %s", path.Join(dir, p), hex.EncodeToString(s[:])))
+			return nil
+		})
+		if err != nil {
+			return "", fmt.Errorf("build identity: embedded sources: %w", err)
+		}
+	}
+	// go.mod and go.sum are among the files. A workspace or a replace
+	// directive can link something else; that is named here.
+	for _, d := range info.Deps {
+		if d.Replace != nil {
+			if d.Replace.Version == "" {
+				return "", fmt.Errorf("build identity: this binary was built with %s replaced by the directory %s, whose content it does not carry", d.Path, d.Replace.Path)
+			}
+			lines = append(lines, fmt.Sprintf("replace %s %s %s %s", d.Path, d.Replace.Path, d.Replace.Version, d.Replace.Sum))
+		} else if !strings.Contains(jago.GoSum, d.Path+" "+d.Version+" "+d.Sum+"\n") {
+			lines = append(lines, fmt.Sprintf("dependency %s %s %s", d.Path, d.Version, d.Sum))
+		}
+	}
+	sort.Strings(lines)
+	for _, l := range lines {
+		fmt.Fprintln(h, l)
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 // TranspilerDigest identifies what the transpiler embeds besides the

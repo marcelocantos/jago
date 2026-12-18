@@ -231,10 +231,16 @@ plus what the Temporal server recorded. The oracle gains a channel,
   queue, input and result payloads, timeouts and retry policy as
   scheduled, timer durations, failure type and message, the completion
   result.
-- **Compare.** Exactly, after noise. Run and event identifiers,
-  timestamps and the client identity are noise with form checks (an
-  identity keeps the form `pid@host`; an instant lies in its step's
-  window). Sticky task-queue names and the SDK name and flags a worker
+- **Compare.** Exactly, after noise. Noise is a field on which two JVM
+  runs differ, and it must be on the pinned list
+  `temporaltest.NoiseFields` (event times, run ids, request ids,
+  identities, sticky queue names, the Java activity id), or the
+  comparison fails: a flaky run cannot hide a payload or a timeout.
+  Each noise field keeps its form in every run (an identity is
+  `pid@host`; request ids and sticky queue suffixes are random UUIDs;
+  the activity id is the Java SDK's name-based UUID; event times are in
+  order and inside the run's window, from before its server started to
+  after its history was read). Sticky task-queue names and the SDK name and flags a worker
   writes in `WorkflowTaskCompleted` are set aside and listed as not
   compared: they name the implementation, not its behaviour. The event
   type sequence is compared exactly, so an extra workflow task, a
@@ -252,12 +258,14 @@ JVM worker, run directly rather than behind `jago hybrid`. Both run on
 dev servers in Docker, so they opt in with `JAGO_TEMPORAL_E2E=1`
 (`cv -d temporal-test`).
 
-`historySizeBytes` is compared exactly after subtracting two things
-that follow the run: the length of every string holding an identity
-(the identity itself and the sticky queue named after it) and each
-timestamp's nanosecond varint width, four or five bytes by the clock
+`historySizeBytes` is compared exactly after re-encoding each earlier
+event with only the listed run-dependent fields fixed: the identities
+(and the sticky queue named after one), and the event times'
+nanoseconds, whose varint is four or five bytes by the clock
 (measured: 765644989 against 221654304 made two runs differ by two
-bytes).
+bytes). Set-aside stack traces are cleared. No other field, and never
+a payload, is touched, so a real change of a byte or two beside that
+gap is caught (seeded in `TestCompareRecordedHistories`).
 
 ## 8. Order of work
 

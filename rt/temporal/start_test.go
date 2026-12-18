@@ -42,7 +42,7 @@ func TestStartFromGoMatchesJVM(t *testing.T) {
 	cp := fixtureClasspath(t)
 	type run struct {
 		result  string
-		history []map[string]any
+		history temporaltest.Run
 		err     error
 	}
 	seeds := []struct {
@@ -196,21 +196,21 @@ const workflowID = "fixture-flow"
 // recordStart runs one case on fresh dependencies: a dev server, the
 // Java worker, then start's client call; it returns the call's result and
 // the workflow's history as protojson objects.
-func recordStart(cp string, bound time.Duration, start func(ctx context.Context, target string) (string, error)) (string, []map[string]any, error) {
+func recordStart(cp string, bound time.Duration, start func(ctx context.Context, target string) (string, error)) (string, temporaltest.Run, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	server, err := temporaltest.Start(ctx)
 	if err != nil {
-		return "", nil, err
+		return "", temporaltest.Run{}, err
 	}
 	defer server.Stop()
 	worker, err := startJVM(cp, "worker", server.Target)
 	if err != nil {
-		return "", nil, err
+		return "", temporaltest.Run{}, err
 	}
 	defer worker.stop()
 	if _, err := worker.await("WORKER ready"); err != nil {
-		return "", nil, err
+		return "", temporaltest.Run{}, err
 	}
 	// A seeded fault may start a workflow no worker polls for. A Go call
 	// takes 0.2 to 0.35 s here and a JVM one 1.6 to 1.9 s with its JVM's
@@ -220,7 +220,7 @@ func recordStart(cp string, bound time.Duration, start func(ctx context.Context,
 	callCtx, callCancel := context.WithTimeout(ctx, bound)
 	defer callCancel()
 	result, callErr := start(callCtx, server.Target)
-	history, err := temporaltest.History(ctx, server.Target, "default", workflowID)
+	history, err := server.History(ctx, "default", workflowID)
 	if callErr != nil {
 		return "", history, fmt.Errorf("%w (history: %v)", callErr, err)
 	}

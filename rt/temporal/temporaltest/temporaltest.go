@@ -36,13 +36,15 @@ const Image = "temporalio/temporal:1.11.0"
 
 // Server is one dev server, bound to 127.0.0.1 on a port the OS chose.
 type Server struct {
-	Target    string // host:port of the frontend
+	Target    string    // host:port of the frontend
+	Started   time.Time // before the container was asked for
 	container string
 }
 
 // Start runs a fresh dev server in Docker and waits until its frontend
 // answers. Each case gets its own, so histories never share a server.
 func Start(ctx context.Context) (*Server, error) {
+	started := time.Now()
 	out, err := exec.CommandContext(ctx, "docker", "run", "-d", "--rm", "-p", "127.0.0.1::7233", Image,
 		"server", "start-dev", "--ip", "0.0.0.0", "--headless", "--log-level", "error").Output()
 	if err != nil {
@@ -52,7 +54,7 @@ func Start(ctx context.Context) (*Server, error) {
 		}
 		return nil, fmt.Errorf("temporaltest: docker run %s: %w", Image, err)
 	}
-	s := &Server{container: strings.TrimSpace(string(out))}
+	s := &Server{Started: started, container: strings.TrimSpace(string(out))}
 	port, err := exec.CommandContext(ctx, "docker", "port", s.container, "7233/tcp").Output()
 	if err != nil {
 		s.Stop()
@@ -90,35 +92,44 @@ func (quiet) Info(string, ...any)  {}
 func (quiet) Warn(string, ...any)  {}
 func (quiet) Error(string, ...any) {}
 
+// Run is an execution's history as the server recorded it, each event
+// its protojson object, and the window of wall-clock time the run had:
+// from before its server started to after its history was read. Every
+// event happened inside it.
+type Run struct {
+	Events   []map[string]any
+	From, To time.Time
+}
+
 // History reads an execution's events with the stock Go client: the
-// observer, not the implementation under test. Each event is its
-// protojson object.
-func History(ctx context.Context, target, namespace, workflowID string) ([]map[string]any, error) {
-	reader, err := client.DialContext(ctx, client.Options{HostPort: target, Namespace: namespace, Logger: quiet{}})
+// observer, not the implementation under test.
+func (s *Server) History(ctx context.Context, namespace, workflowID string) (Run, error) {
+	run := Run{From: s.Started}
+	reader, err := client.DialContext(ctx, client.Options{HostPort: s.Target, Namespace: namespace, Logger: quiet{}})
 	if err != nil {
-		return nil, err
+		return run, err
 	}
 	defer reader.Close()
-	var events []map[string]any
 	it := reader.GetWorkflowHistory(ctx, workflowID, "", false, enumspb.HISTORY_EVENT_FILTER_TYPE_ALL_EVENT)
 	for it.HasNext() {
 		ev, err := it.Next()
 		if err != nil {
-			return nil, err
+			return run, err
 		}
 		raw, err := protojson.Marshal(ev)
 		if err != nil {
-			return nil, err
+			return run, err
 		}
 		var m map[string]any
 		d := stdjson.NewDecoder(bytes.NewReader(raw))
 		d.UseNumber()
 		if err := d.Decode(&m); err != nil {
-			return nil, err
+			return run, err
 		}
-		events = append(events, m)
+		run.Events = append(run.Events, m)
 	}
-	return events, nil
+	run.To = time.Now()
+	return run, nil
 }
 
 // Comparison is a candidate history compared with a reference after the
@@ -140,16 +151,25 @@ type Comparison struct {
 func SetAside(key string) bool { return strings.HasSuffix(key, ".stackTrace") }
 
 // Compare holds a candidate history to a reference one. A field is noise
-// when the two reference runs disagree on it; every other field of every
-// event must be equal, payload bytes included, and the structure (which
-// fields exist) must match exactly. Noise keeps its form: an identity is
-// pid@host on both sides.
-func Compare(ref, control, cand []map[string]any) Comparison {
-	a, b, c := flatten(ref), flatten(control), flatten(cand)
-	out := Comparison{Events: len(ref)}
+// when the two reference runs disagree on it, and it must be one of
+// NoiseFields: any other field on which they disagree is reported, so a
+// flaky run cannot hide a payload or a timeout. Every other field of
+// every event must be equal, payload bytes included, and the structure
+// (which fields exist) must match exactly. In all three runs each
+// NoiseFields field has its form, and the event times are in order and
+// inside the run's window.
+func Compare(ref, control, cand Run) Comparison {
+	a, b, c := flatten(ref.Events), flatten(control.Events), flatten(cand.Events)
+	out := Comparison{Events: len(ref.Events)}
+	for i, r := range []Run{ref, control, cand} {
+		h := []map[string]string{a, b, c}[i]
+		for _, d := range forms(r, h) {
+			out.Diffs = append(out.Diffs, fmt.Sprintf("%s run: %s", runNames[i], d))
+		}
+	}
 	aside := map[string]bool{}
 	for i, h := range []map[string]string{a, b, c} {
-		historySized([][]map[string]any{ref, control, cand}[i], h)
+		historySized([]Run{ref, control, cand}[i].Events, h)
 		for k := range h {
 			if SetAside(k) {
 				aside[k] = true
@@ -164,8 +184,20 @@ func Compare(ref, control, cand []map[string]any) Comparison {
 	}
 	noise := map[string]bool{}
 	for k, v := range a {
-		if b[k] != v {
-			noise[k] = true
+		if b[k] == v {
+			continue
+		}
+		noise[k] = true
+		f, ok := noiseByPath[fieldPath(k)]
+		if !ok {
+			out.Diffs = append(out.Diffs, fmt.Sprintf("%s: the two JVM runs differ (%s, %s), and it is not a run-dependent field (temporaltest.NoiseFields): the comparison cannot hold it", k, v, b[k]))
+			continue
+		}
+		// Each run's value has the form, the candidate's included.
+		for i, x := range []string{v, b[k], c[k]} {
+			if !f.matches(x) {
+				out.Diffs = append(out.Diffs, fmt.Sprintf("%s run: %s: %s is not of the form %s", runNames[i], k, x, f.Form))
+			}
 		}
 	}
 	for _, k := range sortedKeys(a) {
@@ -187,14 +219,148 @@ func Compare(ref, control, cand []map[string]any) Comparison {
 			out.Diffs = append(out.Diffs, fmt.Sprintf("%s: JVM %s, Go %s", k, a[k], cv))
 		}
 	}
-	identity := regexp.MustCompile(`^"[0-9]+@[^@"]+"$`)
-	for k := range noise {
-		if strings.HasSuffix(k, ".identity") && (!identity.MatchString(a[k]) || !identity.MatchString(c[k])) {
-			out.Diffs = append(out.Diffs, fmt.Sprintf("%s: identity form differs: JVM %s, Go %s", k, a[k], c[k]))
-		}
-	}
 	out.Noise = sortedKeys(noise)
 	sort.Strings(out.Diffs)
+	return out
+}
+
+// NoiseField is a field whose value follows the run, not the
+// implementation, with the form every run's value must have.
+type NoiseField struct {
+	Path string // within the event, without list indices
+	Form Form
+	Why  string
+}
+
+// Form is the shape of a run-dependent value.
+type Form string
+
+const (
+	// FormTime is an RFC 3339 time inside the run's window; event times
+	// are also in event order.
+	FormTime Form = "time"
+	// FormIdentity is a worker or client identity, pid@host, as both
+	// SDKs make it.
+	FormIdentity Form = "pid@host"
+	// FormRunID is a run id the server made: a UUID.
+	FormRunID Form = "uuid"
+	// FormRandomUUID is a random (version 4) UUID, as both SDKs make
+	// request ids and sticky queue suffixes.
+	FormRandomUUID Form = "uuid4"
+	// FormJavaActivityID is the Java SDK's activity id:
+	// Workflow.randomUUID(), a name-based (version 3) UUID from the
+	// workflow's seeded random. The Go SDK numbers activities instead;
+	// a Go workflow (T39) must make the Java form.
+	FormJavaActivityID Form = "uuid3"
+	// FormStickyQueue is a sticky task queue, identity:uuid4, as the
+	// Java SDK names it. A workflow task on the workflow's own queue
+	// has the same name in every run, and is compared exactly.
+	FormStickyQueue Form = "pid@host:uuid4"
+)
+
+// NoiseFields is every field allowed to differ between two runs of the
+// same code. It is pinned by TestNoiseFields; a field joins it only with
+// a reason, and never a payload, a timeout, a type, a queue a caller
+// names, or a failure's message.
+var NoiseFields = []NoiseField{
+	{"eventTime", FormTime, "the server's clock when it recorded the event"},
+	{"workflowExecutionStartedEventAttributes.identity", FormIdentity, "the starting client's process"},
+	{"workflowExecutionStartedEventAttributes.firstExecutionRunId", FormRunID, "the server's id for this run"},
+	{"workflowExecutionStartedEventAttributes.originalExecutionRunId", FormRunID, "the server's id for this run"},
+	{"workflowTaskScheduledEventAttributes.taskQueue.name", FormStickyQueue, "a later workflow task goes to the worker's sticky queue, named after its process"},
+	{"workflowTaskStartedEventAttributes.identity", FormIdentity, "the workflow worker's process"},
+	{"workflowTaskStartedEventAttributes.requestId", FormRandomUUID, "the poll's random request id"},
+	{"workflowTaskCompletedEventAttributes.identity", FormIdentity, "the workflow worker's process"},
+	{"activityTaskScheduledEventAttributes.activityId", FormJavaActivityID, "the workflow's seeded random, seeded per run"},
+	{"activityTaskStartedEventAttributes.identity", FormIdentity, "the activity worker's process"},
+	{"activityTaskStartedEventAttributes.requestId", FormRandomUUID, "the poll's random request id"},
+	{"activityTaskCompletedEventAttributes.identity", FormIdentity, "the activity worker's process"},
+	{"activityTaskFailedEventAttributes.identity", FormIdentity, "the activity worker's process"},
+	{"workflowExecutionFailedEventAttributes.failure.activityFailureInfo.activityId", FormJavaActivityID, "the failed activity's id, as scheduled"},
+	{"workflowExecutionFailedEventAttributes.failure.activityFailureInfo.identity", FormIdentity, "the failed activity's worker process"},
+}
+
+var noiseByPath = func() map[string]NoiseField {
+	m := map[string]NoiseField{}
+	for _, f := range NoiseFields {
+		m[f.Path] = f
+	}
+	return m
+}()
+
+var (
+	listIndex  = regexp.MustCompile(`\[[0-9]+\]`)
+	identityRE = `[0-9]+@[^@":]+`
+	uuidHex    = `[0-9a-f]{8}-[0-9a-f]{4}-%s[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}`
+	formRE     = map[Form]*regexp.Regexp{
+		FormIdentity:       regexp.MustCompile(`^` + identityRE + `$`),
+		FormRunID:          regexp.MustCompile(`^` + fmt.Sprintf(uuidHex, `[1-8]`) + `$`),
+		FormRandomUUID:     regexp.MustCompile(`^` + fmt.Sprintf(uuidHex, `4`) + `$`),
+		FormJavaActivityID: regexp.MustCompile(`^` + fmt.Sprintf(uuidHex, `3`) + `$`),
+		FormStickyQueue:    regexp.MustCompile(`^` + identityRE + `:` + fmt.Sprintf(uuidHex, `4`) + `$`),
+	}
+)
+
+var runNames = [...]string{"JVM reference", "JVM control", "Go"}
+
+// matches reports a flattened value (its JSON text) has the field's
+// form.
+func (f NoiseField) matches(text string) bool {
+	var v string
+	if err := stdjson.Unmarshal([]byte(text), &v); err != nil {
+		return false
+	}
+	if f.Form == FormTime {
+		_, err := time.Parse(time.RFC3339Nano, v)
+		return err == nil
+	}
+	return formRE[f.Form].MatchString(v)
+}
+
+// fieldPath is a flattened key's path within its event, without list
+// indices: "3:EVENT_TYPE_X.a.b[0].c" is "a.b.c".
+func fieldPath(key string) string {
+	_, p, _ := strings.Cut(key, ".")
+	return listIndex.ReplaceAllString(p, "")
+}
+
+// clockSlack is how far an event time may fall outside a run's window:
+// the server runs in Docker's VM, whose clock follows the host's to
+// within milliseconds; a second is far beyond that and far below any
+// difference that matters.
+const clockSlack = time.Second
+
+// forms checks one run's times: each FormTime field is inside the
+// run's window, and the events' times are in event order. (The form of
+// a field that differs between runs is checked in Compare.)
+func forms(r Run, h map[string]string) []string {
+	var out []string
+	times := map[int]time.Time{}
+	for _, k := range sortedKeys(h) {
+		if noiseByPath[fieldPath(k)].Form != FormTime {
+			continue
+		}
+		var v string
+		stdjson.Unmarshal([]byte(h[k]), &v)
+		t, err := time.Parse(time.RFC3339Nano, v)
+		switch {
+		case err != nil:
+			out = append(out, fmt.Sprintf("%s: %s is not an RFC 3339 time", k, h[k]))
+			continue
+		case r.From.IsZero() || r.To.IsZero():
+			out = append(out, fmt.Sprintf("%s: the run has no window to hold %s to", k, v))
+		case t.Before(r.From.Add(-clockSlack)) || t.After(r.To.Add(clockSlack)):
+			out = append(out, fmt.Sprintf("%s: %s is outside the run's window %s to %s", k, v, r.From.Format(time.RFC3339Nano), r.To.Format(time.RFC3339Nano)))
+		}
+		if fieldPath(k) == "eventTime" {
+			times[eventIndex(k)] = t
+		}
+	}
+	for i := 1; i < len(r.Events); i++ {
+		if a, b := times[i-1], times[i]; b.Before(a) {
+			out = append(out, fmt.Sprintf("event %d at %s is before event %d at %s", i, b.Format(time.RFC3339Nano), i-1, a.Format(time.RFC3339Nano)))
+		}
+	}
 	return out
 }
 
@@ -245,18 +411,20 @@ func keys(m map[string]string) string { return strings.Join(sortedKeys(m), " ") 
 
 // historySized makes each workflow task's historySizeBytes comparable.
 // The size is the protobuf encoding of the events before it, and parts
-// of that follow the run, not the implementation: every string holding
-// a process's identity (pid@host, and the sticky task queue named after
-// it), every timestamp's nanoseconds (765644989 takes five varint bytes,
-// 221654304 four), and the set-aside fields (SetAside), with the length
-// prefixes of every message around them. Each earlier event is encoded
-// as recorded and again with those parts fixed (identities as one
-// spelling, nanoseconds 1, set-aside fields cleared); the size is
-// corrected by the difference, so it is compared exactly.
+// of that follow the run, not the implementation: the NoiseFields that
+// are identities (pid@host, and the sticky task queue named after one)
+// and times (765644989 nanoseconds take five varint bytes, 221654304
+// four), and the set-aside fields (SetAside), with the length prefixes
+// of every message around them. Each earlier event is encoded as
+// recorded and again with exactly those fields fixed (identities as one
+// spelling, a time's nanoseconds as 1, set-aside fields cleared); the
+// size is corrected by the difference, so it is compared exactly. No
+// other field is touched: a payload, or any field that is not listed,
+// weighs what it weighs.
 func historySized(events []map[string]any, h map[string]string) {
 	var ids []string
 	for k, v := range h {
-		if strings.HasSuffix(k, ".identity") {
+		if noiseByPath[fieldPath(k)].Form == FormIdentity {
 			ids = append(ids, strings.Trim(v, `"`))
 		}
 	}
@@ -294,41 +462,46 @@ func eventSizes(ev map[string]any, ids []string) (raw, norm int) {
 	}
 	framed := func(m proto.Message) int { n := proto.Size(m); return 1 + varintLen(uint64(n)) + n }
 	raw = framed(&pb)
-	normalise(pb.ProtoReflect(), ids)
+	normalise(pb.ProtoReflect(), "", ids)
 	return raw, framed(&pb)
 }
 
-func normalise(m protoreflect.Message, ids []string) {
-	if ts, ok := m.Interface().(*timestamppb.Timestamp); ok {
-		if ts.Nanos != 0 {
-			ts.Nanos = 1
-		}
-		return
-	}
+// normalise fixes, in one event, the fields historySized names. path
+// is the message's path within the event, as NoiseFields spells it.
+func normalise(m protoreflect.Message, path string, ids []string) {
 	m.Range(func(fd protoreflect.FieldDescriptor, v protoreflect.Value) bool {
+		p := fd.JSONName()
+		if path != "" {
+			p = path + "." + p
+		}
+		form := noiseByPath[p].Form
 		switch {
-		case fd.JSONName() == "stackTrace" && fd.Kind() == protoreflect.StringKind:
+		case SetAside("." + p):
 			m.Clear(fd)
-		case fd.Kind() == protoreflect.StringKind && !fd.IsList() && !fd.IsMap():
+		case fd.IsMap():
+			// No listed field is inside a map.
+		case form == FormTime && fd.Message() != nil && fd.Message().FullName() == "google.protobuf.Timestamp":
+			// Nanoseconds of 0 are absent from the encoding; 1 is present
+			// at the least width, either way.
+			v.Message().Interface().(*timestamppb.Timestamp).Nanos = 1
+		case (form == FormIdentity || form == FormStickyQueue) && fd.Kind() == protoreflect.StringKind && !fd.IsList():
 			x := v.String()
 			for _, id := range ids {
-				x = strings.ReplaceAll(x, id, "pid@host")
+				// An identity, or the identity a sticky queue's name
+				// starts with.
+				if x == id || form == FormStickyQueue && strings.HasPrefix(x, id+":") {
+					x = "pid@host" + x[len(id):]
+					break
+				}
 			}
 			m.Set(fd, protoreflect.ValueOfString(x))
 		case fd.Kind() == protoreflect.MessageKind && fd.IsList():
 			l := v.List()
 			for i := 0; i < l.Len(); i++ {
-				normalise(l.Get(i).Message(), ids)
+				normalise(l.Get(i).Message(), p, ids)
 			}
-		case fd.Kind() == protoreflect.MessageKind && fd.IsMap():
-			v.Map().Range(func(_ protoreflect.MapKey, mv protoreflect.Value) bool {
-				if fd.MapValue().Kind() == protoreflect.MessageKind {
-					normalise(mv.Message(), ids)
-				}
-				return true
-			})
 		case fd.Kind() == protoreflect.MessageKind:
-			normalise(v.Message(), ids)
+			normalise(v.Message(), p, ids)
 		}
 		return true
 	})

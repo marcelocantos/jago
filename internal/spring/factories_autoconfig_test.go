@@ -33,7 +33,9 @@ func TestFactoriesAutoConfigurationIsReadOnlyByABootThatAsksForIt(t *testing.T) 
 		read  bool
 	}{
 		{"Boot 2.7.18", func(t *testing.T) []byte { return jarEntry(t, boot27, "", selector) }, true},
-		{"Boot 4", func(t *testing.T) []byte { return jarEntry(t, boot4, "BOOT-INF/lib/spring-boot-autoconfigure-", selector) }, false},
+		{"Boot 4", func(t *testing.T) []byte {
+			return jarEntry(t, boot4, "BOOT-INF/lib/spring-boot-autoconfigure-", selector)
+		}, false},
 		{"no selector", nil, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

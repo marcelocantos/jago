@@ -795,6 +795,12 @@ targets:
       docs/design/temporal.md section 5.
 
       Restored from git revision 15be5205b31a0c94c5ac78881a5b1e9c860ba24d on 2026-12-19: Temporal client branch: T37-T42 from jago/ledger-integration (15be5205), as T43/T44 were restored
+
+      Progress 2026-12-19 (not achieved: awaits the confirming review). Branch jago/temporal-workflow, fast-forwarded onto jago/temporal-client. Built in 081e6310 and 698979fb: the determinism profile (internal/closure/workflow.go) with platform deny lists; Workflow.currentTimeMillis, getInfo and getLogger modelled (replay-aware logging); rt/java fails loudly on clocks, randomness and thread start on a workflow thread; the generated binary answers --jago.temporal-replay; TestGeneratedTemporalServiceMatchesJVM runs FlowImpl and the activity in the Go binary behind jago hybrid with the history equal to the JVM's (89 fields exact) and replays the JVM histories, a changed activity type caught. Gates on 698979fb: cv gate 5867 (gate-tree 43d345ac), temporal-test 5868, kafka-test 5869, all green. Criterion 2 amended for Workflow.sleep and newTimer (🎯T46) in f53e88af; gates cv 5870 (gate-tree 427d81a1) and temporal-test 5871 green.
+
+      Review 2026-12-19 (Cursor Grok, of 206038a8..0313aac5): not approved; two Highs (identity hashes and shared statics reach a workflow decision), a Medium (currentTimeMillis not shown recorded) and a Low (sample licence). Fixed in 35e37005 under one rule, provenance: a value workflow code reads must come from the history. Object.hashCode, Object.toString and Enum.hashCode are forbidden, also when inherited from a JDK type (closure platformSuper); rt/java's identity hash fails on a workflow thread; every static read is refused except static final primitives and Strings, enum constants, synthetic statics, a static final slf4j Logger and JDK constants; Locale.getDefault and Charset.defaultCharset are refused; a "time" input shows Workflow.currentTimeMillis equal to the first task's start in the history on both sides and in replay. Seven seeded faults each caught by their own cases. Gates on 35e37005: cv gate 5874 (gate-tree 841241f4) and temporal-test 5875 green; kafka-test 5876 hung in TestTryKafkaSlice (a test helper read captured stdout only after the command returned; a pipe shrunk under load filled), fixed in 93df8996 with a test that catches the old helper.
+
+      Confirming review 2026-12-19 (Cursor Grok, of f53e88af..35e37005): not approved. It closed H1-H4 and found more implicit reads of the process environment: logger level queries (isInfoEnabled differs between run and replay), the default locale (no-arg toUpperCase/toLowerCase, String.format, new Formatter(), DateTimeFormatter.ofPattern(String)) and the default zone (Date.toString); and the Go replayer does not compare the completion payload. Being fixed.
     depends_on:
     - T40
     tags:
@@ -832,6 +838,8 @@ targets:
       docs/design/temporal.md sections 2, 3 and 4. The activity id is noise between JVM runs (a UUID); its form must hold.
 
       Restored from git revision 15be5205b31a0c94c5ac78881a5b1e9c860ba24d on 2026-12-19: Temporal client branch: T37-T42 from jago/ledger-integration (15be5205), as T43/T44 were restored
+
+      Progress 2026-12-19 (not achieved: acceptance waits on 🎯T42 and the confirming review). Branch jago/temporal-workflow, fast-forwarded onto jago/temporal-client. Criteria 1 to 4 are built in b6970f06 and later: queues whose types all convert get a Go worker and the hybrid cut (TemporalCut) keeps the JVM from polling them; activity registration under the decided names; ApplicationError held to recorded failures; ActivityOptions setters modelled one at a time. Gates on b6970f06: cv 5859, 5860, 5861 green; with T39 on 698979fb: cv 5867, 5868, 5869 green. Needs from the oracle maker (🎯T42): a Temporal server per case, the history channel, and GET /start replayed with the workflow and activity behind jago hybrid, compared with temporaltest.Compare.
     depends_on:
     - T37
     - T42
@@ -851,6 +859,8 @@ targets:
       docs/design/temporal.md section 3.
 
       Restored from git revision 15be5205b31a0c94c5ac78881a5b1e9c860ba24d on 2026-12-19: Temporal client branch: T37-T42 from jago/ledger-integration (15be5205), as T43/T44 were restored
+
+      Progress 2026-12-19 (not achieved: awaits the confirming review). Built in 0313aac5: @SignalMethod, @QueryMethod, @UpdateMethod and @UpdateValidatorMethod reported once each by name at the method; newChildWorkflowStub, Async, Promise and upsertSearchAttributes refused by name at the call. The Temporal Java SDK samples are vendored as public fixtures (cmd/jago/testdata/temporal-samples, Apache-2.0, full licence text and change notes in 35e37005). Gates with f53e88af: cv gate 5870 (gate-tree 427d81a1), temporal-test 5871 green; with the review fixes on 35e37005: cv 5874, 5875 green.
     depends_on:
     - T39
     tags:

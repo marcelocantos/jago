@@ -31,10 +31,12 @@ func BenchmarkFormatFixed2(b *testing.B)    { fmtBench(b, "%.2f", BoxDouble(1234
 func BenchmarkFormatFixedWide(b *testing.B) { fmtBench(b, "%12.3f", BoxDouble(-0.0012345)) }
 func BenchmarkFormatFixedHuge(b *testing.B) { fmtBench(b, "%.4f", BoxDouble(1.2345e22)) }
 func BenchmarkFormatExp(b *testing.B)       { fmtBench(b, "%.3e", BoxDouble(123456.789)) }
-func BenchmarkFormatGeneral(b *testing.B)   { fmtBench(b, "%g|%.10g", BoxDouble(0.000123456), BoxDouble(1e11/3)) }
-func BenchmarkFormatHex(b *testing.B)       { fmtBench(b, "%08X|%x", BoxInt(0xBEEF), BoxLong(-1)) }
-func BenchmarkFormatHexFloat(b *testing.B)  { fmtBench(b, "%a", BoxDouble(3.14159)) }
-func BenchmarkFormatLeft(b *testing.B)      { fmtBench(b, "%-20s|%10s", "left", "right") }
+func BenchmarkFormatGeneral(b *testing.B) {
+	fmtBench(b, "%g|%.10g", BoxDouble(0.000123456), BoxDouble(1e11/3))
+}
+func BenchmarkFormatHex(b *testing.B)      { fmtBench(b, "%08X|%x", BoxInt(0xBEEF), BoxLong(-1)) }
+func BenchmarkFormatHexFloat(b *testing.B) { fmtBench(b, "%a", BoxDouble(3.14159)) }
+func BenchmarkFormatLeft(b *testing.B)     { fmtBench(b, "%-20s|%10s", "left", "right") }
 func BenchmarkFormatBoolCharHash(b *testing.B) {
 	fmtBench(b, "%b %c %h %S", BoxBool(true), BoxChar('x'), "abc", "shout")
 }

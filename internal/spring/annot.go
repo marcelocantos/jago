@@ -11,6 +11,7 @@ package spring
 import (
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
@@ -29,6 +30,9 @@ type Index struct {
 	Reference *ReferenceConfig
 
 	props propertyState // the one property reader's state (reference.go)
+
+	conditionFactsOnce  sync.Once
+	conditionFactsValue *conditionFacts // conditions.go
 }
 
 // Imports collects every class an @Import on the declared annotations

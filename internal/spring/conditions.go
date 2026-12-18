@@ -5,7 +5,6 @@ package spring
 
 import (
 	"strings"
-	"sync"
 
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/rt/wiring"
@@ -133,8 +132,13 @@ func (ix *Index) conditionOutcome(anns []*classfile.Annotation, class string) Cl
 				inactive = describeGuard(g) + " does not match the reference configuration: " + why
 			case propUnknown:
 				pending = append(pending, outside...)
-				if why != "" {
+				switch {
+				case why != "":
 					unknown = append(unknown, describeGuard(g)+" ("+why+")")
+				case len(outside) == 0:
+					// Unknown with no reason and nothing for the run's gap
+					// must still be named, never read as active.
+					unknown = append(unknown, describeGuard(g)+" (undecided)")
 				}
 			}
 			if inactive != "" {
@@ -197,21 +201,20 @@ type conditionFacts struct {
 	sourced bool
 }
 
-var conditionFactsByApp sync.Map // *appjar.App -> *conditionFacts
-
+// conditionFacts reads the facts once per Index, which is once per run:
+// nothing outlives the assessment that read it.
 func (ix *Index) conditionFacts() *conditionFacts {
-	if f, ok := conditionFactsByApp.Load(ix.App); ok {
-		return f.(*conditionFacts)
-	}
-	f := &conditionFacts{sourced: ix.declaresPropertySource()}
-	switch {
-	case len(ix.App.DuplicateConfiguration) != 0:
-		f.notModelled = ix.App.DuplicateConfiguration[0] + " is packaged more than once"
-	default:
-		f.notModelled = ix.environmentContributors()
-	}
-	actual, _ := conditionFactsByApp.LoadOrStore(ix.App, f)
-	return actual.(*conditionFacts)
+	ix.conditionFactsOnce.Do(func() {
+		f := &conditionFacts{sourced: ix.declaresPropertySource()}
+		switch {
+		case len(ix.App.DuplicateConfiguration) != 0:
+			f.notModelled = ix.App.DuplicateConfiguration[0] + " is packaged more than once"
+		default:
+			f.notModelled = ix.environmentContributors()
+		}
+		ix.conditionFactsValue = f
+	})
+	return ix.conditionFactsValue
 }
 
 // environmentContributors reports a spring.factories entry that adds to the
@@ -276,8 +279,10 @@ func (ix *Index) evaluateProperty(g wiring.Guard, class string) (state propState
 		case !d.Decided:
 			if ix.Reference == nil {
 				outside = append(outside, key)
-			} else if ix.ReferenceProblem() == "" && why == "" {
-				why = d.Why // a failure in this key; a failed reference is the run's gap
+			} else if why == "" {
+				// A failure in this key, or a reference that did not load:
+				// either way the condition is undecided for this reason.
+				why = d.Why
 			}
 			state = propUnknown
 		case !d.Set:

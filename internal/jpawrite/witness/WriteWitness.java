@@ -70,6 +70,11 @@ final class WriteWitness {
     // One instruction in program order. Body keeps operands in separate
     // lists by kind; walking ops consumes each list in order.
     record Insn(int op, int var, ReadWitness.Call call, String type) {}
+    static final Map<Integer,String> NAMES = Map.ofEntries(Map.entry(LDC, "LDC"), Map.entry(ILOAD, "ILOAD"), Map.entry(LLOAD, "LLOAD"),
+        Map.entry(IADD, "IADD"), Map.entry(LADD, "LADD"), Map.entry(IMUL, "IMUL"), Map.entry(LMUL, "LMUL"), Map.entry(GOTO, "GOTO"),
+        Map.entry(IFEQ, "IFEQ"), Map.entry(IFNE, "IFNE"), Map.entry(IFNULL, "IFNULL"), Map.entry(IFNONNULL, "IFNONNULL"),
+        Map.entry(INVOKESTATIC, "INVOKESTATIC"), Map.entry(INVOKEDYNAMIC, "INVOKEDYNAMIC"), Map.entry(ATHROW, "ATHROW"),
+        Map.entry(PUTFIELD, "PUTFIELD"), Map.entry(-1, "a try block"));
     static List<Insn> instructions(ReadWitness.Body b) {
         var out = new ArrayList<Insn>();
         int vars = 0, calls = 0, fields = 0, types = 0;
@@ -80,7 +85,7 @@ final class WriteWitness {
                 case INVOKEVIRTUAL, INVOKEINTERFACE, INVOKESPECIAL -> out.add(new Insn(op, -1, b.calls.get(calls++), null));
                 case NEW, CHECKCAST -> out.add(new Insn(op, -1, null, b.types.get(types++)));
                 case DUP, POP, ARETURN, RETURN -> out.add(new Insn(op, -1, null, null));
-                default -> throw new UnsupportedOperationException("unsupported instruction "+op+" in service body");
+                default -> throw new UnsupportedOperationException("unsupported instruction "+NAMES.getOrDefault(op, Integer.toString(op))+" in service body");
             }
         }
         require(b.jumps.isEmpty() && b.reference == null && b.lambda == null, "branch or lambda in service body");

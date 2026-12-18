@@ -16,6 +16,15 @@ cases:
       - request: {name: second, method: POST, path: '/items?name=R%26D%20%C3%BC2&qty=6000000000', expect: {status: 200}}
       - request: {name: duplicate, method: POST, path: '/items?name=bolt&qty=1', expect: {status: 409}}
       - request: {name: after, method: POST, path: '/items?name=spring&qty=-1', expect: {status: 200}}
+      - request: {name: refused, method: POST, path: '/items?name=gear&qty=2', headers: {Accept: text/plain}, expect: {status: 406}}
+      - request: {name: empty, method: POST, path: '/items?name=&qty=0', expect: {status: 200}}
+  - name: create-changed
+    operation: POST /items
+    setup: &changed
+      - SELECT setval(pg_get_serial_sequence('items', 'id'), 41)
+      - UPDATE items SET qty = qty + 1
+      - INSERT INTO items OVERRIDING SYSTEM VALUE VALUES (505, 'washer2', 5)
+    steps: *create
   - name: rename
     operation: PATCH /items/{id}
     steps: &rename
@@ -24,21 +33,50 @@ cases:
       - request: {name: fromnull, method: PATCH, path: '/items/503?name=pin', expect: {status: 200}}
       - request: {name: clash, method: PATCH, path: '/items/504?name=nut', expect: {status: 409}}
       - request: {name: missing, method: PATCH, path: '/items/999?name=x', expect: {status: 404}}
+  - name: rename-changed
+    operation: PATCH /items/{id}
+    setup: *changed
+    steps: *rename
   - name: replace
     operation: PUT /items/{id}
     steps: &replace
       - request: {name: changed, method: PUT, path: '/items/501?name=bolt&qty=41', expect: {status: 200}}
       - request: {name: same, method: PUT, path: '/items/502?name=nut&qty=-3', expect: {status: 200}}
+      - request: {name: clash, method: PUT, path: '/items/504?name=nut&qty=1', expect: {status: 409}}
       - request: {name: missing, method: PUT, path: '/items/999?name=x&qty=1', expect: {status: 410}}
+  - name: replace-changed
+    operation: PUT /items/{id}
+    setup: *changed
+    steps: *replace
   - name: remove
     operation: DELETE /items/{id}
     steps: &remove
       - request: {name: present, method: DELETE, path: '/items/501', expect: {status: 200}}
       - request: {name: again, method: DELETE, path: '/items/501', expect: {status: 200}}
       - request: {name: missing, method: DELETE, path: '/items/999', expect: {status: 200}}
+  - name: remove-changed
+    operation: DELETE /items/{id}
+    setup: *changed
+    steps: *remove
+  - name: copy
+    operation: POST /items/{from}/copy
+    steps: &copy
+      - request: {name: copied, method: POST, path: '/items/504/copy?name=gear', expect: {status: 200}}
+      - request: {name: missing, method: POST, path: '/items/999/copy?name=cog', expect: {status: 404}}
+      - request: {name: clash, method: POST, path: '/items/501/copy?name=nut', expect: {status: 409}}
+      - request: {name: after, method: POST, path: '/items/503/copy?name=cog', expect: {status: 200}}
+  - name: copy-changed
+    operation: POST /items/{from}/copy
+    setup: *changed
+    steps: *copy
   - name: absorb
     operation: POST /items/{keep}/absorb/{drop}
     steps: &absorb
       - request: {name: clash, method: POST, path: '/items/501/absorb/502', expect: {status: 409}}
       - request: {name: nullname, method: POST, path: '/items/501/absorb/503', expect: {status: 200}}
       - request: {name: missing, method: POST, path: '/items/501/absorb/999', expect: {status: 404}}
+      - request: {name: self, method: POST, path: '/items/504/absorb/504', expect: {status: 200}}
+  - name: absorb-changed
+    operation: POST /items/{keep}/absorb/{drop}
+    setup: *changed
+    steps: *absorb

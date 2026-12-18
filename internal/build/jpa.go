@@ -26,8 +26,19 @@ func (st *State) buildReads(opt *Options, out string) (*Result, error) {
 	later := map[string]*LaterBlocker{}
 	st.replan(opt.Version, nil)
 	var reads []jpa.Read
+	var writes []jpa.Write
 	for _, res := range st.Plan.Converted() {
 		op := res.Operation
+		if op.HTTPMethod != "GET" {
+			// A witnessed write (🎯T29.4), keyed by method and path.
+			wr, ok := model.Writes[op.HTTPMethod+" "+op.Path]
+			if !ok || wr.Controller != op.Class || wr.Handler != op.Method {
+				later[op.Name] = &LaterBlocker{Stage: "JPA", What: "cannot combine witnessed writes and source translation", Count: 1}
+				continue
+			}
+			writes = append(writes, wr)
+			continue
+		}
 		r, ok := model.Reads[op.Path]
 		if !ok || op.HTTPMethod != "GET" || r.Controller != op.Class || r.Handler != op.Method {
 			later[op.Name] = &LaterBlocker{Stage: "JPA", What: "cannot combine witnessed reads and source translation", Count: 1}
@@ -42,11 +53,11 @@ func (st *State) buildReads(opt *Options, out string) (*Result, error) {
 	if len(st.Plan.Questions) > 0 {
 		return result, &QuestionsError{Questions: st.Plan.Questions}
 	}
-	if len(reads) == 0 {
-		return result, fmt.Errorf("no closed JPA reads selected")
+	if len(reads)+len(writes) == 0 {
+		return result, fmt.Errorf("no closed JPA reads or writes selected")
 	}
 	output := gen.NewOutput()
-	if err := gen.EmitReads(output, m.GoModule, model.Digest, st.identity, reads); err != nil {
+	if err := gen.EmitJPA(output, m.GoModule, model.Digest, st.identity, reads, writes); err != nil {
 		return nil, err
 	}
 	region := fmt.Sprintf("# %s\n\nOnly profile %s is supported. The JPA witness digest is %s.\n\nThe program reads HTTP_ADDR, JDBC_URL, DB_USER and DB_PASSWORD. Set JAGO_UPSTREAM_URL for operations kept on Java.\n", m.Name, model.Profile, model.Digest)

@@ -69,6 +69,23 @@ class StockService {
 
     public void remove(Integer id) { items.deleteById(id); }
 
+    // Arithmetic on a loaded value: outside the write lane's program set.
+    public Item restock(Integer id) {
+        Item item = items.findById(id).orElseThrow();
+        item.setQty(item.getQty() * 2);
+        return item;
+    }
+
+    // A write that succeeds before a later step fails: only rollback undoes it.
+    public Item copy(Integer from, String name) {
+        Item item = new Item();
+        item.setName(name);
+        items.save(item);
+        Item source = items.findById(from).orElseThrow();
+        item.setQty(source.getQty());
+        return item;
+    }
+
     public Item absorb(Integer keep, Integer drop) {
         Item kept = items.findById(keep).orElseThrow();
         Item dropped = items.findById(drop).orElseThrow();
@@ -100,6 +117,14 @@ class StockController {
 
     @DeleteMapping("/items/{id}")
     public void remove(@PathVariable("id") Integer id) { service.remove(id); }
+
+    @PostMapping("/items/{id}/restock")
+    public Item restock(@PathVariable("id") Integer id) { return service.restock(id); }
+
+    @PostMapping("/items/{from}/copy")
+    public Item copy(@PathVariable("from") Integer from, @RequestParam("name") String name) {
+        return service.copy(from, name);
+    }
 
     @PostMapping("/items/{keep}/absorb/{drop}")
     public Item absorb(@PathVariable("keep") Integer keep, @PathVariable("drop") Integer drop) {

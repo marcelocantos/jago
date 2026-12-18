@@ -48,6 +48,15 @@ func copyInput(t *testing.T, src, dest string) {
 
 type fault struct{ name, from, to, scenario, channel string }
 
+// opName is the operation a selected path names: a bare path is a GET,
+// "METHOD /path" a witnessed write.
+func opName(path string) string {
+	if strings.Contains(path, " ") {
+		return path
+	}
+	return "GET " + path
+}
+
 // Compile a test-only runtime overlay. Neither the generator nor any
 // emitted file is edited or told which defect the oracle is checking.
 func variant(t *testing.T, out, dir string, f fault) string {
@@ -71,6 +80,9 @@ func variant(t *testing.T, out, dir string, f fault) string {
 	}
 	if f.name == "hexcase" {
 		file = "rt/jpa/json.go"
+	}
+	if strings.HasPrefix(f.name, "write") {
+		file = "rt/jpa/write.go"
 	}
 	data, err := os.ReadFile("../../" + file)
 	if err != nil {
@@ -119,7 +131,7 @@ func TestStandaloneJPA(t *testing.T) {
 	cli, oracle := filepath.Join(dir, "jago"), filepath.Join(dir, "oracle")
 	run(t, "../..", nil, 0, "go", "build", "-o", cli, "./cmd/jago")
 	run(t, "../..", nil, 0, "go", "build", "-o", oracle, "./oracle/cmd/jago-oracle")
-	apps := []string{"roster", "catalog", "orders", "clinic"}
+	apps := []string{"roster", "catalog", "orders", "clinic", "stock"}
 	legacy := os.Getenv("JAGO_LEGACY_JAR")
 	if legacy != "" {
 		apps = append(apps, "legacy")
@@ -179,6 +191,22 @@ func TestStandaloneJPA(t *testing.T) {
 				}
 				run(t, "", nil, 0, "catalog/build.sh", build, original, source)
 				jar = filepath.Join(build, "app.jar")
+			} else if name == "stock" {
+				// Writes (🎯T29.4): persist, merge, dirty checking, delete,
+				// deleteById and flush order meeting a unique constraint.
+				run(t, "", nil, 0, "catalog/build.sh", build, original, "--stock")
+				jar = filepath.Join(build, "app.jar")
+				paths = "POST /items,PATCH /items/{id},PUT /items/{id},DELETE /items/{id},POST /items/{from}/copy,POST /items/{keep}/absorb/{drop}"
+				blocked, why = "POST /items/{id}/restock", "unsupported instruction LDC in service body"
+				faults = []fault{
+					{"writeflushorder", "\tfor _, e := range c.entries {\n\t\tif e.removed", "\tfor _, e := range c.removals { c.mutate(w.Delete, func(ps *jdbc.PreparedStatement) { ps.SetInt(1, e.values[0].(int32)) }) }\n\tc.removals = nil\n\tfor _, e := range c.entries {\n\t\tif e.removed", "absorb", "tx"},
+					{"writedirty", "slices.Equal(e.values, e.snapshot)", "slices.Equal(e.values[2:], e.snapshot[2:])", "rename", "sql"},
+					{"writeretry", `if state == "23505" {`, "if false {", "rename", "sql"},
+					{"writerollback", "\t\t\t\tw.tm.Rollback(th, status)", "\t\t\t\tw.tm.Commit(th, status)", "copy", "tx"},
+					{"writestale", "if c.load(id) != nil {", "if false {", "replace", "sql"},
+					{"writedeletemissing", "if e := c.find(args[s.Arg].(int32)); e != nil {", "if e := c.find(args[s.Arg].(int32)); true { if e == nil { e = &instance{values: []any{args[s.Arg].(int32)}} };", "remove", "sql"},
+					{"writekey", "e.values[0] = rs.GetInt(rs.FindColumn(cols[0].SQL))", "e.values[0] = rs.GetInt(rs.FindColumn(cols[0].SQL)) + 1", "create", "http"},
+				}
 			} else if name == "orders" {
 				run(t, "", nil, 0, "catalog/build.sh", build, original, "--orders")
 				jar = filepath.Join(build, "app.jar")
@@ -230,7 +258,7 @@ func TestStandaloneJPA(t *testing.T) {
 			if !strings.Contains(refusal, why) {
 				t.Fatal(refusal)
 			}
-			if name != "roster" && name != "clinic" {
+			if name != "roster" && name != "clinic" && name != "stock" {
 				mismatch := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", paths, "-out", out, original)
 				if !strings.Contains(mismatch, "different jar") {
 					t.Fatal(mismatch)
@@ -257,7 +285,7 @@ func TestStandaloneJPA(t *testing.T) {
 				path = strings.TrimSpace(path)
 				found := false
 				for line := range strings.Lines(brief) {
-					if !strings.HasPrefix(line, "GET "+path+" ") {
+					if !strings.HasPrefix(line, opName(path)+" ") {
 						continue
 					}
 					found = true
@@ -277,11 +305,11 @@ func TestStandaloneJPA(t *testing.T) {
 			if name == "roster" {
 				run(t, out, nil, 0, "go", "build", "-o", good, ".")
 			} else {
-				good = buildReads(t, work, cli, jar, facts, strings.Split(paths, ","), name == "clinic")
+				good = buildReads(t, work, cli, jar, facts, strings.Split(paths, ","), name == "clinic", opName(blocked))
 			}
 			// Keep all 25 original controls (6+11+7+1), plus the Orders
 			// negotiation fault and twenty-one clinic replays. Locale is checked live.
-			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 21}
+			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 21, "stock": 7}
 			if len(faults) != expected[name] {
 				t.Fatalf("%s: want %d controls, got %d", name, expected[name], len(faults))
 			}
@@ -295,7 +323,7 @@ func TestStandaloneJPA(t *testing.T) {
 			suite := filepath.Join(work, "suite.yaml")
 			if name != "roster" && name != "clinic" {
 				source := "catalog"
-				if name == "orders" {
+				if name == "orders" || name == "stock" {
 					source = name
 				}
 				copyInput(t, source+"/schema.sql", filepath.Join(work, "schema.sql"))
@@ -370,7 +398,7 @@ func TestStandaloneJPA(t *testing.T) {
 				t.Fatal("operation coverage mismatch", groups)
 			}
 			for _, path := range strings.Split(paths, ",") {
-				scenarios := groups["GET "+path]
+				scenarios := groups[opName(path)]
 				if len(scenarios) < 2 {
 					t.Fatalf("need two data sets for %s", path)
 				}
@@ -380,7 +408,7 @@ func TestStandaloneJPA(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				group := strings.ReplaceAll(strings.TrimPrefix(path, "/"), "/", "_")
+				group := strings.NewReplacer("/", "_", " ", "_", "{", "", "}", "").Replace(strings.TrimPrefix(path, "/"))
 				if group == "" {
 					group = "root"
 				}
@@ -391,7 +419,7 @@ func TestStandaloneJPA(t *testing.T) {
 				t.Run(group, func(t *testing.T) {
 					t.Parallel()
 					mu.Lock()
-					ran["GET "+path] = true
+					ran[opName(path)] = true
 					mu.Unlock()
 					work := filepath.Join(work, group)
 					if err := os.Mkdir(work, 0700); err != nil {
@@ -447,7 +475,7 @@ func TestStandaloneJPA(t *testing.T) {
 	}
 }
 
-func buildReads(t *testing.T, work, cli, jar, facts string, paths []string, clinic bool) string {
+func buildReads(t *testing.T, work, cli, jar, facts string, paths []string, clinic bool, blocked string) string {
 	want, total := len(paths), len(paths)+1
 	if clinic {
 		total = 17
@@ -497,7 +525,7 @@ go_module: generated
 	var decisions strings.Builder
 	decisions.WriteString("schema: 1\ndecisions:\n")
 	for _, q := range p.Questions {
-		if (!clinic && q.ID != "op:GET /unsupported") || !strings.HasPrefix(q.ID, "op:") || slices.Contains(paths, strings.TrimPrefix(q.ID, "op:GET ")) {
+		if (!clinic && q.ID != "op:"+blocked) || !strings.HasPrefix(q.ID, "op:") || slices.ContainsFunc(paths, func(p string) bool { return "op:"+opName(p) == q.ID }) {
 			t.Fatal(q)
 		}
 		decisions.WriteString("  - id: " + q.ID + "\n    kind: keep-on-java\n    by: test\n    reason: Unsupported operation\n    fingerprint: " + q.Fingerprint + "\n")
@@ -525,7 +553,7 @@ go_module: generated
 			t.Fatal(raw)
 		}
 		for _, op := range report.Operations {
-			if op.Converts != (expected > 0 && slices.Contains(paths, strings.TrimPrefix(op.Name, "GET "))) {
+			if op.Converts != (expected > 0 && slices.ContainsFunc(paths, func(p string) bool { return opName(p) == op.Name })) {
 				t.Fatal(op)
 			}
 		}

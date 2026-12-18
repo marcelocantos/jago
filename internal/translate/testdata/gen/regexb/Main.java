@@ -18,6 +18,10 @@ import java.util.regex.PatternSyntaxException;
  * own (a 32-bit sum that may wrap), and which then match, or fail to, by
  * how far back it looks;
  *
+ * group loops: counted loops over capture groups (frozen by the JVM once
+ * past their minimum), zero-length bodies, outer loops of every kind, and
+ * look-behind before and after supplementary characters;
+ *
  * properties: for a name and a flag set, how many code points of the
  * basic and the first supplementary planes (and the tag block) the
  * property admits and a hash of which, so that every property table, its
@@ -177,6 +181,99 @@ public class Main {
         }
     }
 
+    // Group loops: counted loops over capture groups (which the JVM freezes
+    // once past their minimum), zero-length bodies, outer loops of every
+    // kind, look-behind placed before and after supplementary characters.
+    static final String[] Q_INNER = {"a", "a", "a", "b", "[ab]", "[ab]", "\\b", "(?=a)", "(?=(a))", "a|b", "ab", "a?", "\\B", "\\b?", "$", "\\w", ""};
+
+    static final String[] Q_COUNT = {"*", "+", "?", "{1,2}", "{0,3}", "{2}", "{2,}", "{1,3}", "{0,}", "{0}", "{0,1}"};
+
+    static String qLoop() {
+        String c = pick(Q_COUNT);
+        int m = rng.nextInt(5);
+        String suffix = m == 1 ? "?" : m == 2 ? "+" : "";
+        String inner = pick(Q_INNER);
+        String grp = rng.chance(75) ? "(" + inner + ")" : "(?:" + (rng.chance(40) ? "(" + inner + ")" : inner) + ")";
+        return grp + c + suffix;
+    }
+
+    static String qSeq() {
+        StringBuilder b = new StringBuilder();
+        for (int i = 1 + rng.nextInt(2); i > 0; i--) {
+            b.append(qLoop());
+            if (rng.chance(40)) {
+                b.append(pick(new String[]{"b", "a", "x", "c?", "\\b"}));
+            }
+        }
+        return b.toString();
+    }
+
+    static final String[] Q_TEXT = {"a", "b", "x", "c", " ", "\n", "ab", "aab", "\uD835\uDC00", "\u0301", "\uD83D\uDE00", String.valueOf((char) 0xD835)};
+
+    static final String[] Q_OUTER = {"(?:%s)*", "(?:%s)+", "(?:%s)*+", "(?>%s)*", "(?:%s){2,3}", "(?:(?=%s)a+b)*", "(?:%s)*?b", "(?:%s)++", "%s", "(?:%s|c)*", "(?:(?>%s))*"};
+
+    static final String[] Q_ITER = {"{1,2}", "{0,3}", "{2,}", "+", "*", "{1,3}?", "{2,3}", "{0,2}+", "{1,2}?", "{3}", "?"};
+
+    /** The shape the JVM freezes: a group loop inside an outer loop. */
+    static String qFocus() {
+        String x = pick(new String[]{"a", "a", "[ab]", "ab", "a|b", "a?"});
+        String in = "(" + x + ")" + pick(Q_ITER);
+        if (rng.chance(30)) {
+            in = in + "(" + pick(new String[]{"b", "a", "c?"}) + ")" + pick(Q_ITER);
+        }
+        return String.format(pick(Q_OUTER), in + pick(new String[]{"", "b", "c?", "b?", "a"}));
+    }
+
+    static void quirk() {
+        String body = qSeq();
+        String re;
+        boolean focus = rng.chance(50);
+        switch (focus ? 99 : rng.nextInt(7)) {
+            case 99: re = qFocus(); break;
+            case 0: re = "(?:" + body + ")*"; break;
+            case 1: re = "(?:" + body + "b)*+"; break;
+            case 2: re = "(?>" + body + ")b?"; break;
+            case 3: re = "(?:(?=" + body + ")a+b)*"; break;
+            case 4: re = "(?:" + body + "){1,3}?b"; break;
+            case 5: re = (rng.chance(50) ? "(?<=" : "(?<!") + body + ")" + pick(new String[]{"", "\\w", "[ab]", "\\b"}); break;
+            default: re = body; break;
+        }
+        if (focus) {
+            re = re.length() > 0 ? re : "a";
+        } else if (rng.chance(25)) {
+            re = pick(new String[]{"\uD835\uDC00", "\uD83D\uDE00", "\\x{1F600}"}) + re;
+        } else if (rng.chance(10)) {
+            re = re + pick(new String[]{"\uD835\uDC00", "\uD83D\uDE00"});
+        }
+        Out.op("group loop " + esc(re));
+        Pattern p;
+        try {
+            p = Pattern.compile(re);
+            Out.val("ok groups=" + p.matcher("").groupCount());
+        } catch (Throwable t) {
+            Out.line("  " + problem(t));
+            return;
+        }
+        StringBuilder in = new StringBuilder();
+        boolean runs = focus || rng.chance(75);
+        for (int i = rng.nextInt(9); i > 0; i--) {
+            in.append(runs ? pick(focus ? new String[]{"aab", "aaab", "ab", "aaa", "aa", "b", "ab", "aabb"} : new String[]{"a", "aa", "ab", "b", "aab", "aaa", "c"}) : pick(Q_TEXT));
+        }
+        String text = in.toString();
+        Out.op("  find all on " + esc(text));
+        try {
+            Matcher m = p.matcher(text);
+            StringBuilder b = new StringBuilder();
+            int n = 0;
+            while (m.find() && n++ < 30) {
+                b.append('{').append(groups(m)).append('}');
+            }
+            Out.val(b + " hitEnd=" + m.hitEnd());
+        } catch (Throwable t) {
+            Out.line("  " + problem(t));
+        }
+    }
+
     static void property() {
         String name = pick(NAMES);
         int fl = FLAG_SETS[rng.nextInt(FLAG_SETS.length)];
@@ -280,8 +377,10 @@ public class Main {
         for (int i = 0; i < count; i++) {
             rng = new Rng(master.nextLong());
             int k = rng.nextInt(100);
-            if (k < 68) {
+            if (k < 55) {
                 lookBehind();
+            } else if (k < 68) {
+                quirk();
             } else if (k < 78) {
                 property();
             } else {

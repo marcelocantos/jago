@@ -22,6 +22,9 @@ const (
 	temporalActivityMethod    = "io/temporal/activity/ActivityMethod"
 )
 
+// TemporalWorkflowInterfaceAnnotation is @WorkflowInterface.
+const TemporalWorkflowInterfaceAnnotation = temporalWorkflowInterface
+
 // Names of the facts a Temporal declaration depends on.
 const (
 	TemporalNamespace     = "namespace"
@@ -99,10 +102,7 @@ func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 					if ann == nil {
 						continue
 					}
-					kind, remoteName = "workflow", ann.Attrs.String("name")
-					if remoteName == "" {
-						remoteName = contract[strings.LastIndexAny(contract, "/$")+1:]
-					}
+					kind, remoteName = "workflow", TemporalWorkflowType(ix, contract, method)
 				case activity && activityType != nil:
 					kind = "activity"
 					if ann := ix.Find(method.Annotations, temporalActivityMethod); ann != nil {

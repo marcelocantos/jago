@@ -6,6 +6,8 @@ package main
 import (
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/rt/temporal/slice"
 )
 
 // A call on a @WorkflowInterface or @ActivityInterface stub goes to the
@@ -99,12 +101,12 @@ import io.temporal.spring.boot.ActivityImpl;
 	if start == nil || local == nil || flow == nil {
 		t.Fatalf("missing operations: %v", blockers)
 	}
-	// What the caller itself uses stays: the client, the options and the
-	// stub's interface.
-	for _, want := range []string{"io/temporal/client/WorkflowClient", "io/temporal/client/WorkflowOptions", "io/temporal/workflow/WorkflowInterface"} {
-		if !start[want] {
-			t.Errorf("GET /start lost its own blocker %s: %v", want, start)
-		}
+	// What the caller itself uses is modelled (🎯T38), so GET /start's
+	// only blocker is the configuration: this run gives no reference
+	// arguments, and without connection.target the starter registers no
+	// client.
+	if len(start) != 1 || !start[slice.NoTarget] {
+		t.Errorf("GET /start: want only %q, got %v", slice.NoTarget, start)
 	}
 	// The workflow's and the activity's own code is not GET /start's.
 	for _, impl := range []string{"io/temporal/workflow/Workflow", "io/temporal/activity/ActivityOptions",

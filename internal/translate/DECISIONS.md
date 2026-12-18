@@ -2342,19 +2342,20 @@ order before checking sizes, including dimensions after a zero.
   groups a failing negative look-behind leaves set when its body holds a
   possessive capture group. Those are the known residuals.
 - **Performance.** Benchmarks in rt/java/regex_bench_test.go, the old
-  engine against the new on the same API (minimum of five runs; the
-  machine was heavily loaded, so only large ratios mean anything):
-  literal search 1.3x slower, digits 0.5x, alternation 0.3x, case
-  folding 0.4x, Unicode class 0.35x, e-mail 1.0x, lazy 1.1x, look-around
-  1.2x, word boundaries 1.1x, capture groups `(\w+)=(\d+)` 1.7x,
-  `String.replaceAll` with groups 1.6x, `split` 1.1x, short `matches`
-  about even, the exponential `(a|aa)+b` 3.3x (4 µs more; it is
-  linear now, through a table of the states a top-level loop has failed
-  from, kept for patterns without back-references). The speed-ups come
-  from a first-unit filter (a search skips starts that cannot begin a
-  match), ASCII tables for every one-unit atom, and skipping give-back
-  positions a following literal cannot match. The slowdown that stays is the
-  capture-group case: each group open and close writes an undo record.
+  engine against the new on the same API (new over old, minimum of five
+  runs, Apple M4 Max): alternation 0.33, Unicode class 0.20, digits
+  0.50, case folding 0.38, `split` 0.80, e-mail 0.95; lazy 1.07, word
+  boundaries 1.10, short `matches` 1.09, literal search 1.15, look-around
+  1.21, the exponential `(a|aa)+b` 1.23 (2.1 µs against 1.7; it is
+  linear through a table of the states a top-level loop has failed from,
+  kept for patterns without back-references), and two real regressions:
+  capture groups `(\w+)=(\d+)` 1.69 and `String.replaceAll` with groups
+  1.57. Compile with a warm cache is 35 ns against 24 (a copy of the
+  Pattern). The speed-ups come from a first-unit filter (a search skips
+  starts that cannot begin a match), ASCII tables for every one-unit atom,
+  and skipping give-back positions a following literal cannot match. What
+  is left of the group slowdown: each group open and close writes an
+  undo record the old engine did not need.
 - **Cost.** The residuals above. The memo table is `4 bytes × text length`
   per memoised loop, allocated on first use.
 - **Reversal.** Low for callers: `Pattern` and `Matcher` are unchanged. The

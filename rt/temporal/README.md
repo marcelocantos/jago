@@ -54,22 +54,30 @@ dev server image `temporalio/temporal:1.11.0` (Server 1.33.0):
 - `TestStartFromGoMatchesJVM`: eight runs in parallel, each on its own
   dev server with the fixture's Java worker: two JVM starts (reference
   and control), one Go start, and five Go starts with a seeded fault.
-  11 events; 86 to 88 fields compared exactly, payloads included; 25 to
-  27 noise fields (event times, run ids, request ids, identities, the
-  sticky task queue), derived as the fields that differ between the two
-  JVM runs; identities checked for the `pid@host` form. About 9 s.
+  11 events; 95 fields compared exactly, payloads included; 25 noise
+  fields, the fields that differ between the two JVM runs. Each must be
+  on the pinned list `temporaltest.NoiseFields` (event times, run ids,
+  request ids, identities, the sticky task queue, the Java activity id),
+  so a flaky run cannot hide a payload or a timeout, and each has its
+  form in all three runs: event times in order and inside the run's
+  window, identities `pid@host`, request ids random UUIDs, the activity
+  id the Java SDK's name-based UUID. About 9 s.
 - Seeded faults, each caught by the history: a retry policy on the
   start, a one-hour run timeout, a 20 s workflow task timeout, a lost
   workflow id, another task queue.
 - `TestGeneratedTemporalClientMatchesJVM` (internal/build): jago build
   converts the fixture's `GET /start`; the generated binary, on a fresh
   dev server with the JVM service as worker, answers `hello e2e` as the
-  JVM does, and the history matches on 88 fields. About 45 s.
-- `historySizeBytes` is compared exactly after subtracting what follows
-  the run, not the implementation: strings holding an identity (their
-  length follows the process id) and each timestamp's nanosecond varint
-  width (four or five bytes). `temporaltest.TestCompareRecordedHistories`
-  holds that rule to three recorded histories.
+  JVM does, and the history matches on 95 fields. About 45 s.
+- `historySizeBytes` is compared exactly. Each earlier event is
+  re-encoded with only the listed run-dependent fields fixed (the
+  identities, and the event times' nanoseconds, whose varint takes four
+  or five bytes by the clock) and the set-aside stack traces cleared;
+  nothing else, payloads included, is touched.
+  `temporaltest.TestCompareRecordedHistories` holds that rule to three
+  recorded histories, and catches a real change of one or two bytes
+  beside the two-byte nanosecond gap, and a time whose width changes
+  with no change in size.
 
 ## Known differences
 

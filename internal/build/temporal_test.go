@@ -146,7 +146,7 @@ facts: %s
 	// binary serving it with the JVM service as the worker.
 	type outcome struct {
 		body    string
-		history []map[string]any
+		history temporaltest.Run
 		logs    string
 		err     error
 	}
@@ -172,7 +172,7 @@ facts: %s
 	}
 	if os.Getenv("JAGO_TEMPORAL_E2E_KEEP") != "" {
 		for i, r := range runs {
-			data, _ := json.MarshalIndent(out[i].history, "", " ")
+			data, _ := json.MarshalIndent(out[i].history.Events, "", " ")
 			os.WriteFile(filepath.Join(dir, strings.ReplaceAll(r.name, " ", "-")+".history.json"), data, 0o644)
 		}
 	}
@@ -189,12 +189,12 @@ const e2eWorkflowID = "e2e-flow"
 // service (the worker, and the server of GET /start unless goes), and,
 // when goes, the generated binary serving GET /start. It returns the
 // body, the history of the workflow GET /start started, and the logs.
-func startCase(home, jar, bin string, goes bool) (string, []map[string]any, string, error) {
+func startCase(home, jar, bin string, goes bool) (string, temporaltest.Run, string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	srv, err := temporaltest.Start(ctx)
 	if err != nil {
-		return "", nil, "", err
+		return "", temporaltest.Run{}, "", err
 	}
 	defer srv.Stop()
 	var logs strings.Builder
@@ -246,7 +246,7 @@ func startCase(home, jar, bin string, goes bool) (string, []map[string]any, stri
 	port, err := run("java", java)
 	defer stop(java)
 	if err != nil {
-		return "", nil, logs.String(), err
+		return "", temporaltest.Run{}, logs.String(), err
 	}
 	if goes {
 		g := exec.CommandContext(ctx, bin)
@@ -254,19 +254,19 @@ func startCase(home, jar, bin string, goes bool) (string, []map[string]any, stri
 		port, err = run("go", g)
 		defer stop(g)
 		if err != nil {
-			return "", nil, logs.String(), err
+			return "", temporaltest.Run{}, logs.String(), err
 		}
 	}
 	resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d/start?id=%s&value=e2e", port, e2eWorkflowID))
 	if err != nil {
-		return "", nil, logs.String(), err
+		return "", temporaltest.Run{}, logs.String(), err
 	}
 	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	if resp.StatusCode != 200 {
-		return "", nil, logs.String(), fmt.Errorf("GET /start: %d %s", resp.StatusCode, body)
+		return "", temporaltest.Run{}, logs.String(), fmt.Errorf("GET /start: %d %s", resp.StatusCode, body)
 	}
-	history, err := temporaltest.History(ctx, srv.Target, "default", e2eWorkflowID)
+	history, err := srv.History(ctx, "default", e2eWorkflowID)
 	return string(body), history, logs.String(), err
 }
 

@@ -79,7 +79,7 @@ func TestActivityFromGoMatchesJVM(t *testing.T) {
 	}
 	type run struct {
 		result  string
-		history []map[string]any
+		history temporaltest.Run
 		err     error
 	}
 	base := make([][3]run, len(inputs))
@@ -105,7 +105,7 @@ func TestActivityFromGoMatchesJVM(t *testing.T) {
 	for i, in := range inputs {
 		ref, control, cand := base[i][0], base[i][1], base[i][2]
 		for k, r := range base[i] {
-			if r.history == nil {
+			if r.history.Events == nil {
 				t.Fatalf("%s run %d: no history: %v", in, k, r.err)
 			}
 		}
@@ -114,7 +114,7 @@ func TestActivityFromGoMatchesJVM(t *testing.T) {
 		}
 		if dir := os.Getenv("JAGO_TEMPORAL_KEEP"); dir != "" {
 			for k, r := range base[i] {
-				data, _ := stdjson.MarshalIndent(r.history, "", " ")
+				data, _ := stdjson.MarshalIndent(r.history.Events, "", " ")
 				os.WriteFile(filepath.Join(dir, fmt.Sprintf("activity-%d-%d.json", i, k)), data, 0o644)
 			}
 		}
@@ -152,23 +152,23 @@ func indexOf(xs []string, x string) int {
 // fixture's start from Go (TestStartFromGoMatchesJVM shows it is the
 // JVM's). It returns the workflow's result, or its failure's message,
 // and its history.
-func recordActivity(cp, id, input string, goes bool, seed activitySeed) (string, []map[string]any, error) {
+func recordActivity(cp, id, input string, goes bool, seed activitySeed) (string, temporaltest.Run, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	server, err := temporaltest.Start(ctx)
 	if err != nil {
-		return "", nil, err
+		return "", temporaltest.Run{}, err
 	}
 	defer server.Stop()
 	wf, err := startJVM(cp, "workflow-worker", server.Target, activityQueue)
 	if err != nil {
-		return "", nil, err
+		return "", temporaltest.Run{}, err
 	}
 	defer wf.stop()
 	if goes {
 		c, err := Dial(ctx, &ClientOptions{Target: server.Target, JDK: webjava.JDK(), failures: seed.failures})
 		if err != nil {
-			return "", nil, err
+			return "", temporaltest.Run{}, err
 		}
 		defer c.Close()
 		w := c.NewWorker(activityQueue)
@@ -178,25 +178,25 @@ func recordActivity(cp, id, input string, goes bool, seed activitySeed) (string,
 		}
 		w.RegisterActivity(name, greet(w))
 		if err := w.Start(); err != nil {
-			return "", nil, err
+			return "", temporaltest.Run{}, err
 		}
 		defer w.Stop()
 	} else {
 		act, err := startJVM(cp, "activity-worker", server.Target, activityQueue)
 		if err != nil {
-			return "", nil, err
+			return "", temporaltest.Run{}, err
 		}
 		defer act.stop()
 		if _, err := act.await("WORKER ready"); err != nil {
-			return "", nil, err
+			return "", temporaltest.Run{}, err
 		}
 	}
 	if _, err := wf.await("WORKER ready"); err != nil {
-		return "", nil, err
+		return "", temporaltest.Run{}, err
 	}
 	c, err := Dial(ctx, &ClientOptions{Target: server.Target, JDK: webjava.JDK()})
 	if err != nil {
-		return "", nil, err
+		return "", temporaltest.Run{}, err
 	}
 	defer c.Close()
 	// A Go activity runs in milliseconds; a run whose activity no one
@@ -208,7 +208,7 @@ func recordActivity(cp, id, input string, goes bool, seed activitySeed) (string,
 	if err := c.ExecuteWorkflow(callCtx, opts, "PublicFlow", &result, input); err != nil {
 		result = "failed"
 	}
-	history, err := temporaltest.History(ctx, server.Target, "default", id)
+	history, err := server.History(ctx, "default", id)
 	return result, history, err
 }
 

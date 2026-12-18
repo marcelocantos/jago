@@ -252,11 +252,15 @@ func TestT9KeyDecisionCoversTheCodeThatUsesTheValue(t *testing.T) {
 		var facts map[string]any
 		data, _ := os.ReadFile(filepath.Join(seed.facts, "default.json"))
 		json.Unmarshal(data, &facts)
-		facts["jar_sha256"] = fileSum(jar)
+		jarSum, err := fileSum(jar)
+		if err != nil {
+			t.Fatal(err)
+		}
+		facts["jar_sha256"] = jarSum
 		m.Facts = t.TempDir()
 		data, _ = json.Marshal(facts)
 		os.WriteFile(filepath.Join(m.Facts, "default.json"), data, 0o644)
-		_, err := Build(m, &Options{Version: "test", NoCheck: true, Provisional: true})
+		_, err = Build(m, &Options{Version: "test", NoCheck: true, Provisional: true})
 		var qe *QuestionsError
 		if !errors.As(err, &qe) {
 			t.Fatalf("%s: want open questions, got %v", name, err)

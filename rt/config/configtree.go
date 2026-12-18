@@ -60,7 +60,7 @@ func (l *loader) loadTree(r *cdResource) ([]*source, error) {
 		return nil, errorf("'sourceDirectory' [%s] must be a directory", r.path)
 	}
 	vals := map[string]pval{}
-	if err := readConfigTree(r.path, "", []fs.FileInfo{info}, vals); err != nil {
+	if err := readConfigTree(r.path, "", []fs.FileInfo{info}, vals, l.readFile); err != nil {
 		return nil, errorf("reading %s: %w", r, err)
 	}
 	s := newMapSource("Config tree '"+r.path+"'", sortedKeys(vals), vals, true)
@@ -68,7 +68,7 @@ func (l *loader) loadTree(r *cdResource) ([]*source, error) {
 	return []*source{s}, nil
 }
 
-func readConfigTree(dir, prefix string, parents []fs.FileInfo, vals map[string]pval) error {
+func readConfigTree(dir, prefix string, parents []fs.FileInfo, vals map[string]pval, read func(string)) error {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return err
@@ -91,7 +91,7 @@ func readConfigTree(dir, prefix string, parents []fs.FileInfo, vals map[string]p
 					return errorf("config tree directory cycle at %s", path)
 				}
 			}
-			if err := readConfigTree(path, key+".", append(parents, info), vals); err != nil {
+			if err := readConfigTree(path, key+".", append(parents, info), vals, read); err != nil {
 				return err
 			}
 		}
@@ -101,6 +101,7 @@ func readConfigTree(dir, prefix string, parents []fs.FileInfo, vals map[string]p
 		if _, duplicate := vals[key]; duplicate {
 			return unsupported("config tree key collisions", key+" maps to multiple files")
 		}
+		read(path)
 		data, err := os.ReadFile(path)
 		if err != nil {
 			return err

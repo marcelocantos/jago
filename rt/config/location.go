@@ -690,6 +690,7 @@ func (l *loader) read(r *cdResource) ([]byte, error) {
 	if r.classpath {
 		return fs.ReadFile(l.classpath, r.path)
 	}
+	l.readFile(l.fsPath(r.path))
 	return os.ReadFile(l.fsPath(r.path))
 }
 

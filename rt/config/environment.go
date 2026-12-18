@@ -39,6 +39,9 @@ type Args struct {
 	// ApplicationVersion is the Implementation-Version of the application
 	// jar's manifest, which Boot exposes as spring.application.version.
 	ApplicationVersion string
+	// ReadFile, when set, is told each file Load reads from the file
+	// system (not the class path), by the path it was opened at.
+	ReadFile func(path string)
 }
 
 // loader holds what Load reads from.
@@ -48,6 +51,7 @@ type loader struct {
 	environ     map[string]string
 	configNames []string
 	mapper      *lastMapping
+	readFile    func(string)
 }
 
 // Environment is a loaded configuration. Its methods may be called from
@@ -76,7 +80,11 @@ func Load(args *Args) (*Environment, error) {
 	}
 	mapper := &lastMapping{}
 	envSource.mapper = mapper
-	l := &loader{dir: dir, classpath: args.Classpath, environ: environ, mapper: mapper}
+	read := args.ReadFile
+	if read == nil {
+		read = func(string) {}
+	}
+	l := &loader{dir: dir, classpath: args.Classpath, environ: environ, mapper: mapper, readFile: read}
 
 	// SpringApplication.prepareEnvironment: StandardEnvironment's two
 	// sources, the default properties, the command line, applicationInfo.

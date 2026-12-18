@@ -695,6 +695,15 @@ func jagoRun(args []string) (status int) {
 	if up, ok := env.Get("jago.upstream.url"); ok && up != "" {
 		wcfg.Upstream = up
 	}
+	// For oracle replay runs: converted handlers name themselves in
+	// X-Jago-Handler. Clients see no such header without it.
+	switch v, _ := env.Get("jago.served-by-header"); strings.ToLower(v) {
+	case "true":
+		wcfg.HandlerHeader = true
+	case "", "false":
+	default:
+		return jagoRefuse("jago.served-by-header is %q: it is true or false", v)
+	}
 	wcfg.ResponseStatus = jagoResponseStatus
 `)
 	switch {
@@ -1774,7 +1783,7 @@ func (e *emitter) routes() string {
 			// Spring calls the handler through its proxy.
 			m.GoName, m.Thread = name+"__proxy", true
 		}
-		fmt.Fprintf(&b, "\t{\n\t\tctrl := jagoBean[%s](k, %q)\n\t\tm[%q] = func(c *web.Ctx, a []any) any {\n\t\t\tth := c.Thread.(*java.Thread)\n\t\t\t_ = th\n", cs.GoType, owner, key)
+		fmt.Fprintf(&b, "\t{\n\t\tctrl := jagoBean[%s](k, %q)\n\t\tm[%q] = func(c *web.Ctx, a []any) any {\n\t\t\tc.ServedBy(%q)\n\t\t\tth := c.Thread.(*java.Thread)\n\t\t\t_ = th\n", cs.GoType, owner, key, key)
 		if m.Result == "" {
 			fmt.Fprintf(&b, "\t\t\t%s\n\t\t\treturn nil\n", call("ctrl", m, "th", args))
 		} else {
@@ -1815,7 +1824,7 @@ func (e *emitter) routes() string {
 			}
 		}
 		e.useQualifiers(m.Result)
-		fmt.Fprintf(&b, "\t{\n\t\tbean := jagoBean[%s](k, %q)\n\t\tm[%q] = func(c *web.Ctx, ex any) any {\n\t\t\tth := c.Thread.(*java.Thread)\n\t\t\t_ = th\n", cs.GoType, owner, key)
+		fmt.Fprintf(&b, "\t{\n\t\tbean := jagoBean[%s](k, %q)\n\t\tm[%q] = func(c *web.Ctx, ex any) any {\n\t\t\tc.ServedBy(%q)\n\t\t\tth := c.Thread.(*java.Thread)\n\t\t\t_ = th\n", cs.GoType, owner, key, key)
 		if m.Result == "" {
 			fmt.Fprintf(&b, "\t\t\t%s\n\t\t\treturn nil\n", call("bean", m, "th", args))
 		} else {

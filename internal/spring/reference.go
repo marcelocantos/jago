@@ -156,6 +156,24 @@ func (ix *Index) EntryKeys(prefix, family string) (PropertyDecision, []string) {
 	return PropertyDecision{Decided: true, Set: len(keys) != 0}, keys
 }
 
+// PropertyTree decides every property below a prefix at once, for a
+// framework whose settings are a whole family (otel.*): the names and
+// values the reference configuration has under it, as rt/config's binder
+// gives them. Without a reference configuration it is undecided, and the
+// run's one gap names prefix.*.
+func (ix *Index) PropertyTree(prefix string) (map[string]string, PropertyDecision) {
+	ix.noteOutside(prefix + ".*")
+	env, d := ix.environment(prefix + ".*")
+	if env == nil {
+		return nil, d
+	}
+	tree, err := env.Bind(prefix)
+	if err != nil {
+		return nil, PropertyDecision{Why: prefix + ".* in the reference configuration: " + err.Error()}
+	}
+	return tree, PropertyDecision{Decided: true, Set: len(tree) != 0}
+}
+
 // OutsideEntries maps each entry property asked for with no reference
 // configuration to the family whose entry points it registers.
 func (ix *Index) OutsideEntries() map[string]string {

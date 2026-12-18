@@ -1,7 +1,11 @@
 // Copyright 2026 Marcelo Cantos
 // SPDX-License-Identifier: Apache-2.0
 
-package webjava
+// Package webotel registers the OpenTelemetry Spring Boot starter's
+// server tracing (rt/telemetry) as a servlet filter of rt/web. It is its
+// own package so that only a service that has the starter carries the
+// OpenTelemetry SDK.
+package webotel
 
 import (
 	"context"
@@ -10,6 +14,7 @@ import (
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/security"
 	"github.com/marcelocantos/jago/rt/telemetry"
+	"github.com/marcelocantos/jago/rt/web/webjava"
 )
 
 // Telemetry is the OpenTelemetry Spring Boot starter's WebMvc6 filter
@@ -20,13 +25,13 @@ import (
 // whose default is to skip the error dispatch. ok is false when the
 // starter's filter is not registered (the SDK is disabled, or the
 // instrumentation is switched off).
-func Telemetry(t *telemetry.Telemetry) (reg Registered, ok bool) {
+func Telemetry(t *telemetry.Telemetry) (reg webjava.Registered, ok bool) {
 	if !t.Active() {
-		return Registered{}, false
+		return webjava.Registered{}, false
 	}
-	return Registered{
+	return webjava.Registered{
 		Filter:       telemetryFilter{t},
-		Registration: &Registration{Order: telemetry.FilterOrder, DispatcherTypes: []string{"REQUEST"}},
+		Registration: &webjava.Registration{Order: telemetry.FilterOrder, DispatcherTypes: []string{"REQUEST"}},
 	}, true
 }
 
@@ -82,7 +87,7 @@ func (f telemetryFilter) DoFilter(th *java.Thread, q security.HttpServletRequest
 // it is, any other throwable wrapped. nil for a panic that is not a Java
 // throwable (the server aborting a connection).
 func describeThrown(v any) *telemetry.Thrown {
-	t := Throwable(v)
+	t := webjava.Throwable(v)
 	if t == nil {
 		t = java.Caught(v)
 	}

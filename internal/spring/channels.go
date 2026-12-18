@@ -76,6 +76,11 @@ type registrationChannels struct {
 	errorMapped map[string]string
 	// factoriesRead caches factoriesAutoConfigurationRead.
 	factoriesRead *bool
+	// telemetryDecided and telemetryWhy are telemetryModeled's: the
+	// OpenTelemetry settings are judged once per run, and each reason the
+	// provider was refused is named in place of it.
+	telemetryDecided bool
+	telemetryWhy     []string
 }
 
 // AssessChannels applies the closed registration rule: every channel
@@ -187,6 +192,12 @@ func (c *registrationChannels) classpathMetadata() []string {
 					continue
 				}
 				if !c.modeledProvider(class, file.Jar) {
+					if telemetryProvider(class) {
+						for _, why := range c.telemetryWhy {
+							gaps = append(gaps, file.Jar+"!"+name+": "+why)
+						}
+						continue
+					}
 					gaps = append(gaps, file.Jar+"!"+name+": unsupported provider "+registration.provider+c.providerRefusal(class, file.Jar))
 				}
 			}
@@ -369,6 +380,9 @@ func (c *registrationChannels) modeledProvider(class, jar string) bool {
 	entry := c.ix.App.Classes[class]
 	if entry == nil || entry.Origin == appjar.OriginApp {
 		return false
+	}
+	if telemetryProvider(class) && entry.Origin == jar {
+		return c.telemetryModeled(class, jar)
 	}
 	family := c.cat.FrameworkOf(class)
 	if entry.Origin == jar {

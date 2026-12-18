@@ -31,6 +31,8 @@ type Index struct {
 
 	props propertyState // the one property reader's state (reference.go)
 
+	telemetry *TelemetryFacts // telemetry.go
+
 	conditionFactsOnce  sync.Once
 	conditionFactsValue *conditionFacts // conditions.go
 }

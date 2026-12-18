@@ -203,6 +203,9 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		}
 	}
 	_, hasSecurity := st.App.Classes[gen.TypeSecurityFilterChain]
+	_, hasOtelFilter := st.App.Classes["io/opentelemetry/instrumentation/spring/webmvc/v6_0/WebMvcTelemetryProducingFilter"]
+	_, hasOtelProvider := st.App.Classes["io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/webmvc/SpringWebMvc6InstrumentationAutoConfiguration"]
+	hasTelemetry := hasOtelFilter && hasOtelProvider
 	securityVersion := jarVersion(st.App.Jars, "spring-security-core-")
 	bootVersion := jarVersion(st.App.Jars, "spring-boot-")
 	bootLine := ""
@@ -508,7 +511,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	}
 
 	// Stage 5: generate.
-	emit, err := st.emitArgs(&emitInputs{refs: a.refs, wplan: wplan, tres: tres, region: region, single: singlePoint, asserted: asserted, constrained: constrained, advised: advisedByKey, ops: opNames, bootLine: bootLine, securityVersion: securityVersion, hasSecurity: hasSecurity, opt: a.opt, inactive: inactive, converted: converted, work: a.work})
+	emit, err := st.emitArgs(&emitInputs{refs: a.refs, wplan: wplan, tres: tres, region: region, single: singlePoint, asserted: asserted, constrained: constrained, advised: advisedByKey, ops: opNames, bootLine: bootLine, securityVersion: securityVersion, hasSecurity: hasSecurity, hasTelemetry: hasTelemetry, opt: a.opt, inactive: inactive, converted: converted, work: a.work})
 	if err != nil {
 		var replanErr *opReplan
 		if errors.As(err, &replanErr) {
@@ -1046,6 +1049,11 @@ func runtimePacks(e *gen.EmitArgs) []string {
 	for _, path := range e.Model.Imports {
 		p := strings.TrimPrefix(path, "rt/")
 		set[p] = true
+	}
+	if e.Telemetry {
+		// Kept out of webjava so a service without the starter does
+		// not carry the OpenTelemetry SDK.
+		set["telemetry"], set["web/webotel"] = true, true
 	}
 	var out []string
 	for p := range set {

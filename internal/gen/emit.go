@@ -75,6 +75,11 @@ type EmitArgs struct {
 	// its class path: the filter chain proxy is built from the
 	// SecurityFilterChain beans and installed in the web pack's hook.
 	SecurityChains bool
+	// Telemetry is set when the OpenTelemetry Spring Boot starter's WebMvc6
+	// provider is on the class path: the binary reads its otel.*
+	// properties, builds the SDK and registers rt/telemetry's server-span
+	// filter ahead of the security chain (rt/telemetry/README.md).
+	Telemetry bool
 	// SpringChains are the filters of each chain of the application's
 	// FilterChainProxy as the witness recorded them, in its order: the
 	// emitted proxy is held to them at startup (rt/security S32).
@@ -501,6 +506,9 @@ func (e *emitter) main() string {
 	if a.Security != "" {
 		b.WriteString("\t\"" + a.Module + "/rt/security\"\n")
 	}
+	if a.Telemetry {
+		b.WriteString("\t\"" + a.Module + "/rt/telemetry\"\n\t\"" + a.Module + "/rt/web/webotel\"\n")
+	}
 	b.WriteString(")\n\n")
 	fmt.Fprintf(&b, `// The application's packaged resources (rt/config reads
 // application.properties and its siblings from them).
@@ -655,7 +663,45 @@ func jagoRun(args []string) (status int) {
 	}
 	wcfg.ResponseStatus = jagoResponseStatus
 `)
-	if a.SecurityChains {
+	switch {
+	case a.Telemetry:
+		// The starter's filter is registered at HIGHEST_PRECEDENCE+1, so
+		// it runs outside the security chain whatever order they are
+		// given here. A property rt/telemetry does not model refuses the
+		// start, naming it.
+		b.WriteString(`	telemetrySettings, err := telemetry.FromSource(telemetry.Source{Get: env.Get, Sub: env.Sub})
+	if err != nil {
+		return jagoRefuse("%v", err)
+	}
+	otel, err := telemetry.Open(telemetrySettings, telemetry.Options{})
+	if err != nil {
+		return jagoRefuse("%v", err)
+	}
+	defer func() {
+		c, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = otel.Shutdown(c)
+	}()
+	var filters []webjava.Registered
+	if reg, ok := webotel.Telemetry(otel); ok {
+		filters = append(filters, reg)
+	}
+`)
+		if a.SecurityChains {
+			b.WriteString(`	proxy, err := jagoSecurityProxy(k)
+	if err != nil {
+		return jagoRefuse("%v", err)
+	}
+	filters = append(filters, webjava.EveryDispatch(proxy))
+`)
+		}
+		b.WriteString(`	if len(filters) != 0 {
+		if wcfg.Filter, err = webjava.HookRegistered(filters...); err != nil {
+			return jagoRefuse("%v", err)
+		}
+	}
+`)
+	case a.SecurityChains:
 		b.WriteString(`	proxy, err := jagoSecurityProxy(k)
 	if err != nil {
 		return jagoRefuse("%v", err)

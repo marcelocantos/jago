@@ -45,6 +45,7 @@ type emitInputs struct {
 	bootLine        string
 	securityVersion string
 	hasSecurity     bool
+	hasTelemetry    bool
 	opt             *Options
 	inactive        map[string]bool
 	converted       []*closure.Result
@@ -225,7 +226,7 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 		Module: m.GoModule, Name: m.Name, Version: st.Plan.Transpiler, Boot: in.bootLine, Security: in.securityVersion,
 		Provisional: in.opt.Provisional, Ix: ix, Model: st.Model, Translation: in.tres, Wiring: in.wplan, Single: in.single,
 		Asserted: in.asserted, Constrained: in.constrained, Handlers: map[string]string{}, ExceptionHandlers: map[string]string{},
-		SecurityChains: in.hasSecurity, Resources: map[string][]byte{}, ResponseStatus: map[string][2]string{},
+		SecurityChains: in.hasSecurity, Telemetry: in.hasTelemetry, Resources: map[string][]byte{}, ResponseStatus: map[string][2]string{},
 		JSONBeans: map[string]*gen.JSONBean{}, ValidationProps: map[string][]string{},
 	}
 	if in.hasSecurity && in.securityVersion == "" {

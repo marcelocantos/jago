@@ -1,7 +1,7 @@
 // Copyright 2026 Marcelo Cantos
 // SPDX-License-Identifier: Apache-2.0
 
-package webjava_test
+package webotel_test
 
 import (
 	"bufio"
@@ -23,6 +23,7 @@ import (
 	"github.com/marcelocantos/jago/rt/telemetry/oracle"
 	"github.com/marcelocantos/jago/rt/web"
 	"github.com/marcelocantos/jago/rt/web/webjava"
+	"github.com/marcelocantos/jago/rt/web/webotel"
 )
 
 const recording = "../../telemetry/testdata/jvm-server-spans.json"
@@ -82,7 +83,7 @@ func witnessApp(t *testing.T, contextPath string, tel *telemetry.Telemetry) *web
 	// The starter's filter is given first: only its order, not its place
 	// in the list, may put it behind the filter at HIGHEST_PRECEDENCE.
 	var regs []webjava.Registered
-	if reg, ok := webjava.Telemetry(tel); ok {
+	if reg, ok := webotel.Telemetry(tel); ok {
 		regs = append(regs, reg)
 	}
 	regs = append(regs,

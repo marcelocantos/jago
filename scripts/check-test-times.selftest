@@ -1,0 +1,22 @@
+#!/bin/sh
+# The check's own test: what it flags and what it lets pass. Run by the gate.
+set -u
+here=$(dirname "$0")
+check() { # name expected-exit expected-substring input
+	out=$(printf '%s\n' "$4" | "$here/check-test-times" 600); rc=$?
+	if [ "$rc" != "$2" ]; then echo "selftest $1: exit $rc, want $2: $out" >&2; fail=1; fi
+	case "$out" in *"$3"*) ;; *) echo "selftest $1: output lacks '$3': $out" >&2; fail=1 ;; esac
+}
+fail=0
+check quiet 0 "ok" "ok  	github.com/x/a	12.3s"
+check cached 0 "0 packages timed" "ok  	github.com/x/a	(cached)"
+check under-half 0 "ok" "ok  	github.com/x/a	299.9s"
+check warn 0 "WARN github.com/x/a took 300.0s, 50%" "ok  	github.com/x/a	300.0s"
+check just-under-fail 0 "WARN" "ok  	github.com/x/a	479.9s"
+check fail 1 "FAIL github.com/x/a took 480.0s, 80%" "ok  	github.com/x/a	480.0s"
+check timed-out 1 "FAIL github.com/x/a took 600.4s" "FAIL	github.com/x/a	600.4s"
+check one-of-many 1 "FAIL github.com/x/b" "ok  	github.com/x/a	1.0s
+ok  	github.com/x/b	500.0s
+ok  	github.com/x/c	2.0s"
+[ "$fail" = 0 ] && echo "check-test-times selftest ok"
+exit $fail

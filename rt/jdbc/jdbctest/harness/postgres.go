@@ -31,6 +31,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 const (
@@ -105,7 +107,7 @@ func StartPostgres(ctx context.Context) (*Postgres, error) {
 	for _, l := range ExtraLabels {
 		run = append(run, "--label", l)
 	}
-	out, err := exec.CommandContext(ctx, "docker", append(run,
+	out, err := child.CommandContext(ctx, "docker", append(run,
 		"-e", "POSTGRES_USER="+user, "-e", "POSTGRES_PASSWORD="+password, "-e", "POSTGRES_DB="+database,
 		"-p", "127.0.0.1::5432",
 		Image,
@@ -123,7 +125,7 @@ func StartPostgres(ctx context.Context) (*Postgres, error) {
 		p.Close()
 		return nil, err
 	}
-	out, err = exec.CommandContext(ctx, "docker", "port", p.Container, "5432/tcp").CombinedOutput()
+	out, err = child.CommandContext(ctx, "docker", "port", p.Container, "5432/tcp").CombinedOutput()
 	if err != nil {
 		return fail(fmt.Errorf("jdbctest: docker port: %v: %s", err, out))
 	}
@@ -207,7 +209,7 @@ func (p *Postgres) Close() {
 		p.admin = nil
 	}
 	if p.Container != "" {
-		exec.Command("docker", "rm", "-f", "-v", p.Container).Run()
+		child.Command("docker", "rm", "-f", "-v", p.Container).Run()
 		p.Container = ""
 	}
 }

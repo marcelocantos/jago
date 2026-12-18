@@ -10,10 +10,11 @@ import (
 	"errors"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // greetingTemplate is a GreetingService whose operation (GET /greeting)
@@ -133,7 +134,7 @@ func variantJar(t *testing.T, name string, subst map[string]string, resource str
 	cp := base + string(os.PathListSeparator) + strings.Join(strings.Fields(string(cpData)), string(os.PathListSeparator))
 	os.MkdirAll(out, 0o755)
 	args := append([]string{"--release", "17", "-parameters", "-cp", cp, "-d", out}, paths...)
-	if data, err := exec.Command(filepath.Join(home, "bin", "javac"), args...).CombinedOutput(); err != nil {
+	if data, err := child.Command(filepath.Join(home, "bin", "javac"), args...).CombinedOutput(); err != nil {
 		t.Fatalf("javac %s: %v\n%s", name, err, data)
 	}
 	// The jar: every entry of the seed's, with the variant's classes and

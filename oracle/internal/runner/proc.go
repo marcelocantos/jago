@@ -10,7 +10,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -18,18 +17,19 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/oracle/internal/suite"
 )
 
 // proc is the implementation under test, started from its stand.
 type proc struct {
-	cmd     *exec.Cmd
+	cmd     *child.Cmd
 	done    chan struct{}
 	waitErr error
 	logPath string
 }
 
-func standCommand(ctx context.Context, st *suite.Stand, args []string, vars map[string]string) (*exec.Cmd, error) {
+func standCommand(ctx context.Context, st *suite.Stand, args []string, vars map[string]string) (*child.Cmd, error) {
 	argv := make([]string, len(args))
 	for i, a := range args {
 		v, err := suite.Expand(a, vars)
@@ -38,8 +38,7 @@ func standCommand(ctx context.Context, st *suite.Stand, args []string, vars map[
 		}
 		argv[i] = v
 	}
-	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
-	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+	cmd := child.CommandContext(ctx, argv[0], argv[1:]...)
 	cmd.Dir = st.FileDir
 	if st.Dir != "" {
 		d, err := suite.Expand(st.Dir, vars)
@@ -59,7 +58,6 @@ func standCommand(ctx context.Context, st *suite.Stand, args []string, vars map[
 		}
 		cmd.Env = append(cmd.Env, k+"="+v)
 	}
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	return cmd, nil
 }
 
@@ -132,14 +130,13 @@ func (p *proc) stop(timeout time.Duration) (killed bool) {
 	if p.exited() {
 		return false
 	}
-	pid := p.cmd.Process.Pid
-	syscall.Kill(-pid, syscall.SIGTERM)
+	p.cmd.Signal(syscall.SIGTERM)
 	select {
 	case <-p.done:
 		return false
 	case <-time.After(timeout):
 	}
-	syscall.Kill(-pid, syscall.SIGKILL)
+	p.cmd.Kill()
 	<-p.done
 	return true
 }

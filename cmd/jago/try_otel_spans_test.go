@@ -8,11 +8,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/rt/telemetry/oracle"
 )
 
@@ -120,7 +120,7 @@ func runOtelWitness(t *testing.T, fixture springFixture, classes string, p oracl
 			"org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration," +
 			"org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration"}
 	args = append(args, p.Properties...)
-	cmd := exec.Command("java", args...)
+	cmd := child.Test(t, "java", args...)
 	cmd.Dir = dir
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {

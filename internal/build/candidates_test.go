@@ -8,13 +8,13 @@ import (
 	"fmt"
 	"maps"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/packs"
@@ -259,7 +259,7 @@ func TestRedisRepositoriesDisabled(t *testing.T) {
 		t.Fatalf("pilot jar %s differs from recording %s: %v", hash, on.JarSHA256, err)
 	}
 	out := filepath.Join(t.TempDir(), "redis-off.json")
-	cmd := exec.Command("/bin/bash", "../../pilots/reitti/witness.sh", "--redis-off", out)
+	cmd := child.Command("/bin/bash", "../../pilots/reitti/witness.sh", "--redis-off", out)
 	if log, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("control boot: %v\n%s", err, log)
 	}

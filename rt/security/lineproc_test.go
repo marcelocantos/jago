@@ -7,13 +7,13 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/rt/security"
 	"github.com/marcelocantos/jago/rt/security/sectest"
 )
@@ -39,7 +39,7 @@ const childTest = "TestSecurityLineChild"
 
 // runLineProc runs one line. Tests replace it.
 var runLineProc = func(which, boot string) ([]byte, error) {
-	cmd := exec.Command(os.Args[0], "-test.run", "^"+childTest+"$", "-test.count=1", "-test.v", "-test.timeout", "9m")
+	cmd := child.Command(os.Args[0], "-test.run", "^"+childTest+"$", "-test.count=1", "-test.v", "-test.timeout", "9m")
 	cmd.Env = childEnv(which, boot)
 	return cmd.CombinedOutput()
 }
@@ -431,7 +431,7 @@ func TestWithheldEncoderFixtureIsNotACachedPass(t *testing.T) {
 	run := func() (string, error) {
 		// An explicit package enables result caching. The outer gate's
 		// -count=1 must not disable the very cache under test.
-		cmd := exec.Command("go", "test", "-run", "^TestEncodersAgainstSpring$", "-timeout", "4m", ".")
+		cmd := child.Command("go", "test", "-run", "^TestEncodersAgainstSpring$", "-timeout", "4m", ".")
 		cmd.Env = setEnv(os.Environ(), map[string]string{
 			"GOWORK":         "off",
 			"GOFLAGS":        "",

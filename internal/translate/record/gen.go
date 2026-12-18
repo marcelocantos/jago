@@ -11,11 +11,12 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // The JDK generators (testdata/gen/<family>): each is a Java program
@@ -112,7 +113,7 @@ func compileGen(dir string, h jdkHome, families []string, work string) (string, 
 	}
 	classes := filepath.Join(work, "classes")
 	argv := []string{"-g", "-parameters", "-encoding", "UTF-8", "-nowarn", "--release", strconv.Itoa(baseRelease), "-d", classes}
-	if out, err := exec.Command(h.tool("javac"), append(argv, sources...)...).CombinedOutput(); err != nil {
+	if out, err := child.Command(h.tool("javac"), append(argv, sources...)...).CombinedOutput(); err != nil {
 		return "", fmt.Errorf("javac: %w\n%s", err, out)
 	}
 	return classes, nil
@@ -124,7 +125,7 @@ func runGen(h jdkHome, classes, family string, s seedLine) ([]byte, error) {
 	// often enough in compiled code, which makes the trace depend on
 	// warm-up (a Known difference: a program cannot rely on the message
 	// of a hot implicit exception).
-	cmd := exec.Command(h.tool("java"), "-Xss8m", "-XX:-OmitStackTraceInFastThrow", "-cp", classes, "gen."+family+".Main", s.seed, s.ops)
+	cmd := child.Command(h.tool("java"), "-Xss8m", "-XX:-OmitStackTraceInFastThrow", "-cp", classes, "gen."+family+".Main", s.seed, s.ops)
 	var so, se bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &so, &se
 	cmd.Env = append(os.Environ(), "TZ=UTC", "JAVA_TOOL_OPTIONS=-Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8")

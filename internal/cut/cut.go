@@ -20,11 +20,11 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/internal/witness"
 )
@@ -153,7 +153,7 @@ func build(javac, dir, classpath string, src cutSources) error {
 			return err
 		}
 	}
-	out, err := exec.Command(javac, append([]string{"-nowarn", "--release", "17", "-cp", classpath, "-d", dir}, paths...)...).CombinedOutput()
+	out, err := child.Command(javac, append([]string{"-nowarn", "--release", "17", "-cp", classpath, "-d", dir}, paths...)...).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("cut: compiling %s against the application (is its library on the class path?): %w\n%s", src.initializers, err, out)
 	}
@@ -191,7 +191,7 @@ func ask(bin, flag string, since int) ([]string, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, bin, flag).Output()
+	out, err := child.CommandContext(ctx, bin, flag).Output()
 	if err != nil {
 		return nil, fmt.Errorf("cut: %s %s: %w", bin, flag, err)
 	}

@@ -6,12 +6,12 @@ package security_test
 import (
 	"bufio"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/rt/security/sectest"
 )
@@ -29,7 +29,7 @@ func springQueries(t *testing.T, boot string) func([][]string) []string {
 	classes := filepath.Join(work, "classes")
 	srcs, _ := filepath.Glob(filepath.Join("testdata", "diff", "src", "diff", "*.java"))
 	args := append([]string{"-J-XX:TieredStopAtLevel=1", "-proc:none", "-nowarn", "-d", classes, "-cp", cp}, srcs...)
-	if out, err := exec.Command(filepath.Join(home, "bin", "javac"), args...).CombinedOutput(); err != nil {
+	if out, err := child.Command(filepath.Join(home, "bin", "javac"), args...).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}
 	return func(queries [][]string) []string {
@@ -50,7 +50,7 @@ func springQueries(t *testing.T, boot string) func([][]string) []string {
 			t.Fatal(err)
 		}
 		outFile := filepath.Join(work, "answers.txt")
-		cmd := exec.Command(filepath.Join(home, "bin", "java"), "-Xss8m", "-Dfile.encoding=UTF-8", "-cp", classes+string(os.PathListSeparator)+cp, "diff.Diff", in, outFile)
+		cmd := child.Command(filepath.Join(home, "bin", "java"), "-Xss8m", "-Dfile.encoding=UTF-8", "-cp", classes+string(os.PathListSeparator)+cp, "diff.Diff", in, outFile)
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("java: %v\n%.4000s", err, out)
 		}

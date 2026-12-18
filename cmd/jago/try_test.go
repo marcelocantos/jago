@@ -9,11 +9,12 @@ import (
 	"encoding/json"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 func TestToolVersionReportsRevision(t *testing.T) {
@@ -99,9 +100,9 @@ func TestTrySourceDoesNotExecute(t *testing.T) {
 	}
 	called := false
 	old := execCommand
-	execCommand = func(name string, args ...string) *exec.Cmd {
+	execCommand = func(name string, args ...string) *child.Cmd {
 		called = true
-		return exec.Command("true")
+		return child.Command("true")
 	}
 	t.Cleanup(func() { execCommand = old })
 
@@ -156,9 +157,9 @@ func TestPetClinicInventory(t *testing.T) {
 	}
 	called := false
 	old := execCommand
-	execCommand = func(name string, args ...string) *exec.Cmd {
+	execCommand = func(name string, args ...string) *child.Cmd {
 		called = true
-		return exec.Command("true")
+		return child.Command("true")
 	}
 	t.Cleanup(func() { execCommand = old })
 

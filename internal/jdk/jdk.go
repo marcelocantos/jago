@@ -11,6 +11,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // Home returns the JDK home: $JAGO_JAVA_HOME, then $JAVA_HOME, then
@@ -23,7 +25,7 @@ func Home() (string, error) {
 			}
 		}
 	}
-	if out, err := exec.Command("/usr/libexec/java_home").Output(); err == nil {
+	if out, err := child.Command("/usr/libexec/java_home").Output(); err == nil {
 		h := strings.TrimSpace(string(out))
 		if _, err := os.Stat(filepath.Join(h, "bin", "javac")); err == nil {
 			return h, nil

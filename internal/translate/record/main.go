@@ -38,6 +38,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 const (
@@ -58,7 +60,7 @@ type jdkHome struct{ dir string }
 func (h jdkHome) tool(name string) string { return filepath.Join(h.dir, "bin", name) }
 
 func (h jdkHome) major() (int, string, error) {
-	out, err := exec.Command(h.tool("java"), "-version").CombinedOutput()
+	out, err := child.Command(h.tool("java"), "-version").CombinedOutput()
 	if err != nil {
 		return 0, "", fmt.Errorf("%s -version: %w", h.tool("java"), err)
 	}
@@ -77,7 +79,7 @@ func baseJDK() (jdkHome, error) {
 	if h := os.Getenv("JAGO_JAVA_HOME"); h != "" {
 		cands = append(cands, h)
 	}
-	if out, err := exec.Command("/usr/libexec/java_home", "-v", strconv.Itoa(baseRelease)).Output(); err == nil {
+	if out, err := child.Command("/usr/libexec/java_home", "-v", strconv.Itoa(baseRelease)).Output(); err == nil {
 		cands = append(cands, strings.TrimSpace(string(out)))
 	}
 	if h := os.Getenv("JAVA_HOME"); h != "" {
@@ -233,7 +235,7 @@ func compile(dir string, h jdkHome, rel int, names []string, work string) (class
 	rflag := []string{"--release", strconv.Itoa(rel)}
 	if src := javaFiles(filepath.Join(dir, "fakepack", "java")); len(src) > 0 {
 		argv := append(append([]string{"-g", "-parameters", "-nowarn"}, rflag...), "-d", lib)
-		if out, err := exec.Command(h.tool("javac"), append(argv, src...)...).CombinedOutput(); err != nil {
+		if out, err := child.Command(h.tool("javac"), append(argv, src...)...).CombinedOutput(); err != nil {
 			return "", "", fmt.Errorf("javac (fakepack): %w\n%s", err, out)
 		}
 	}
@@ -243,7 +245,7 @@ func compile(dir string, h jdkHome, rel int, names []string, work string) (class
 	}
 	classes = filepath.Join(work, "classes")
 	argv := append(append([]string{"-g", "-parameters", "-encoding", "UTF-8", "-nowarn"}, rflag...), "-cp", lib, "-d", classes)
-	if out, err := exec.Command(h.tool("javac"), append(argv, sources...)...).CombinedOutput(); err != nil {
+	if out, err := child.Command(h.tool("javac"), append(argv, sources...)...).CombinedOutput(); err != nil {
 		return "", "", fmt.Errorf("javac: %w\n%s", err, out)
 	}
 	return classes, lib, nil
@@ -257,7 +259,7 @@ func execCase(dir string, h jdkHome, classes, lib, name string) (stdout []byte, 
 		// file names (the launcher accepts an instance main).
 		mainClass = strings.TrimSpace(string(data))
 	}
-	cmd := exec.Command(h.tool("java"), "-cp", classes+string(os.PathListSeparator)+lib, mainClass)
+	cmd := child.Command(h.tool("java"), "-cp", classes+string(os.PathListSeparator)+lib, mainClass)
 	var so, se bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &so, &se
 	// A fixed zone and locale: the defaults are the host's.

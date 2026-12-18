@@ -20,12 +20,12 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 )
 
@@ -252,7 +252,7 @@ func Boot(ctx context.Context, args *Args) (*Facts, error) {
 		"-cp", strings.Join(append(cp, wdir), string(os.PathListSeparator)),
 		startClass,
 	}
-	cmd := exec.CommandContext(ctx, java, append(argv, args.AppArgs...)...)
+	cmd := child.CommandContext(ctx, java, append(argv, args.AppArgs...)...)
 	cmd.Env = append(os.Environ(), args.Env...)
 	cmd.Dir = args.WorkDir
 	log, err := os.Create(filepath.Join(args.WorkDir, "boot.log"))
@@ -413,7 +413,7 @@ func build(javac, dir, classpath string, sets []string) error {
 			return err
 		}
 	}
-	out, err := exec.Command(javac, append([]string{"-nowarn", "--release", "17", "-cp", classpath, "-d", dir}, paths...)...).CombinedOutput()
+	out, err := child.Command(javac, append([]string{"-nowarn", "--release", "17", "-cp", classpath, "-d", dir}, paths...)...).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("witness: compiling the witness: %w\n%s", err, out)
 	}

@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -20,6 +19,7 @@ import (
 	"go.temporal.io/sdk/client"
 	sdktemporal "go.temporal.io/sdk/temporal"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
 	"github.com/marcelocantos/jago/rt/web/webjava"
 )
@@ -133,7 +133,7 @@ func fixtureClasspath(t *testing.T) string {
 // jvm is a recorder process (testdata/recorder) that runs until its
 // standard input closes.
 type jvm struct {
-	cmd   *exec.Cmd
+	cmd   *child.Cmd
 	stdin io.WriteCloser
 	lines *bufio.Scanner
 }
@@ -154,7 +154,7 @@ func startJVM(cp string, args ...string) (*jvm, error) {
 	// The host's zone and locale are pinned, as the other recorders'
 	// are: the Go side answers UTC and en (rt/java's DefaultZone and
 	// defaultLocale), and a recording must not vary with the machine.
-	cmd := exec.Command(java, append(append(append([]string{}, pinnedJVM...), "-cp", cp, "Recorder.java"), args...)...)
+	cmd := child.Command(java, append(append(append([]string{}, pinnedJVM...), "-cp", cp, "Recorder.java"), args...)...)
 	cmd.Dir = dir
 	cmd.Stderr = os.Stderr
 	stdin, err := cmd.StdinPipe()
@@ -193,7 +193,7 @@ func (j *jvm) stop() {
 	select {
 	case <-done:
 	case <-time.After(10 * time.Second):
-		j.cmd.Process.Kill()
+		j.cmd.Kill()
 		<-done
 	}
 }

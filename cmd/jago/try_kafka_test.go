@@ -13,6 +13,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // The spring-kafka fixture rt/kafka is held to (rt/kafka/testdata/listener),
@@ -63,7 +65,7 @@ func kafkaVariantJar(t *testing.T, fixture, dir string) string {
 	})
 	classes := filepath.Join(tmp, "classes")
 	args := append([]string{"--release", "17", "-parameters", "-cp", strings.Join(cp, string(os.PathListSeparator)), "-d", classes}, srcs...)
-	if out, err := exec.Command("javac", args...).CombinedOutput(); err != nil {
+	if out, err := child.Command("javac", args...).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}
 	out := filepath.Join(tmp, "variant.jar")

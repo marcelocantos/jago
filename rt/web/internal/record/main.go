@@ -21,7 +21,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -29,6 +28,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/rt/web/internal/fixture"
 )
 
@@ -482,7 +482,7 @@ func listenerProbes(a *app, file string, info map[string]string) error {
 
 // app is one running recorder.
 type app struct {
-	cmd  *exec.Cmd
+	cmd  *child.Cmd
 	addr string
 	// base is the address and the profile's context path: where the
 	// recording endpoints are.
@@ -584,7 +584,7 @@ func start(a *args, profile string) (*app, error) {
 	if profile != "default" {
 		argv = append(argv, "--spring.profiles.active="+profile)
 	}
-	cmd := exec.Command("java", argv...)
+	cmd := child.Command("java", argv...)
 	cmd.Stdout = logFile
 	cmd.Stderr = logFile
 	if err := cmd.Start(); err != nil {
@@ -624,7 +624,7 @@ func start(a *args, profile string) (*app, error) {
 }
 
 func (a *app) stop() {
-	_ = a.cmd.Process.Kill()
+	_ = a.cmd.Kill()
 	a.log.Close()
 }
 

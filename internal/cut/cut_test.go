@@ -5,11 +5,12 @@ package cut
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // standIn is a binary that, if it is ever run, records that it ran and
@@ -99,7 +100,7 @@ func buildStandIn(t *testing.T, tags ...string) string {
 	if len(tags) > 0 {
 		args = append(args, "-tags", strings.Join(tags, ","))
 	}
-	cmd := exec.Command("go", append(args, ".")...)
+	cmd := child.Command("go", append(args, ".")...)
 	cmd.Dir = dir
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, out)

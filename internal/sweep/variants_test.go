@@ -8,12 +8,12 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -994,7 +994,7 @@ func TestAnnotatedCallbackHostsAreParticipants(t *testing.T) {
 func TestModuleDescriptorAnnotationIsASeamType(t *testing.T) {
 	run := func(args ...string) {
 		t.Helper()
-		if msg, err := exec.Command(javac(t), args...).CombinedOutput(); err != nil {
+		if msg, err := child.Command(javac(t), args...).CombinedOutput(); err != nil {
 			t.Fatalf("javac %v: %v\n%s", args, err, msg)
 		}
 	}

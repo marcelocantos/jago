@@ -6,12 +6,12 @@ package witness
 import (
 	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 )
 
@@ -49,11 +49,11 @@ func TestLifecycleSpring5(t *testing.T) {
 				t.Fatal(err)
 			}
 			args := []string{"--release", "17", "-cp", cp + string(os.PathListSeparator) + filepath.Join(dir, "witness"), "-d", dir, "testdata/LegacyDisposal.java"}
-			if log, err := exec.Command(javac, args...).CombinedOutput(); err != nil {
+			if log, err := child.Command(javac, args...).CombinedOutput(); err != nil {
 				t.Fatalf("%v: %s", err, log)
 			}
 		}
-		cmd := exec.Command(java, "-cp", cp+string(os.PathListSeparator)+filepath.Join(dir, "witness"), "jago.witness.LegacyDisposal")
+		cmd := child.Command(java, "-cp", cp+string(os.PathListSeparator)+filepath.Join(dir, "witness"), "jago.witness.LegacyDisposal")
 		cmd.Stderr = os.Stderr
 		data, err := cmd.Output()
 		if err != nil {

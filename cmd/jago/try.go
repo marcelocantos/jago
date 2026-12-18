@@ -19,6 +19,7 @@ import (
 	"syscall"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/closure"
 	"github.com/marcelocantos/jago/internal/jparead"
@@ -34,7 +35,7 @@ const tryReportVersion = 1
 
 // execCommand is the process starter. The default path does not call
 // it. Tests replace it to prove that.
-var execCommand = exec.Command
+var execCommand = child.Command
 
 func init() {
 	commands["try"] = command{"assess a built Spring Boot jar offline (one report per project)", runTry}

@@ -6,13 +6,13 @@ package gen_test
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/gradletest"
@@ -33,7 +33,7 @@ func probeClasspath(t *testing.T) []string {
 	t.Helper()
 	home := os.Getenv("JAGO_JAVA_HOME")
 	if home == "" {
-		out, err := exec.Command("/usr/libexec/java_home", "-v", "21").Output()
+		out, err := child.Command("/usr/libexec/java_home", "-v", "21").Output()
 		if err != nil {
 			t.Fatalf("the probes need a JDK 21 (set JAGO_JAVA_HOME): %v", err)
 		}
@@ -41,7 +41,7 @@ func probeClasspath(t *testing.T) []string {
 		t.Setenv("JAGO_JAVA_HOME", home)
 	}
 	root := os.TempDir()
-	if out, err := exec.Command("scratch-root").Output(); err == nil && strings.TrimSpace(string(out)) != "" {
+	if out, err := child.Command("scratch-root").Output(); err == nil && strings.TrimSpace(string(out)) != "" {
 		root = strings.TrimSpace(string(out))
 	}
 	dir, err := os.MkdirTemp(root, "jago-gen-probetest-")

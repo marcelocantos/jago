@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // Reservation is a TCP port this process has chosen for a program it is
@@ -64,7 +66,7 @@ func ListenerOwned(port, pgid int) (owned, known bool, owners []int) {
 	if err != nil {
 		return false, false, nil
 	}
-	out, err := exec.Command(lsof, "-nP", "-iTCP:"+strconv.Itoa(port), "-sTCP:LISTEN", "-t").Output()
+	out, err := child.Command(lsof, "-nP", "-iTCP:"+strconv.Itoa(port), "-sTCP:LISTEN", "-t").Output()
 	if err != nil && len(out) == 0 {
 		return false, true, nil
 	}

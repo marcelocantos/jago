@@ -24,13 +24,13 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/closure"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/model"
@@ -252,7 +252,7 @@ func run() error {
 }
 
 func repoRoot() (string, error) {
-	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/marcelocantos/jago").Output()
+	out, err := child.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/marcelocantos/jago").Output()
 	if err != nil {
 		return "", fmt.Errorf("go list -m: %w", err)
 	}

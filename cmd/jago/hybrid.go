@@ -18,6 +18,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/cut"
 )
 
@@ -101,7 +102,7 @@ func runHybrid(args []string) error {
 		javaArgs = append(javaArgs, a)
 	}
 	javaArgs = append(javaArgs, "--server.port="+strconv.Itoa(port), "--server.address=127.0.0.1")
-	jproc := exec.Command(java, javaArgs...)
+	jproc := child.Command(java, javaArgs...)
 	jproc.Stdout, jproc.Stderr = os.Stdout, os.Stderr
 	if err := jproc.Start(); err != nil {
 		return fmt.Errorf("hybrid: starting the Java service: %w", err)
@@ -144,7 +145,7 @@ func runHybrid(args []string) error {
 		case <-time.After(200 * time.Millisecond):
 		}
 	}
-	gproc := exec.Command(*goBin, append(append([]string{}, spring...), "--jago.upstream.url="+upstream)...)
+	gproc := child.Command(*goBin, append(append([]string{}, spring...), "--jago.upstream.url="+upstream)...)
 	gproc.Stdout, gproc.Stderr = os.Stdout, os.Stderr
 	if err := gproc.Start(); err != nil {
 		stop(jproc.Process)
@@ -174,8 +175,8 @@ func runHybrid(args []string) error {
 		case <-exited:
 			remaining--
 		case <-deadline:
-			gproc.Process.Kill()
-			jproc.Process.Kill()
+			gproc.Kill()
+			jproc.Kill()
 			remaining = 0
 		}
 	}

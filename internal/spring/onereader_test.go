@@ -16,7 +16,6 @@ import (
 	"go/types"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -25,6 +24,7 @@ import (
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // TestOnePropertyReader fails when code in internal/spring or cmd/jago
@@ -261,7 +261,7 @@ var (
 func exportImporter(t *testing.T, fset *token.FileSet) types.Importer {
 	t.Helper()
 	exportOnce.Do(func() {
-		cmd := exec.Command("go", "list", "-export", "-deps", "-f", "{{.ImportPath}}\t{{.Export}}", ".", "../../cmd/jago")
+		cmd := child.Command("go", "list", "-export", "-deps", "-f", "{{.ImportPath}}\t{{.Export}}", ".", "../../cmd/jago")
 		cmd.Stderr = os.Stderr
 		out, err := cmd.Output()
 		if err != nil {

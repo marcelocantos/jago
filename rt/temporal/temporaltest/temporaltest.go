@@ -28,6 +28,8 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/known/timestamppb"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // Image is the Temporal CLI image whose `server start-dev` is the
@@ -51,7 +53,7 @@ type Server struct {
 // answers. Each case gets its own, so histories never share a server.
 func Start(ctx context.Context) (*Server, error) {
 	started := time.Now()
-	out, err := exec.CommandContext(ctx, "docker", "run", "-d", "--rm", "-p", "127.0.0.1::7233", Image,
+	out, err := child.CommandContext(ctx, "docker", "run", "-d", "--rm", "-p", "127.0.0.1::7233", Image,
 		"server", "start-dev", "--ip", "0.0.0.0", "--headless", "--log-level", "error").Output()
 	if err != nil {
 		var ee *exec.ExitError
@@ -61,7 +63,7 @@ func Start(ctx context.Context) (*Server, error) {
 		return nil, fmt.Errorf("temporaltest: docker run %s: %w", Image, err)
 	}
 	s := &Server{Started: started, container: strings.TrimSpace(string(out))}
-	port, err := exec.CommandContext(ctx, "docker", "port", s.container, "7233/tcp").Output()
+	port, err := child.CommandContext(ctx, "docker", "port", s.container, "7233/tcp").Output()
 	if err != nil {
 		s.Stop()
 		return nil, fmt.Errorf("temporaltest: docker port: %w", err)
@@ -78,7 +80,7 @@ func Start(ctx context.Context) (*Server, error) {
 			return s, nil
 		}
 		if time.Now().After(deadline) || ctx.Err() != nil {
-			logs, _ := exec.Command("docker", "logs", s.container).CombinedOutput()
+			logs, _ := child.Command("docker", "logs", s.container).CombinedOutput()
 			s.Stop()
 			return nil, fmt.Errorf("temporaltest: dev server at %s not ready: %v\n%s", s.Target, err, logs)
 		}
@@ -88,7 +90,7 @@ func Start(ctx context.Context) (*Server, error) {
 
 // Stop removes the server.
 func (s *Server) Stop() {
-	exec.Command("docker", "rm", "-f", s.container).Run()
+	child.Command("docker", "rm", "-f", s.container).Run()
 }
 
 type quiet struct{}

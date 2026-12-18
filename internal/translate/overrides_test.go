@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/packs"
 	rtjava "github.com/marcelocantos/jago/rt/java"
@@ -80,7 +80,7 @@ func TestObjectOverridesRefusedAtRunTime(t *testing.T) {
 	if err := os.WriteFile(src, []byte(declaredOverrides), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(javaBin, src)
+	cmd := child.Command(javaBin, src)
 	cmd.Stdin = strings.NewReader(strings.Join(types, "\n") + "\n")
 	var out, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &stderr

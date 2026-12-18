@@ -7,13 +7,13 @@ import (
 	"context"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/rt/kafka/kafkatest"
 )
 
@@ -45,12 +45,12 @@ var fixtureScenario = kafkatest.Scenario{
 }
 
 func goImpl(bin, seed string) kafkatest.Impl {
-	return func(ctx context.Context, addr string, args []string) (*exec.Cmd, io.ReadCloser, error) {
+	return func(ctx context.Context, addr string, args []string) (*child.Cmd, io.ReadCloser, error) {
 		res, err := filepath.Abs("testdata/listener/src/main/resources")
 		if err != nil {
 			return nil, nil, err
 		}
-		cmd := exec.CommandContext(ctx, bin, append([]string{res, "--spring.kafka.bootstrap-servers=" + addr}, args...)...)
+		cmd := child.CommandContext(ctx, bin, append([]string{res, "--spring.kafka.bootstrap-servers=" + addr}, args...)...)
 		cmd.Dir = os.TempDir()
 		cmd.Env = append(os.Environ(), "JAGO_KAFKA_SEED="+seed)
 		out, err := cmd.StdoutPipe()
@@ -65,7 +65,7 @@ func goImpl(bin, seed string) kafkatest.Impl {
 func buildGo(t *testing.T) string {
 	t.Helper()
 	bin := filepath.Join(t.TempDir(), "golistener")
-	if out, err := exec.Command("go", "build", "-o", bin, "./testdata/golistener").CombinedOutput(); err != nil {
+	if out, err := child.Command("go", "build", "-o", bin, "./testdata/golistener").CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
 	return bin

@@ -5,13 +5,13 @@ package build
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/internal/spring"
 )
@@ -56,7 +56,7 @@ public class Branched {
 		files = append(files, path)
 	}
 	out := filepath.Join(dir, "classes")
-	if msg, err := exec.Command(javac, append([]string{"-d", out, "-g:none", "--release", "17"}, files...)...).CombinedOutput(); err != nil {
+	if msg, err := child.Command(javac, append([]string{"-d", out, "-g:none", "--release", "17"}, files...)...).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, msg)
 	}
 	app, err := appjar.Load(out, nil)

@@ -10,7 +10,6 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -19,6 +18,7 @@ import (
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/internal/model"
@@ -66,7 +66,7 @@ func TestNameCollisions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	jvm, err := exec.Command(java, "-cp", filepath.Join(work, "javac", "classes"), "cases.namegen.Main").CombinedOutput()
+	jvm, err := child.Command(java, "-cp", filepath.Join(work, "javac", "classes"), "cases.namegen.Main").CombinedOutput()
 	if err != nil {
 		t.Fatalf("the JVM run failed: %v\n%s", err, jvm)
 	}
@@ -106,7 +106,7 @@ func TestNameCollisions(t *testing.T) {
 		t.Fatalf("the generated Go does not build:\n%s", tail(string(out)))
 	}
 	var stdout, stderr bytes.Buffer
-	cmd := exec.Command(bin)
+	cmd := child.Command(bin)
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatalf("the Go run failed: %v\n%s", err, tail(stderr.String()))

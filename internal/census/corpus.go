@@ -8,11 +8,12 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // Corpus is corpus/corpus.yaml, the frozen list the clerk owns.
@@ -107,7 +108,7 @@ func Fetch(s *CorpusService, work string, log *os.File) (string, error) {
 	}
 	dir := filepath.Join(work, s.Name)
 	run := func(wd string, env []string, name string, args ...string) error {
-		cmd := exec.Command(name, args...)
+		cmd := child.Command(name, args...)
 		cmd.Dir = wd
 		cmd.Env = append(os.Environ(), env...)
 		cmd.Stdout, cmd.Stderr = log, log
@@ -115,7 +116,7 @@ func Fetch(s *CorpusService, work string, log *os.File) (string, error) {
 		return cmd.Run()
 	}
 	src := filepath.Join(dir, "src")
-	head, _ := exec.Command("git", "-C", src, "rev-parse", "HEAD").Output()
+	head, _ := child.Command("git", "-C", src, "rev-parse", "HEAD").Output()
 	if strings.TrimSpace(string(head)) != s.Rev {
 		if err := os.RemoveAll(src); err != nil {
 			return "", err
@@ -165,7 +166,7 @@ func Fetch(s *CorpusService, work string, log *os.File) (string, error) {
 		}
 	}
 	if os.Getenv("JAVA_HOME") == "" {
-		if out, err := exec.Command("/usr/libexec/java_home", "-v", "21").Output(); err == nil {
+		if out, err := child.Command("/usr/libexec/java_home", "-v", "21").Output(); err == nil {
 			env = append(env, "JAVA_HOME="+strings.TrimSpace(string(out)))
 		}
 	}
@@ -225,7 +226,7 @@ func fileExists(p string) bool {
 }
 
 func copyTree(src, dst string) error {
-	return exec.Command("cp", "-R", src, dst).Run()
+	return child.Command("cp", "-R", src, dst).Run()
 }
 
 // Checkout is the directory Fetch clones a service into.

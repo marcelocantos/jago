@@ -10,7 +10,6 @@ import (
 	"math"
 	"net"
 	"net/netip"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -20,6 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/oracle/internal/pgcat"
 	"github.com/marcelocantos/jago/oracle/internal/pgval"
 	"github.com/marcelocantos/jago/oracle/internal/pgwire"
@@ -223,7 +223,7 @@ func TestTypesAndShapesRecordTheSame(t *testing.T) {
 		t.Fatal(err)
 	}
 	url := fmt.Sprintf("jdbc:postgresql://127.0.0.1:%d/types_jdbc", pj.Addr().Port)
-	cmd := exec.Command(java, "-cp", jars[0], "testdata/TypesProbe.java", url, pgUser, pgPassword)
+	cmd := child.Command(java, "-cp", jars[0], "testdata/TypesProbe.java", url, pgUser, pgPassword)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("pgjdbc probe: %v\n%s", err, out)
 	}

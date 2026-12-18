@@ -6,9 +6,10 @@ package sectest
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // RecorderLib builds the recorder application for a Spring Boot
@@ -21,12 +22,12 @@ func RecorderLib(recorderDir, bootVersion string) (string, error) {
 		return "", fmt.Errorf("%q is not a Spring Boot version", bootVersion)
 	}
 	line := parts[0] + "." + parts[1]
-	root, err := exec.Command("scratch-root").Output()
+	root, err := child.Command("scratch-root").Output()
 	if err != nil {
 		return "", fmt.Errorf("scratch-root: %w", err)
 	}
 	scratch := filepath.Join(strings.TrimSpace(string(root)), "jago-security-rec")
-	javaHome, err := exec.Command("/usr/libexec/java_home", "-v", "21").Output()
+	javaHome, err := child.Command("/usr/libexec/java_home", "-v", "21").Output()
 	if err != nil {
 		return "", fmt.Errorf("no JDK 21: %w", err)
 	}
@@ -35,7 +36,7 @@ func RecorderLib(recorderDir, bootVersion string) (string, error) {
 		return "", err
 	}
 	build := filepath.Join(scratch, "boot-"+line)
-	gradle := exec.Command("gradle", "-q", "--console=plain", "installDist",
+	gradle := child.Command("gradle", "-q", "--console=plain", "--no-daemon", "installDist",
 		"-PbootVersion="+bootVersion, "-PrecorderBuildDir="+build,
 		"--project-cache-dir", filepath.Join(scratch, "gradle-cache-"+line))
 	gradle.Dir = recorder

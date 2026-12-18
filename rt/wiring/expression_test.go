@@ -6,10 +6,11 @@ package wiring
 import (
 	"bytes"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 type propsEnv map[string]string
@@ -103,7 +104,7 @@ func TestExpressionRecordingIsCurrent(t *testing.T) {
 		t.Skip("JAGO_SPRING_CLASSPATH is not set")
 	}
 	_, in := readExprCases(t)
-	cmd := exec.Command("java", "-cp", cp, "ExpressionRecorder.java")
+	cmd := child.Command("java", "-cp", cp, "ExpressionRecorder.java")
 	cmd.Dir = "testdata"
 	cmd.Stdin = bytes.NewReader(in)
 	out, err := cmd.Output()

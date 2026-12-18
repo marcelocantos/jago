@@ -590,10 +590,16 @@ const (
 	annProfile     = "org/springframework/context/annotation/Profile"
 )
 
+// conditionWhy names what leaves an operation's registration to a boot. A
+// class-level condition the wiring table decides true is not named. One it
+// cannot decide is named with its annotation, its attributes and its
+// condition class, never as the bare word @Conditional. A class-level
+// condition decided false drops the operation in the scan; it appears here
+// only when the scan is not attested and jago keeps the operation.
 func conditionWhy(ix *spring.Index, app *appjar.App, op spring.Operation) string {
 	var parts []string
-	if why := annotWhy(ix, ix.ClassAnnotations(op.Class)); why != "" {
-		parts = append(parts, "class "+why)
+	if c := ix.ClassCondition(op.Class); c.Outcome != spring.ConditionActive {
+		parts = append(parts, "class "+c.Why)
 	}
 	anns := op.HandlerAnnotations()
 	if op.Kind != "http" {
@@ -601,20 +607,10 @@ func conditionWhy(ix *spring.Index, app *appjar.App, op spring.Operation) string
 			anns = ix.MethodAnnotations(op.Class, m)
 		}
 	}
-	if why := annotWhy(ix, anns); why != "" {
+	if why := ix.ConditionText(anns); why != "" {
 		parts = append(parts, "method "+why)
 	}
 	return strings.Join(parts, "; ")
-}
-
-func annotWhy(ix *spring.Index, anns []*classfile.Annotation) string {
-	if m := ix.Find(anns, annProfile); m != nil {
-		return "@Profile " + strings.Join(m.Attrs.Strings("value"), ",")
-	}
-	if ix.Has(anns, annConditional) {
-		return "@Conditional"
-	}
-	return ""
 }
 
 const minBuildFree = 2 << 30

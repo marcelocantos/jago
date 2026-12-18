@@ -2326,36 +2326,65 @@ order before checking sizes, including dimensions after a zero.
   pattern holding a surrogate reaches) was fitted to 16,000 random bodies
   plus systematic tables; the property tables to a digest of every
   property name across five flag sets. New family `regexb` (3 seeds ×
-  1,200): look-behind validity and matches, property digests, and the API
-  edges the first family barely reached (`toString`, `hitEnd` and
+  1,200): look-behind validity and matches, group loops, property digests,
+  and the API edges the first family barely reached (`toString`, `hitEnd` and
   `requireEnd` after each operation, `region`, null arguments).
   `Matcher.requireEnd`, `regionStart` and `regionEnd` were added to the
   model (packs/models/jdk-util.yaml).
-- **Evidence.** Generators `regex` (8 × 3,000) and `regexb` (3 × 1,200)
-  agree with the recorded JDK 21 traces, no tolerance loosened. Fresh
-  seeds, not used while writing (regex 101 to 108, regexb 201 to 204),
-  agree except three operations, each the first difference in its seed
-  (later ones in the same seed are not enumerated): the value of an inner
-  capture group of a counted loop inside an outer loop on later outer
-  iterations (`((\p{Alpha}){0,2})*`: the JVM keeps the first iteration's
-  value); `hitEnd` after a look-behind nested in a look-behind; and the
-  groups a failing negative look-behind leaves set when its body holds a
-  possessive capture group. Those are the known residuals.
+- **Evidence.** Generators `regex` (8 × 3,000) and `regexb` (3 × 1,200,
+  now with a group-loop operation) agree with the recorded JDK 21 traces
+  (0 differing operations in 100,000+), no tolerance loosened. The check
+  that a difference is a regression, not a quirk of the port, is the old
+  engine (master `92907d94`, a separate worktree) run on the same traces by
+  `scripts/gen-diff.py`, which lists **every** differing operation per
+  seed, not the first. Three seed sets recorded on the JVM (regex 101-108, 301-308,
+  501-508 × 3,000; regexb 201-204, 401-404, 601-604 × 1,500): the first
+  two were used to diagnose differences and so are no longer held out;
+  the third was recorded last and never looked at before the final run
+  (its regexb, and the regexb of the other two, use the extended
+  generator). Old engine 0 and new engine 0 differing operations on every
+  one of the six regex and regexb cells. Between the
+  first round's engine and this one the held-out counts were 3 (set 1),
+  13 (set 2) for the new engine against 0 for the old: every one was a
+  regression and every one is fixed. What they were, all fitted from JVM
+  observation (scripts/regexprobe diffs a probe file against the JVM):
+  1. a counted loop over a capture group freezes the group once it has run
+     past its minimum (greedy only, not exact counts, not `?`), but only
+     within the run it happened in: not past a look-around, atomic group
+     or possessive iteration, and a later iteration of an ordinary outer
+     loop does not update it (nested groups are not frozen);
+  2. a look-behind counts code points when the pattern text *from the
+     look-behind to the end* holds a surrogate or a supplementary
+     character (not an escape), reaches back as the study's maximum says,
+     reaches nowhere at an overflowed maximum (but one candidate at the
+     region start), and starts no earlier than the region;
+  3. `(?:(X))` and `(X)` differ for a zero-length body: only the bare
+     group is never set; a lazy loop over a zero-length body tries the
+     body for what it leaks (and hitEnd) once the rest has failed;
+  4. `\b` reads a combining mark back by UTF-16 unit, so a supplementary
+     letter before a mark is not a word character.
+  The class rule: the generators now carry operations for each of these, so
+  seeds the engine was not fitted to catch the same regressions (with the
+  freeze switched off the committed seeds report 7 differing operations).
+  No residual differences remain.
 - **Performance.** Benchmarks in rt/java/regex_bench_test.go, the old
   engine against the new on the same API (new over old, minimum of five
-  runs, Apple M4 Max): alternation 0.33, Unicode class 0.20, digits
-  0.50, case folding 0.38, `split` 0.80, e-mail 0.95; lazy 1.07, word
-  boundaries 1.10, short `matches` 1.09, literal search 1.15, look-around
-  1.21, the exponential `(a|aa)+b` 1.23 (2.1 µs against 1.7; it is
-  linear through a table of the states a top-level loop has failed from,
-  kept for patterns without back-references), and two real regressions:
-  capture groups `(\w+)=(\d+)` 1.69 and `String.replaceAll` with groups
-  1.57. Compile with a warm cache is 35 ns against 24 (a copy of the
-  Pattern). The speed-ups come from a first-unit filter (a search skips
-  starts that cannot begin a match), ASCII tables for every one-unit atom,
-  and skipping give-back positions a following literal cannot match. What
-  is left of the group slowdown: each group open and close writes an
-  undo record the old engine did not need.
+  runs of 300 ms, Apple M4 Max): alternation 0.31, Unicode class 0.18,
+  digits 0.46, case folding 0.36, `split` 0.79, e-mail 0.77, words 0.78,
+  capture groups `(\w+)=(\d+)` 0.96, `String.replaceAll` with groups 0.99,
+  literal 1.00, `matches` on a short string 1.01, lazy 1.02; and three
+  that stay over 1.0: look-around 1.18 (`(?<=id=)\d+(?=;)` evaluates the
+  look-behind at every start, which the JVM's hitEnd and requireEnd
+  require, so no start filter applies), the exponential `(a|aa)+b` 1.21
+  (2.05 µs against 1.70; it is linear through a table of the states a
+  top-level loop has failed from, kept for patterns without
+  back-references), and a warm-cache compile 34 ns against 24 (a copy of
+  the Pattern). The speed-ups: a first-unit filter (also through `\b`),
+  ASCII tables for one-unit atoms, giving back skips positions the next
+  literal cannot match even past group markers, and a repeat the next
+  literal cannot overlap is not backtracked at all. The capture-group
+  regressions of the first round (1.69, 1.57) came from that give-back
+  walking one position at a time through the group-close record.
 - **Cost.** The residuals above. The memo table is `4 bytes × text length`
   per memoised loop, allocated on first use.
 - **Reversal.** Low for callers: `Pattern` and `Matcher` are unchanged. The

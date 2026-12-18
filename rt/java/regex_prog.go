@@ -545,6 +545,14 @@ func rxFirstOf(p *rxProg) *rxFirst {
 				pc++
 			case opAtomic:
 				pc++
+			case opAssert:
+				// \b and \B read the unit at the position when one is there
+				// (the scan stops at the end, where they would set hitEnd),
+				// so a start they let through is judged by what follows.
+				if in.n != asWordB && in.n != asNonWordB {
+					return false
+				}
+				pc++
 			default: // match, sub-match end, tail, assertion, look-around, reference, \R
 				return false
 			}

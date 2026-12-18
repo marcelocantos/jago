@@ -12,17 +12,15 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
-	"sort"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
-	enumspb "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/client"
-	"google.golang.org/protobuf/encoding/protojson"
+	sdktemporal "go.temporal.io/sdk/temporal"
 
+	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
 	"github.com/marcelocantos/jago/rt/web/webjava"
 )
 
@@ -33,10 +31,13 @@ const classpathVar = "JAGO_TEMPORAL_FIXTURE_CLASSPATH"
 
 // TestStartFromGoMatchesJVM is the runtime half of GET /start: the
 // fixture's client call made from Go, against the fixture's Java worker
-// on a fresh 127.0.0.1 server, records the same history as the same call
-// made from the JVM. Two JVM runs decide what is noise (values that
-// differ between identical runs); every other field of every event must
-// be equal, payload bytes included.
+// on a fresh Temporal dev server (temporaltest.Image), records the same
+// history as the same call made from the JVM. Two JVM runs decide what
+// is noise (values that differ between identical runs); every other
+// field of every event must be equal, payload bytes included. Then each
+// seeded fault in the runtime's start request (a retry policy, a run
+// timeout, a workflow task timeout, a lost workflow id, another task
+// queue) must make the comparison fail, naming the field or the run.
 func TestStartFromGoMatchesJVM(t *testing.T) {
 	cp := fixtureClasspath(t)
 	type run struct {
@@ -44,23 +45,43 @@ func TestStartFromGoMatchesJVM(t *testing.T) {
 		history []map[string]any
 		err     error
 	}
-	var ref1, ref2, cand run
-	var wg sync.WaitGroup
-	for _, r := range []struct {
-		out   *run
-		start func(ctx context.Context, target string) (string, error)
+	seeds := []struct {
+		name string
+		fn   func(o *WorkflowOptions) client.StartWorkflowOptions
 	}{
-		{&ref1, javaStart(cp)},
-		{&ref2, javaStart(cp)},
-		{&cand, goStart},
-	} {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			r.out.result, r.out.history, r.out.err = recordStart(cp, r.start)
-		}()
+		{"retry policy", func(o *WorkflowOptions) client.StartWorkflowOptions {
+			return client.StartWorkflowOptions{ID: o.WorkflowID, TaskQueue: o.TaskQueue, RetryPolicy: &sdktemporal.RetryPolicy{MaximumAttempts: 3}}
+		}},
+		{"run timeout", func(o *WorkflowOptions) client.StartWorkflowOptions {
+			return client.StartWorkflowOptions{ID: o.WorkflowID, TaskQueue: o.TaskQueue, WorkflowRunTimeout: time.Hour}
+		}},
+		{"workflow task timeout", func(o *WorkflowOptions) client.StartWorkflowOptions {
+			return client.StartWorkflowOptions{ID: o.WorkflowID, TaskQueue: o.TaskQueue, WorkflowTaskTimeout: 20 * time.Second}
+		}},
+		{"lost workflow id", func(o *WorkflowOptions) client.StartWorkflowOptions {
+			return client.StartWorkflowOptions{TaskQueue: o.TaskQueue}
+		}},
+		{"another task queue", func(o *WorkflowOptions) client.StartWorkflowOptions {
+			return client.StartWorkflowOptions{ID: o.WorkflowID, TaskQueue: o.TaskQueue + "-other"}
+		}},
+	}
+	runs := make([]run, 3+len(seeds))
+	var wg sync.WaitGroup
+	for i := range runs {
+		var start func(ctx context.Context, target string) (string, error)
+		bound := 5 * time.Second
+		switch {
+		case i < 2:
+			start, bound = javaStart(cp), 20*time.Second
+		case i == 2:
+			start = goStart(nil)
+		default:
+			start = goStart(seeds[i-3].fn)
+		}
+		wg.Go(func() { runs[i].result, runs[i].history, runs[i].err = recordStart(cp, bound, start) })
 	}
 	wg.Wait()
+	ref1, ref2, cand := runs[0], runs[1], runs[2]
 	for name, r := range map[string]run{"JVM reference": ref1, "JVM control": ref2, "Go candidate": cand} {
 		if r.err != nil {
 			t.Fatalf("%s: %v", name, r.err)
@@ -69,47 +90,25 @@ func TestStartFromGoMatchesJVM(t *testing.T) {
 	if ref1.result != `hello sample` || cand.result != ref1.result {
 		t.Fatalf("results: JVM %q, Go %q", ref1.result, cand.result)
 	}
-	a, b, c := flatten(ref1.history), flatten(ref2.history), flatten(cand.history)
-	for _, h := range []map[string]string{a, b, c} {
-		identitySized(h)
+	cmp := temporaltest.Compare(ref1.history, ref2.history, cand.history)
+	for _, d := range cmp.Diffs {
+		t.Error(d)
 	}
-	if keys(a) != keys(b) {
-		t.Fatalf("two JVM runs differ in structure:\n%s\n%s", keys(a), keys(b))
-	}
-	noise := map[string]bool{}
-	for k, v := range a {
-		if b[k] != v {
-			noise[k] = true
+	t.Logf("%d events, %d fields compared exactly, %d noise: %s", cmp.Events, cmp.Compared, len(cmp.Noise), strings.Join(cmp.Noise, " "))
+	for i, seed := range seeds {
+		r := runs[3+i]
+		seeded := temporaltest.Compare(ref1.history, ref2.history, r.history)
+		switch {
+		case len(seeded.Diffs) > 0:
+			t.Logf("seed %q caught: %s (run error: %v)", seed.name, seeded.Diffs[0], r.err)
+		case r.err != nil:
+			t.Logf("seed %q caught: the run failed: %v", seed.name, r.err)
+		case r.result != ref1.result:
+			t.Logf("seed %q caught: result %q", seed.name, r.result)
+		default:
+			t.Errorf("seed %q not caught: the history and result match the JVM's", seed.name)
 		}
 	}
-	for _, k := range sortedKeys(a) {
-		if _, ok := c[k]; !ok {
-			t.Errorf("%s: JVM %s, absent from Go", k, a[k])
-		}
-	}
-	for _, k := range sortedKeys(c) {
-		if _, ok := a[k]; !ok {
-			t.Errorf("%s: Go %s, absent from the JVM", k, c[k])
-		}
-	}
-	compared := 0
-	for _, k := range sortedKeys(a) {
-		if noise[k] {
-			continue
-		}
-		compared++
-		if c[k] != a[k] {
-			t.Errorf("%s: JVM %s, Go %s", k, a[k], c[k])
-		}
-	}
-	// Noise keeps its form: an identity is pid@host on both sides.
-	identity := regexp.MustCompile(`^"[0-9]+@[^@"]+"$`)
-	for k := range noise {
-		if strings.HasSuffix(k, ".identity") && (!identity.MatchString(a[k]) || !identity.MatchString(c[k])) {
-			t.Errorf("%s: identity form differs: JVM %s, Go %s", k, a[k], c[k])
-		}
-	}
-	t.Logf("%d events, %d fields compared exactly, %d noise: %s", len(ref1.history), compared, len(noise), strings.Join(sortedKeys(noise), " "))
 }
 
 func fixtureClasspath(t *testing.T) string {
@@ -188,22 +187,18 @@ func (j *jvm) stop() {
 
 const workflowID = "fixture-flow"
 
-// recordStart runs one case on fresh dependencies: a server, the Java
-// worker, then start's client call; it returns the call's result and
+// recordStart runs one case on fresh dependencies: a dev server, the
+// Java worker, then start's client call; it returns the call's result and
 // the workflow's history as protojson objects.
-func recordStart(cp string, start func(ctx context.Context, target string) (string, error)) (string, []map[string]any, error) {
+func recordStart(cp string, bound time.Duration, start func(ctx context.Context, target string) (string, error)) (string, []map[string]any, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	server, err := startJVM(cp, "serve")
+	server, err := temporaltest.Start(ctx)
 	if err != nil {
 		return "", nil, err
 	}
-	defer server.stop()
-	target, err := server.await("TEMPORAL ")
-	if err != nil {
-		return "", nil, err
-	}
-	worker, err := startJVM(cp, "worker", target)
+	defer server.Stop()
+	worker, err := startJVM(cp, "worker", server.Target)
 	if err != nil {
 		return "", nil, err
 	}
@@ -211,35 +206,19 @@ func recordStart(cp string, start func(ctx context.Context, target string) (stri
 	if _, err := worker.await("WORKER ready"); err != nil {
 		return "", nil, err
 	}
-	result, err := start(ctx, target)
-	if err != nil {
-		return "", nil, err
+	// A seeded fault may start a workflow no worker polls for. A Go call
+	// takes 0.2 to 0.35 s here and a JVM one 1.6 to 1.9 s with its JVM's
+	// start (measured 18 Dec 2026); the bound is over ten times that, and
+	// the history is read even when the call fails, so a stuck run is
+	// named by the field that sent it astray.
+	callCtx, callCancel := context.WithTimeout(ctx, bound)
+	defer callCancel()
+	result, callErr := start(callCtx, server.Target)
+	history, err := temporaltest.History(ctx, server.Target, "default", workflowID)
+	if callErr != nil {
+		return "", history, fmt.Errorf("%w (history: %v)", callErr, err)
 	}
-	// The history is read with the stock Go client: it is the observer,
-	// not the implementation under test.
-	reader, err := client.DialContext(ctx, client.Options{HostPort: target})
-	if err != nil {
-		return "", nil, err
-	}
-	defer reader.Close()
-	var events []map[string]any
-	it := reader.GetWorkflowHistory(ctx, workflowID, "", false, enumspb.HISTORY_EVENT_FILTER_TYPE_ALL_EVENT)
-	for it.HasNext() {
-		ev, err := it.Next()
-		if err != nil {
-			return "", nil, err
-		}
-		raw, err := protojson.Marshal(ev)
-		if err != nil {
-			return "", nil, err
-		}
-		var m map[string]any
-		if err := stdjson.Unmarshal(raw, &m); err != nil {
-			return "", nil, err
-		}
-		events = append(events, m)
-	}
-	return result, events, nil
+	return result, history, err
 }
 
 func javaStart(cp string) func(ctx context.Context, target string) (string, error) {
@@ -260,79 +239,21 @@ func javaStart(cp string) func(ctx context.Context, target string) (string, erro
 }
 
 // goStart is what the generated GET /start does: the starter's client,
-// the builder's options, and the stub's call.
-func goStart(ctx context.Context, target string) (string, error) {
-	c, err := Dial(ctx, &ClientOptions{Target: target, JDK: webjava.JDK()})
-	if err != nil {
-		return "", err
-	}
-	defer c.Close()
-	opts := NewWorkflowOptionsBuilder().SetTaskQueue("fixture").SetWorkflowID(workflowID).Build()
-	var result string
-	err = c.ExecuteWorkflow(ctx, opts, "PublicFlow", &result, "sample")
-	return result, err
-}
-
-// flatten maps each leaf of the events to its JSON text, keyed by
-// event index, event type and path.
-func flatten(events []map[string]any) map[string]string {
-	out := map[string]string{}
-	var walk func(path string, v any)
-	walk = func(path string, v any) {
-		switch v := v.(type) {
-		case map[string]any:
-			for k, x := range v {
-				walk(path+"."+k, x)
-			}
-		case []any:
-			for i, x := range v {
-				walk(fmt.Sprintf("%s[%d]", path, i), x)
-			}
-		default:
-			b, _ := stdjson.Marshal(v)
-			out[path] = string(b)
+// the builder's options, and the stub's call. seed, when set, replaces the
+// runtime's mapping of the options onto the start request.
+func goStart(seed func(o *WorkflowOptions) client.StartWorkflowOptions) func(ctx context.Context, target string) (string, error) {
+	return func(ctx context.Context, target string) (string, error) {
+		c, err := Dial(ctx, &ClientOptions{Target: target, JDK: webjava.JDK()})
+		if err != nil {
+			return "", err
 		}
-	}
-	for i, ev := range events {
-		walk(fmt.Sprintf("%d:%v", i, ev["eventType"]), ev)
-	}
-	return out
-}
-
-func sortedKeys[V any](m map[string]V) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
-}
-
-func keys(m map[string]string) string { return strings.Join(sortedKeys(m), " ") }
-
-// identitySized makes each workflow task's historySizeBytes comparable:
-// the size counts the identities in the events before it, and an
-// identity's length follows its process id. The size less those
-// lengths is what the implementation decided.
-func identitySized(h map[string]string) {
-	for k, v := range h {
-		if !strings.HasSuffix(k, ".historySizeBytes") {
-			continue
+		defer c.Close()
+		opts := NewWorkflowOptionsBuilder().SetTaskQueue("fixture").SetWorkflowID(workflowID).Build()
+		if seed != nil {
+			c.start = seed
 		}
-		event := eventIndex(k)
-		var size int
-		fmt.Sscanf(strings.Trim(v, `"`), "%d", &size)
-		for j, id := range h {
-			if strings.HasSuffix(j, ".identity") && eventIndex(j) < event {
-				size -= len(strings.Trim(id, `"`))
-			}
-		}
-		h[k] = fmt.Sprintf("%q (less identities)", fmt.Sprint(size))
+		var result string
+		err = c.ExecuteWorkflow(ctx, opts, "PublicFlow", &result, "sample")
+		return result, err
 	}
-}
-
-func eventIndex(key string) int {
-	var i int
-	fmt.Sscanf(key, "%d:", &i)
-	return i
 }

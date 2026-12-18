@@ -119,6 +119,9 @@ type EmitArgs struct {
 	// KafkaListeners are the converted @KafkaListener methods, started
 	// after the context is ready (jago_kafka.go).
 	KafkaListeners []KafkaListener
+	// TemporalStubs are the @WorkflowInterface types converted code
+	// builds workflow stubs of (jago_temporal.go).
+	TemporalStubs []TemporalStub
 }
 
 // AdvisedMethod is one method Spring proxies.
@@ -242,13 +245,14 @@ func Emit(a *EmitArgs, out *Output) error {
 		}
 	}
 	files := map[string]string{
-		"jago_main.go":    e.main(),
-		"jago_wiring.go":  e.wiring(),
-		"jago_proxies.go": e.proxies(),
-		"jago_routes.go":  e.routes(),
-		"jago_json.go":    e.json(),
-		"jago_beans.go":   e.beanDescriptors(),
-		"jago_kafka.go":   e.kafka(),
+		"jago_main.go":     e.main(),
+		"jago_wiring.go":   e.wiring(),
+		"jago_proxies.go":  e.proxies(),
+		"jago_routes.go":   e.routes(),
+		"jago_json.go":     e.json(),
+		"jago_beans.go":    e.beanDescriptors(),
+		"jago_kafka.go":    e.kafka(),
+		"jago_temporal.go": e.temporal(),
 		// The probes jago hybrid runs, compiled in only under the build
 		// tag jago build sets; jago hybrid reads the tag from the
 		// binary's build information before it runs a probe

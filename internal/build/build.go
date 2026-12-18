@@ -1056,6 +1056,9 @@ func runtimePacks(e *gen.EmitArgs) []string {
 		p := strings.TrimPrefix(path, "rt/")
 		set[p] = true
 	}
+	if set["temporal"] {
+		set["temporal/slice"] = true
+	}
 	if e.Telemetry {
 		// Kept out of webjava so a service without the starter does
 		// not carry the OpenTelemetry SDK.

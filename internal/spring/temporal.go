@@ -22,8 +22,12 @@ const (
 	temporalActivityMethod    = "io/temporal/activity/ActivityMethod"
 )
 
-// TemporalWorkflowInterfaceAnnotation is @WorkflowInterface.
-const TemporalWorkflowInterfaceAnnotation = temporalWorkflowInterface
+// TemporalWorkflowInterfaceAnnotation is @WorkflowInterface, and
+// TemporalWorkflowMethodAnnotation @WorkflowMethod.
+const (
+	TemporalWorkflowInterfaceAnnotation = temporalWorkflowInterface
+	TemporalWorkflowMethodAnnotation    = temporalWorkflowMethod
+)
 
 // Names of the facts a Temporal declaration depends on.
 const (

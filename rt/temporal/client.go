@@ -43,6 +43,9 @@ type ClientOptions struct {
 // Client is the starter's WorkflowClient bean.
 type Client struct {
 	sdk client.Client
+	// start maps the options onto the start request: startOptions,
+	// unless a test seeds a fault in it.
+	start func(o *WorkflowOptions) client.StartWorkflowOptions
 }
 
 // JavaIdentity is the Java SDK's default client and worker identity,
@@ -85,7 +88,7 @@ func Dial(ctx context.Context, o *ClientOptions) (*Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("rt/temporal: connecting to %s: %w", o.Target, err)
 	}
-	return &Client{sdk: c}, nil
+	return &Client{sdk: c, start: startOptions}, nil
 }
 
 // Close is the bean's shutdown.
@@ -122,7 +125,7 @@ func (c *Client) ExecuteWorkflow(ctx context.Context, o *WorkflowOptions, workfl
 		// Java's WorkflowOptions.validateBuildWithDefaults refuses the same.
 		return errors.New("rt/temporal: WorkflowOptions has no task queue")
 	}
-	run, err := c.sdk.ExecuteWorkflow(ctx, client.StartWorkflowOptions{ID: o.WorkflowID, TaskQueue: o.TaskQueue}, workflowType, args...)
+	run, err := c.sdk.ExecuteWorkflow(ctx, c.start(o), workflowType, args...)
 	if err != nil {
 		return fmt.Errorf("rt/temporal: starting %s: %w", workflowType, err)
 	}
@@ -130,6 +133,16 @@ func (c *Client) ExecuteWorkflow(ctx context.Context, o *WorkflowOptions, workfl
 		return fmt.Errorf("rt/temporal: %s: %w", workflowType, err)
 	}
 	return nil
+}
+
+// startOptions maps the modelled WorkflowOptions onto the Go SDK's start
+// options; every field the model does not set keeps the Go SDK's zero,
+// which TestStartFromGoMatchesJVM holds to the Java SDK's start request.
+// That test seeds a fault in it per client (a retry policy, a timeout, a
+// lost workflow id, another task queue) and shows that the history
+// comparison names each.
+func startOptions(o *WorkflowOptions) client.StartWorkflowOptions {
+	return client.StartWorkflowOptions{ID: o.WorkflowID, TaskQueue: o.TaskQueue}
 }
 
 // javaRequests brings each request the Go SDK sends to the form the Java

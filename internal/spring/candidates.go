@@ -83,6 +83,25 @@ type universeBuilder struct {
 	// pending are registrars' registrations waiting for the end of the
 	// importing class's own definitions.
 	pending []func()
+	// ambiguous notes a condition the class path alone does not decide: a
+	// name the JDK may supply, a resource it cannot read, a Java version that
+	// belongs to the runtime. It records; the universe ignores it, and a
+	// reader that decides conditions from the fold table (ClassCondition)
+	// names these instead of deciding.
+	ambiguous []string
+	// composing guards against a cycle of composed annotations.
+	composing map[string]bool
+}
+
+func declaresAliasFor(c *classfile.Class) bool {
+	for _, m := range c.Methods {
+		for _, a := range m.Annotations {
+			if a.TypeName() == aliasFor {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Candidates reads the universe of bean candidates.
@@ -984,7 +1003,13 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 		if _, ok := ix.App.Classes[n]; ok {
 			return true
 		}
-		return strings.HasPrefix(n, "java/") || isJDKJavax(n)
+		if strings.HasPrefix(n, "java/") || isJDKJavax(n) {
+			return true
+		}
+		if jdkMayProvide(n) {
+			b.ambiguous = append(b.ambiguous, "the JDK may provide "+strings.ReplaceAll(n, "/", "."))
+		}
+		return false
 	}
 	dotted := func(ss []string) string { return strings.ReplaceAll(strings.Join(ss, ", "), "/", ".") }
 	for _, a := range anns {
@@ -1052,6 +1077,9 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 		case condPkg + "ConditionalOnResource":
 			ok := true
 			for _, r := range at.Strings("resources") {
+				if !strings.HasPrefix(r, "classpath:") && strings.Contains(r, ":") || strings.ContainsAny(r, "*?${") || strings.HasSuffix(r, "/") {
+					b.ambiguous = append(b.ambiguous, "the resource "+r+" is not a plain class-path file")
+				}
 				r = strings.TrimPrefix(strings.TrimPrefix(r, "classpath:"), "/")
 				_, inApp := ix.App.Resources[r]
 				ok = ok && (inApp || ix.App.LibResources[r])
@@ -1070,12 +1098,14 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 			if older {
 				ok = ReferenceJavaVersion < v
 			}
+			b.ambiguous = append(b.ambiguous, "the Java version belongs to the runtime")
 			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: ok, Why: fmt.Sprintf("%s folded against Java %d", short, ReferenceJavaVersion)})
 		case condPkg + "ConditionalOnWarDeployment":
 			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: false, Why: short + ": an executable jar is not a war deployment"})
 		case condPkg + "ConditionalOnNotWarDeployment":
 			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: true, Why: short})
 		case condPkg + "ConditionalOnCheckpointRestore":
+			b.ambiguous = append(b.ambiguous, "checkpoint and restore belong to the runtime")
 			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: present("org/crac/Resource"), Why: short})
 		case condPkg + "ConditionalOnThreading":
 			mode := "PLATFORM"
@@ -1100,6 +1130,22 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 				out = append(out, wiring.Guard{Kind: wiring.OnProfile, Profiles: m.Attrs.Strings("value"), Why: fmt.Sprintf("%s -> @Profile %v", short, m.Attrs.Strings("value"))})
 				continue
 			}
+			// A composed annotation with no attributes of its own applies
+			// its meta-annotations verbatim, so the table reads them as if
+			// they were written on the element. One that forwards
+			// attributes (@AliasFor) stays opaque.
+			if ae := ix.App.Classes[t]; ae != nil && len(a.Elements) == 0 && !b.composing[t] && !declaresAliasFor(ae.Class) {
+				if b.composing == nil {
+					b.composing = map[string]bool{}
+				}
+				b.composing[t] = true
+				inner := b.conditions(ae.Class.Annotations, source, beanType)
+				delete(b.composing, t)
+				if len(inner) != 0 {
+					out = append(out, inner...)
+					continue
+				}
+			}
 			for _, m := range ix.FindAll([]*classfile.Annotation{a}, annConditional) {
 				for _, c := range m.Attrs.Classes("value") {
 					out = append(out, wiring.Guard{Kind: wiring.Custom, Class: c, Why: short + " " + renderAttrs(at), Attrs: stringAttrs(at)})
@@ -1117,6 +1163,7 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 			// (javax.naming.InitialContext). The class path is fixed,
 			// and a JVM system property is not configuration the
 			// application is given (DECISIONS.md G27).
+			b.ambiguous = append(b.ambiguous, "JNDI belongs to the runtime")
 			_, inApp := b.ix.App.Resources["jndi.properties"]        // config:ok: JNDI provider presence (G27), not a Spring property
 			if !inApp && !b.ix.App.LibResources["jndi.properties"] { // config:ok
 				expanded = append(expanded, wiring.Guard{Kind: wiring.Folded, Value: false, Why: g.Why + ": no JNDI provider (no jndi.properties on the class path; JVM system properties are not part of the configuration)"})
@@ -1125,6 +1172,7 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 		}
 		if g.Kind == wiring.Custom {
 			if gs, ok := b.nested(g.Class, source, beanType, 0); ok {
+				b.ambiguous = append(b.ambiguous, "nested conditions "+strings.ReplaceAll(g.Class, "/", ".")+" are folded without a witness")
 				expanded = append(expanded, gs...)
 				continue
 			}
@@ -1249,6 +1297,17 @@ func (b *universeBuilder) nested(class, source, beanType string, depth int) ([]w
 		return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": no member holds on this class path"}}, true
 	}
 	return nil, false
+}
+
+// jdkMayProvide reports a name outside the archive that the JDK could
+// still supply, so its absence from the class path is no answer.
+func jdkMayProvide(n string) bool {
+	for _, p := range []string{"javax/", "jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/", "org/omg/"} {
+		if strings.HasPrefix(n, p) {
+			return true
+		}
+	}
+	return false
 }
 
 func isJDKJavax(n string) bool {

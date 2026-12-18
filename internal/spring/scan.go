@@ -138,7 +138,7 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 					// registration through; one it cannot answer is named.
 					if cc := condition(name); cc.Outcome != ConditionActive || !independentClass(e.Class) {
 						reason := name + ": conditional or dependent registration via @" + path.Base(kind)
-						if cc.Outcome != ConditionActive {
+						if cc.Why != "" {
 							reason += " (" + cc.Why + ")"
 						}
 						problems = append(problems, reason)

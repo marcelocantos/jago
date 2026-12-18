@@ -51,13 +51,26 @@ type PropertyDecision struct {
 // Property decides one Spring property. Lists given as key[0], key[1]
 // are read with PropertyList.
 func (ix *Index) Property(key string) PropertyDecision {
-	env, why := ix.referenceEnvironment()
 	if ix.Reference == nil {
 		if ix.outside == nil {
 			ix.outside = map[string]bool{}
 		}
 		ix.outside[key] = true
 	}
+	return ix.decide(key)
+}
+
+// ConditionProperty is Property for a class-level condition. It is the same
+// decision; what differs is where an undecided one is stated. The caller
+// records it with noteOutsideCondition once the class's outcome is known to
+// depend on it, and the report puts it under its own heading in the one
+// configuration gap.
+func (ix *Index) ConditionProperty(key, class string) PropertyDecision {
+	return ix.decide(key)
+}
+
+func (ix *Index) decide(key string) PropertyDecision {
+	env, why := ix.referenceEnvironment()
 	if env == nil {
 		return PropertyDecision{Why: ix.undecided(key, why)}
 	}
@@ -163,6 +176,38 @@ func (ix *Index) loadReference(ref *ReferenceConfig) (*config.Environment, strin
 		return nil, fmt.Sprintf("the reference configuration did not load: %v", err)
 	}
 	return env, ""
+}
+
+func (ix *Index) noteOutsideCondition(keys []string, class string) {
+	if len(keys) == 0 {
+		return
+	}
+	ix.conditionMu.Lock()
+	defer ix.conditionMu.Unlock()
+	if ix.outsideConditions == nil {
+		ix.outsideConditions = map[string]map[string]bool{}
+	}
+	for _, key := range keys {
+		if ix.outsideConditions[key] == nil {
+			ix.outsideConditions[key] = map[string]bool{}
+		}
+		ix.outsideConditions[key][class] = true
+	}
+}
+
+// OutsideConditions maps each property a class-level condition read with no
+// reference configuration to the classes whose conditions asked for it.
+func (ix *Index) OutsideConditions() map[string][]string {
+	ix.conditionMu.Lock()
+	defer ix.conditionMu.Unlock()
+	out := map[string][]string{}
+	for key, classes := range ix.outsideConditions {
+		for class := range classes {
+			out[key] = append(out[key], class)
+		}
+		sort.Strings(out[key])
+	}
+	return out
 }
 
 // OutsideProperties lists, sorted, the Spring properties a decision

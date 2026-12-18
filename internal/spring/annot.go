@@ -11,6 +11,7 @@ package spring
 import (
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
@@ -35,6 +36,10 @@ type Index struct {
 	packaged        *config.Environment // packaged configuration alone, for quoting
 	packagedLoaded  bool
 	outside         map[string]bool // properties asked for with no reference given
+	// outsideConditions are the properties class-level conditions asked for
+	// with no reference given, by the classes that asked.
+	conditionMu       sync.Mutex
+	outsideConditions map[string]map[string]bool
 }
 
 // Imports collects every class an @Import on the declared annotations

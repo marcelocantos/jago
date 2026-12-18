@@ -16,10 +16,12 @@ import (
 	"os"
 	"strings"
 
+	commonpb "go.temporal.io/api/common/v1"
 	enumspb "go.temporal.io/api/enums/v1"
 	taskqueuepb "go.temporal.io/api/taskqueue/v1"
 	"go.temporal.io/api/workflowservice/v1"
 	"go.temporal.io/sdk/client"
+	"go.temporal.io/sdk/converter"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 
@@ -38,6 +40,8 @@ type ClientOptions struct {
 	JDK *json.JDK
 	// lazy connects on first use, as the starter's service stubs do.
 	lazy bool
+	// failures replaces javaFailures (the activity test's seeds).
+	failures func(converter.DataConverter) converter.FailureConverter
 }
 
 // Client is the starter's WorkflowClient bean.
@@ -76,11 +80,16 @@ func Dial(ctx context.Context, o *ClientOptions) (*Client, error) {
 	if ns == "" {
 		ns = "default"
 	}
+	failures := newJavaFailures(dc)
+	if o.failures != nil {
+		failures = o.failures(dc)
+	}
 	c, err := dial(ctx, client.Options{
-		HostPort:      o.Target,
-		Namespace:     ns,
-		Identity:      JavaIdentity(),
-		DataConverter: dc,
+		HostPort:         o.Target,
+		Namespace:        ns,
+		Identity:         JavaIdentity(),
+		DataConverter:    dc,
+		FailureConverter: failures,
 		ConnectionOptions: client.ConnectionOptions{
 			DialOptions: []grpc.DialOption{grpc.WithChainUnaryInterceptor(javaRequests)},
 		},
@@ -147,13 +156,38 @@ func startOptions(o *WorkflowOptions) client.StartWorkflowOptions {
 
 // javaRequests brings each request the Go SDK sends to the form the Java
 // SDK sends, where the server records the difference in the history.
-// Each rule here was found by TestStartFromGoMatchesJVM comparing the
-// two histories; a request not listed passes unchanged.
+// Each rule here was found by TestStartFromGoMatchesJVM or
+// TestActivityFromGoMatchesJVM comparing the two histories; a request
+// not listed passes unchanged.
 func javaRequests(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
-	if r, ok := req.(*workflowservice.StartWorkflowExecutionRequest); ok {
+	switch r := req.(type) {
+	case *workflowservice.StartWorkflowExecutionRequest:
 		// The Go SDK names the task queue's kind NORMAL; the Java SDK
 		// leaves it unspecified, and the server keeps it as sent.
 		r.TaskQueue = javaTaskQueue(r.TaskQueue)
+	case *workflowservice.PollActivityTaskQueueRequest:
+		// The Go SDK reports its binary's checksum as the worker's build
+		// id; the Java SDK sends the capabilities empty without
+		// versioning, and the server records them on ActivityTaskStarted
+		// as an empty workerVersion (found by TestActivityFromGoMatchesJVM).
+		if c := r.GetWorkerVersionCapabilities(); c != nil && !c.GetUseVersioning() {
+			r.WorkerVersionCapabilities = &commonpb.WorkerVersionCapabilities{}
+		}
+	case *workflowservice.RespondActivityTaskCompletedRequest:
+		// The same build id, stamped on the activity's outcome: the
+		// server records this stamp on ActivityTaskStarted, and the Java
+		// SDK's is empty.
+		if v := r.GetWorkerVersion(); v != nil && !v.GetUseVersioning() {
+			r.WorkerVersion = &commonpb.WorkerVersionStamp{}
+		}
+	case *workflowservice.RespondActivityTaskFailedRequest:
+		if v := r.GetWorkerVersion(); v != nil && !v.GetUseVersioning() {
+			r.WorkerVersion = &commonpb.WorkerVersionStamp{}
+		}
+	case *workflowservice.RespondActivityTaskCanceledRequest:
+		if v := r.GetWorkerVersion(); v != nil && !v.GetUseVersioning() {
+			r.WorkerVersion = &commonpb.WorkerVersionStamp{}
+		}
 	}
 	return invoker(ctx, method, req, reply, cc, opts...)
 }

@@ -16,14 +16,17 @@ import (
 	"fmt"
 	"os/exec"
 	"regexp"
-	"slices"
 	"sort"
 	"strings"
 	"time"
 
 	enumspb "go.temporal.io/api/enums/v1"
+	historypb "go.temporal.io/api/history/v1"
 	"go.temporal.io/sdk/client"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 // Image is the Temporal CLI image whose `server start-dev` is the
@@ -124,8 +127,17 @@ type Comparison struct {
 	Events   int
 	Compared int      // fields compared exactly
 	Noise    []string // fields that differ between the two reference runs
+	SetAside []string // fields not compared, by SetAside's rule
 	Diffs    []string // each names the event, the field and both values
 }
+
+// SetAside reports a field that names the implementation, not its
+// behaviour, and is not compared (docs/design/temporal.md section 7): a
+// failure's stack trace. The JVM's lists the application's frame and
+// then its own reflection and Temporal worker frames; a Go worker has
+// neither, and rt/java keeps no frames, so it writes none. Present or
+// absent, it is listed in Comparison.SetAside.
+func SetAside(key string) bool { return strings.HasSuffix(key, ".stackTrace") }
 
 // Compare holds a candidate history to a reference one. A field is noise
 // when the two reference runs disagree on it; every other field of every
@@ -134,10 +146,18 @@ type Comparison struct {
 // pid@host on both sides.
 func Compare(ref, control, cand []map[string]any) Comparison {
 	a, b, c := flatten(ref), flatten(control), flatten(cand)
-	for _, h := range []map[string]string{a, b, c} {
-		identitySized(h)
-	}
 	out := Comparison{Events: len(ref)}
+	aside := map[string]bool{}
+	for i, h := range []map[string]string{a, b, c} {
+		historySized([][]map[string]any{ref, control, cand}[i], h)
+		for k := range h {
+			if SetAside(k) {
+				aside[k] = true
+				delete(h, k)
+			}
+		}
+	}
+	out.SetAside = sortedKeys(aside)
 	if keys(a) != keys(b) {
 		out.Diffs = append(out.Diffs, fmt.Sprintf("two reference runs differ in structure:\n%s\n%s", keys(a), keys(b)))
 		return out
@@ -179,17 +199,25 @@ func Compare(ref, control, cand []map[string]any) Comparison {
 }
 
 // flatten maps each leaf of the events to its JSON text, keyed by event
-// index, event type and path.
+// index, event type and path. An empty object or list is a leaf.
 func flatten(events []map[string]any) map[string]string {
 	out := map[string]string{}
 	var walk func(path string, v any)
 	walk = func(path string, v any) {
 		switch v := v.(type) {
 		case map[string]any:
+			// An empty message is a leaf: the server records its
+			// presence, and the history size counts it.
+			if len(v) == 0 {
+				out[path] = "{}"
+			}
 			for k, x := range v {
 				walk(path+"."+k, x)
 			}
 		case []any:
+			if len(v) == 0 {
+				out[path] = "[]"
+			}
 			for i, x := range v {
 				walk(fmt.Sprintf("%s[%d]", path, i), x)
 			}
@@ -215,19 +243,28 @@ func sortedKeys[V any](m map[string]V) []string {
 
 func keys(m map[string]string) string { return strings.Join(sortedKeys(m), " ") }
 
-// identitySized makes each workflow task's historySizeBytes comparable.
-// The size is the protobuf encoding of the events before it, and two
-// parts of that follow the run, not the implementation: the length of
-// every string holding a process's identity (pid@host, and the sticky
-// task queue named after it), and the varint width of every timestamp's
-// nanoseconds (765644989 takes five bytes, 221654304 four). The size
-// less those is what the implementation decided.
-func identitySized(h map[string]string) {
+// historySized makes each workflow task's historySizeBytes comparable.
+// The size is the protobuf encoding of the events before it, and parts
+// of that follow the run, not the implementation: every string holding
+// a process's identity (pid@host, and the sticky task queue named after
+// it), every timestamp's nanoseconds (765644989 takes five varint bytes,
+// 221654304 four), and the set-aside fields (SetAside), with the length
+// prefixes of every message around them. Each earlier event is encoded
+// as recorded and again with those parts fixed (identities as one
+// spelling, nanoseconds 1, set-aside fields cleared); the size is
+// corrected by the difference, so it is compared exactly.
+func historySized(events []map[string]any, h map[string]string) {
 	var ids []string
 	for k, v := range h {
 		if strings.HasSuffix(k, ".identity") {
 			ids = append(ids, strings.Trim(v, `"`))
 		}
+	}
+	// delta[i] is what events before i weigh beyond their normal form.
+	delta := make([]int, len(events)+1)
+	for i, ev := range events {
+		raw, norm := eventSizes(ev, ids)
+		delta[i+1] = delta[i] + raw - norm
 	}
 	for k, v := range h {
 		if !strings.HasSuffix(k, ".historySizeBytes") {
@@ -236,19 +273,65 @@ func identitySized(h map[string]string) {
 		event := eventIndex(k)
 		var size int
 		fmt.Sscanf(strings.Trim(v, `"`), "%d", &size)
-		for j, x := range h {
-			if eventIndex(j) >= event || !strings.HasPrefix(x, `"`) {
-				continue
-			}
-			x = strings.Trim(x, `"`)
-			if slices.ContainsFunc(ids, func(id string) bool { return strings.Contains(x, id) }) {
-				size -= len(x)
-			} else if ts, err := time.Parse(time.RFC3339Nano, x); err == nil && ts.Nanosecond() != 0 {
-				size -= varintLen(uint64(ts.Nanosecond()))
-			}
+		if event < len(delta) {
+			size -= delta[event]
 		}
-		h[k] = fmt.Sprintf("%q (less identities and timestamp widths)", fmt.Sprint(size))
+		h[k] = fmt.Sprintf("%q (normalised)", fmt.Sprint(size))
 	}
+}
+
+// eventSizes returns an event's encoded size, framing included, as
+// recorded and normalised. An event that does not decode weighs the
+// same both ways, so its fields still decide.
+func eventSizes(ev map[string]any, ids []string) (raw, norm int) {
+	data, err := stdjson.Marshal(ev)
+	if err != nil {
+		return 0, 0
+	}
+	var pb historypb.HistoryEvent
+	if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &pb); err != nil {
+		return 0, 0
+	}
+	framed := func(m proto.Message) int { n := proto.Size(m); return 1 + varintLen(uint64(n)) + n }
+	raw = framed(&pb)
+	normalise(pb.ProtoReflect(), ids)
+	return raw, framed(&pb)
+}
+
+func normalise(m protoreflect.Message, ids []string) {
+	if ts, ok := m.Interface().(*timestamppb.Timestamp); ok {
+		if ts.Nanos != 0 {
+			ts.Nanos = 1
+		}
+		return
+	}
+	m.Range(func(fd protoreflect.FieldDescriptor, v protoreflect.Value) bool {
+		switch {
+		case fd.JSONName() == "stackTrace" && fd.Kind() == protoreflect.StringKind:
+			m.Clear(fd)
+		case fd.Kind() == protoreflect.StringKind && !fd.IsList() && !fd.IsMap():
+			x := v.String()
+			for _, id := range ids {
+				x = strings.ReplaceAll(x, id, "pid@host")
+			}
+			m.Set(fd, protoreflect.ValueOfString(x))
+		case fd.Kind() == protoreflect.MessageKind && fd.IsList():
+			l := v.List()
+			for i := 0; i < l.Len(); i++ {
+				normalise(l.Get(i).Message(), ids)
+			}
+		case fd.Kind() == protoreflect.MessageKind && fd.IsMap():
+			v.Map().Range(func(_ protoreflect.MapKey, mv protoreflect.Value) bool {
+				if fd.MapValue().Kind() == protoreflect.MessageKind {
+					normalise(mv.Message(), ids)
+				}
+				return true
+			})
+		case fd.Kind() == protoreflect.MessageKind:
+			normalise(v.Message(), ids)
+		}
+		return true
+	})
 }
 
 func varintLen(v uint64) int {

@@ -14,6 +14,16 @@
 //       The fixture's worker: PublicFlow and PublicGreeting on task queue
 //       "fixture", as the starter registers them. Prints "WORKER ready",
 //       stops when standard input closes.
+//   java -cp <classpath> Recorder.java workflow-worker <target> <activityQueue>
+//       PublicFlow alone on "fixture", its activity scheduled on
+//       activityQueue with one attempt: the JVM side of a queue whose
+//       activities Go serves (rt/temporal's activity test).
+//   java -cp <classpath> Recorder.java activity-worker <target> <activityQueue>
+//       PublicGreeting alone on activityQueue: the reference for the Go
+//       activity worker. An input "fail:<m>" throws
+//       IllegalStateException(m); "failcause:<m>" adds an
+//       IllegalArgumentException cause; "failnull" throws one with no
+//       message.
 //   java -cp <classpath> Recorder.java start <target> <workflowId> <input>
 //       The fixture's client call, as GET /start makes it. Prints
 //       "RESULT <json string>".
@@ -35,6 +45,7 @@ import io.temporal.activity.ActivityOptions;
 import io.temporal.api.common.v1.Payload;
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowOptions;
+import io.temporal.common.RetryOptions;
 import io.temporal.common.converter.DefaultDataConverter;
 import io.temporal.internal.testservice.TestServicesStarter;
 import io.temporal.serviceclient.WorkflowServiceStubs;
@@ -60,12 +71,16 @@ public class Recorder {
     String run(String value);
   }
 
+  // Set by workflow-worker: the activity's own queue, tried once.
+  static String activityQueue;
+
   public static class FlowImpl implements Flow {
     public String run(String value) {
-      return Workflow.newActivityStub(
-              Tasks.class,
-              ActivityOptions.newBuilder().setStartToCloseTimeout(Duration.ofSeconds(5)).build())
-          .greet(value);
+      ActivityOptions.Builder options = ActivityOptions.newBuilder().setStartToCloseTimeout(Duration.ofSeconds(5));
+      if (activityQueue != null) {
+        options.setTaskQueue(activityQueue).setRetryOptions(RetryOptions.newBuilder().setMaximumAttempts(1).build());
+      }
+      return Workflow.newActivityStub(Tasks.class, options.build()).greet(value);
     }
   }
 
@@ -77,6 +92,16 @@ public class Recorder {
 
   public static class TasksImpl implements Tasks {
     public String greet(String value) {
+      if (value.equals("failnull")) {
+        throw new IllegalStateException();
+      }
+      if (value.startsWith("fail:")) {
+        throw new IllegalStateException(value.substring(5));
+      }
+      if (value.startsWith("failcause:")) {
+        String m = value.substring(10);
+        throw new IllegalStateException(m, new IllegalArgumentException("inner " + m));
+      }
       return "hello " + value;
     }
   }
@@ -85,6 +110,11 @@ public class Recorder {
     switch (args.length == 0 ? "" : args[0]) {
       case "serve" -> serve();
       case "worker" -> worker(args[1]);
+      case "workflow-worker" -> {
+        activityQueue = args[2];
+        serveQueue(args[1], "fixture", w -> w.registerWorkflowImplementationTypes(FlowImpl.class));
+      }
+      case "activity-worker" -> serveQueue(args[1], args[2], w -> w.registerActivitiesImplementations(new TasksImpl()));
       case "start" -> start(args[1], args[2], args[3]);
       case "payloads" -> payloads();
       default -> {
@@ -129,6 +159,16 @@ public class Recorder {
     Worker worker = factory.newWorker("fixture");
     worker.registerWorkflowImplementationTypes(FlowImpl.class);
     worker.registerActivitiesImplementations(new TasksImpl());
+    factory.start();
+    System.out.println("WORKER ready");
+    System.out.flush();
+    System.in.readAllBytes();
+    factory.shutdownNow();
+  }
+
+  static void serveQueue(String target, String queue, java.util.function.Consumer<Worker> register) throws Exception {
+    WorkerFactory factory = WorkerFactory.newInstance(client(target));
+    register.accept(factory.newWorker(queue));
     factory.start();
     System.out.println("WORKER ready");
     System.out.flush();

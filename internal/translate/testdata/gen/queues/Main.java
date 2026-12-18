@@ -347,6 +347,15 @@ public class Main {
                 }
             }
             Out.state(show(d));
+            // a stream over what the iterators left
+            StringBuilder sb = new StringBuilder();
+            try {
+                d.stream().forEach(x -> sb.append(x).append(' '));
+                Out.val("stream " + sb);
+            } catch (Throwable e) {
+                Out.val("stream " + sb);
+                Out.ex(e);
+            }
         }
         for (int round = 0; round < 120; round++) {
             ArrayDeque<Object> d = new ArrayDeque<>();

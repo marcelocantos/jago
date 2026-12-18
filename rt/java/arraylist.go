@@ -8,9 +8,9 @@ package java
 // Clean-room: written from the public Javadoc of ArrayList, List,
 // Collection, Iterator, ListIterator, AbstractList and the Collections
 // framework overview, and from what JDK 21 does when it is run (the
-// generator `lists` in internal/translate/testdata/gen, and
-// scripts/listsprobe, which reads an ArrayList's backing array by
-// reflection after each operation of a script). Not opened: OpenJDK's
+// generator `lists` in internal/translate/testdata/gen, and the probes
+// in scripts/listsprobe, one of which reads an ArrayList's backing array
+// by reflection). Not opened: OpenJDK's
 // source (lib/src.zip or any JDK .java file, local or online), GPL forks
 // of it, and the bodies of the Go files this one replaces.
 //

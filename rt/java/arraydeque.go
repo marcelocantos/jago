@@ -18,8 +18,8 @@ package java
 // delete moves whichever side is shorter), so the array, its growth and
 // the order of its operations are the original's, written afresh in Go
 // with names of its own, and checked against JDK 21 by the generator
-// `queues` and by scripts/listsprobe, which reads the array, the head and
-// the tail of a deque by reflection after each operation of a script.
+// `queues`, whose iterators kept across growth and delete show where the
+// elements lie in the array.
 // Not opened: OpenJDK's source (lib/src.zip or any JDK .java file, local
 // or online), GPL forks of it, and the bodies of the Go files this one
 // replaces.

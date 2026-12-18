@@ -980,7 +980,7 @@ public class Main {
                 name += ".sub(" + a + "," + b + ")";
             }
             Hook h = hook(l, base);
-            int k = rng.nextInt(16);
+            int k = rng.nextInt(17);
             Out.op("callbacks " + name + " " + base + " hook " + h.describe() + " case " + k);
             try {
                 switch (k) {
@@ -1089,6 +1089,43 @@ public class Main {
                             }
                         }
                         Out.val(b);
+                        break;
+                    }
+                    case 15: {
+                        // Every method that refuses null, after the list
+                        // was changed behind a sub-list: which is
+                        // reported first, the null or the change.
+                        for (int i = 0; i < h.at; i++) {
+                            h.fire();
+                        }
+                        for (int m = 0; m < 6; m++) {
+                            try {
+                                switch (m) {
+                                    case 0:
+                                        Out.val("removeAll " + l.removeAll(null));
+                                        break;
+                                    case 1:
+                                        Out.val("retainAll " + l.retainAll(null));
+                                        break;
+                                    case 2:
+                                        Out.val("removeIf " + l.removeIf(null));
+                                        break;
+                                    case 3:
+                                        l.replaceAll(null);
+                                        Out.val("replaceAll");
+                                        break;
+                                    case 4:
+                                        l.forEach(null);
+                                        Out.val("forEach");
+                                        break;
+                                    default:
+                                        Out.val("addAll " + l.addAll(null));
+                                        break;
+                                }
+                            } catch (Throwable e) {
+                                Out.ex(e);
+                            }
+                        }
                         break;
                     }
                     default: {

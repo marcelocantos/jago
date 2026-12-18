@@ -4,6 +4,7 @@
 package spring
 
 import (
+	"fmt"
 	"slices"
 	"sort"
 	"strconv"
@@ -577,6 +578,7 @@ func (c *registrationChannels) beanRegistrations() []string {
 		}
 	}
 	seen := map[[2]string]bool{}
+	var decided []*FilterRegistration
 	add := func(class, name, reason string) {
 		id := [2]string{class, name}
 		if seen[id] {
@@ -619,8 +621,11 @@ func (c *registrationChannels) beanRegistrations() []string {
 			if ix.Has(m.Annotations, AnnBean) {
 				_, desc := classfile.SplitDescriptor(m.Descriptor)
 				products := classfile.DescriptorClasses(desc)
-				filter := DirectFilterRegistration(m)
-				refusal := FilterRegistrationRefusal(m)
+				reg, wrapper, refusal := DecideFilterRegistration(ix, name, m)
+				filter := wrapper && refusal == ""
+				if reg != nil {
+					decided = append(decided, reg)
+				}
 				for _, product := range products {
 					if filter && filterRegistrationType(product) {
 						continue
@@ -714,6 +719,22 @@ func (c *registrationChannels) beanRegistrations() []string {
 			}
 		}
 	}
+	// Filters of equal order run in bean registration order, which the
+	// model does not decide.
+	for i, a := range decided {
+		for _, b := range decided[i+1:] {
+			if a.EffectiveOrder() == b.EffectiveOrder() {
+				for _, r := range []*FilterRegistration{a, b} {
+					other := b
+					if r == b {
+						other = a
+					}
+					add(r.Class, r.Class+"."+r.Method, fmt.Sprintf("@Bean FilterRegistrationBean has the same order (%d) as %s.%s: the order between them is the beans' registration order, which the model does not decide",
+						r.EffectiveOrder(), other.Class, other.Method))
+				}
+			}
+		}
+	}
 	return gaps
 }
 
@@ -778,101 +799,6 @@ func filterRegistrationType(name string) bool {
 func abstractFilterRegistrationType(name string) bool {
 	return name == "org/springframework/boot/web/servlet/AbstractFilterRegistrationBean" ||
 		name == "org/springframework/boot/web/server/servlet/AbstractFilterRegistrationBean"
-}
-
-// registrationSetters are the wrapper's mutators the model decides.
-// Each one narrows where the registered filter runs (the patterns it is
-// mapped to, the dispatcher types it answers, its place among the
-// filters), never what it is: the filter class allocated in the bean
-// method is the one that runs, so its code belongs to the request
-// closure whatever the setters say. The closure reads the registration
-// as every path and every dispatch the setters might select, a superset
-// of the JVM's (recorded in cmd/jago/try_filter_registration_test.go).
-// Everything else (servlet names, enabled, init parameters, match
-// after, async support) is refused by name.
-var registrationSetters = []string{"setOrder", "setUrlPatterns", "addUrlPatterns", "setDispatcherTypes"}
-
-// pureRegistrationHelpers build the setters' arguments and touch
-// nothing else.
-var pureRegistrationHelpers = map[string][]string{
-	"java/util/Arrays":      {"asList"},
-	"java/util/List":        {"of"},
-	"java/util/Set":         {"of"},
-	"java/util/Collections": {"singletonList", "singleton", "emptyList", "emptySet"},
-	"java/util/EnumSet":     {"of", "noneOf", "allOf", "copyOf"},
-	"java/lang/Integer":     {"valueOf"},
-}
-
-// DirectFilterRegistration recognises the Boot wrapper with a directly
-// allocated filter whose only other calls are the setters the model
-// decides. Its filter belongs to the request closure independently of
-// injection at application call sites.
-func DirectFilterRegistration(m *classfile.Member) bool {
-	wrapper, refusal := filterRegistrationShape(m)
-	return wrapper && refusal == ""
-}
-
-// FilterRegistrationRefusal explains why a bean method that returns a
-// directly allocated FilterRegistrationBean is not decided ("" when it
-// is, or when the method allocates no such wrapper).
-func FilterRegistrationRefusal(m *classfile.Member) string {
-	_, refusal := filterRegistrationShape(m)
-	return refusal
-}
-
-// filterRegistrationShape reports whether the method returns a wrapper
-// it allocates, and if so what keeps the model from deciding it.
-func filterRegistrationShape(m *classfile.Member) (wrapper bool, refusal string) {
-	if m.Code == nil || m.Code.Err != nil || !filterRegistrationType(m.Code.ReturnAllocation) {
-		return false, ""
-	}
-	_, ret := classfile.SplitDescriptor(m.Descriptor)
-	if ret != "L"+m.Code.ReturnAllocation+";" {
-		return false, ""
-	}
-	return true, filterRegistrationRefusal(m)
-}
-
-func filterRegistrationRefusal(m *classfile.Member) string {
-	constructors := 0
-	var filterClass string
-	for _, ref := range m.Code.Refs {
-		if ref.Member.Owner != m.Code.ReturnAllocation || ref.Member.Name != "<init>" {
-			continue
-		}
-		if !strings.HasPrefix(ref.Member.Descriptor, "(Ljakarta/servlet/Filter;") || len(ref.Args) == 0 {
-			return "FilterRegistrationBean is built without a filter allocated in the method"
-		}
-		filter, ok := ref.Args[0].(classfile.NewObject)
-		if !ok {
-			return "FilterRegistrationBean is built without a filter allocated in the method"
-		}
-		filterClass = filter.Class
-		constructors++
-	}
-	if constructors != 1 {
-		return "FilterRegistrationBean is not built by exactly one constructor call"
-	}
-	for _, ref := range m.Code.Refs {
-		if ref.Op == classfile.OpPutstatic || ref.Op == classfile.OpPutfield {
-			return "FilterRegistrationBean method writes a field"
-		}
-		if !ref.IsInvoke() {
-			continue
-		}
-		owner, name := ref.Member.Owner, ref.Member.Name
-		switch {
-		case name == "<init>" && (owner == m.Code.ReturnAllocation || owner == filterClass):
-		case owner == m.Code.ReturnAllocation || abstractFilterRegistrationType(owner):
-			if !slices.Contains(registrationSetters, name) {
-				return "FilterRegistrationBean calls " + name + ", which the registration model does not decide"
-			}
-		case slices.Contains(pureRegistrationHelpers[owner], name):
-		default:
-			return "FilterRegistrationBean method calls " + owner + "." + name + ", which the registration model does not decide"
-		}
-	}
-	return ""
 }
 
 // Only these extension methods have assessment rules that preserve the

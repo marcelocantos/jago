@@ -651,7 +651,7 @@ targets:
     achieved: 2026-12-18
   T34:
     name: The Temporal Spring Boot starter 1.38 providers, WorkflowClient, WorkflowInterface, and ActivityInterface are modeled
-    status: identified
+    status: converging
     value: 0.0
     cost: 0.0
     acceptance:
@@ -659,12 +659,119 @@ targets:
     - GET /start in TestTryTemporalInventoryAgainstJVM is not blocked on io.temporal.client.WorkflowClient, io.temporal.workflow.WorkflowInterface, or io.temporal.activity.ActivityInterface.
     - That test's in-process server path returns 200 and the body hello sample from generated Go, or the report names the one starter bean still unmodeled.
     - The public fixtures are that test and the Temporal Java SDK samples that use the Spring Boot starter. No work-service sources. 🎯T14 names a Temporal accommodation and does not cover this starter surface; this target does not depend on it. 🎯T32 clears the runtime-evidence wording and is not a prerequisite for the model.
-    context: 'Owner gap 1 is @WorkflowInterface, @ActivityInterface, and WorkflowClient unsupported. Owner gap 3''s other count is 12 Temporal starter 1.38 auto-configuration providers. walker.useType (internal/closure/closure.go) files BlockSeamType when a framework type has no packs/models entry, and plainBlocker renders "type <name> at <place>: not yet supported". The catalog prefix io/temporal/ makes these framework types. modeledProvider rejects the starter''s providers because the temporal family is not spring-* and is not self_contained. The existing test expects WorkflowClient as the first blocker of GET /start. This is a Go model of the client, the worker, and the test server, which is why it is large.'
+    context: 'Owner gap 1 is @WorkflowInterface, @ActivityInterface, and WorkflowClient unsupported. Owner gap 3''s other count is 12 Temporal starter 1.38 auto-configuration providers. walker.useType (internal/closure/closure.go) files BlockSeamType when a framework type has no packs/models entry, and plainBlocker renders "type <name> at <place>: not yet supported". The catalog prefix io/temporal/ makes these framework types. modeledProvider rejects the starter''s providers because the temporal family is not spring-* and is not self_contained. The existing test expects WorkflowClient as the first blocker of GET /start. This is a Go model of the client, the worker, and the test server, which is why it is large. Progress: First criterion met on the public starter 1.38 fixture: temporal joins the route_checked catalog family, so the six providers (twelve lines) are admitted because each is proven route-neutral, and a packaged spring.temporal.workers key (entry_properties in packs/catalog.yaml) keeps them refused by name. GET /start is now decided by its own Temporal types: WorkflowClient first, then WorkflowOptions and its Builder, Workflow, ActivityOptions and its Builder, and the six annotations WorkflowInterface, WorkflowMethod, WorkflowImpl, ActivityInterface, ActivityMethod, ActivityImpl. Criteria 2 and 3 are not met: they need a Go runtime for the client, the worker and the in-process test service (an rt/temporal package, stub proxies generated for the workflow and activity interfaces, the starter beans in the wiring, and an oracle replay of GET /start). Nothing is modeled without that replay.'
+    depends_on:
+    - T38
+    - T42
     tags:
     - try
     - temporal
     - packs
     origin: owner try gaps 2026-12-18
+    discovered: 2026-12-18
+  T37:
+    name: 'rt/temporal starts a workflow from Go that the server records as it records the Java SDK''s start, with Jackson-identical payloads'
+    status: achieved
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'go.temporal.io/sdk is the Go runtime, recorded as J72; no reimplementation of Temporal.'
+    - 'TestPayloadsMatchJVM: every value Recorder.java payloads recorded from DefaultDataConverter (temporal-sdk 1.38.0) is written byte for byte, Payload proto included, and read back to the same value. A payload type with no fixture is refused naming its Go type.'
+    - 'TestStartFromGoMatchesJVM: the fixture''s PublicFlow started from rt/temporal against the fixture''s Java worker on a fresh 127.0.0.1 server records the history two JVM-client runs record: every field that does not differ between the two JVM runs is equal, and identities keep the pid@host form.'
+    - 'Seeded faults are caught: without javaRequests the task queue kind differs; with the Go SDK identity form the identity check fails.'
+    - 'Public fixtures only (cmd/jago/testdata/try-starters/temporal). No work-service sources.'
+    context: 'Runtime half of the GET /start slice (docs/design/temporal.md). Measured 2026-12-18 on branch jago/temporal-runtime: payload test 8 cases equal; start test 11 events, 70 fields compared exactly, 21 noise fields, about 6 s; both seeded faults fail the test. The test skips without JAGO_TEMPORAL_FIXTURE_CLASSPATH, like the try Temporal tests.'
+    tags:
+    - temporal
+    origin: Overseer brief 2026-12-18 (Temporal runtime)
+    discovered: 2026-12-18
+    achieved: 2026-12-18
+  T38:
+    name: 'GET /start in the public Temporal fixture would convert, as a client operation whose workflow stub call is remote'
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'packs/models/temporal.yaml models WorkflowClient.newWorkflowStub(Class, WorkflowOptions), WorkflowOptions.newBuilder, Builder.setWorkflowId, setTaskQueue and build onto rt/temporal, and the starter''s WorkflowClient bean from spring.temporal.connection.target and namespace.'
+    - 'A call on an interface annotated @WorkflowInterface is a remote seam: GET /start''s closure does not include FlowImpl, Workflow, ActivityOptions or the activity types. Those stay the blockers of the workflow and activity operations, named.'
+    - 'The generator emits a stub type per @WorkflowInterface that implements the translated interface through rt/temporal.ExecuteWorkflow with the workflow type name temporalCandidates decides.'
+    - 'jago try on TestTryTemporalInventoryAgainstJVM reports GET /start would_convert; any WorkflowOptions.Builder setter other than the modeled ones keeps it blocked, named at the call.'
+    - 'connection.target=local and test-server.enabled=true are refused by name as constrained region values.'
+    context: 'docs/design/temporal.md sections 2 to 4. The slice moves no worker: the workflow and activity stay on the JVM behind jago hybrid. Rebase on 🎯T32 when it lands; it decides the namespace, task queue and worker package.'
+    depends_on:
+    - T37
+    - T32
+    tags:
+    - temporal
+    origin: Overseer brief 2026-12-18 (Temporal runtime)
+    discovered: 2026-12-18
+  T42:
+    name: 'The oracle records and compares a Temporal history channel, and GET /start replays green against the JVM with its history'
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'The oracle starts a Temporal server per case bound to 127.0.0.1 on a port chosen at run time and gives stands ${TEMPORAL_TARGET} and ${TEMPORAL_NAMESPACE}.'
+    - 'After each step it reads every execution started in the case with GetWorkflowExecutionHistory and records, per execution, the event type sequence and the behavioural attributes listed in docs/design/oracle.md, payload bytes included.'
+    - 'Noise is derived from control runs as on the other channels; identities keep their form; sticky task queue names and SDK metadata are listed as not compared.'
+    - 'A replay of the fixture with GET /start served by the generated binary behind jago hybrid, the worker on the JVM, passes with HTTP and history compared; a seeded difference in the start request (the task queue kind) fails it naming the workflow channel, the event and the field.'
+    - 'Owned by the oracle maker; the converter side does not edit oracle/.'
+    context: 'docs/design/temporal.md section 7. The Java temporal-test-server launcher in rt/temporal/testdata/recorder is the dependency until the owner admits the Temporal CLI (temporal server start-dev --ip 127.0.0.1).'
+    depends_on:
+    - T38
+    tags:
+    - temporal
+    origin: Overseer brief 2026-12-18 (Temporal runtime)
+    discovered: 2026-12-18
+  T40:
+    name: 'An activity type converts and runs in a Go worker whose history matches the JVM worker''s'
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'A task queue whose every registered type converts gets a Go worker built from T32''s decided facts; a queue with any Java-only type keeps its worker on the JVM and the Go binary starts none for it.'
+    - 'Activity methods are registered with RegisterActivityWithOptions under the names temporalCandidates decides; the activity id, identity and every other field the history records match the JVM worker''s after noise, measured as T37 measures the start.'
+    - 'A Java exception leaving an activity becomes the ApplicationError the Java SDK reports (type, message, non-retryable flag), held to recorded failures.'
+    - 'ActivityOptions setters are modeled one at a time, each with a recorded history; the rest are refused by name.'
+    context: 'docs/design/temporal.md sections 2, 3 and 4. The activity id is noise between JVM runs (a UUID); its form must hold.'
+    depends_on:
+    - T37
+    - T42
+    tags:
+    - temporal
+    origin: Overseer brief 2026-12-18 (Temporal runtime)
+    discovered: 2026-12-18
+  T39:
+    name: 'A workflow type converts only when its closure is deterministic, and a converted workflow replays JVM-recorded histories'
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'An operation of kind workflow refuses by name, at the place, every member the determinism profile marks: threads and executors, CompletableFuture, locks, wall clocks, unseeded randomness, UUID.randomUUID, I/O, static writes, and Spring beans other than activity stubs.'
+    - 'Workflow.sleep, currentTimeMillis, getInfo, getLogger and newActivityStub are modeled onto workflow.Context carried by the logical thread; rt/java''s clock, random and thread start fail loudly on a thread bound to a workflow context.'
+    - 'worker.WorkflowReplayer replays histories the JVM recorded for each converted workflow without a nondeterminism error, and a seeded nondeterministic change fails it.'
+    - 'The fixture''s PublicFlow runs in a Go worker and the history matches the JVM worker''s after noise.'
+    context: 'docs/design/temporal.md section 5.'
+    depends_on:
+    - T40
+    tags:
+    - temporal
+    origin: Overseer brief 2026-12-18 (Temporal runtime)
+    discovered: 2026-12-18
+  T41:
+    name: 'Signals, queries, updates, child workflows, Async and Promise, and search attributes are modeled or refused by name'
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'Each of @SignalMethod, @QueryMethod, @UpdateMethod, @UpdateValidatorMethod, Workflow.newChildWorkflowStub, Async.function and Promise, and upsertSearchAttributes is either modeled with a recorded history or refused by name at its place.'
+    - 'The Temporal Java SDK samples that use the Spring Boot starter are the public fixtures. No work-service sources.'
+    context: 'docs/design/temporal.md section 3.'
+    depends_on:
+    - T39
+    tags:
+    - temporal
+    origin: Overseer brief 2026-12-18 (Temporal runtime)
     discovered: 2026-12-18
   T35:
     name: A condition the wiring table can answer is applied to registration and to class-level operations, and ignoreResourceNotFound skips a missing resource

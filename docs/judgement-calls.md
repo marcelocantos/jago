@@ -3437,3 +3437,25 @@ constructor and closed with fingerprint ef7504cf8a967051. On 1a0ae40a
 the test passed in 0.976 s. The fast check runs javac and the real
 closure analysis. It does not repeat JSON binding, boot an HTTP service
 or establish FACT route ownership. The rejected pruning stays off master.
+
+## J72. Depend on Temporal's Go SDK for rt/temporal (🎯T37)
+
+**Question.** rt/ packs use the standard library and the dependencies
+already in go.mod. Converting Temporal operations needs a Temporal
+client and worker in Go. Write one, or depend on the official SDK?
+
+**Choice.** Depend on `go.temporal.io/sdk` v1.53.0 (MIT; its own
+requirements are MIT, BSD or Apache, no GPL). It is the
+implementation Temporal maintains for the same server protocol; a
+reimplementation would be a second, unproven client. The pack wraps it
+where the two SDKs differ on the wire: payloads through rt/json, the
+client identity, and a request interceptor (`javaRequests`) for fields
+the Go SDK fills that the Java SDK leaves unset.
+
+**Evidence and limits.** Measured: `TestStartFromGoMatchesJVM` found
+one such field (the task queue's kind) on the first run and passes with
+the interceptor. The dependency adds grpc, protobuf, gogo/protobuf and
+the OpenTelemetry API to go.mod, so every generated module carries
+them (internal/gen copies jago's go.mod). Reverting is removing
+rt/temporal and running go mod tidy.
+

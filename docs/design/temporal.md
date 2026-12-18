@@ -1,0 +1,244 @@
+# Temporal: converting operations that use the Temporal SDK
+
+Written on 18 December 2026 for 🎯T34 and the targets under it
+(🎯T37 to 🎯T42). [principles.md](principles.md) section 8 names the
+Temporal SDK as a library that needs explicit accommodation; this note
+says how. Evidence is marked by kind: **measured** (run here),
+**sourced** (read from a jar or the SDK source), **judgement**.
+
+## 1. The library
+
+The converted code runs on Temporal's official Go SDK,
+`go.temporal.io/sdk`. jago does not reimplement Temporal.
+
+| Question | Answer | Kind |
+|---|---|---|
+| Licence | MIT (`LICENSE` of `go.temporal.io/sdk@v1.53.0`: "The MIT License, Copyright (c) 2020 Temporal Technologies Inc."). Its own requirements are MIT, BSD or Apache (grpc, protobuf, gogo/protobuf, google/uuid, robfig/cron, nexus-rpc). No GPL. | sourced |
+| Version | v1.53.0, the latest on 18 December 2026; it needs Go 1.26, jago is on 1.27.4. | sourced |
+| Interoperability | A Temporal server is language-neutral: workflow and activity types are strings, payloads are `Payload{metadata, data}` protos, and any SDK's worker polls a task queue by name. A Go client can start a workflow a Java worker runs, and the reverse. **Measured** for this note's slice: `TestStartFromGoMatchesJVM` (rt/temporal) starts the fixture's `PublicFlow` from Go against a Java worker on the same 127.0.0.1 server, namespace and task queue, and gets the JVM's result and history (section 6). | measured |
+| Testing | `go.temporal.io/sdk/testsuite`: `WorkflowTestSuite` runs workflows and activities in memory with no server (unit tests only: it writes no real history). `testsuite.StartDevServer` runs `temporal server start-dev`, downloading the CLI when no path is given. On the Java side, `temporal-test-server` 1.38 (already on the fixture's class path) is an in-memory server with a gRPC front end. | sourced |
+
+**Which server the tests use.** The Temporal CLI is not installed on
+this machine and installing it, or letting `StartDevServer` download
+it, is a new tool and the owner's call. So the slice runs the Java
+`temporal-test-server` through a small launcher
+(`rt/temporal/testdata/recorder`) that binds its gRPC front end to
+127.0.0.1 on a port the OS picks. It is the server the starter's own
+`test-server.enabled` mode runs, made reachable from outside the JVM.
+Both implementations under comparison talk to the same kind of server,
+so its quirks cancel; but it is not the production server. Moving the
+oracle to `temporal server start-dev --ip 127.0.0.1` (or its Docker
+image) is a drop-in change once the owner admits the CLI (🎯T42).
+
+## 2. The unit of migration
+
+A Temporal service has three kinds of operation, and T32 already
+inventories each as its own: the HTTP (or other) entry point that uses
+`WorkflowClient`, each workflow type, and each activity type. They
+convert separately:
+
+- **A client operation** (`GET /start`) calls a stub of a
+  `@WorkflowInterface`. That call is a remote call, like an outbound
+  HTTP request: the closure stops at the stub and does not descend into
+  the workflow's implementation. The workflow is another operation.
+- **An activity type** converts when its method's closure does. It runs
+  in a Go worker.
+- **A workflow type** converts when its method's closure does and every
+  call in it is deterministic (section 5). It runs in a Go worker.
+
+**The cut is the task queue.** A task queue's pollers must all be able
+to run every type sent to it: a Go worker polling a queue on which a
+Java-only workflow type is scheduled fails those tasks ("unable to find
+workflow type"). So a worker moves to Go only when every workflow and
+activity type registered on its queue converts; until then the queue
+stays on the JVM behind `jago hybrid`, and the Go binary starts no
+worker for it. The client operations convert independently of where
+the workers are. (judgement)
+
+The thinnest slice is therefore `GET /start` in Go with `PublicFlow`
+and `PublicGreeting` still on the JVM. It needs a Go client, the
+workflow stub, the options and the payload converter, and no Go worker.
+
+## 3. Interfaces, annotations and type names
+
+| Java | Go |
+|---|---|
+| `@WorkflowInterface` interface | the translated Go interface, plus a generated stub type `<I>WorkflowStub` that implements it through `rt/temporal.Client` (eager code generation, not `reflect.MakeFunc`: every method and type name is known at build time) |
+| `@WorkflowMethod(name=…)` | the workflow type name: `name`, or the interface's simple name. The stub passes it to `ExecuteWorkflow`; a Go worker registers the adapter with `RegisterWorkflowWithOptions(fn, workflow.RegisterOptions{Name: …})` |
+| `@ActivityInterface(namePrefix=…)` + `@ActivityMethod(name=…)` | the activity type name: `name`, or `namePrefix` + the method name with its first letter upper-cased. Registered per method with `RegisterActivityWithOptions(fn, activity.RegisterOptions{Name: …})` |
+| `@WorkflowImpl(taskQueues=…)`, `@ActivityImpl(taskQueues=…)` | which worker registers the type (section 4) |
+| `@SignalMethod`, `@QueryMethod`, `@UpdateMethod`, `@UpdateValidatorMethod` | refused by name until each is recorded (🎯T41) |
+
+The type names are computed once, by `temporalCandidates`
+(internal/spring/temporal.go, T32), and the generator takes them from
+there, so the inventory and the code cannot disagree. Whether they
+match on the wire is not reasoned but measured: the history records
+`workflowType.name` and `activityType.name`, and the oracle compares
+them (section 6).
+
+A workflow method runs as a Go function
+`func(ctx workflow.Context, args …) (R, error)` that creates a new
+instance of the translated `@WorkflowImpl` class (the Java SDK makes one
+per execution) and calls the method on a jago logical thread
+(`rt/java.Thread`) that carries the `workflow.Context`. `Workflow.*`
+statics are modeled with `thread: true` and read the context from the
+thread, so translated code never passes a context explicitly. An
+activity method runs as `func(ctx context.Context, args …) (R, error)`
+on the activity bean, with a logical thread carrying the activity
+context. A Java exception that leaves either becomes an
+`ApplicationError` whose type is the Java class name, as the Java SDK
+reports it; that mapping needs its own fixtures (🎯T40).
+
+## 4. Client, options and the starter's wiring
+
+| Java | Go (rt/temporal) |
+|---|---|
+| `WorkflowServiceStubs` + `WorkflowClient` beans | `temporal.Client`, wrapping `client.Dial` with `HostPort` = `spring.temporal.connection.target`, `Namespace` = `spring.temporal.namespace` (default `default`), `DataConverter` = rt/temporal's (section 6), and `Identity` in the Java form `pid@hostname` (Go's default adds a trailing `@`, which the history records) |
+| `WorkflowOptions.newBuilder()…build()` | `temporal.WorkflowOptions`, a value built by the modeled builder; `build()` maps it to `client.StartWorkflowOptions` |
+| `setWorkflowId`, `setTaskQueue` | `ID`, `TaskQueue` (the slice) |
+| any other `WorkflowOptions.Builder` setter | refused by name at the call until its effect on the start request is recorded (🎯T38) |
+| `client.newWorkflowStub(I.class, options)` | `New<I>WorkflowStub(client, options)` |
+| `stub.method(args)` | `ExecuteWorkflow(ctx, options, typeName, args…)` then `Get` into the result: synchronous, as the Java stub is |
+| `Workflow.newActivityStub(I.class, ActivityOptions)` | a generated `<I>ActivityStub` calling `workflow.ExecuteActivity` with `workflow.ActivityOptions` (🎯T40) |
+| `ActivityOptions.Builder` setters | `StartToCloseTimeout`, `ScheduleToCloseTimeout`, `ScheduleToStartTimeout`, `HeartbeatTimeout`, `TaskQueue`, `RetryPolicy`; the rest refused by name |
+
+**Bean wiring.** The starter's beans become `beans` entries in
+`packs/models/temporal.yaml` (runtime-packs.md, "Beans and conditions a
+pack provides"): the client is built from `$env`, and the worker
+factory, when a Go worker exists, is started after the context is ready
+(`spring.temporal.start-workers`, default true) and shut down with
+`close`. Workers come from T32's decided facts: for each task queue
+whose types all convert, one `worker.New(client, queue, …)` and a
+registration per workflow and activity on it. A fact T32 leaves
+undecided keeps its operation unconfirmed; no worker is started on a
+guess.
+
+**The supported region.** `spring.temporal.connection.target` is
+constrained to `host:port`: the value `local` (the starter's in-process
+test server) is refused at startup by name, because the Go binary has
+no in-process server. `spring.temporal.test-server.enabled=true` is
+refused the same way. TLS, API keys and `connection.*` beyond `target`
+are refused by name until modeled. A `DataConverter`,
+`WorkflowClientOptions` or `WorkerFactoryOptions` bean the application
+defines is refused by name: it changes payloads or wire behaviour the
+pack does not reproduce.
+
+## 5. Determinism
+
+Workflow code is replayed from history, so every decision it makes must
+be a function of the history. Java and Go SDKs impose the same
+discipline; jago enforces it statically and again at run time.
+
+**Translated** (inside a workflow's closure): computation over the JDK
+packs (rt/java keeps Java's semantics, including `HashMap` iteration
+order, so no Go map order leaks in), activity stubs,
+`Workflow.sleep` → `workflow.Sleep`, `Workflow.currentTimeMillis` →
+`workflow.Now`, `Workflow.getInfo`, `Workflow.getLogger` (replay-aware),
+and later `Async` and `Promise` → `workflow.Go` and futures.
+
+**Refused by name** at the place, when reached from a workflow method:
+`Thread`, `ExecutorService` and every `java.util.concurrent` executor,
+`CompletableFuture`, `synchronized` blocks and locks;
+`System.currentTimeMillis`, `System.nanoTime`, `Instant.now`,
+`LocalDate(Time).now`, `Clock`; `Math.random`, an unseeded `Random`,
+`UUID.randomUUID`; `Workflow.randomUUID` and `Workflow.newRandom`
+until Java's seeding is reproduced and recorded; I/O of any kind
+(JDBC, HTTP clients, files, messaging); writes to static fields; and
+any Spring bean other than an activity stub reached from the workflow.
+
+The mechanism is a profile on the closure walk: an operation of kind
+`workflow` checks each modeled member it reaches against a
+`workflow: forbidden` mark in the model files, and an unmodeled member
+is already refused. Belt and braces: a logical thread bound to a
+`workflow.Context` makes rt/java's clock, random and thread-start entry
+points fail loudly, so a gap in the static list is a named failure and
+never a non-deterministic workflow. A workflow that replays differently
+is caught by the Go SDK's own replayer, which the pack's tests run over
+JVM-recorded histories (`worker.WorkflowReplayer`), so a converted
+workflow is proven to replay what the JVM wrote. (🎯T39)
+
+## 6. Payloads
+
+Both SDKs try the same chain in the same order: null (`binary/null`),
+`byte[]` (`binary/plain`), protobuf JSON, protobuf binary, then JSON
+(`json/plain`). The last link differs:
+
+- Java's `JacksonJsonPayloadConverter` is Jackson 2 with
+  `WRITE_DATES_AS_TIMESTAMPS` off, `ADJUST_DATES_TO_CONTEXT_TIME_ZONE`
+  off, `JavaTimeModule`, `Jdk8Module`, and field visibility `ANY`
+  (private fields are properties, getters are not needed). (sourced:
+  `javap -c` of `JacksonJsonPayloadConverter.newDefaultObjectMapper`,
+  temporal-sdk 1.38.0)
+- Go's `JSONPayloadConverter` is `encoding/json.Marshal`, which escapes
+  `<`, `>`, `&`, U+2028 and U+2029, writes `1.0` as `1`, and names
+  fields its own way. (sourced) So the stock Go converter does **not**
+  produce Jackson's bytes.
+
+rt/temporal therefore installs its own `json/plain` converter that
+writes and reads with `rt/json` under Temporal's mapper configuration,
+from the value's `rt/json` type. Null is `binary/null` with empty data,
+as Java writes it. A value whose type has no recorded fixture is
+refused by name, never encoded with `encoding/json`.
+
+Proof, in two layers:
+
+1. **Pack fixtures.** The recorder runs
+   `DefaultDataConverter.newDefaultInstance().toPayload` on the real JVM
+   for a list of values (strings with HTML characters, line separators,
+   controls and supplementary characters; null) and writes encoding,
+   metadata and data bytes to `rt/temporal/testdata/fixtures`. The Go
+   test encodes the same values and must produce the same bytes, and
+   decode the Java bytes to the same values. Beans and the JDK types
+   join when the witness can read Temporal's mapper (field visibility
+   differs from Spring's, so Spring's witness output is not reused).
+2. **Histories.** The oracle compares every payload in the history
+   byte for byte with its metadata, so a converter difference on any
+   real operation is a named difference, not a guess.
+
+## 7. How the oracle proves a converted operation
+
+The observable result of a Temporal operation is the HTTP exchange
+plus what the Temporal server recorded. The oracle gains a channel,
+**workflow** (contract in [oracle.md](oracle.md)):
+
+- **Dependency.** A Temporal server per case, fresh, bound to 127.0.0.1
+  on a port chosen at run time; stands receive `${TEMPORAL_TARGET}` and
+  `${TEMPORAL_NAMESPACE}`. Today the Java test server through the
+  launcher; later `temporal server start-dev --ip 127.0.0.1`.
+- **Observation.** After each step, the oracle waits (bounded) until
+  every execution started in the case is closed, lists them, and reads
+  each history with `GetWorkflowExecutionHistory`, from outside both
+  implementations.
+- **Record.** Per execution, in start order: workflow id, workflow
+  type, task queue, input payloads; then the events in order, each with
+  its type and the attributes that are behaviour: activity type, task
+  queue, input and result payloads, timeouts and retry policy as
+  scheduled, timer durations, failure type and message, the completion
+  result.
+- **Compare.** Exactly, after noise. Run and event identifiers,
+  timestamps and the client identity are noise with form checks (an
+  identity keeps the form `pid@host`; an instant lies in its step's
+  window). Sticky task-queue names and the SDK name and flags a worker
+  writes in `WorkflowTaskCompleted` are set aside and listed as not
+  compared: they name the implementation, not its behaviour. The event
+  type sequence is compared exactly, so an extra workflow task, a
+  marker or a missing timer is a difference.
+
+The slice's proof is the oracle run of the fixture with `GET /start`
+in Go behind `jago hybrid` and the worker on the JVM: HTTP and history
+equal to the JVM's. Until the oracle has the channel (🎯T42, owned by
+the oracle maker), `TestStartFromGoMatchesJVM` in rt/temporal is the
+runtime's own fixture test of the same claim: it records the history
+the JVM client produces and compares the Go client's with the same
+projection.
+
+## 8. Order of work
+
+| Target | What | Depends on |
+|---|---|---|
+| 🎯T37 | rt/temporal: client, workflow options, stub support, Jackson-faithful payload converter, recorder, and the JVM-referenced start test | — |
+| 🎯T38 | packs/models/temporal.yaml: the client seam and the beans; the closure treats a workflow stub call as remote; the generator emits stubs; `GET /start` would convert | T37, T32 |
+| 🎯T42 | oracle: the workflow channel and the Temporal dependency; `GET /start` replays green with its history | T38 |
+| 🎯T40 | activities in Go: activity stub, options, worker registration, error mapping | T37, T42 |
+| 🎯T39 | workflows in Go: determinism profile, replay of JVM histories | T40 |
+| 🎯T41 | signals, queries, updates, child workflows, `Async`, search attributes | T39 |

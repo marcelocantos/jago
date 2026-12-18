@@ -1,0 +1,126 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+// A call on a @WorkflowInterface or @ActivityInterface stub goes to the
+// Temporal server, and a worker runs the implementation as its own
+// operation (docs/design/temporal.md: the task queue is the cut). The
+// caller's closure therefore holds the stub and the client, not the
+// implementation: GET /start does not inherit the workflow's and the
+// activity's blockers, and the workflow does not inherit the
+// activity's. A call on an implementation the caller allocated itself
+// is an ordinary local call and keeps the implementation in the closure.
+// The JVM witness is the same public fixture as
+// TestTryTemporalInventoryAgainstJVM: GET /start answers through the
+// server and the worker.
+func TestTryTemporalStubCallIsRemoteAgainstJVM(t *testing.T) {
+	fixture, libs := publicStarterFixture(t, "JAGO_TEMPORAL_FIXTURE_CLASSPATH", "temporal-")
+	main := strings.Replace(bootDumpMain, `"--server.port=0",`, `
+        "--server.port=0", "--spring.temporal.test-server.enabled=true",
+        "--spring.temporal.workers-auto-discovery.packages=example.work",
+        "--spring.temporal.connection.target=local",`, 1)
+	main = strings.Replace(main, `System.out.println("MAP done");`, `
+      String port = ctx.getEnvironment().getProperty("local.server.port");
+      var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + port + "/start")).build();
+      var response = java.net.http.HttpClient.newHttpClient().send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
+      System.out.println("TEMPORAL=" + response.statusCode() + " " + response.body());
+`, 1)
+	jar := fixture.jar(t, "example.App", map[string]string{
+		"example/App.java": "package example;\n@org.springframework.boot.autoconfigure.SpringBootApplication public class App {" + main + "}",
+		"example/Api.java": `package example;
+import example.work.*;
+import io.temporal.client.*;
+import org.springframework.web.bind.annotation.*;
+@RestController public class Api {
+  private final WorkflowClient client;
+  public Api(WorkflowClient client) { this.client = client; }
+  @GetMapping("/start") public String start() {
+    var flow = client.newWorkflowStub(Flow.class, WorkflowOptions.newBuilder()
+        .setTaskQueue("fixture").setWorkflowId("fixture-flow").build());
+    return flow.run("sample");
+  }
+  @GetMapping("/local") public String local() {
+    Flow flow = new FlowImpl();
+    return flow.run("local");
+  }
+}`,
+		"example/work/Flow.java": `package example.work;
+import io.temporal.workflow.*;
+@WorkflowInterface public interface Flow {
+  @WorkflowMethod(name="PublicFlow") String run(String value);
+}`,
+		"example/work/FlowImpl.java": `package example.work;
+import io.temporal.activity.ActivityOptions;
+import io.temporal.spring.boot.WorkflowImpl;
+import io.temporal.workflow.Workflow;
+import java.time.Duration;
+@WorkflowImpl(taskQueues="fixture") public class FlowImpl implements Flow {
+  public String run(String value) {
+    return Workflow.newActivityStub(Tasks.class, ActivityOptions.newBuilder()
+        .setStartToCloseTimeout(Duration.ofSeconds(5)).build()).greet(value);
+  }
+}`,
+		"example/work/Tasks.java": `package example.work;
+import io.temporal.activity.*;
+@ActivityInterface public interface Tasks {
+  @ActivityMethod(name="PublicGreeting") String greet(String value);
+}`,
+		"example/work/TasksImpl.java": `package example.work;
+import org.springframework.stereotype.Component;
+import io.temporal.spring.boot.ActivityImpl;
+@Component @ActivityImpl(taskQueues="fixture") public class TasksImpl implements Tasks {
+  public String greet(String value) { return "hello " + value; }
+}`,
+	}, nil, libs)
+	jvm, err := fixture.boot(t, jar, "example.App", nil)
+	if err != nil || !strings.Contains(jvm, "TEMPORAL=200 hello sample") {
+		t.Fatalf("Temporal starter did not run the workflow and activity on its in-process service: %v\n%s", err, jvm)
+	}
+	rep, _ := assess(tryOptions{Path: jar})
+	t.Log("\n" + renderTry(rep))
+	blockers := map[string]map[string]bool{}
+	for _, op := range rep.Operations {
+		names := map[string]bool{}
+		if op.First != nil {
+			names[op.First.Name] = true
+		}
+		for _, b := range op.Blockers {
+			names[b.Name] = true
+		}
+		blockers[op.Name] = names
+	}
+	start, local, flow := blockers["GET /start"], blockers["GET /local"], blockers["temporal workflow PublicFlow"]
+	if start == nil || local == nil || flow == nil {
+		t.Fatalf("missing operations: %v", blockers)
+	}
+	// What the caller itself uses stays: the client, the options and the
+	// stub's interface.
+	for _, want := range []string{"io/temporal/client/WorkflowClient", "io/temporal/client/WorkflowOptions", "io/temporal/workflow/WorkflowInterface"} {
+		if !start[want] {
+			t.Errorf("GET /start lost its own blocker %s: %v", want, start)
+		}
+	}
+	// The workflow's and the activity's own code is not GET /start's.
+	for _, impl := range []string{"io/temporal/workflow/Workflow", "io/temporal/activity/ActivityOptions",
+		"io/temporal/spring/boot/WorkflowImpl", "io/temporal/spring/boot/ActivityImpl"} {
+		if start[impl] {
+			t.Errorf("GET /start inherited %s from the workflow or activity the server runs: %v", impl, start)
+		}
+	}
+	if flow["io/temporal/spring/boot/ActivityImpl"] {
+		t.Errorf("the workflow inherited the activity implementation's blockers: %v", flow)
+	}
+	if !flow["io/temporal/workflow/Workflow"] {
+		t.Errorf("the workflow lost its own blocker io/temporal/workflow/Workflow: %v", flow)
+	}
+	// A locally allocated implementation is a local call.
+	if !local["io/temporal/workflow/Workflow"] {
+		t.Errorf("GET /local calls the implementation it allocated, but its closure lost it: %v", local)
+	}
+}

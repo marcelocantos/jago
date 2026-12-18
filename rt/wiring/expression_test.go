@@ -46,7 +46,10 @@ func (c exprCase) env() propsEnv {
 
 // TestExpressionMatchesJVM evaluates each case in Go and compares it
 // with Boot's OnExpressionCondition, as ExpressionRecorder.java recorded
-// it on Boot 4.0.2: the same match, or an error on both sides.
+// it on Boot 4.0.2: the same match, or an error on both sides. A case
+// named refused-… is one Go must refuse whatever Boot answers: at plan
+// time (the bean stays on Java) or at start (an error naming it). Any
+// case Boot fails on may be refused at plan time too.
 func TestExpressionMatchesJVM(t *testing.T) {
 	cases, _ := readExprCases(t)
 	data, err := os.ReadFile(filepath.Join("testdata", "expressions.jvm.tsv"))
@@ -64,9 +67,15 @@ func TestExpressionMatchesJVM(t *testing.T) {
 			t.Errorf("%s: no JVM recording (rerun ExpressionRecorder)", c.name)
 			continue
 		}
+		if strings.HasPrefix(want, "error") {
+			want = "error"
+		}
+		refused := strings.HasPrefix(c.name, "refused-")
 		e, err := ParseExpression(c.expr)
 		if err != nil {
-			t.Errorf("%s: %q is outside the slice: %v", c.name, c.expr, err)
+			if !refused && want != "error" {
+				t.Errorf("%s: %q is outside the slice, JVM %s: %v", c.name, c.expr, want, err)
+			}
 			continue
 		}
 		v, err := e.Eval(c.env())
@@ -76,7 +85,7 @@ func TestExpressionMatchesJVM(t *testing.T) {
 		} else if v {
 			got = "true"
 		}
-		if strings.HasPrefix(want, "error") {
+		if refused {
 			want = "error"
 		}
 		if got != want {
@@ -114,14 +123,22 @@ func TestExpressionRecordingIsCurrent(t *testing.T) {
 // each stays Boot's opaque OnExpressionCondition.
 func TestExpressionOutsideSlice(t *testing.T) {
 	for _, s := range []string{
-		"true",
 		"@bean.enabled()",
-		"${a:false} and ${b:false}",
 		"'${a:}'.isEmpty()",
-		"'${a:}' == 'x'",
 		"${a:${b:false}}",
-		"'${a:}${b:}'.length() > 0",
 		"${a:false} ||",
+		"${a:false} | true",
+		"${a:false} = true",
+		"${a} matches 'x'",
+		"T(Boolean).TRUE",
+		"1.5 > 1",
+		"0x10 > 1",
+		"10L > 1",
+		"1 < 2 < 3",
+		"--1 > 0",
+		"+1 > 0",
+		"#{a} and #{b}",
+		"\\${a:true}",
 		"(${a:false}",
 		"${a:false} + 1",
 		"'${a:}'.length() > x",

@@ -29,3 +29,43 @@ length-ne	false
 length-le	false
 length-utf16	true
 length-default	true
+or-skipped-missing	error org.springframework.beans.factory.BeanExpressionException
+and-skipped-missing	error org.springframework.beans.factory.BeanExpressionException
+or-skipped-quote	error org.springframework.beans.factory.BeanExpressionException
+and-skipped-quote	error org.springframework.beans.factory.BeanExpressionException
+not-length	error org.springframework.beans.factory.BeanExpressionException
+not-length-parens	false
+value-is-spel	true
+value-is-spel-or	true
+value-is-spel-and-keyword	false
+value-is-spel-not-keyword	true
+refused-value-is-type-ref	true
+string-eq	true
+string-ne	false
+string-eq-escaped	true
+double-quoted	true
+string-gt	true
+null-or	error org.springframework.beans.factory.BeanExpressionException
+null-eq	true
+int-result	error java.lang.ClassCastException
+string-result	error java.lang.ClassCastException
+eq-bool	true
+refused-method	false
+unary-minus	true
+string-gt-utf16	false
+bool-gt	true
+null-lt	true
+mixed-gt	error org.springframework.beans.factory.BeanExpressionException
+mixed-eq	false
+string-as-bool	true
+string-as-bool-off	true
+string-as-bool-trim	true
+string-as-bool-empty	error org.springframework.beans.factory.BeanExpressionException
+string-as-bool-bad	error org.springframework.beans.factory.BeanExpressionException
+int-as-bool	error org.springframework.beans.factory.BeanExpressionException
+refused-decrement	error org.springframework.beans.factory.BeanExpressionException
+double-minus	false
+relational-chain	error org.springframework.beans.factory.BeanExpressionException
+wrapped	true
+leading-space-wrapped	error org.springframework.beans.factory.BeanExpressionException
+empty-key	error org.springframework.beans.factory.BeanExpressionException

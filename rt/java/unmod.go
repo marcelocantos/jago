@@ -42,11 +42,15 @@ func (it *readOnlyIterator) Next() any {
 	return e
 }
 func (it *readOnlyIterator) Remove() { panic(unsupported()) }
+
+// ForEachRemaining hands what is left to the iterator that is wrapped, which
+// walks its own collection as it sees fit.
 func (it *readOnlyIterator) ForEachRemaining(f Consumer) {
-	needFn(f == nil)
-	for it.HasNext() {
-		f(it.Next())
+	if it.wrap == nil {
+		IteratorForEachRemaining(it.it, f)
+		return
 	}
+	IteratorForEachRemaining(it.it, func(e any) { f(it.wrap(e)) })
 }
 
 // unmodifiableEntry is an entry of an unmodifiable map's entry set.

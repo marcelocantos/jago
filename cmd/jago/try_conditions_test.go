@@ -39,6 +39,14 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) @ConditionalOnProperty("fixture.on")
 @interface Feature {}`
 
+const condOnOldServlet = `package example;
+import java.lang.annotation.*;
+import org.springframework.boot.autoconfigure.condition.*;
+import org.springframework.boot.system.JavaVersion;
+@Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE)
+@ConditionalOnClass(name = "javax.servlet.Filter") @ConditionalOnJava(JavaVersion.SEVENTEEN)
+@interface OnOldServlet {}`
+
 // condNested is a Boot nested condition of the given kind with one member
 // per class name, each gated by @ConditionalOnClass.
 func condNested(kind string, classes ...string) string {
@@ -172,6 +180,13 @@ func TestTryClassConditionsAgainstJVM(t *testing.T) {
 		// it is absent, decided.
 		{name: "javax_servlet_absent", annotation: `@ConditionalOnClass(name = "javax.servlet.Filter")`, jago: omitted},
 		{name: "javax_servlet_missing", annotation: `@ConditionalOnMissingClass("javax.servlet.Filter")`, registered: true, jago: active},
+		// javax packages that look like the JDK's but are not on Java 21.
+		{name: "javax_xml_rpc_absent", annotation: `@ConditionalOnClass(name = "javax.xml.rpc.Service")`, jago: omitted},
+		{name: "javax_security_auth_message_absent", annotation: `@ConditionalOnClass(name = "javax.security.auth.message.AuthException")`, jago: omitted},
+		{name: "javax_jdk_present", annotation: `@ConditionalOnClass(name = "javax.sound.sampled.AudioSystem")`, registered: true, jago: active},
+		// A guard's note stays on that guard inside a composed annotation.
+		{name: "composed_false_beside_java_version", annotation: `@OnOldServlet`,
+			extra: map[string]string{"example/OnOldServlet.java": condOnOldServlet}, jago: omitted},
 		// A nested condition the class path decides false is false.
 		{name: "nested_any_false", annotation: `@Conditional(OnNested.class)`,
 			extra: map[string]string{"example/OnNested.java": condNested("AnyNestedCondition", `"no.such.A"`, `"no.such.B"`)}, jago: omitted},

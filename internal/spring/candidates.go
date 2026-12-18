@@ -1168,7 +1168,11 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 				inner := b.conditions(ae.Class.Annotations, source, beanType)
 				delete(b.composing, t)
 				if len(inner) != 0 {
+					// Each inner guard keeps the notes its own annotation
+					// logged, at any depth, not the whole tail.
 					out = append(out, inner...)
+					notes = append(notes, b.notes...)
+					mark = len(b.ambiguous)
 					continue
 				}
 			}
@@ -1351,13 +1355,15 @@ func (b *universeBuilder) nested(class, source, beanType string, depth int) ([]w
 // jdkMayProvide reports a name outside the archive that the JDK could
 // still supply, so its absence from the class path is no answer: the
 // JDK's internal and XML packages, and the javax packages Java 8 shipped
-// and later Javas removed (a Boot 2 application may still run on Java 8).
-// Every other javax package (javax.servlet, javax.persistence,
-// javax.inject...) has never been the JDK's, so its absence is decided.
+// and Java 21 does not (jdk8RemovedJavax; a Boot 2 application may still
+// run on Java 8). Any other javax package (javax.servlet, javax.xml.rpc,
+// javax.security.auth.message...) is not the JDK's, so its absence is
+// decided.
 func jdkMayProvide(n string) bool {
-	for _, p := range []string{"jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/", "org/omg/",
-		"javax/annotation/", "javax/activation/", "javax/activity/", "javax/jws/", "javax/rmi/",
-		"javax/transaction/", "javax/xml/bind/", "javax/xml/soap/", "javax/xml/ws/"} {
+	if p := javaxPackage(n); p != "" {
+		return jdk8RemovedJavax[p]
+	}
+	for _, p := range []string{"jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/", "org/omg/"} {
 		if strings.HasPrefix(n, p) {
 			return true
 		}
@@ -1365,20 +1371,9 @@ func jdkMayProvide(n string) bool {
 	return false
 }
 
-func isJDKJavax(n string) bool {
-	for _, p := range []string{"javax/xml/bind/", "javax/xml/soap/", "javax/xml/ws/"} {
-		if strings.HasPrefix(n, p) {
-			return false // Java 8's, removed in 11 (jdkMayProvide)
-		}
-	}
-	for _, p := range []string{"javax/sql/", "javax/naming/", "javax/crypto/", "javax/net/", "javax/xml/", "javax/security/", "javax/management/", "javax/script/", "javax/transaction/xa/", "javax/annotation/processing/", "javax/tools/", "javax/imageio/", "javax/swing/", "javax/print/",
-		"javax/accessibility/", "javax/lang/model/", "javax/rmi/ssl/", "javax/smartcardio/", "javax/sound/"} {
-		if strings.HasPrefix(n, p) {
-			return true
-		}
-	}
-	return false
-}
+// isJDKJavax reports a class in a javax package Java 21 has: the exact
+// package list, never a prefix (javax.xml.rpc is not javax.xml's).
+func isJDKJavax(n string) bool { return jdk21Javax[javaxPackage(n)] }
 
 func stringAttrs(at Attrs) map[string]string {
 	out := map[string]string{}

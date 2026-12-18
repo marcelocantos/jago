@@ -170,6 +170,8 @@ func (d *BigDecimal) DivideContext(o *BigDecimal, mc *MathContext) *BigDecimal {
 	if ge {
 		shift--
 	}
+	// The scale of the quotient is checked before it is rounded.
+	checkQuotientScale(pref, pref+shift)
 	// q has p digits, or p+1 when rounding carried (it is then 10^p).
 	var q *big.Int
 	var exact bool
@@ -183,22 +185,36 @@ func (d *BigDecimal) DivideContext(o *BigDecimal, mc *MathContext) *BigDecimal {
 		shift--
 	}
 	scale := pref + shift
-	// The scale of the unstripped quotient is checked first. A preferred
-	// scale below the int range makes any result that follows an
-	// "Underflow" unless the scale falls below the range too (measured).
-	switch {
-	case pref < math.MinInt32 && scale >= math.MinInt32:
-		panic(scaleUnderflow())
-	case pref < math.MinInt32:
-		panic(scaleOverflow())
-	}
-	precisionScale(scale)
+	checkQuotientScale(pref, scale)
 	if exact && scale > pref {
 		var n int64
 		q, n = stripZeros(q, scale-pref)
 		scale -= n
 	}
 	return &BigDecimal{q, int32(scale)}
+}
+
+// checkQuotientScale checks the scale of a quotient (pref is the preferred
+// scale, scale the one the digits will have). A scale outside the int range
+// is "Overflow" above it and "Underflow" below, as for any rounding; but
+// measured on the JVM, one four billion or more away (beyond ±2^32) reports
+// the other, and a preferred scale outside the range (which the JVM
+// saturates) is an "Underflow" even when the quotient's scale is in range.
+func checkQuotientScale(pref, scale int64) {
+	switch {
+	case scale > math.MaxInt32:
+		if scale < 1<<32 {
+			panic(scaleOverflow())
+		}
+		panic(scaleUnderflow())
+	case scale < math.MinInt32:
+		if scale >= -(1 << 32) {
+			panic(scaleUnderflow())
+		}
+		panic(scaleOverflow())
+	case pref < math.MinInt32 || pref > math.MaxInt32:
+		panic(scaleUnderflow())
+	}
 }
 
 // MultiplyContext is multiply(BigDecimal, MathContext).

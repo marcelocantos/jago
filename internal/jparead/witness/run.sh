@@ -24,7 +24,7 @@ fi
 if [[ -f BOOT-INF/lib/thymeleaf-spring6-3.1.7.RELEASE.jar && -f BOOT-INF/lib/thymeleaf-3.1.7.RELEASE.jar && -f BOOT-INF/lib/attoparser-2.0.10.RELEASE.jar ]]; then
     extra+=("$src/ViewCompiler.java" "$src/EmptyForm.java" "$src/SymbolicView.java")
 fi
-javac -proc:none -cp "$cp" -d . "$src/ReadWitness.java" "$src/GraphRead.java" "$src/ReadContract.java" "$src/ReadExtensions.java" "$src/DeclaredRead.java" "$src/PageView.java" "$src/$adapter.java" ${extra[@]+"${extra[@]}"}
+javac -proc:none -cp "$cp" -d . "$src/../../jpawrite/witness/WriteWitness.java" "$src/ReadWitness.java" "$src/GraphRead.java" "$src/ReadContract.java" "$src/ReadExtensions.java" "$src/DeclaredRead.java" "$src/PageView.java" "$src/$adapter.java" ${extra[@]+"${extra[@]}"}
 # The bootstrap server accepts Unix sockets before the final TCP server starts.
 timeout 60 docker exec "$db" sh -c 'until pg_isready -q -h 127.0.0.1 -U postgres; do sleep 0.2; done'
 if [[ -n "${JAGO_WITNESS_INIT:-}" ]]; then

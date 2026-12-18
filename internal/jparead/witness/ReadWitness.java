@@ -770,9 +770,35 @@ public class ReadWitness {
             var configuration=ReadContract.configuration(ctx,witness.factory);
             var routes=new TreeMap<String,Object>();
             var denied=new TreeMap<String,String>();
+            // The write lane (internal/jpawrite) keys its routes by method and path.
+            var writes=new TreeMap<String,Object>();
+            var writeDenied=new TreeMap<String,String>();
+            var writer=new WriteWitness(witness);
             for (var entry:mvc.getHandlerMethods().entrySet()) {
                 var mapping=entry.getKey();
                 var method=entry.getValue().getMethod();
+                var verbs=mapping.getMethodsCondition().getMethods();
+                if (verbs.size()==1 && !verbs.contains(RequestMethod.GET)) {
+                    String verb=verbs.iterator().next().name();
+                    for (var path:mapping.getPatternValues()) {
+                        String key=verb+" "+path;
+                        if (writeDenied.containsKey(key) || writes.remove(key)!=null) {
+                            writeDenied.put(key,"ambiguous handler");
+                            continue;
+                        }
+                        try {
+                            require(mapping.getParamsCondition().isEmpty() && mapping.getHeadersCondition().isEmpty()
+                                && mapping.getProducesCondition().isEmpty() && mapping.getConsumesCondition().isEmpty(),
+                                "conditional mapping");
+                            require(configuration.isEmpty(),configuration);
+                            writes.put(key,writer.resolve(verb,path,method));
+                        } catch (Exception ex) {
+                            if (System.getenv("JAGO_WITNESS_DEBUG")!=null) ex.printStackTrace();
+                            writeDenied.put(key,ex instanceof UnsupportedOperationException ? ex.getMessage() : "cannot resolve "+method.getName()+": "+ex.getClass().getSimpleName());
+                        }
+                    }
+                    continue;
+                }
                 if (!mapping.getMethodsCondition().getMethods().equals(Set.of(RequestMethod.GET))) continue;
                 for (var path:mapping.getPatternValues()) {
                     if (denied.containsKey(path) || routes.remove(path)!=null) {
@@ -810,6 +836,8 @@ public class ReadWitness {
             facts.putAll(Map.of("schema",2,"libraries",libs,"dialect",dialect.getClass().getName(),
                 "serverMajor",dialect.getVersion().getMajor(),"openInView",
                 ctx.getEnvironment().getProperty("spring.jpa.open-in-view",Boolean.class,true),"profile",profile(ctx),"tables",tables,"sha256",HexFormat.of().formatHex(digest.digest()),"routes",routes,"denied",denied));
+            facts.put("writes",writes);
+            facts.put("writeDenied",writeDenied);
             Files.writeString(Path.of("mapping.json"),JsonProperties.encode(facts));
         }
     }

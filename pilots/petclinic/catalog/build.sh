@@ -15,6 +15,10 @@ if [[ "${1:-}" == "--orders" ]]; then
     main=sample.orders.Orders
     app="$src/../orders/Orders.java"
     shift
+elif [[ "${1:-}" == "--stock" ]]; then
+    main=sample.stock.Stock
+    app="$src/../stock/Stock.java"
+    shift
 elif [[ "${1:-}" == "--json" ]]; then
     # The Boot 3 donor also enables YAML. Keep the same application code
     # and constrain the MVC mapping for the JSON-only recording.

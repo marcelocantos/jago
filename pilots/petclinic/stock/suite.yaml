@@ -1,0 +1,44 @@
+name: stock
+sqlMode: exact
+postgres:
+  image: postgres:16
+  database: stock
+  user: stock
+  password: stock
+  init: [schema.sql]
+defaults:
+  headers: {Accept: application/json}
+cases:
+  - name: create
+    operation: POST /items
+    steps: &create
+      - request: {name: first, method: POST, path: '/items?name=washer&qty=7', expect: {status: 200}}
+      - request: {name: second, method: POST, path: '/items?name=R%26D%20%C3%BC2&qty=6000000000', expect: {status: 200}}
+      - request: {name: duplicate, method: POST, path: '/items?name=bolt&qty=1', expect: {status: 409}}
+      - request: {name: after, method: POST, path: '/items?name=spring&qty=-1', expect: {status: 200}}
+  - name: rename
+    operation: PATCH /items/{id}
+    steps: &rename
+      - request: {name: changed, method: PATCH, path: '/items/501?name=bolt2', expect: {status: 200}}
+      - request: {name: same, method: PATCH, path: '/items/502?name=nut', expect: {status: 200}}
+      - request: {name: fromnull, method: PATCH, path: '/items/503?name=pin', expect: {status: 200}}
+      - request: {name: clash, method: PATCH, path: '/items/504?name=nut', expect: {status: 409}}
+      - request: {name: missing, method: PATCH, path: '/items/999?name=x', expect: {status: 404}}
+  - name: replace
+    operation: PUT /items/{id}
+    steps: &replace
+      - request: {name: changed, method: PUT, path: '/items/501?name=bolt&qty=41', expect: {status: 200}}
+      - request: {name: same, method: PUT, path: '/items/502?name=nut&qty=-3', expect: {status: 200}}
+      - request: {name: missing, method: PUT, path: '/items/999?name=x&qty=1', expect: {status: 410}}
+  - name: remove
+    operation: DELETE /items/{id}
+    steps: &remove
+      - request: {name: present, method: DELETE, path: '/items/501', expect: {status: 200}}
+      - request: {name: again, method: DELETE, path: '/items/501', expect: {status: 200}}
+      - request: {name: missing, method: DELETE, path: '/items/999', expect: {status: 200}}
+  - name: absorb
+    operation: POST /items/{keep}/absorb/{drop}
+    steps: &absorb
+      - request: {name: clash, method: POST, path: '/items/501/absorb/502', expect: {status: 409}}
+      - request: {name: nullname, method: POST, path: '/items/501/absorb/503', expect: {status: 200}}
+      - request: {name: missing, method: POST, path: '/items/501/absorb/999', expect: {status: 404}}

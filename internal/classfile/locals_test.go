@@ -230,6 +230,7 @@ func TestLocalVariableIsForgottenWhenOverwritten(t *testing.T) {
 		astore1, astore2         = 0x4c, 0x4d
 		aload1, aload2           = 0x2b, 0x2c
 		iconst1, istore1         = 0x04, 0x3c
+		istore2, aconstNull      = 0x3d, 0x01
 		lconst0, lstore1         = 0x09, 0x40
 		jsr                      = 0xa8
 	)
@@ -244,6 +245,16 @@ func TestLocalVariableIsForgottenWhenOverwritten(t *testing.T) {
 		{"overwritten by an int", func(class, sink int) []byte {
 			return append([]byte{newOp, byte(class >> 8), byte(class), astore1, iconst1, istore1, aload1, invokestatic, byte(sink >> 8), byte(sink)}, ret)
 		}, false},
+		{"kept past an int stored in the slot before", func(class, sink int) []byte {
+			// istore_1 takes slot 1 only.
+			return append([]byte{newOp, byte(class >> 8), byte(class), astore2, iconst1, istore1, aload2, invokestatic, byte(sink >> 8), byte(sink)}, ret)
+		}, true},
+		{"kept past a reference stored in the slot before", func(class, sink int) []byte {
+			return append([]byte{newOp, byte(class >> 8), byte(class), astore2, aconstNull, astore1, aload2, invokestatic, byte(sink >> 8), byte(sink)}, ret)
+		}, true},
+		{"kept past an int stored in the slot after", func(class, sink int) []byte {
+			return append([]byte{newOp, byte(class >> 8), byte(class), astore1, iconst1, istore2, aload1, invokestatic, byte(sink >> 8), byte(sink)}, ret)
+		}, true},
 		{"covered by a long stored in the slot before", func(class, sink int) []byte {
 			// lstore_1 takes slots 1 and 2.
 			return append([]byte{newOp, byte(class >> 8), byte(class), astore2, lconst0, lstore1, aload2, invokestatic, byte(sink >> 8), byte(sink)}, ret)

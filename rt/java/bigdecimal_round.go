@@ -335,7 +335,7 @@ func (d *BigDecimal) roundTo(prec int64, mode *RoundingMode) *BigDecimal {
 
 // Round is round(MathContext).
 func (d *BigDecimal) Round(mc *MathContext) *BigDecimal {
-	if mc.precision == 0 {
+	if needMC(mc).precision == 0 {
 		return d
 	}
 	return d.roundTo(int64(mc.precision), mc.mode)

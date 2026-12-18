@@ -14,6 +14,7 @@ import "math/big"
 // is a root that does not fit when the context asks for an exact one (a
 // precision of 0 or the UNNECESSARY mode).
 func (d *BigDecimal) Sqrt(mc *MathContext) *BigDecimal {
+	needMC(mc)
 	switch d.unscaled.Sign() {
 	case -1:
 		panic(NewArithmeticException("Attempted square root of negative BigDecimal"))

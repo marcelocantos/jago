@@ -148,6 +148,7 @@ var bigOne = big.NewInt(1)
 // scale not below the preferred one.
 func (d *BigDecimal) DivideContext(o *BigDecimal, mc *MathContext) *BigDecimal {
 	need(o)
+	needMC(mc)
 	if mc.precision == 0 {
 		return d.Divide(o)
 	}
@@ -219,6 +220,7 @@ func checkQuotientScale(pref, scale int64) {
 
 // MultiplyContext is multiply(BigDecimal, MathContext).
 func (d *BigDecimal) MultiplyContext(o *BigDecimal, mc *MathContext) *BigDecimal {
+	needMC(mc)
 	r := d.Multiply(o)
 	if mc.precision == 0 {
 		return r
@@ -228,7 +230,7 @@ func (d *BigDecimal) MultiplyContext(o *BigDecimal, mc *MathContext) *BigDecimal
 
 // SubtractContext is subtract(BigDecimal, MathContext).
 func (d *BigDecimal) SubtractContext(o *BigDecimal, mc *MathContext) *BigDecimal {
-	return d.AddContext(need(o).Negate(), mc)
+	return d.AddContext(need(o).Negate(), needMC(mc))
 }
 
 // AddContext is add(BigDecimal, MathContext): the exact sum rounded to the
@@ -236,6 +238,7 @@ func (d *BigDecimal) SubtractContext(o *BigDecimal, mc *MathContext) *BigDecimal
 // at the larger scale if the precision allows.
 func (d *BigDecimal) AddContext(o *BigDecimal, mc *MathContext) *BigDecimal {
 	need(o)
+	needMC(mc)
 	if mc.precision == 0 {
 		return d.Add(o)
 	}
@@ -289,6 +292,13 @@ func (d *BigDecimal) AddContext(o *BigDecimal, mc *MathContext) *BigDecimal {
 		return (&BigDecimal{x, checkedScale(ws, false)}).roundTo(p, mc.mode)
 	}
 	return d.Add(o).roundTo(p, mc.mode)
+}
+
+func needMC(mc *MathContext) *MathContext {
+	if mc == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	return mc
 }
 
 // adjusted is the exponent of d's leading digit plus one: |d| < 10^adjusted.

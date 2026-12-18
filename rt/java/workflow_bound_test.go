@@ -36,6 +36,18 @@ func TestWorkflowThreadRefusesNondeterminism(t *testing.T) {
 		"the default locale":             func(*Thread) { StringToUpperCaseDefault("a") },
 		"a system property":              func(*Thread) { SystemGetProperty("user.dir") },
 		"string concatenation of a Date": func(*Thread) { Concat("at ", ToString(NewDateMillis(0))) },
+		// A timed wait reads the clock (an untimed or uncontended one
+		// does not).
+		"a timed wait for a held lock": func(th *Thread) {
+			l := NewReentrantLock()
+			l.Lock(NewThread(nil, "holder"))
+			l.TryLockFor(th, 1, TimeUnitSeconds)
+		},
+		"a timed condition wait": func(th *Thread) {
+			l := NewReentrantLock()
+			l.Lock(th)
+			l.NewCondition().AwaitFor(th, 1, TimeUnitSeconds)
+		},
 	}
 	for name, call := range calls {
 		th := NewThread(nil, "workflow-method-x")

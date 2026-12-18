@@ -17,8 +17,21 @@ import (
 // time, and not this.
 func stamp(path string) (string, error) {
 	var st unix.Stat_t
-	if err := unix.Stat(path, &st); err != nil {
+	if err := unix.Lstat(path, &st); err != nil {
 		return "", fmt.Errorf("%s: %w", path, err)
 	}
-	return fmt.Sprintf("%d:%d %o %d %d.%09d %d.%09d", st.Dev, st.Ino, st.Mode, st.Size, st.Mtim.Sec, st.Mtim.Nsec, st.Ctim.Sec, st.Ctim.Nsec), nil
+	s := describe(&st)
+	// A link pointed elsewhere and back leaves its target as it was:
+	// the link has a stamp of its own.
+	if st.Mode&unix.S_IFMT == unix.S_IFLNK {
+		if err := unix.Stat(path, &st); err != nil {
+			return "", fmt.Errorf("%s: %w", path, err)
+		}
+		s += " -> " + describe(&st)
+	}
+	return s, nil
+}
+
+func describe(st *unix.Stat_t) string {
+	return fmt.Sprintf("%d:%d %o %d %d.%09d %d.%09d", st.Dev, st.Ino, st.Mode, st.Size, st.Mtim.Sec, st.Mtim.Nsec, st.Ctim.Sec, st.Ctim.Nsec)
 }

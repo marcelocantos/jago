@@ -70,12 +70,12 @@ func TestIdentityInputsAreUnchangedThroughConversion(t *testing.T) {
 		change     func(t *testing.T, dir string)
 	}{
 		{"nothing changes", "", func(*testing.T, string) {}},
-		{"a class-path jar is replaced", "dep.jar", func(t *testing.T, dir string) {
+		{"a class-path jar is replaced", "linked.jar", func(t *testing.T, dir string) {
 			put(t, filepath.Join(dir, "lib", "dep.jar"), zipped(t, "other.txt", "two"))
 		}},
 		{"a class directory gains a file", "added.txt", func(t *testing.T, dir string) { put(t, filepath.Join(dir, "extra", "added.txt"), "two") }},
 		{"the class-path list is rewritten", "classpath.txt", func(t *testing.T, dir string) {
-			put(t, filepath.Join(dir, "classpath.txt"), filepath.Join(dir, "lib", "dep.jar")+"\n")
+			put(t, filepath.Join(dir, "classpath.txt"), filepath.Join(dir, "lib", "linked.jar")+"\n")
 		}},
 		{"a source is added", "Line.java", func(t *testing.T, dir string) {
 			put(t, filepath.Join(dir, "src", "shop", "Line.java"), "package shop; public class Line {}")
@@ -85,7 +85,7 @@ func TestIdentityInputsAreUnchangedThroughConversion(t *testing.T) {
 		}},
 		// Changed and put back is not unchanged: javac may have read the
 		// other bytes.
-		{"a jar is rewritten with its own bytes", "dep.jar", func(t *testing.T, dir string) {
+		{"a jar is rewritten with its own bytes", "linked.jar", func(t *testing.T, dir string) {
 			p := filepath.Join(dir, "lib", "dep.jar")
 			data, err := os.ReadFile(p)
 			if err != nil {
@@ -93,10 +93,25 @@ func TestIdentityInputsAreUnchangedThroughConversion(t *testing.T) {
 			}
 			put(t, p, string(data))
 		}},
+		{"a linked jar is pointed elsewhere and back", "linked.jar", func(t *testing.T, dir string) {
+			link := filepath.Join(dir, "lib", "linked.jar")
+			for _, target := range []string{"other.jar", "dep.jar"} {
+				if err := os.Remove(link); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Symlink(filepath.Join(dir, "lib", target), link); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}},
 		{"the application jar is replaced", "app.jar", func(t *testing.T, dir string) { put(t, filepath.Join(dir, "app.jar"), zipped(t, "x", "y")) }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			m, dir := tinyProject(t)
+			if err := os.Symlink(filepath.Join(dir, "lib", "dep.jar"), filepath.Join(dir, "lib", "linked.jar")); err != nil {
+				t.Fatal(err)
+			}
+			put(t, filepath.Join(dir, "classpath.txt"), filepath.Join(dir, "lib", "linked.jar")+"\n"+filepath.Join(dir, "extra")+"\n")
 			st, err := newState(m, "test")
 			if err != nil {
 				t.Fatal(err)

@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package jago.fixture.listener;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
@@ -20,7 +19,7 @@ public class OrderListener {
     }
 
     @KafkaListener(topics = "orders", groupId = "${fixture.orders-group}")
-    public void onOrder(String json) throws JsonProcessingException {
+    public void onOrder(String json) {
         Order order = mapper.readValue(json, Order.class);
         System.out.println("EFFECT order " + order.getId() + " " + order.getQuantity());
         if (order.getQuantity() < 0) {

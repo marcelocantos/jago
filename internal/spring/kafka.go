@@ -276,3 +276,39 @@ func dotted(internal string) string { return strings.ReplaceAll(internal, "/", "
 
 // referenceConfiguration is where a refused key is found.
 const referenceConfiguration = "the reference configuration"
+
+// KafkaSpec is what the generator needs of a listener inside the slice:
+// its container id, group and topics as the annotation writes them.
+type KafkaSpec struct {
+	ID         string
+	ExplicitID bool
+	IDIsGroup  bool
+	GroupID    string
+	Topics     []string
+}
+
+// KafkaListenerSpec reads a Kafka listener operation's annotation. n is
+// the listener's place among the application's listeners without an id:
+// Spring numbers their containers
+// org.springframework.kafka.KafkaListenerEndpointContainer#<n> in
+// registration order, which only names the consumer thread.
+func (ix *Index) KafkaListenerSpec(op Operation, n int) (KafkaSpec, error) {
+	if refusals := ix.KafkaListenerRefusals(op); len(refusals) > 0 {
+		return KafkaSpec{}, fmt.Errorf("%s: outside rt/kafka's slice: %s", op.Name, refusals[0].Name)
+	}
+	name, desc := op.Method, ""
+	if i := strings.IndexByte(name, '('); i >= 0 {
+		name, desc = name[:i], name[i:]
+	}
+	_, m := ix.kafkaMethod(op.Class, name, desc)
+	l := ix.Find(ix.MethodAnnotations(op.Class, m), AnnKafkaListener)
+	spec := KafkaSpec{ID: l.Attrs.String("id"), GroupID: l.Attrs.String("groupId"), Topics: l.Attrs.Strings("topics"), IDIsGroup: true}
+	if v, ok := l.Attrs["idIsGroup"].(bool); ok {
+		spec.IDIsGroup = v
+	}
+	spec.ExplicitID = spec.ID != ""
+	if !spec.ExplicitID {
+		spec.ID = fmt.Sprintf("org.springframework.kafka.KafkaListenerEndpointContainer#%d", n)
+	}
+	return spec, nil
+}

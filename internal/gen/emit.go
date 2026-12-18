@@ -111,6 +111,9 @@ type EmitArgs struct {
 	// names the keys whose values would register it and the values the
 	// region allows.
 	InactiveWhy map[string]string
+	// KafkaListeners are the converted @KafkaListener methods, started
+	// after the context is ready (jago_kafka.go).
+	KafkaListeners []KafkaListener
 }
 
 // AdvisedMethod is one method Spring proxies.
@@ -240,6 +243,7 @@ func Emit(a *EmitArgs, out *Output) error {
 		"jago_routes.go":  e.routes(),
 		"jago_json.go":    e.json(),
 		"jago_beans.go":   e.beanDescriptors(),
+		"jago_kafka.go":   e.kafka(),
 	}
 	if len(e.errs) > 0 {
 		sort.Strings(e.errs)
@@ -548,6 +552,9 @@ func jagoRun(args []string) (status int) {
 		}
 		springArgs = append(springArgs, arg)
 	}
+	// A service is stopped, not run to exit: System.out is written
+	// through at once, as the JVM's is.
+	java.StandardOutImmediate()
 	res, err := fs.Sub(jagoResources, "jago_resources")
 	if err != nil {
 		return jagoRefuse("%%v", err)
@@ -667,14 +674,22 @@ func jagoRun(args []string) (status int) {
 	if err != nil {
 		return jagoRefuse("%v", err)
 	}
-	// The application's message converters, each marked modelled or not
+`)
+	if len(a.MVC) > 0 {
+		// With no MVC dump no HTTP operation converts (emitArgs maps
+		// each to a route of the dump), so no request reaches a
+		// converter here: a listener-only binary (rt/kafka) proxies
+		// every request to Java.
+		b.WriteString(`	// The application's message converters, each marked modelled or not
 	// (the witness records them; the build refuses facts that do not): a
 	// request to a converted operation that an unmodelled one may read or
 	// write goes through the proxy to Java (rt/web W42, W46).
 	if wcfg.Converters, err = mvc.ConverterPlan(); err != nil {
 		return jagoRefuse("%v", err)
 	}
-	w := &jagoWeb{jdk: webjava.JDK(), types: types, methods: jagoMethods(k), handlers: jagoHandlers(k)}
+`)
+	}
+	b.WriteString(`	w := &jagoWeb{jdk: webjava.JDK(), types: types, methods: jagoMethods(k), handlers: jagoHandlers(k)}
 	w.valArgs = &web.ValidatorArgs{JDK: w.jdk, Getter: jagoGetter, Custom: func(string) web.CustomValidator { return nil }}
 	if w.validators, err = web.BuildValidators(val, w.valArgs); err != nil {
 		return jagoRefuse("%v", err)
@@ -687,6 +702,12 @@ func jagoRun(args []string) (status int) {
 		return jagoRefuse("%v", err)
 	}
 	if err := w.register(app, mvc); err != nil {
+		return jagoRefuse("%v", err)
+	}
+	// Listener containers start once the context is ready and stop
+	// before the beans are closed, as Spring's lifecycle orders them.
+	stopKafka, err := jagoStartKafka(k, env)
+	if err != nil {
 		return jagoRefuse("%v", err)
 	}
 	// The listener honours server.port and server.address (rt/web's
@@ -713,7 +734,11 @@ func jagoRun(args []string) (status int) {
 	// Java service forwards as the client sent them.
 	if err := srv.Serve(web.Listen(ln)); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		fmt.Fprintln(os.Stderr, "jago:", err)
+		stopKafka()
 		return 1
+	}
+	if err := stopKafka(); err != nil {
+		fmt.Fprintln(os.Stderr, "jago:", err)
 	}
 	jagoClose(k)
 	return 0

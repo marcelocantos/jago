@@ -7,7 +7,7 @@ Design: [docs/design/kafka.md](../../docs/design/kafka.md).
 
 ## What is implemented
 
-| Java (Boot 3.5 / spring-kafka 3.3) | Go |
+| Java (Boot 4.0 / spring-kafka 4.0; also Boot 3.5 / spring-kafka 3.3) | Go |
 |---|---|
 | `spring.kafka.bootstrap-servers`, `client-id`, `consumer.{bootstrap-servers, client-id, group-id, auto-offset-reset, max-poll-records}` | `ConsumerConfigFrom`, through Boot's relaxed binding (`config.Environment.Bind`) |
 | group: `groupId`, else the `id` when `idIsGroup`, else `consumer.group-id`, else Spring's "No group.id found" failure | `Listener.group` |
@@ -29,8 +29,10 @@ keys belong to other operations and are not judged here.
 ## Evidence
 
 **Measured** on JDK 21 with the fixture in [testdata/listener](testdata/listener)
-(Boot 3.5.16, spring-kafka 3.3.16, kafka-clients 3.9.2) against Redpanda
-v24.3.6, the broker the oracle uses:
+(Boot 4.0.2, spring-kafka 4.0.2, kafka-clients 4.1.1; first recorded,
+with identical outcomes, on Boot 3.5.16, spring-kafka 3.3.16,
+kafka-clients 3.9.2) against Redpanda v24.3.6, the broker the oracle
+uses:
 
 - `TestListenerMatchesJVM`: the fixture's two listeners, TextListener and OrderListener (topic from a
   property with the default group; literal topic with `groupId` from a
@@ -50,6 +52,12 @@ v24.3.6, the broker the oracle uses:
   seeds in the Go side's configuration are kept as `TestSeededFaultsAreCaught`
   (annotation `groupId` ignored, topic placeholder misread,
   `auto-offset-reset` ignored).
+- `internal/build`'s `TestGeneratedKafkaListenerMatchesJVM` (with
+  `JAGO_KAFKA_E2E=1`): `jago build` on the fixture, then the generated
+  binary against the JVM on the text listener (17 deliveries, `text-0:9`
+  committed, the same on both). About 28 s. Seeded in `internal/gen`
+  and caught: topics emitted unresolved (no group reaches the end, at
+  the 60 s limit), the payload dropped (22 s).
 - Not caught: a tombstone retried ten times instead of failing at once,
   because the listener is never called either way. Only the error log
   differs, and log text is not a compared channel. `invoke` follows the
@@ -67,8 +75,9 @@ text.
 cv -d -wait kafka-test
 ```
 
-builds the fixture offline from the Gradle cache into the scratch root
-and runs the tests with `JAGO_KAFKA_FIXTURE_JAR` set. Without the
+builds the fixture from the Gradle cache into the scratch root and runs
+the tests with `JAGO_KAFKA_FIXTURE_JAR` set, then the generated-binary
+comparison. Without the
 variable the JVM tests skip. Every broker container carries the label
 `jago-kafka` and its owner's pid; each start removes the containers whose
 owner has gone ([kafkatest](kafkatest)).

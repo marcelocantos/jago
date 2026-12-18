@@ -176,7 +176,7 @@ func TestTryKafkaSlice(t *testing.T) {
 		{"plain", verdictConvertible, nil},
 		{"payload", verdictConvertible, nil},
 		{"defaults", verdictConvertible, nil},
-		{"onOrder", verdictBlocked, []string{"framework-type com/fasterxml/jackson/databind/ObjectMapper"}},
+		{"onOrder", verdictBlocked, []string{"framework-type tools/jackson/databind/ObjectMapper"}},
 		{"concurrency", verdictBlocked, []string{feature("@KafkaListener(concurrency)")}},
 		{"factory", verdictBlocked, []string{feature("@KafkaListener(containerFactory)")}},
 		{"errorHandler", verdictBlocked, []string{feature("@KafkaListener(errorHandler)")}},

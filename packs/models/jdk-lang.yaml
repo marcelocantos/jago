@@ -814,6 +814,7 @@ types:
     supers: [java/lang/RuntimeException]
     members:
       "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
   java/lang/NegativeArraySizeException:
     go: java.Throwable
     embed: java.NegativeArraySizeException

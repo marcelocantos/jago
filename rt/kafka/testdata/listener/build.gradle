@@ -1,0 +1,47 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+//
+// The spring-kafka listener fixture rt/kafka is held to.
+// Build: gradle --offline -p rt/kafka/testdata/listener bootJar
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'jago.fixture'
+version = '0.1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-json'
+    implementation 'org.springframework.kafka:spring-kafka'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.compilerArgs << '-parameters'
+}
+
+// cv's kafka-test builds outside the checkout.
+if (project.hasProperty('fixtureBuildDir')) {
+    layout.buildDirectory = file(project.property('fixtureBuildDir'))
+}
+
+bootJar {
+    archiveFileName = 'listener.jar'
+}
+
+jar {
+    enabled = false
+}

@@ -18,17 +18,14 @@ The converted code runs on Temporal's official Go SDK,
 | Interoperability | A Temporal server is language-neutral: workflow and activity types are strings, payloads are `Payload{metadata, data}` protos, and any SDK's worker polls a task queue by name. A Go client can start a workflow a Java worker runs, and the reverse. **Measured** for this note's slice: `TestStartFromGoMatchesJVM` (rt/temporal) starts the fixture's `PublicFlow` from Go against a Java worker on the same 127.0.0.1 server, namespace and task queue, and gets the JVM's result and history (section 6). | measured |
 | Testing | `go.temporal.io/sdk/testsuite`: `WorkflowTestSuite` runs workflows and activities in memory with no server (unit tests only: it writes no real history). `testsuite.StartDevServer` runs `temporal server start-dev`, downloading the CLI when no path is given. On the Java side, `temporal-test-server` 1.38 (already on the fixture's class path) is an in-memory server with a gRPC front end. | sourced |
 
-**Which server the tests use.** The Temporal CLI is not installed on
-this machine and installing it, or letting `StartDevServer` download
-it, is a new tool and the owner's call. So the slice runs the Java
-`temporal-test-server` through a small launcher
-(`rt/temporal/testdata/recorder`) that binds its gRPC front end to
-127.0.0.1 on a port the OS picks. It is the server the starter's own
-`test-server.enabled` mode runs, made reachable from outside the JVM.
-Both implementations under comparison talk to the same kind of server,
-so its quirks cancel; but it is not the production server. Moving the
-oracle to `temporal server start-dev --ip 127.0.0.1` (or its Docker
-image) is a drop-in change once the owner admits the CLI (🎯T42).
+**Which server the tests use.** Temporal's own dev server, in its
+Docker image `temporalio/temporal:1.11.0` (CLI 1.11.0, Server 1.33.0),
+run as `server start-dev --headless` with its gRPC port published on
+127.0.0.1 at a port Docker picks; one fresh server per case, ready in
+about half a second (`rt/temporal/temporaltest`). The brief for 🎯T38
+named the CLI or a container; the container needs no installed tool.
+The first slice ran the Java `temporal-test-server` through a launcher;
+the dev server is the production server's code, so it replaced it.
 
 ## 2. The unit of migration
 
@@ -97,8 +94,8 @@ reports it; that mapping needs its own fixtures (🎯T40).
 | `WorkflowOptions.newBuilder()…build()` | `temporal.WorkflowOptions`, a value built by the modeled builder; `build()` maps it to `client.StartWorkflowOptions` |
 | `setWorkflowId`, `setTaskQueue` | `ID`, `TaskQueue` (the slice) |
 | any other `WorkflowOptions.Builder` setter | refused by name at the call until its effect on the start request is recorded (🎯T38) |
-| `client.newWorkflowStub(I.class, options)` | `New<I>WorkflowStub(client, options)` |
-| `stub.method(args)` | `ExecuteWorkflow(ctx, options, typeName, args…)` then `Get` into the result: synchronous, as the Java stub is |
+| `client.newWorkflowStub(I.class, options)` | `client.NewWorkflowStub(I_class, options)`, which builds the stub jago build generated for `I` (`<I>__temporalStub` in `jago_temporal.go`, registered by class with `temporal.RegisterWorkflowStub`) |
+| `stub.method(args)` on a `@WorkflowMethod` | `client.Call(options, typeName, args…)`: `ExecuteWorkflow`, then `Get` into the result: synchronous, as the Java stub is. The type name is the annotation's `name`, else the method's simple name |
 | `Workflow.newActivityStub(I.class, ActivityOptions)` | a generated `<I>ActivityStub` calling `workflow.ExecuteActivity` with `workflow.ActivityOptions` (🎯T40) |
 | `ActivityOptions.Builder` setters | `StartToCloseTimeout`, `ScheduleToCloseTimeout`, `ScheduleToStartTimeout`, `HeartbeatTimeout`, `TaskQueue`, `RetryPolicy`; the rest refused by name |
 
@@ -112,6 +109,18 @@ whose types all convert, one `worker.New(client, queue, …)` and a
 registration per workflow and activity on it. A fact T32 leaves
 undecided keeps its operation unconfirmed; no worker is started on a
 guess.
+
+**The starter's guard.** The starter registers its client only when
+`${spring.temporal.test-server.enabled:false} ||
+'${spring.temporal.connection.target:}'.length() > 0` holds
+(`@ConditionalOnExpression`). jago evaluates such expressions in Go
+when they are boolean combinations of placeholders read as booleans or
+by `.length()` (rt/wiring/expression.go, held to Boot 4.0.2's
+`OnExpressionCondition` on 31 recorded cases); any other expression
+stays opaque, a build question as before. So the client bean is
+registered exactly when the JVM registers it, and `jago try` refuses a
+configuration with no target (`slice.NoTarget`): the operation would
+fail on the JVM too.
 
 **The supported region.** `spring.temporal.connection.target` is
 constrained to `host:port`: the value `local` (the starter's in-process
@@ -203,8 +212,7 @@ plus what the Temporal server recorded. The oracle gains a channel,
 
 - **Dependency.** A Temporal server per case, fresh, bound to 127.0.0.1
   on a port chosen at run time; stands receive `${TEMPORAL_TARGET}` and
-  `${TEMPORAL_NAMESPACE}`. Today the Java test server through the
-  launcher; later `temporal server start-dev --ip 127.0.0.1`.
+  `${TEMPORAL_NAMESPACE}`. The dev server in Docker (section 1).
 - **Observation.** After each step, the oracle waits (bounded) until
   every execution started in the case is closed, lists them, and reads
   each history with `GetWorkflowExecutionHistory`, from outside both
@@ -227,10 +235,21 @@ plus what the Temporal server recorded. The oracle gains a channel,
 The slice's proof is the oracle run of the fixture with `GET /start`
 in Go behind `jago hybrid` and the worker on the JVM: HTTP and history
 equal to the JVM's. Until the oracle has the channel (🎯T42, owned by
-the oracle maker), `TestStartFromGoMatchesJVM` in rt/temporal is the
-runtime's own fixture test of the same claim: it records the history
-the JVM client produces and compares the Go client's with the same
-projection.
+the oracle maker), two tests make the same claim with the same
+projection (`temporaltest.Compare`): `TestStartFromGoMatchesJVM` in
+rt/temporal for the runtime (with five seeded faults, each caught), and
+`TestGeneratedTemporalClientMatchesJVM` in internal/build for jago
+build's output: the generated binary serves `GET /start` beside the
+JVM worker, run directly rather than behind `jago hybrid`. Both run on
+dev servers in Docker, so they opt in with `JAGO_TEMPORAL_E2E=1`
+(`cv -d temporal-test`).
+
+`historySizeBytes` is compared exactly after subtracting two things
+that follow the run: the length of every string holding an identity
+(the identity itself and the sticky queue named after it) and each
+timestamp's nanosecond varint width, four or five bytes by the clock
+(measured: 765644989 against 221654304 made two runs differ by two
+bytes).
 
 ## 8. Order of work
 

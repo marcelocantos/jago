@@ -6,40 +6,87 @@ Java side on the server. Design: [docs/design/temporal.md](../../docs/design/tem
 
 ## What is implemented
 
+The client side only (🎯T37, 🎯T38): an HTTP operation that starts a
+workflow through the starter's `WorkflowClient` converts; the workflow
+and its activities stay on the JVM, which polls the same task queue.
+
 | Java | Go | Held to |
 |---|---|---|
 | `DefaultDataConverter` for `java.lang.String` and null | `NewDataConverter`: the Java chain, with `json/plain` written by `rt/json` under the Java SDK's own `ObjectMapper` configuration | `TestPayloadsMatchJVM`: 8 recorded values, metadata, data and the whole `Payload` proto byte for byte, and read back |
-| `WorkflowClient` from `spring.temporal.connection.target` and `namespace` | `Dial`, with the Java identity form `pid@hostname` and requests brought to the Java SDK's form (`javaRequests`) | `TestStartFromGoMatchesJVM` |
+| the starter's `WorkflowClient` bean | `NewClient(env, jdk)` (bean.go): binds `spring.temporal`, refuses what the slice does not cover, connects lazily as the Java stubs do | `TestStartFromGoMatchesJVM`, `TestGeneratedTemporalClientMatchesJVM` |
 | `WorkflowOptions.newBuilder().setWorkflowId().setTaskQueue().build()` | `NewWorkflowOptionsBuilder` and its setters | the same |
-| a `@WorkflowMethod` call on `newWorkflowStub` | `ExecuteWorkflow`: start and wait for the result | the same |
+| `client.newWorkflowStub(I.class, options)` | `Client.NewWorkflowStub`: the stub jago build generates for `I` (`jago_temporal.go`, registered with `RegisterWorkflowStub`) | the same |
+| a `@WorkflowMethod` call on the stub | `Client.Call`: `ExecuteWorkflow` with the workflow type the annotation names, then wait for the result | the same |
 
-Everything else fails loudly: a payload of any other type is refused
-naming its Go type; `connection.target=local` is refused at `Dial`.
+**The slice** is stated once, in [slice/slice.go](slice/slice.go), and
+read by both `jago try` (internal/spring/temporal_client.go, through
+`ix.PropertyTree`) and the binary at start (`NewClient`):
+
+- properties: `spring.temporal.namespace`; `connection.target` as
+  `host:port`; `connection.enable-https=false`;
+  `test-server.enabled=false`. The worker keys are the worker side's.
+  Every other `spring.temporal.*` key is refused by name.
+- `connection.target` must be set: without it the starter registers no
+  client (its `@ConditionalOnExpression`), and `local` (the in-process
+  test server, any case) has no Go counterpart.
+- `WorkflowOptions.Builder`: `setWorkflowId`, `setTaskQueue`, `build`
+  (`packs/models/temporal.yaml` is held to this list by
+  `TestTemporalModelIsTheSlice`).
+- payloads: `java.lang.String` parameters and results.
+- customisations the application defines (`DataConverter`,
+  `WorkflowClientInterceptor`, `TemporalOptionsCustomizer`, plugins and
+  the rest of `slice.ClientCustomisations`) are refused by name.
+- a call on a workflow stub's non-`@WorkflowMethod` method (signal,
+  query, update) is refused by name.
+
+Everything outside fails loudly: `jago try` names the refusal; the
+binary's `NewClient` refuses the same configuration at start; a payload
+of any other type is refused naming its Go type.
 
 ## Evidence
 
-**Measured** on JDK 21 with the public Temporal 1.38.0 class path
-(`cmd/jago/testdata/try-starters/temporal/pom.xml`, Jackson 2.15.4):
+**Measured** on JDK 21, Temporal Java SDK 1.38.0, Go SDK 1.53.0, the
+dev server image `temporalio/temporal:1.11.0` (Server 1.33.0):
 
 - `TestPayloadsMatchJVM`: every case equal. `TestStockGoConverterDiffersFromJVM`
   pins why the stock Go converter is not used: for `a<b>&c…` it escapes
   what Jackson writes raw.
-- `TestStartFromGoMatchesJVM`: three runs in parallel, each on a fresh
-  server bound to 127.0.0.1 with the fixture's Java worker (two with the
-  Java client, one with this package's). 11 events; 70 fields compared
-  exactly, payloads included; 21 noise fields (event times, run ids,
-  identities, the activity id), derived as the fields that differ
-  between the two JVM runs; identities checked for the `pid@host` form.
-  A workflow task's `historySizeBytes` is compared after subtracting the
-  identities before it, whose length follows the process id. About 6 s.
-- Seeded faults, each caught: without `javaRequests` the history differs
-  in 5 places (the task queue's `kind`, and the sizes); with the Go
-  SDK's default identity form the identity check fails.
+- `TestStartFromGoMatchesJVM`: eight runs in parallel, each on its own
+  dev server with the fixture's Java worker: two JVM starts (reference
+  and control), one Go start, and five Go starts with a seeded fault.
+  11 events; 86 to 88 fields compared exactly, payloads included; 25 to
+  27 noise fields (event times, run ids, request ids, identities, the
+  sticky task queue), derived as the fields that differ between the two
+  JVM runs; identities checked for the `pid@host` form. About 9 s.
+- Seeded faults, each caught by the history: a retry policy on the
+  start, a one-hour run timeout, a 20 s workflow task timeout, a lost
+  workflow id, another task queue.
+- `TestGeneratedTemporalClientMatchesJVM` (internal/build): jago build
+  converts the fixture's `GET /start`; the generated binary, on a fresh
+  dev server with the JVM service as worker, answers `hello e2e` as the
+  JVM does, and the history matches on 88 fields. About 45 s.
+- `historySizeBytes` is compared exactly after subtracting what follows
+  the run, not the implementation: strings holding an identity (their
+  length follows the process id) and each timestamp's nanosecond varint
+  width (four or five bytes). `temporaltest.TestCompareRecordedHistories`
+  holds that rule to three recorded histories.
 
-## Recording
+## Known differences
 
-The JVM side is [testdata/recorder/Recorder.java](testdata/recorder/Recorder.java),
-run with the JDK's source launcher on the fixture class path
+- A failed start or workflow throws `RuntimeException` with the Go
+  SDK's message; Java throws `WorkflowExecutionAlreadyStarted`,
+  `WorkflowFailedException` and their kin. No fixture case fails, so
+  the slice does not claim failure parity.
+- A stub reached through a field or across branches is not tracked by
+  `jago try`'s receiver analysis: its calls fall back to an ordinary
+  (local) call, which over-approximates the closure.
+
+## Running
+
+The dev-server tests need Docker and opt in with `JAGO_TEMPORAL_E2E=1`;
+`cv -d temporal-test` runs them all (cvfile). The JVM side is
+[testdata/recorder/Recorder.java](testdata/recorder/Recorder.java), run
+with the JDK's source launcher on the public starter class path
 (`JAGO_TEMPORAL_FIXTURE_CLASSPATH` names the file that holds it):
 
 ```sh
@@ -47,8 +94,8 @@ cd rt/temporal/testdata/recorder
 java -cp "$(cat "$JAGO_TEMPORAL_FIXTURE_CLASSPATH")" Recorder.java payloads > ../fixtures/payloads.jsonl
 ```
 
-`TestStartFromGoMatchesJVM` runs the recorder itself (`serve`, `worker`,
-`start`) and skips when the variable is unset, as the jago try Temporal
-tests do. The server is Temporal's own `temporal-test-server`, its gRPC
-front end bound to 127.0.0.1; the Temporal CLI's dev server is not
-installed on the reference machine (docs/design/temporal.md section 1).
+`temporaltest.Start` runs a dev server per case
+(`server start-dev --headless`, its gRPC port published on 127.0.0.1),
+ready in about half a second. The end-to-end test builds
+[testdata/service](testdata/service), a Spring Boot 4 service whose
+`GET /start` starts `PublicFlow` and whose own worker runs it.

@@ -35,6 +35,11 @@ import (
 // tag so a re-run talks to the same server.
 const Image = "temporalio/temporal:1.11.0"
 
+// ServerVersion is the Temporal Server Image runs, as GetSystemInfo
+// reports it. Code that copies the server's behaviour (rt/temporal's
+// activity normalisation) pins it; TestImageRunsServerVersion checks it.
+const ServerVersion = "1.33.0"
+
 // Server is one dev server, bound to 127.0.0.1 on a port the OS chose.
 type Server struct {
 	Target    string    // host:port of the frontend

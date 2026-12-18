@@ -299,6 +299,10 @@ func TestArgTypes(t *testing.T) {
 	static void cast(Comparable<?> c) { probe((java.util.Date) c); }
 	static void exactNotWidened() { Object o = "s"; probe((CharSequence) o); }
 	static void erased(java.util.List<java.util.Date> l) { probe(l.get(0)); }
+	static void intAfter(java.util.Date d) { int n = 0; probe(d); }
+	static void nullAfter(java.util.Date d) { Object o = null; probe(d); }
+	static void longAfter(java.util.Date d) { long n = 0; probe(d); }
+	static void inHandler(java.util.Date d) { try { Integer.parseInt("1"); } catch (RuntimeException e) { probe(d); } }
 }`)
 	cases := map[string]string{
 		"param":           "java/util/Date",
@@ -311,6 +315,11 @@ func TestArgTypes(t *testing.T) {
 		"cast":            "java/util/Date",
 		"exactNotWidened": "java/lang/String",
 		"erased":          "", // List.get is declared Object
+		// A store to the slot after a parameter keeps it.
+		"intAfter":  "java/util/Date",
+		"nullAfter": "java/util/Date",
+		"longAfter": "java/util/Date",
+		"inHandler": "java/util/Date",
 	}
 	for method, want := range cases {
 		r := refTo(t, c, method, "probe")

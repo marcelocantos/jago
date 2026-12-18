@@ -130,10 +130,21 @@ func inheritBuildID(intent temporal.VersioningIntent, workerQueue, targetQueue s
 	return true
 }
 
+// normalisedFor is the Temporal Server version whose normalisation
+// normalise copies: temporaltest.Image's server, which records the
+// histories the tests replay. TestNormalisationMatchesTheServer fails
+// when temporaltest.ServerVersion moves, and temporaltest's own test
+// when the image runs another server, so the copy is checked again.
+const normalisedFor = "1.33.0"
+
 // normalise applies what the server does to the command before it
-// records the event: the timeouts deduced and capped by the run timeout
-// (the SDK's test environment keeps a copy, validateActivityScheduleAttributes)
-// and the retry policy's defaults.
+// records the event (Temporal Server 1.33.0): a nil retry policy becomes
+// an empty one (service/history/api/command_attr_validator.go), then
+// chasm/lib/activity/validator.go validateAndNormalizeTimeouts deduces
+// the timeouts, caps them by the run timeout, and caps the heartbeat
+// timeout by the start-to-close timeout; retrypolicy.EnsureDefaults
+// fills the policy (1s initial interval, coefficient 2, a maximum
+// interval of 100 initial intervals, attempts unlimited).
 func normalise(c *commandpb.ScheduleActivityTaskCommandAttributes, runTimeout time.Duration) {
 	minDur := func(a, b *durationpb.Duration) *durationpb.Duration {
 		if a.AsDuration() < b.AsDuration() {
@@ -169,10 +180,7 @@ func normalise(c *commandpb.ScheduleActivityTaskCommandAttributes, runTimeout ti
 			}
 		}
 	}
-	c.HeartbeatTimeout = minDur(c.HeartbeatTimeout, c.ScheduleToCloseTimeout)
-	// The server's default retry policy fills what the command leaves
-	// unset (common/retrypolicy: 1s initial interval, coefficient 2, a
-	// maximum interval of 100 initial intervals, attempts unlimited).
+	c.HeartbeatTimeout = minDur(c.HeartbeatTimeout, c.StartToCloseTimeout)
 	p := c.RetryPolicy
 	if p == nil {
 		p = &commonpb.RetryPolicy{}

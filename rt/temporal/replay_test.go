@@ -18,6 +18,8 @@ import (
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
 	"google.golang.org/protobuf/types/known/durationpb"
+
+	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
 )
 
 // TestSameFailure: replay compares a failure's kind and its fields, not
@@ -147,6 +149,14 @@ func TestMatchesActivities(t *testing.T) {
 		{"timeouts capped by the run timeout", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.StartToCloseTimeout = time.Hour }), func(a *historypb.ActivityTaskScheduledEventAttributes) {
 			a.StartToCloseTimeout, a.ScheduleToCloseTimeout, a.ScheduleToStartTimeout = durationpb.New(time.Minute), durationpb.New(time.Minute), durationpb.New(time.Minute)
 		}, ""},
+		// The server caps the heartbeat by start-to-close (1.33.0),
+		// after filling the other timeouts.
+		{"a heartbeat capped by start-to-close", activity("Greet", "a", func(o *workflow.ActivityOptions) {
+			o.ScheduleToCloseTimeout, o.StartToCloseTimeout, o.HeartbeatTimeout = time.Hour, 30*time.Second, time.Minute
+		}), func(a *historypb.ActivityTaskScheduledEventAttributes) {
+			a.ScheduleToCloseTimeout, a.ScheduleToStartTimeout = durationpb.New(time.Hour), durationpb.New(time.Hour)
+			a.StartToCloseTimeout, a.HeartbeatTimeout = durationpb.New(30*time.Second), durationpb.New(30*time.Second)
+		}, ""},
 		{"a priority", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.Priority = temporal.Priority{PriorityKey: 2} }), nil, "with priority"},
 		{"the workflow's build id", activity("Greet", "a", nil), func(a *historypb.ActivityTaskScheduledEventAttributes) { a.UseWorkflowBuildId = true }, "with use_workflow_build_id"},
 		{"no activity", nil, nil, "which the replayed workflow did not"},
@@ -188,5 +198,14 @@ func TestActivityFieldsAccounted(t *testing.T) {
 		if cf.ByName(n) == nil || ef.ByName(n) == nil {
 			t.Errorf("%s is compared apart but is not a field of both", n)
 		}
+	}
+}
+
+// TestNormalisationMatchesTheServer: normalise copies the server the
+// test image runs; a new server needs the copy checked against its
+// source (chasm/lib/activity/validator.go) before this passes again.
+func TestNormalisationMatchesTheServer(t *testing.T) {
+	if normalisedFor != temporaltest.ServerVersion {
+		t.Fatalf("normalise copies Temporal Server %s, and the test image runs %s: compare it with that server's chasm/lib/activity/validator.go and retrypolicy, then update normalisedFor", normalisedFor, temporaltest.ServerVersion)
 	}
 }

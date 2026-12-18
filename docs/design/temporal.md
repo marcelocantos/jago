@@ -101,10 +101,15 @@ Each scheduled activity, in order: the
 the activity options and header in force at the call, the task queue
 defaulting to the workflow's own (from `WorkflowExecutionStarted`),
 then normalised as the server normalises a command before recording it
-(timeouts deduced and capped by the run timeout, as the SDK's test
-environment copies from the server; the retry policy's defaults: 1s,
-coefficient 2, a maximum interval of 100 initial intervals), and every
-field is compared with the event's. The fields not compared are named
+(Temporal Server 1.33.0, `chasm/lib/activity/validator.go`: timeouts
+deduced and capped by the run timeout, then the heartbeat capped by the
+start-to-close timeout; `retrypolicy.EnsureDefaults`: 1s, coefficient 2,
+a maximum interval of 100 initial intervals), and every field is
+compared with the event's. The copy is pinned to that server
+(`normalisedFor`): `TestNormalisationMatchesTheServer` fails when
+`temporaltest.ServerVersion` moves, and `TestImageRunsServerVersion`
+asks the image's server for its version, so a new server makes the
+copy be checked again. The fields not compared are named
 with why (`rt/temporal/replay_activity.go`): the eager-execution request
 (not recorded), the event's completed-task id (bookkeeping), the
 activity id (the replayer's own match) and the input (compared by data
@@ -338,14 +343,16 @@ if its `toString` were called, on the class the bytecode shows: an
 allocation's or a constant's (exact), or the bound a parameter, a cast,
 a field, a call or an array's component declares
 (`classfile.Ref.ArgTypes`, tracked through locals in a straight-line
-run; a parameter's wherever its slot is never stored to, a join
-included; a cast's replaces any bound but an exact class, since javac
+run; a parameter's wherever its slot is never stored to, a join and a
+catch handler included, whatever is stored to the slots after it; a cast's replaces any bound but an exact class, since javac
 casts down to what the use needs). `value + new Date(0L)` and `value + dateField` are
 refused as `Date.toString`, as are `"" + d` for a `Date d` parameter,
 `"" + a[0]` for a `Date[] a` and `"" + (Date) c`; `value + new Box()` as `Object.toString`
 (an identity). An erased generic result is declared `Object`, which
 bounds nothing, so `value + list.get(0)` converts at try time and is
-held at run time.
+held at run time. A method with a subroutine (`jsr`, `ret`) follows no
+local variable at all; javac has not emitted one since Java 6, so this
+costs nothing in practice.
 
 The JVM harnesses run with `-Duser.timezone=UTC -Duser.language=en
 -Dfile.encoding=UTF-8`, what the Go runtime answers unconfigured,

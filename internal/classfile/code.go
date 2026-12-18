@@ -532,9 +532,8 @@ func (c *Class) code(r *reader, m *Member) *Code {
 		case op == 0x3a, op >= 0x4b && op <= 0x4e:
 			v := st.pop()
 			idx := localIndex(op, operand)
-			// A reference store also ends a long or double that began
-			// in the slot before.
-			delete(locals, idx-1)
+			// locals holds only references, so the slot before (which a
+			// long or double might have spanned) holds nothing to forget.
 			if v.c != nil || v.v != nil || v.call != nil || v.t != "" {
 				locals[idx] = sval{c: v.c, v: v.v, call: v.call, t: v.t, exact: v.exact}
 			} else {
@@ -560,13 +559,15 @@ func (c *Class) code(r *reader, m *Member) *Code {
 			st.popN(2)
 			st.push(sval{wide: op == 0x2f || op == 0x31})
 		case op >= 0x36 && op <= 0x4e:
-			// istore, lstore, fstore, dstore: the slot, the slot before
-			// (a wide value there ends) and the one after (a wide value
-			// here spans it) no longer hold a reference.
+			// istore, lstore, fstore, dstore: the slot no longer holds a
+			// reference, nor, for a long or double, the next one, which
+			// it spans. The slot before keeps its reference: only a wide
+			// value there would span this one, and locals holds none.
 			idx := localIndex(op, operand)
-			delete(locals, idx-1)
 			delete(locals, idx)
-			delete(locals, idx+1)
+			if op == 0x37 || op == 0x39 || op >= 0x3f && op <= 0x42 || op >= 0x47 && op <= 0x4a {
+				delete(locals, idx+1)
+			}
 			st.pop()
 		case op == 0x53: // aastore
 			value, index, array := st.pop(), st.pop(), st.pop()

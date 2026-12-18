@@ -131,6 +131,14 @@ func TestTryTemporalWorkflowDeterminism(t *testing.T) {
 			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
 		{name: "concatenating a Comparable cast to a Date", edit: flow("Comparable<java.util.Date> held = null;", "value += \"at \" + (java.util.Date) held;"),
 			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
+		// A store to the slot after a parameter, or a handler's, keeps
+		// the parameter's class.
+		{name: "concatenating a Date parameter after an int local", edit: flow("String counted(java.util.Date d) { int n = 0; return \"\" + d; }", "value += counted(null);"),
+			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
+		{name: "concatenating a Date parameter after a null local", edit: flow("String held(java.util.Date d) { Object o = null; return \"\" + d; }", "value += held(null);"),
+			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
+		{name: "concatenating a Date parameter in a catch handler", edit: flow("String caught(java.util.Date d) { try { Integer.parseInt(\"1\"); } catch (RuntimeException e) { return \"\" + d; } return \"\"; }", "value += caught(null);"),
+			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
 		{name: "a region zone", edit: flow("", "value += java.time.ZoneId.of(\"Europe/Paris\").getId();"),
 			want: "java/time/ZoneId.of(Ljava/lang/String;)Ljava/time/ZoneId; in workflow code: it reads the time zone database"},
 		{name: "concatenating strings, numbers and a Duration converts", edit: flow("",

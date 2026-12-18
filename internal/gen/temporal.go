@@ -82,6 +82,10 @@ func (e *emitter) temporal() string {
 	if len(a.TemporalActivities) > 0 {
 		imports = append(imports, q("context"))
 	}
+	if len(a.TemporalWorkflows) > 0 {
+		// jagoTemporalReplay decodes payloads with the JDK bindings.
+		imports = append(imports, q(a.Module+"/rt/web/webjava"))
+	}
 	e.temporalWorkers(&b)
 	e.temporalActivityStubs(&b)
 	for _, s := range a.TemporalStubs {

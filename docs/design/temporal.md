@@ -86,12 +86,24 @@ it, and it logs `jago: Temporal task queue <q> runs in the Go binary;
 the Java service does not poll it`. A cut queue the starter never
 builds a worker for stops the Java service at startup.
 
-The binary also answers `--jago.temporal-replay FILE...`: it replays
-each history (Temporal's JSON form) against its converted workflows
-with the Go SDK's `WorkflowReplayer`, and exits 1 naming the file and
-the nondeterminism when one does not replay. `internal/build`'s
+The binary also answers `--jago.temporal-replay [--namespace=NS]
+[--workflow-id=ID] FILE...`: it replays each history (Temporal's JSON
+form) against its converted workflows with the Go SDK's
+`WorkflowReplayer`, using the payload and failure converters its workers
+use, and exits 1 naming the file and the fault when one does not replay.
+The Go SDK matches the closing command to the closing event by type
+alone (`isCommandMatchEvent`, v1.53.0), so a workflow that completed
+with another result would replay cleanly; `rt/temporal.Replay` also
+compares what the workflow returned with the close event, the result
+payload byte for byte or the failure (message, type, non-retryable flag,
+causes), and refuses a history that closes any other way by name. A
+history file holds neither the namespace nor the workflow id, and the
+Go replayer stands in placeholders: `--namespace=` and `--workflow-id=`
+name them for the files after them, and a differing outcome says when
+the workflow read one that was not given. `internal/build`'s
 `TestGeneratedTemporalServiceMatchesJVM` replays the JVM's own
-histories through it.
+histories through it; `TestWorkflowFromGoMatchesJVM` seeds another
+result and a completion where the history fails, each caught.
 
 ## 3. Interfaces, annotations and type names
 
@@ -242,6 +254,31 @@ name on a workflow's thread, failing the workflow task, never
 replaying differently (`TestWorkflowThreadRefusesNondeterminism`, and
 `TestWorkflowFromGoMatchesJVM` replaying a workflow that hashes an
 identity key).
+
+**Process defaults are marked at their source.** A process default is
+a value the program takes from its host: the default locale and zone,
+a log level, a system property, an environment variable. In the
+runtime, every function that reads one calls `java.ProcessDefault`,
+naming what it reads; `TestProcessDefaultsHaveOneSource` holds every
+direct read of the host in the runtime (`os.Getenv`, `time.Local`, the
+values set from them) to that, bar test instrumentation listed with why.
+From the source, `packs` derives `workflow: forbidden` for each model
+member whose Go reaches the mark through static calls
+(`packs/process_defaults.txt`, which `TestProcessDefaultsAreCurrent`
+holds to the source), and the refusal names what it reads. A member that
+comes to read a default is refused without anyone marking it. Today
+that refuses `Logger.isTraceEnabled` to `isErrorEnabled` (the level: a
+replay-aware logger reports every level off while replaying, a plain one
+follows configuration), the no-argument `toUpperCase` and `toLowerCase`,
+`String.format`, `formatted` and `printf`, `new Formatter()` and its
+`format` (`%t` reads the zone), `DateTimeFormatter.ofPattern(String)`,
+`Date.toString`, and the zoned `now()`s; plain log calls convert, since
+what is logged is not a value the workflow reads. Calls that dispatch
+dynamically (`String.valueOf(Object)` of a `Date`, concatenation) are
+not followed statically; the mark fails them on a workflow thread. The
+JVM harnesses run with `-Duser.timezone=UTC -Duser.language=en`, what
+the Go runtime answers unconfigured, checked by a JVM run of
+`new Date(0).toString()`.
 
 **Refused by name** at the place, when reached from a workflow method
 (`internal/closure/workflow.go`, `TestTryTemporalWorkflowDeterminism`

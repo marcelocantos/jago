@@ -40,6 +40,7 @@ observes both implementations from outside, through the same recorder.
 | Outbound | Stub HTTP servers the app is pointed at | Each request the app made, in order; the stub's answers come from the suite |
 | State | Dump of every table after the case | Rows in primary-key order |
 | Peer | A second database connection used by the oracle at a named moment | What that connection sees, for example before a commit or after a rollback |
+| Workflow | A Temporal server per case on 127.0.0.1, read with `GetWorkflowExecutionHistory` after each step (added 18 December 2026, [temporal.md](temporal.md) section 7) | Per execution in start order: id, workflow type, task queue, input; each event's type and behavioural attributes (activity type, task queue, payloads with metadata, timeouts, retry policy, timer durations, failures, result) |
 
 The SQL recorder must give the same record for the same logical
 statement from pgjdbc and from Go's pgx: decode binary and text bind
@@ -113,6 +114,11 @@ The reasons are in `oracle/DECISIONS.md` (D4, D5, D17).
 - Transaction: the sequence of transactions per operation with their
   outcomes and the statements inside each.
 - Message, outbound, state, peer: exact after noise masking.
+- Workflow: the event type sequence and every behavioural attribute
+  exactly, payload bytes included, after noise. Run and event ids,
+  timestamps and the client identity are noise with form checks; sticky
+  task-queue names and the SDK name and flags in `WorkflowTaskCompleted`
+  are set aside and listed as not compared.
 - Noise masks only leaf values that varied between identical runs. A
   structural difference between them (an item present in one and absent
   in another, a different status or outcome) is not noise: noise

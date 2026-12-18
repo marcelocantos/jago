@@ -759,6 +759,9 @@ types:
       "find(I)Z": {go: FindFrom}
       "lookingAt()Z": {go: LookingAt}
       "hitEnd()Z": {go: HitEnd}
+      "requireEnd()Z": {go: RequireEnd}
+      "regionStart()I": {go: RegionStart}
+      "regionEnd()I": {go: RegionEnd}
       "group()Ljava/lang/String;": {go: Group}
       "group(I)Ljava/lang/String;": {go: GroupN}
       "group(Ljava/lang/String;)Ljava/lang/String;": {go: GroupName}

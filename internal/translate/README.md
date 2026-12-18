@@ -806,8 +806,8 @@ decision)**
 ## Where the work stopped
 
 Fourth round (D76 to D85, the round-3 review): every finding is fixed or
-refused by name. Regex and URI are the JDK's, ported, each with a
-generator (family 12 and 13); the evidence rule is operation-level
+refused by name. URI is the JDK's, ported; regex is a clean-room engine
+measured on the JVM (D88); each has a generator (family 12 and 13, and 12b); the evidence rule is operation-level
 (D82). What that leaves:
 
 - The four residue items the round-3 review judged (b) (see "Residue of

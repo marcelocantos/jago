@@ -1,0 +1,4 @@
+# The model types the second regex generator answers for.
+java/util/regex/Pattern
+java/util/regex/Matcher
+java/util/regex/PatternSyntaxException

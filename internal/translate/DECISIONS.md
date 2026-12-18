@@ -97,8 +97,8 @@ JDK's behaviour without a check, *judgement* means a design choice.
 
 - **Question.** Java's regex flavour cannot be expressed in RE2. Port
   gouml's engine, depend on `regexp2`, or build one?
-- **Choice.** A backtracking matcher in `rt/java/regex.go` and
-  `regex_parse.go`, built for Java's flavour, standard library only.
+- **Choice.** A backtracking matcher in `rt/java/regex*.go`, built for
+  Java's flavour, standard library only (rewritten clean-room in D88).
 - **Alternatives.** `github.com/dlclark/regexp2` (a .NET flavour:
   different class syntax, no possessive quantifiers in the same form,
   no Java property names, different errors); copying gouml's (it was
@@ -2098,16 +2098,18 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   round-3 locale variations under `JAGO_USER_LANGUAGE=tr|az|lt` exit 3
   before their first output.
 
-## D80. java.util.regex is the JDK's, ported (round 3, finding 4)
+## D80. java.util.regex matches the JDK's behaviour (round 3, finding 4; the engine is D88's)
 
 - **Question.** Five hand cases and one held case showed the code-point
   engine's positions, region, replacement and flags differing from the
   JDK's. Fix or restrict?
-- **Choice.** A port of JDK 21's `Pattern`, `Matcher` and
-  `CharPredicates`: the parser with its messages and cursor, the node
-  graph node for node, UTF-16 positions, `flags()` as `flags0`, `hitEnd`
-  and `requireEnd`, Character data from the JDK (regex_data.go, written
-  by rt/java/gen/regexdata/Gen.java). **Refused**, at translation time
+- **Choice.** Make the engine match JDK 21's `Pattern` and `Matcher`
+  observably: the parser's messages and cursor, UTF-16 positions,
+  `flags()`, `hitEnd` and `requireEnd`, Character data from the JDK
+  (regex_data.go, written by rt/java/gen/regexdata/Gen.java, which reads
+  the JVM's own tables). The first engine did it by a port of the JDK's
+  sources; D88 replaced it with a clean-room one that is measured
+  against the same generator. **Refused**, at translation time
   for a constant pattern and with `UnsupportedOperationException` naming
   the construct at `Pattern.compile` otherwise: `\N{name}`, `\X`,
   `\b{g}` and `CANON_EQ` (also as `(?c)`).
@@ -2115,8 +2117,9 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   grammar of Java's syntax, malformed ones included, random flags, text
   with supplementary characters and lone surrogates, every modelled
   member), traces equal on JDK 21 and 25; fresh seeds 101 to 140 and 201
-  to 260 agree. Refusal program `regex_refused`. The reviewer's regex
-  hand cases and held cases match.
+  to 260 agree (for the port; D88 gives the clean-room engine's own
+  fresh-seed figures). Refusal program `regex_refused`. The reviewer's
+  regex hand cases and held cases match.
 
 ## D81. java.net.URI is the JDK's, ported, with the JDK's NFC (round 3, finding 4)
 
@@ -2294,3 +2297,65 @@ The JVM controls are identity_reps and dispatch_reps. The latter also
 checks class names, atomic Number dispatch, Unicode identifiers and
 dimension evaluation. Capture all supplied dimensions once in source
 order before checking sizes, including dimensions after a zero.
+
+## D88. java.util.regex is written clean-room and measured on the JVM (🎯T36; replaces the port of D80)
+
+- **Question.** The audit (docs/audits/gpl-provenance-2026-12-18.md)
+  found the regex engine, 4,275 lines in four files, to be a transcription
+  of the JDK's GPL source. What replaces it?
+- **Choice.** A new engine in `rt/java/regex*.go` (regex_class.go
+  character classes and properties, regex_syntax*.go parser, regex_prog.go
+  study and compiler, regex_exec.go backtracking machine, regex.go
+  `Pattern`/`Matcher`): 3,831 lines, plus the generated Unicode data. It is
+  a parser to a syntax tree, a length study, a program for a
+  backtracking machine with an explicit choice-point stack. Nothing is
+  ported: no node classes, no JDK structure.
+- **Sources.** Only: the public Javadoc of `java.util.regex.Pattern`,
+  `Matcher`, `MatchResult` and `PatternSyntaxException`; Unicode TS #18;
+  general regex-engine literature; and the JVM's observable behaviour,
+  read by running JDK 21 through the differential generators. No OpenJDK
+  source (src.zip or any file, local or online) and no body of the earlier
+  regex files was opened by the author of this engine; the header of
+  regex.go and regex_class.go says so.
+- **Method (generator coverage first).** For each construct family, probe
+  the JVM, add generator operations, record the trace, write the engine,
+  and iterate on the first difference per seed. Where a rule is numeric or
+  structural, a JVM-versus-Go harness decides it, not reading: the
+  look-behind length study (whether `(?<=a*b+)` is rejected, how a maximum
+  that overflows an int wraps, which seen-ahead text a look-behind in a
+  pattern holding a surrogate reaches) was fitted to 16,000 random bodies
+  plus systematic tables; the property tables to a digest of every
+  property name across five flag sets. New family `regexb` (3 seeds ×
+  1,200): look-behind validity and matches, property digests, and the API
+  edges the first family barely reached (`toString`, `hitEnd` and
+  `requireEnd` after each operation, `region`, null arguments).
+  `Matcher.requireEnd`, `regionStart` and `regionEnd` were added to the
+  model (packs/models/jdk-util.yaml).
+- **Evidence.** Generators `regex` (8 × 3,000) and `regexb` (3 × 1,200)
+  agree with the recorded JDK 21 traces, no tolerance loosened. Fresh
+  seeds, not used while writing (regex 101 to 108, regexb 201 to 204),
+  agree except three operations, each the first difference in its seed
+  (later ones in the same seed are not enumerated): the value of an inner
+  capture group of a counted loop inside an outer loop on later outer
+  iterations (`((\p{Alpha}){0,2})*`: the JVM keeps the first iteration's
+  value); `hitEnd` after a look-behind nested in a look-behind; and the
+  groups a failing negative look-behind leaves set when its body holds a
+  possessive capture group. Those are the known residuals.
+- **Performance.** Benchmarks in rt/java/regex_bench_test.go, the old
+  engine against the new on the same API (minimum of five runs; the
+  machine was heavily loaded, so only large ratios mean anything):
+  literal search 1.3x slower, digits 0.5x, alternation 0.3x, case
+  folding 0.4x, Unicode class 0.35x, e-mail 1.0x, lazy 1.1x, look-around
+  1.2x, word boundaries 1.1x, capture groups `(\w+)=(\d+)` 1.7x,
+  `String.replaceAll` with groups 1.6x, `split` 1.1x, short `matches`
+  about even, the exponential `(a|aa)+b` 3.3x (4 µs more; it is
+  linear now, through a table of the states a top-level loop has failed
+  from, kept for patterns without back-references). The speed-ups come
+  from a first-unit filter (a search skips starts that cannot begin a
+  match), ASCII tables for every one-unit atom, and skipping give-back
+  positions a following literal cannot match. The slowdown that stays is the
+  capture-group case: each group open and close writes an undo record.
+- **Cost.** The residuals above. The memo table is `4 bytes × text length`
+  per memoised loop, allocated on first use.
+- **Reversal.** Low for callers: `Pattern` and `Matcher` are unchanged. The
+  engine can be swapped again against the generators.

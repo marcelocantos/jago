@@ -153,6 +153,14 @@ func TestTryClassConditionsAgainstJVM(t *testing.T) {
 		// The JVM running a different Java is not the packaged configuration.
 		{name: "java_version", annotation: `@ConditionalOnJava(JavaVersion.SEVENTEEN)`, registered: true, jago: unknown,
 			text: []string{"ConditionalOnJava"}},
+		// No jndi.properties and no java.naming.factory.initial: no JNDI
+		// provider can exist, so the condition is false.
+		{name: "jndi_no_provider", annotation: `@ConditionalOnJndi`, jago: omitted},
+		// A condition the runtime decides does not stop a false one beside
+		// it from deciding the conjunction.
+		{name: "false_beside_java_version", annotation: `@ConditionalOnClass(name = "no.such.Thing") @ConditionalOnJava(JavaVersion.SEVENTEEN)`, jago: omitted},
+		{name: "true_beside_java_version", annotation: `@ConditionalOnClass(name = "org.springframework.web.servlet.DispatcherServlet") @ConditionalOnJava(JavaVersion.SEVENTEEN)`,
+			registered: true, jago: unknown, text: []string{"ConditionalOnJava"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -589,5 +597,28 @@ func TestTryConditionReasonDoesNotEchoReferenceValues(t *testing.T) {
 		if c.Outcome != spring.ConditionInactive || strings.Contains(c.Why, value) || !strings.Contains(c.Why, "fixture.mode") {
 			t.Fatalf("want inactive naming fixture.mode without its value %q, got %+v", value, c)
 		}
+	}
+}
+
+// A JNDI provider named in the reference configuration is the runtime's:
+// the condition stays unknown, and says why.
+func TestTryJndiConditionWithAFactoryStaysUnknown(t *testing.T) {
+	fixture := newSpringFixture(t)
+	jar := fixture.jar(t, "example.App", map[string]string{
+		"example/App.java":    condApp,
+		"example/Always.java": condAlways,
+		"example/Gated.java":  condGated(`@ConditionalOnJndi`),
+	}, nil, nil)
+	app, err := appjar.Load(jar, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ix := &spring.Index{App: app, Reference: &spring.ReferenceConfig{SystemProperties: []string{"java.naming.factory.initial=example.Factory"}}}
+	if c := ix.ClassCondition("example/Gated"); c.Outcome != spring.ConditionUnknown || !strings.Contains(c.Why, "JNDI") {
+		t.Fatalf("want unknown naming JNDI, got %+v", c)
+	}
+	ix = &spring.Index{App: app, Reference: &spring.ReferenceConfig{}}
+	if c := ix.ClassCondition("example/Gated"); c.Outcome != spring.ConditionInactive {
+		t.Fatalf("with no provider anywhere, want inactive, got %+v", c)
 	}
 }

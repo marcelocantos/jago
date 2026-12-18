@@ -105,14 +105,16 @@ func (ix *Index) conditionOutcome(anns []*classfile.Annotation, class string) Cl
 	var unknown, pending []string
 	inactive := ""
 	var properties []wiring.Guard
-	for _, g := range guards {
+	notes := b.notes
+	for i, g := range guards {
 		switch g.Kind {
 		case wiring.Folded:
 			// The fold table decides on what the class path holds. A name the
 			// JDK might supply, or a resource or version it cannot read, is
-			// not something the jar decides.
-			if len(b.ambiguous) != 0 {
-				unknown = append(unknown, describeGuard(g)+" ("+strings.Join(dedupe(b.ambiguous), "; ")+")")
+			// not something the jar decides: that guard is named, and the
+			// guards beside it are still decided.
+			if len(notes[i]) != 0 {
+				unknown = append(unknown, describeGuard(g)+" ("+strings.Join(dedupe(notes[i]), "; ")+")")
 			} else if !g.Value {
 				inactive = describeGuard(g) + " does not hold on this class path"
 			}

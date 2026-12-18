@@ -83,12 +83,15 @@ type universeBuilder struct {
 	// pending are registrars' registrations waiting for the end of the
 	// importing class's own definitions.
 	pending []func()
-	// ambiguous notes a condition the class path alone does not decide: a
+	// ambiguous logs conditions the class path alone does not decide: a
 	// name the JDK may supply, a resource it cannot read, a Java version that
-	// belongs to the runtime. It records; the universe ignores it, and a
-	// reader that decides conditions from the fold table (ClassCondition)
-	// names these instead of deciding.
+	// belongs to the runtime. It records; the universe ignores it.
 	ambiguous []string
+	// notes holds, for each guard the last top-level conditions call
+	// returned, the ambiguous entries that guard's own annotation logged.
+	// A reader that decides conditions from the fold table (ClassCondition)
+	// names a guard with notes instead of deciding it, and decides the rest.
+	notes [][]string
 	// composing guards against a cycle of composed annotations.
 	composing map[string]bool
 }
@@ -998,6 +1001,17 @@ const ReferenceJavaVersion = 21
 func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanType string) []wiring.Guard {
 	ix := b.ix
 	var out []wiring.Guard
+	// notes runs beside out: each guard gets what its own annotation
+	// logged to b.ambiguous, so one runtime-decided condition does not
+	// leave the guards beside it undecided.
+	var notes [][]string
+	mark := len(b.ambiguous)
+	note := func() {
+		for len(notes) < len(out) {
+			notes = append(notes, append([]string(nil), b.ambiguous[mark:]...))
+		}
+		mark = len(b.ambiguous)
+	}
 	present := func(n string) bool {
 		n = strings.ReplaceAll(n, ".", "/")
 		if _, ok := ix.App.Classes[n]; ok {
@@ -1013,6 +1027,7 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 	}
 	dotted := func(ss []string) string { return strings.ReplaceAll(strings.Join(ss, ", "), "/", ".") }
 	for _, a := range anns {
+		note()
 		t := a.TypeName()
 		d := directAttrs(a)
 		ix.fillDefaults(d)
@@ -1152,34 +1167,47 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 			}
 		}
 	}
+	note()
 	// Boot's nested conditions are evaluated from their member classes'
 	// condition annotations, read like any other.
 	var expanded []wiring.Guard
-	for _, g := range out {
+	var expandedNotes [][]string
+	for i, g := range out {
 		if g.Kind == wiring.Custom && g.Class == onJndiCondition {
 			// JNDI is available to a JVM only through a provider named
 			// by a jndi.properties resource or the
 			// java.naming.factory.initial system property
 			// (javax.naming.InitialContext); jndiProvider decides it.
-			b.ambiguous = append(b.ambiguous, "JNDI belongs to the runtime")
-			if absent, why := b.ix.jndiProvider(); absent {
+			// Decided absent, the guard is false; otherwise it stays a
+			// custom condition, which no reader decides, and says why.
+			absent, why := b.ix.jndiProvider()
+			if absent {
 				expanded = append(expanded, wiring.Guard{Kind: wiring.Folded, Value: false, Why: g.Why + ": " + why})
+				expandedNotes = append(expandedNotes, notes[i])
 				continue
 			}
+			g.Why += " (" + why + ")"
 		}
 		if g.Kind == wiring.Custom {
+			mark := len(b.ambiguous)
 			if gs, ok := b.nested(g.Class, source, beanType, 0); ok {
 				b.ambiguous = append(b.ambiguous, "nested conditions "+strings.ReplaceAll(g.Class, "/", ".")+" are folded without a witness")
+				n := append(append([]string(nil), notes[i]...), b.ambiguous[mark:]...)
+				for range gs {
+					expandedNotes = append(expandedNotes, n)
+				}
 				expanded = append(expanded, gs...)
 				continue
 			}
 		}
 		expanded = append(expanded, g)
+		expandedNotes = append(expandedNotes, notes[i])
 	}
 	out = expanded
 	for i := range out {
 		out[i].Source = source
 	}
+	b.notes = expandedNotes
 	return out
 }
 

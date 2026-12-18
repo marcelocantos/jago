@@ -15,6 +15,7 @@ oracle/
   internal/runner/     runs a suite against a stand: dependencies, HTTP driver, schedules, state, peers
   internal/stub/       outbound HTTP stubs
   internal/kafkarec/   reads what the service produced to Kafka
+  internal/temporal/   one Temporal dev server per case, histories via temporaltest
   internal/deps/       Docker containers and the TCP forwarder used to cut the broker off
   internal/project/    the comparable view of each channel
   internal/compare/    noise derivation, comparison, self-check

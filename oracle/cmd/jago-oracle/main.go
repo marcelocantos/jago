@@ -280,6 +280,8 @@ func cmdNoise(ctx context.Context, args []string, stderr io.Writer) error {
 			continue
 		}
 		cn, errs := compare.DeriveNoise(ref, cs, opts)
+		wctl, werrs := compare.WorkflowControl(ref, cs)
+		errs = append(errs, werrs...)
 		if len(errs) > 0 {
 			// Not noise: the reference is not reproducible here. The case
 			// is an error on every replay until the suite is fixed.
@@ -289,6 +291,7 @@ func cmdNoise(ctx context.Context, args []string, stderr io.Writer) error {
 			n.Errors[name] = "the reference is not reproducible between identical runs: " + strings.Join(errs, "; ")
 			continue
 		}
+		cn.WorkflowControl = wctl
 		n.Cases[name] = cn
 	}
 	if len(n.Errors) == 0 {

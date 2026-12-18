@@ -27,6 +27,7 @@ import (
 	"github.com/marcelocantos/jago/oracle/internal/pgwire"
 	"github.com/marcelocantos/jago/oracle/internal/stub"
 	"github.com/marcelocantos/jago/oracle/internal/suite"
+	"github.com/marcelocantos/jago/oracle/internal/temporal"
 )
 
 // Tool names the oracle in the files it writes.
@@ -254,6 +255,8 @@ type caseRun struct {
 	firstSeq int
 	// kStart is the broker's end offsets when the case started.
 	kStart kafkarec.Offsets
+	// temporal is this case's dev server, nil when the suite has none.
+	temporal *temporal.Server
 	// hung is set when a request of the case timed out on a replay: the
 	// rest of the case is not sent, and the service is stopped without
 	// waiting for its work.
@@ -344,6 +347,28 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		vars[suite.StubVar(name)] = st.URL()
 	}
 
+	if s.Temporal != nil {
+		if s.Temporal.Image != "" && s.Temporal.Image != temporal.Image() {
+			return fmt.Errorf("temporal image %s: the oracle uses %s (server %s)", s.Temporal.Image, temporal.Image(), temporal.ServerVersion())
+		}
+		limit := time.Duration(s.Timeouts.TemporalStart)
+		tctx, cancel := context.WithTimeout(ctx, limit)
+		srv, err := temporal.Start(tctx, e.runID, s.Temporal.Namespace)
+		timedOut := tctx.Err() != nil
+		cancel()
+		if err != nil {
+			if timedOut {
+				return fmt.Errorf("temporal startup (timeouts.temporalStart %s): %w", limit, err)
+			}
+			return fmt.Errorf("temporal: %w", err)
+		}
+		r.temporal = srv
+		defer srv.Stop()
+		vars["TEMPORAL_TARGET"] = srv.Target
+		vars["TEMPORAL_NAMESPACE"] = srv.Namespace
+		e.logf("temporal %s at %s", temporal.ServerVersion(), srv.Target)
+	}
+
 	var kStart kafkarec.Offsets
 	if e.kafka != nil {
 		vars["KAFKA_BOOTSTRAP"] = e.kfwd.Addr()
@@ -383,6 +408,31 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 			}
 		}()
 	}
+	var extras []*proc
+	stopExtras := func() {
+		for _, extra := range extras {
+			extra.stop(time.Duration(e.args.Stand.Stop.Timeout))
+		}
+	}
+	defer stopExtras()
+	for i, a := range e.args.Stand.Alongside {
+		extraPath := filepath.Join(e.args.Out, "logs", fmt.Sprintf("%s.alongside-%d.log", c.Name, i))
+		extra, err := startAlongside(e.args.Stand, a, vars, extraPath)
+		if err != nil {
+			return err
+		}
+		extras = append(extras, extra)
+		if a.ReadyLog != "" {
+			timeout := time.Duration(a.ReadyTimeout)
+			if timeout == 0 {
+				timeout = 60 * time.Second
+			}
+			if err := waitLog(ctx, extra, a.ReadyLog, timeout); err != nil {
+				return err
+			}
+		}
+	}
+
 	r.rec.Started = stamp(time.Now())
 	p, err := startProc(e.args.Stand, vars, logPath)
 	if err != nil {
@@ -462,6 +512,12 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		if p.exited() {
 			stepErr = fmt.Errorf("the implementation exited during step %d (%v); log: %s", i, p.waitErr, logPath)
 			break
+		}
+		if r.temporal != nil && stepErr == nil && !r.hung.Load() {
+			if werr := r.readWorkflows(ctx, i); werr != nil {
+				stepErr = werr
+				break
+			}
 		}
 	}
 	var settleErr error
@@ -584,6 +640,44 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		}
 	}
 	return stepErr
+}
+
+// readWorkflows waits until every execution started so far has closed
+// and records each history. An execution already recorded with the
+// same events keeps the step that first saw it.
+func (r *caseRun) readWorkflows(ctx context.Context, step int) error {
+	limit := time.Duration(r.e.args.Suite.Timeouts.WorkflowClose)
+	wctx, cancel := context.WithTimeout(ctx, limit)
+	defer cancel()
+	if err := r.temporal.WaitClosed(wctx); err != nil {
+		return fmt.Errorf("workflow close (timeouts.workflowClose %s): %w", limit, err)
+	}
+	execs, err := r.temporal.Executions(ctx)
+	if err != nil {
+		return fmt.Errorf("workflow history: %w", err)
+	}
+	prev := map[string]model.WorkflowExecution{}
+	for _, e := range r.rec.Workflow {
+		prev[e.WorkflowID+"\x00"+e.RunID] = e
+	}
+	out := make([]model.WorkflowExecution, 0, len(execs))
+	for _, e := range execs {
+		events := e.History.Events
+		if events == nil {
+			events = []map[string]any{}
+		}
+		st := step
+		if old, ok := prev[e.WorkflowID+"\x00"+e.RunID]; ok && len(old.Events) == len(events) {
+			st = old.Step
+		}
+		out = append(out, model.WorkflowExecution{
+			Step: st, WorkflowID: e.WorkflowID, RunID: e.RunID,
+			WorkflowType: e.WorkflowType, TaskQueue: e.TaskQueue,
+			Events: events, From: stamp(e.History.From), To: stamp(e.History.To),
+		})
+	}
+	r.rec.Workflow = out
+	return nil
 }
 
 // seq is the proxy's next statement number (0 without a database).

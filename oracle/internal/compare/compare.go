@@ -322,8 +322,15 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 		rep.Differences = append(rep.Differences, model.Difference{Channel: ch, Index: item, Path: project.PathString(d.path[1:]),
 			Expected: d.expected, Actual: d.actual, Note: d.note, Step: stepOfItem(rv[ch], cv[ch], item), More: len(cc.inverted) - 1})
 	}
+	wd, wl, werr := WorkflowReport(ref, cand, noise)
+	if werr != "" {
+		rep.Result = model.ResultError
+		rep.Error = werr
+		return rep, nil, nil
+	}
+	rep.Differences = append(rep.Differences, wd...)
 	rep.Info = append(headerInfo(ref, cand, o), sessionInfo(ref, cand)...)
-	rep.Lenient = lenient(ref, idx, o)
+	rep.Lenient = append(lenient(ref, idx, o), wl...)
 	rep.Leniencies = cc.leniencies(repeat != nil)
 	rep.Result = model.ResultPass
 	if len(rep.Differences) > 0 {

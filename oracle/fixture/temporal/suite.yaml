@@ -1,0 +1,19 @@
+# The Temporal fixture (rt/temporal/testdata/service). One dev server
+# per case; the stand receives ${TEMPORAL_TARGET} and ${TEMPORAL_NAMESPACE}.
+name: temporal
+temporal: {}
+requestTimeout: 60s
+timeouts:
+  temporalStart: 90s
+  workflowClose: 60s
+  settleQuiet: 200ms
+  settleMax: 30s
+cases:
+  - name: start
+    operation: GET /start
+    steps:
+      - request:
+          name: start
+          method: GET
+          path: /start?id=oracle-flow&value=sample
+          expect: {status: 200}

@@ -25,7 +25,7 @@ compared; see README "Changed defaults".
 ## Reading a report
 
 Each case: `result` pass, fail or error. Each difference: `channel`
-(http, sql, tx, message, outbound, state, peer), `index` of the first
+(http, sql, tx, message, outbound, state, peer, workflow), `index` of the first
 diverging item on that channel, `step` ("<index>:<name>"), `path` inside
 the item, `expected`, `actual`, `more` (further differing positions on
 the channel), `note`, and for a SQL read-budget difference `detail` with
@@ -51,6 +51,7 @@ The oracle fills in, per case:
     ${JDBC_URL}   jdbc:postgresql://127.0.0.1:<port>/<db>
     ${DB_URL}     postgres://<user>:<password>@127.0.0.1:<port>/<db>?sslmode=disable
     ${KAFKA_BOOTSTRAP}                               broker address
+    ${TEMPORAL_TARGET} ${TEMPORAL_NAMESPACE}         this case's Temporal dev server
     ${STUB_<NAME>_URL}                               each outbound stub (e.g. STUB_RISK_URL)
     ${STAND_DIR} ${SUITE_DIR} ${CASE}
     ${env:NAME}                                      environment (unset is an error)

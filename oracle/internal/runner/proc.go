@@ -63,6 +63,42 @@ func standCommand(ctx context.Context, st *suite.Stand, args []string, vars map[
 	return cmd, nil
 }
 
+func startAlongside(st *suite.Stand, a suite.Alongside, vars map[string]string, logPath string) (*proc, error) {
+	side := *st
+	side.Command = a.Command
+	side.Dir = a.Dir
+	if a.Env != nil {
+		side.Env = a.Env
+	}
+	p, err := startProc(&side, vars, logPath)
+	if err != nil {
+		return nil, fmt.Errorf("alongside: %w", err)
+	}
+	return p, nil
+}
+
+// waitLog waits until the process's log contains text.
+func waitLog(ctx context.Context, p *proc, text string, timeout time.Duration) error {
+	deadline := time.Now().Add(timeout)
+	for {
+		if p.exited() {
+			return fmt.Errorf("alongside process exited before logging %q (%v); log: %s\n%s", text, p.waitErr, p.logPath, tail(p.logPath))
+		}
+		b, _ := os.ReadFile(p.logPath)
+		if strings.Contains(string(b), text) {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("alongside process did not log %q within %s; log: %s\n%s", text, timeout, p.logPath, tail(p.logPath))
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
+}
+
 func startProc(st *suite.Stand, vars map[string]string, logPath string) (*proc, error) {
 	cmd, err := standCommand(context.Background(), st, st.Command, vars)
 	if err != nil {

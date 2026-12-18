@@ -1,0 +1,19 @@
+# The JVM serves GET /start and runs the workflow and the activity.
+name: jvm
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -Duser.timezone=UTC
+  - -Duser.language=en
+  - -Duser.country=US
+  - -Dfile.encoding=UTF-8
+  - -jar
+  - ${env:JAGO_TEMPORAL_FIXTURE_JAR}
+  - --server.address=127.0.0.1
+  - --server.port=${HTTP_PORT}
+  - --spring.temporal.connection.target=${TEMPORAL_TARGET}
+  - --spring.temporal.namespace=${TEMPORAL_NAMESPACE}
+ready:
+  http: /jago-ready
+  timeout: 90s
+stop:
+  timeout: 20s

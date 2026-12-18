@@ -24,9 +24,15 @@ const (
 	ChanOutbound = "outbound"
 	ChanState    = "state"
 	ChanPeer     = "peer"
+	// ChanWorkflow is compared by temporaltest.Compare, not by the leaf
+	// walk the other channels use: event times, history size and the
+	// pinned run-dependent fields need that comparison's form checks.
+	// It is deliberately absent from Channels.
+	ChanWorkflow = "workflow"
 )
 
-// Channels lists every compared channel in report order.
+// Channels lists every compared channel in report order, except the
+// workflow channel (see ChanWorkflow).
 var Channels = []string{ChanHTTP, ChanSQL, ChanTx, ChanMessage, ChanOutbound, ChanState, ChanPeer}
 
 // Manifest describes one recording directory.
@@ -171,6 +177,22 @@ type Table struct {
 	Rows       []map[string]string `json:"rows"`
 }
 
+// WorkflowExecution is one workflow run the case started, as the
+// Temporal server recorded it. Events are the history's protojson
+// objects, payload bytes included. From and To are the run's window
+// (RFC 3339, UTC): before its server started, and after this history
+// was read.
+type WorkflowExecution struct {
+	Step         int              `json:"step"`
+	WorkflowID   string           `json:"workflowId"`
+	RunID        string           `json:"runId"`
+	WorkflowType string           `json:"workflowType"`
+	TaskQueue    string           `json:"taskQueue"`
+	Events       []map[string]any `json:"events"`
+	From         string           `json:"from"`
+	To           string           `json:"to"`
+}
+
 // PeerObservation is what the oracle's own connection saw.
 type PeerObservation struct {
 	Step    int        `json:"step"`
@@ -227,6 +249,9 @@ type Case struct {
 	Outbound []OutboundCall    `json:"outbound"`
 	State    map[string]*Table `json:"state"`
 	Peer     []PeerObservation `json:"peer"`
+	// Workflow is every execution the case started, in start order.
+	// Empty when the suite has no Temporal server.
+	Workflow []WorkflowExecution `json:"workflow,omitempty"`
 	// Induced lists the failures and holds the oracle armed, and whether
 	// each caught its moment. Compared with the transaction channel.
 	Induced []Induced `json:"induced,omitempty"`
@@ -429,6 +454,10 @@ const (
 type CaseNoise struct {
 	Entries []NoiseEntry `json:"entries"`
 	Order   []OrderRel   `json:"order,omitempty"`
+	// WorkflowControl is the first control run's executions. The
+	// workflow channel is compared with temporaltest.Compare, which
+	// needs that run, not only the paths that differed.
+	WorkflowControl []WorkflowExecution `json:"workflowControl,omitempty"`
 }
 
 // Noise is the file `jago-oracle noise` writes.

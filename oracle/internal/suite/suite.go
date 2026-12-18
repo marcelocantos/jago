@@ -90,6 +90,12 @@ type Timeouts struct {
 	// ClockTolerance widens the window a generated instant must fall in.
 	// Default 2s.
 	ClockTolerance Duration `yaml:"clockTolerance"`
+	// TemporalStart bounds starting the case's Temporal server,
+	// including the image coming up. Default 90s.
+	TemporalStart Duration `yaml:"temporalStart"`
+	// WorkflowClose bounds waiting for the case's workflow executions
+	// to close after a step. Default 60s.
+	WorkflowClose Duration `yaml:"workflowClose"`
 }
 
 // Suite is one service's cases and the dependencies they need.
@@ -117,11 +123,14 @@ type Suite struct {
 	// ExtraContractHeaders are added to the contract set.
 	ExtraContractHeaders []string `yaml:"extraContractHeaders"`
 	// OutboundHeaders replaces DefaultOutboundHeaders.
-	OutboundHeaders []string         `yaml:"outboundHeaders"`
-	Postgres        *Postgres        `yaml:"postgres"`
-	Kafka           *Kafka           `yaml:"kafka"`
-	Stubs           map[string]*Stub `yaml:"stubs"`
-	Defaults        Defaults         `yaml:"defaults"`
+	OutboundHeaders []string  `yaml:"outboundHeaders"`
+	Postgres        *Postgres `yaml:"postgres"`
+	Kafka           *Kafka    `yaml:"kafka"`
+	// Temporal starts a dev server per case when set. Image empty means
+	// the pinned temporaltest image; another image is refused.
+	Temporal *Temporal        `yaml:"temporal"`
+	Stubs    map[string]*Stub `yaml:"stubs"`
+	Defaults Defaults         `yaml:"defaults"`
 	// Settle is the old name of timeouts.settleQuiet.
 	Settle Duration `yaml:"settle"`
 	// RequestTimeout bounds each HTTP request. Default 30s.
@@ -144,6 +153,16 @@ type Postgres struct {
 	Password string `yaml:"password"`
 	// Init lists SQL files run once into the template database.
 	Init []string `yaml:"init"`
+}
+
+// Temporal is the dev server each case gets for itself.
+type Temporal struct {
+	// Image is the server image. Empty is the pinned image. Any other
+	// value is an error: the comparison is held to that server.
+	Image string `yaml:"image"`
+	// Namespace is the namespace stands receive as ${TEMPORAL_NAMESPACE}.
+	// Empty is "default", the dev server's own.
+	Namespace string `yaml:"namespace"`
 }
 
 // Kafka is the broker. Topics are created before any case.
@@ -395,6 +414,10 @@ type Stand struct {
 	Env   map[string]string `yaml:"env"`
 	Ready Ready             `yaml:"ready"`
 	Stop  StopSpec          `yaml:"stop"`
+	// Alongside are processes started before Command and stopped after
+	// it. A hybrid stand runs the cut JVM here and the generated binary
+	// as Command, which is the process that answers HTTP.
+	Alongside []Alongside `yaml:"alongside"`
 	// Identity is the argv, with placeholders, of a command that prints
 	// the build identity of the implementation the stand runs: for a
 	// binary jago built, the binary itself with --jago.identity. The
@@ -404,6 +427,17 @@ type Stand struct {
 
 	// File is the stand file's own directory.
 	FileDir string `yaml:"-"`
+}
+
+// Alongside is one process beside the stand's command.
+type Alongside struct {
+	Command []string          `yaml:"command"`
+	Dir     string            `yaml:"dir"`
+	Env     map[string]string `yaml:"env"`
+	// ReadyLog is text the process must write before Command starts.
+	ReadyLog string `yaml:"readyLog"`
+	// ReadyTimeout bounds that wait. Default 60s.
+	ReadyTimeout Duration `yaml:"readyTimeout"`
 }
 
 // Ready says how to tell the implementation is serving.
@@ -495,6 +529,11 @@ func (s *Suite) check() error {
 	def(&t.DatabaseStart, 120*time.Second)
 	def(&t.BrokerStart, 120*time.Second)
 	def(&t.ClockTolerance, 2*time.Second)
+	def(&t.TemporalStart, 90*time.Second)
+	def(&t.WorkflowClose, 60*time.Second)
+	if s.Temporal != nil && s.Temporal.Namespace == "" {
+		s.Temporal.Namespace = "default"
+	}
 	if t.SettleMax < t.SettleQuiet || t.MessagesMax < t.MessagesQuiet {
 		return fmt.Errorf("timeouts: a maximum is shorter than its quiet period")
 	}

@@ -1419,3 +1419,20 @@ and failed the same 12 cases on transaction evidence. A clean build
 from `8e98a77c` rejudged the live recordings after verdict sealing
 landed during the matrix. It reproduced all 36 T6 verdicts, all 17 T2
 outcomes, the four controls and all 50 held-schedule results.
+
+## D50. The workflow channel calls temporaltest.Compare (19 December 2026)
+
+The workflow channel needs the same rules the runtime's histories are
+already held to: noise only on `temporaltest.NoiseFields`, form checks
+for identities, activity ids and sticky queues, history size normalised
+for the run-dependent bytes, and `temporaltest.SetAside` for a failure's
+stack trace and a completed workflow task's `sdkMetadata`. A second copy
+of those rules would drift. The oracle therefore imports
+`rt/temporal/temporaltest` and calls `Compare`. That package observes
+with the stock Go SDK; it does not import the runtime under test. The
+boundary "nothing under oracle/ imports a package outside oracle/" is
+amended for this one import. Each case starts its own dev server from
+the pinned image (`temporaltest.Image`, server `temporaltest.ServerVersion`)
+through the oracle's own Docker labels, so a run still removes only its
+own containers. The control run's histories are kept in the noise file,
+because `Compare` needs that run and not only the paths that differed.

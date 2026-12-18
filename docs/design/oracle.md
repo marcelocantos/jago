@@ -22,7 +22,9 @@ observes both implementations from outside, through the same recorder.
 
 - Go, in this module (`github.com/marcelocantos/jago`), under `oracle/`.
   Binary: `oracle/cmd/jago-oracle`. Nothing under `oracle/` imports a
-  package outside `oracle/`, and nothing outside imports `oracle/`.
+  package outside `oracle/`, except `rt/temporal/temporaltest`, the
+  history observer the workflow channel calls so its rules are not a
+  second copy (D50). Nothing outside imports `oracle/`.
 - External dependencies run in Docker, isolated per run (own container
   or own database per case), on ports chosen at run time. Containers
   carry the label `jago-oracle` and are removed when the run ends.

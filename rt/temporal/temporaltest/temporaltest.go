@@ -86,8 +86,18 @@ func Start(ctx context.Context) (*Server, error) {
 	}
 }
 
-// Stop removes the server.
+// Observe reads a server the caller started. Stop does nothing: the
+// caller owns the container.
+func Observe(target string, started time.Time) *Server {
+	return &Server{Target: target, Started: started}
+}
+
+// Stop removes the server this Start launched. A server from Observe
+// has no container, and Stop leaves it.
 func (s *Server) Stop() {
+	if s == nil || s.container == "" {
+		return
+	}
 	exec.Command("docker", "rm", "-f", s.container).Run()
 }
 
@@ -120,16 +130,21 @@ func (r Run) Proto() (*historypb.History, error) {
 	return &h, nil
 }
 
-// History reads an execution's events with the stock Go client: the
-// observer, not the implementation under test.
+// History reads an execution's latest run with the stock Go client:
+// the observer, not the implementation under test.
 func (s *Server) History(ctx context.Context, namespace, workflowID string) (Run, error) {
+	return s.HistoryOf(ctx, namespace, workflowID, "")
+}
+
+// HistoryOf reads one run. An empty runID is the latest run.
+func (s *Server) HistoryOf(ctx context.Context, namespace, workflowID, runID string) (Run, error) {
 	run := Run{From: s.Started}
 	reader, err := client.DialContext(ctx, client.Options{HostPort: s.Target, Namespace: namespace, Logger: quiet{}})
 	if err != nil {
 		return run, err
 	}
 	defer reader.Close()
-	it := reader.GetWorkflowHistory(ctx, workflowID, "", false, enumspb.HISTORY_EVENT_FILTER_TYPE_ALL_EVENT)
+	it := reader.GetWorkflowHistory(ctx, workflowID, runID, false, enumspb.HISTORY_EVENT_FILTER_TYPE_ALL_EVENT)
 	for it.HasNext() {
 		ev, err := it.Next()
 		if err != nil {

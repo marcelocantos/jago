@@ -243,8 +243,10 @@ func TestLocalVariableIsForgottenWhenOverwritten(t *testing.T) {
 			return append([]byte{newOp, byte(class >> 8), byte(class), astore2, lconst0, lstore1, aload2, invokestatic, byte(sink >> 8), byte(sink)}, ret)
 		}, false},
 		{"after a subroutine call", func(class, sink int) []byte {
-			// jsr to the next instruction, as old compilers' finally blocks did.
-			return append([]byte{newOp, byte(class >> 8), byte(class), astore1, jsr, 0, 3, aload1, invokestatic, byte(sink >> 8), byte(sink)}, ret)
+			// The subroutine at pc 12 stores null in slot 1 and returns to
+			// the instruction after the jsr, which no jump targets.
+			return []byte{newOp, byte(class >> 8), byte(class), astore1, jsr, 0, 8, aload1, invokestatic, byte(sink >> 8), byte(sink), ret,
+				astore2, 0x01, astore1, 0xa9, 2}
 		}, false},
 	}
 	for _, tc := range cases {

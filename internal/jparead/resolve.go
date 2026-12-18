@@ -16,6 +16,7 @@ import (
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/internal/jpawrite"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/rt/jpa"
 )
@@ -36,13 +37,21 @@ type Witness struct {
 	JSONEscapes map[string]string
 	// JVMDefaults are the witness JVM's default locale, zone and charset.
 	JVMDefaults map[string]string
+	// Writes and WriteDenied are the write lane's section (🎯T29.4,
+	// internal/jpawrite), keyed by HTTP method and path. A witness from
+	// before that lane has neither and credits no write.
+	Writes      map[string]json.RawMessage
+	WriteDenied map[string]string
 }
 
 type Model struct {
 	Profile string
 	Reads   map[string]jpa.Read
 	Denied  map[string]string
-	Digest  string
+	// Writes and WriteDenied are keyed by "METHOD /path".
+	Writes      map[string]jpa.Write
+	WriteDenied map[string]string
+	Digest      string
 }
 
 // Load checks artifact identity even for closure-only callers. The same
@@ -83,7 +92,7 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 	if legacy {
 		libs = []string{"spring-data-jpa-3.5.13.jar", "spring-data-commons-3.5.13.jar", "spring-jdbc-6.2.19.jar", "hibernate-core-6.6.53.Final.jar", "postgresql-42.7.15.jar"}
 	}
-	if w.Dialect != "org.hibernate.dialect.PostgreSQLDialect" || w.ServerMajor != 16 || (w.OpenInView && len(w.Routes) > 0) {
+	if w.Dialect != "org.hibernate.dialect.PostgreSQLDialect" || w.ServerMajor != 16 || (w.OpenInView && len(w.Routes)+len(w.Writes) > 0) {
 		return nil, fmt.Errorf("unsupported witnessed JPA configuration")
 	}
 	for _, lib := range libs {
@@ -174,6 +183,19 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 		read.Profile = w.Profile
 		model.Reads[path] = read
 	}
+	model.WriteDenied = map[string]string{}
+	for key, reason := range w.WriteDenied {
+		model.WriteDenied[key] = reason
+	}
+	writes, err := jpawrite.Resolve(app, w.Writes, model.WriteDenied, legacy)
+	if err != nil {
+		return nil, err
+	}
+	for key, write := range writes {
+		write.JSONEscapes, write.JVMDefaults, write.Profile = w.JSONEscapes, w.JVMDefaults, w.Profile
+		writes[key] = write
+	}
+	model.Writes = writes
 	return model, nil
 }
 

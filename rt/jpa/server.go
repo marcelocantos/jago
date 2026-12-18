@@ -21,7 +21,11 @@ import (
 )
 
 // Serve starts the generated read module for the witnessed library line.
-func Serve(reads []Read, identity string) error {
+func Serve(reads []Read, identity string) error { return ServeAll(reads, nil, identity) }
+
+// ServeAll starts a generated module with witnessed reads and writes
+// (🎯T29.4). Writes are measured on the Hibernate 7.4 line only.
+func ServeAll(reads []Read, writes []Write, identity string) error {
 	if len(os.Args) == 2 && os.Args[1] == "--jago.identity" {
 		if identity != "" {
 			fmt.Println(identity)
@@ -38,16 +42,26 @@ func Serve(reads []Read, identity string) error {
 		fmt.Printf("%x\n", sha256.Sum256(b))
 		return nil
 	}
-	if len(reads) == 0 {
-		return fmt.Errorf("no JPA reads")
+	if len(reads) == 0 && len(writes) == 0 {
+		return fmt.Errorf("no JPA reads or writes")
 	}
 	if len(os.Args) > 1 {
 		return fmt.Errorf("JPA read module does not accept configuration arguments")
 	}
-	d := reads[0].JVMDefaults
+	var d map[string]string
+	var profile string
+	hibernate6 := false
+	if len(reads) > 0 {
+		d, profile, hibernate6 = reads[0].JVMDefaults, reads[0].Profile, reads[0].Hibernate6
+	} else {
+		d, profile = writes[0].JVMDefaults, writes[0].Profile
+	}
+	if hibernate6 && len(writes) > 0 {
+		return fmt.Errorf("JPA writes are witnessed on the Hibernate 7.4 line only")
+	}
 	log.Printf("jpa: reproduces a JVM with default locale %s, zone %s and charset %s", d["locale"], d["zone"], d["charset"])
-	if profile := os.Getenv("SPRING_PROFILES_ACTIVE"); profile != "" && profile != reads[0].Profile {
-		return fmt.Errorf("unwitnessed JPA profile %q", profile)
+	if active := os.Getenv("SPRING_PROFILES_ACTIVE"); active != "" && active != profile {
+		return fmt.Errorf("unwitnessed JPA profile %q", active)
 	}
 	for _, entry := range os.Environ() {
 		key, _, _ := strings.Cut(entry, "=")
@@ -57,7 +71,7 @@ func Serve(reads []Read, identity string) error {
 	}
 	// The 42.7.15 read path matches 42.7.14. No batch writes are admitted.
 	versions := jdbc.LibraryVersions{SpringFramework: "7.1.0", PgJDBC: "42.7.14"}
-	if reads[0].Hibernate6 {
+	if hibernate6 {
 		versions.SpringFramework = "6.2.19"
 	}
 	if err := jdbc.UseLibraryVersions(&versions); err != nil {
@@ -108,7 +122,7 @@ func Serve(reads []Read, identity string) error {
 		return err
 	}
 	boot := "4.2"
-	if reads[0].Hibernate6 {
+	if hibernate6 {
 		boot = "3.5"
 	}
 	mapper, err := json.NewMapper(json.BootDefaults(webjava.JDK()))
@@ -121,13 +135,20 @@ func Serve(reads []Read, identity string) error {
 	}
 	// The existing MVC listener handles requests for the Java lane,
 	// including the original request bytes on reused connections.
-	register := func(path, method string, produces []string, handle handler) error {
-		return app.Register(&web.Route{Paths: []string{path}, Methods: []string{"GET"}, Method: method, Produces: produces, Handler: func(c *web.Ctx) {
+	route := func(verb, path, method string, produces []string, handle handler) error {
+		return app.Register(&web.Route{Paths: []string{path}, Methods: []string{verb}, Method: method, Produces: produces, Handler: func(c *web.Ctx) {
 			_, response := c.Servlet()
 			handle(servletWriter{response, c.Header()}, c)
 		}})
 	}
-	if err := registerReads(register, jdbc.NewTemplate(ds), tm, reads); err != nil {
+	register := func(path, method string, produces []string, handle handler) error {
+		return route("GET", path, method, produces, handle)
+	}
+	db := jdbc.NewTemplate(ds)
+	if err := registerReads(register, db, tm, reads); err != nil {
+		return err
+	}
+	if err := registerWrites(func(verb, path, method string, h handler) error { return route(verb, path, method, nil, h) }, db, tm, writes); err != nil {
 		return err
 	}
 	if err := register("/_jago/ready", "ready", nil, func(w http.ResponseWriter, _ *web.Ctx) { w.WriteHeader(200) }); err != nil {

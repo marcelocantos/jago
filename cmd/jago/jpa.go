@@ -24,7 +24,7 @@ func runJPA(args []string) error {
 	fs := flag.NewFlagSet("jpa-read", flag.ContinueOnError)
 	facts := fs.String("witness", "", "Spring/Hibernate read witness for this jar")
 	out := fs.String("out", "", "destination module")
-	paths := fs.String("paths", "", "comma-separated GET paths (each must resolve)")
+	paths := fs.String("paths", "", "comma-separated GET paths, or METHOD /path for a witnessed write (each must resolve)")
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return nil
@@ -56,26 +56,45 @@ func runJPA(args []string) error {
 	closed := map[string]bool{}
 	blocked := map[string]string{}
 	for _, op := range analysis.Ix.Operations() {
+		key := op.Path
 		if op.HTTPMethod != "GET" {
-			continue
-		}
-		if _, ok := model.Reads[op.Path]; !ok {
+			key = op.HTTPMethod + " " + op.Path
+			if _, ok := model.Writes[key]; !ok {
+				continue
+			}
+		} else if _, ok := model.Reads[op.Path]; !ok {
 			continue
 		}
 		res := analysis.Analyze(op)
 		if res.Closes {
-			closed[op.Path] = true
+			closed[key] = true
 		} else {
-			blocked[op.Path] = res.First.Name
+			blocked[key] = res.First.Name
 		}
 	}
 	var reads []jpa.Read
+	var writes []jpa.Write
 	seen := map[string]bool{}
 	for _, path := range strings.Split(*paths, ",") {
 		if seen[path] {
 			return fmt.Errorf("duplicate path %q", path)
 		}
 		seen[path] = true
+		if strings.Contains(path, " ") {
+			write, ok := model.Writes[path]
+			if !ok {
+				reason := model.WriteDenied[path]
+				if reason == "" {
+					reason = "no witnessed write"
+				}
+				return fmt.Errorf("%s: %s", path, reason)
+			}
+			if !closed[path] || blocked[path] != "" {
+				return fmt.Errorf("%s does not close: %s", path, blocked[path])
+			}
+			writes = append(writes, write)
+			continue
+		}
 		read, ok := model.Reads[path]
 		if !ok {
 			reason := model.Denied[path]
@@ -90,7 +109,7 @@ func runJPA(args []string) error {
 		reads = append(reads, read)
 	}
 	output := gen.NewOutput()
-	if err := gen.EmitReads(output, "generated", model.Digest, "", reads); err != nil {
+	if err := gen.EmitJPA(output, "generated", model.Digest, "", reads, writes); err != nil {
 		return err
 	}
 	return output.Write(*out)

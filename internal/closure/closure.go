@@ -308,11 +308,43 @@ type walker struct {
 	cross                                                     bool
 	digest                                                    []string
 	tx                                                        bool
+	// writeCalls are the repository members a witnessed write program
+	// calls from its service method (🎯T29.4).
+	writeCalls map[string]bool
 }
 
 // Analyze computes the closure of one operation.
 func (a *Analysis) Analyze(op spring.Operation) *Result {
 	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
+	if a.JPA != nil && op.HTTPMethod != "GET" {
+		key := op.HTTPMethod + " " + op.Path
+		w.denied = a.JPA.WriteDenied[key]
+		if wr, ok := a.JPA.Writes[key]; ok && wr.Controller == op.Class && wr.Handler == op.Method {
+			// The witness proved the handler's delegation, the service
+			// program, its repository calls and the exception handlers.
+			w.repo, w.controller, w.handler = wr.Repository, wr.Controller, wr.Handler
+			w.caller, w.dispatch = wr.Service, wr.ServiceMethod
+			w.digest = append(w.digest, "JPA "+a.JPA.Digest)
+			w.witnessed = map[string]bool{}
+			for _, site := range wr.Roots {
+				w.witnessed[site] = true
+			}
+			w.writeCalls = map[string]bool{}
+			for _, s := range wr.Program.Steps {
+				switch s.Op {
+				case "find":
+					w.writeCalls["findById(Ljava/lang/Object;)Ljava/util/Optional;"] = true
+				case "save":
+					w.writeCalls["save(Ljava/lang/Object;)Ljava/lang/Object;"] = true
+				case "delete":
+					w.writeCalls["delete(Ljava/lang/Object;)V"] = true
+				case "deleteById":
+					w.writeCalls["deleteById(Ljava/lang/Object;)V"] = true
+				}
+			}
+			w.enqueue(wr.Entity.ClassName, nil)
+		}
+	}
 	if a.JPA != nil && op.HTTPMethod == "GET" {
 		w.denied = a.JPA.Denied[op.Path]
 		if r, ok := a.JPA.Reads[op.Path]; ok && r.Controller == op.Class && r.Handler == op.Method {
@@ -699,7 +731,7 @@ func (w *walker) class(name string) {
 			}
 			reason := w.denied
 			if reason == "" || w.cross {
-				reason = "no witnessed read for this receiver and handler"
+				reason = "no witnessed read or write for this receiver and handler"
 			}
 			w.block(Blocker{Kind: BlockSeamType, Name: i, Framework: w.a.Cat.FrameworkOf(i), Where: at, Reason: reason})
 			continue
@@ -865,7 +897,7 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 	if w.a.kept[owner] {
 		w.class(owner)
 		if owner == w.repo && strings.HasPrefix(ref.Descriptor, "(") {
-			if (!w.cross && at.Class == w.caller && at.Member == w.dispatch || w.reloading(at)) && ref.Name+ref.Descriptor == w.call {
+			if (!w.cross && at.Class == w.caller && at.Member == w.dispatch || w.reloading(at)) && (ref.Name+ref.Descriptor == w.call || w.writeCalls[ref.Name+ref.Descriptor]) {
 				w.tx = true
 				return
 			}

@@ -47,7 +47,7 @@ final class WriteWitness {
     record Mutations(String insert, String update, String delete) {}
     record Write(String method, String path, String controller, String handler, String service, String serviceMethod,
         String repository, List<ReadWitness.Param> params, Program program, Map<String,Integer> failures,
-        ReadWitness.Entity entity, Mutations mutations, boolean returnsEntity) {}
+        ReadWitness.Entity entity, Mutations mutations, boolean returnsEntity, List<String> roots) {}
 
     static final Set<String> REPOSITORY_CALLS = Set.of(
         "save(Ljava/lang/Object;)Ljava/lang/Object;",
@@ -405,7 +405,8 @@ final class WriteWitness {
     }
 
     // The controller's exception handlers decide each failure's status.
-    Map<String,Integer> failures(Class<?> controller, Program program, Class<?> entity) throws Exception {
+    // roots receives the handler methods, which closure must not walk again.
+    Map<String,Integer> failures(Class<?> controller, Program program, Class<?> entity, Set<String> roots) throws Exception {
         ReadContract.annotations(controller, RestController.class, org.springframework.stereotype.Controller.class, RequestMapping.class);
         var binders = org.springframework.core.MethodIntrospector.selectMethods(controller,
             org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.INIT_BINDER_METHODS);
@@ -431,7 +432,13 @@ final class WriteWitness {
         raised.put("integrity", List.of(new DataIntegrityViolationException("x"), new DuplicateKeyException("x")));
         if (program.steps().stream().anyMatch(s -> s.op().equals("find")))
             raised.put("missing", List.of(new NoSuchElementException("No value present")));
-        if (program.steps().stream().anyMatch(s -> s.op().equals("save")))
+        // A merge happens when save meets a state that was given an
+        // identifier; only then can it be stale (delete finds first).
+        var identified = new HashSet<Integer>();
+        for (var s : program.steps())
+            if (s.op().equals("set") && s.property().equals(factory.getMappingMetamodel().getEntityDescriptor(entity).getIdentifierPropertyName()))
+                identified.add(s.local());
+        if (program.steps().stream().anyMatch(s -> s.op().equals("save") && identified.contains(s.local())))
             raised.put("stale", List.of(new ObjectOptimisticLockingFailureException(entity, 1)));
         var out = new TreeMap<String,Integer>();
         for (var entry : raised.entrySet()) {
@@ -443,6 +450,7 @@ final class WriteWitness {
                 chosen = m;
             }
             out.put(entry.getKey(), AnnotatedElementUtils.findMergedAnnotation(chosen, ResponseStatus.class).code().value());
+            roots.add(ReadWitness.owner(chosen.getDeclaringClass())+"#"+ReadWitness.key(chosen));
         }
         return out;
     }
@@ -512,7 +520,8 @@ final class WriteWitness {
         for (var call : sb.calls) if (call.owner().equals(ReadWitness.owner(repo))) used.add(call.resolve(repo));
         repository(repo, used);
         if (program.result() >= 0) witness.responseWriter(entity, false, List.of());
-        var failures = failures(c, program, entity);
+        var roots = new TreeSet<String>();
+        var failures = failures(c, program, entity, roots);
         // Arguments used as identifiers must be present: a required path
         // variable or request parameter.
         for (var s : program.steps()) {
@@ -520,6 +529,6 @@ final class WriteWitness {
         }
         return new Write(httpMethod, path, ReadWitness.owner(c), ReadWitness.key(endpoint), ReadWitness.owner(serviceType),
             ReadWitness.key(method), ReadWitness.owner(repo), params, program, failures, described, mutations(persister),
-            program.result() >= 0);
+            program.result() >= 0, List.copyOf(roots));
     }
 }

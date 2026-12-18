@@ -357,6 +357,73 @@ public class Main {
                 Out.ex(e);
             }
         }
+        // An iterator's remove after the deque was changed behind it
+        // deletes the wrong slot, or an empty one: what the damaged deque
+        // then does for each method that reads it.
+        for (int round = 0; round < 80; round++) {
+            ArrayDeque<Object> d = new ArrayDeque<>();
+            fill(d, rng.between(1, 9), 2);
+            boolean desc = rng.chance(40);
+            Iterator<Object> it = desc ? d.descendingIterator() : d.iterator();
+            Out.op("stale remove " + d + (desc ? " descending" : ""));
+            try {
+                for (int i = rng.nextInt(3); i >= 0 && it.hasNext(); i--) {
+                    it.next();
+                }
+                switch (rng.nextInt(5)) {
+                    case 0:
+                        d.pollFirst();
+                        break;
+                    case 1:
+                        d.pollLast();
+                        break;
+                    case 2:
+                        d.clear();
+                        break;
+                    case 3:
+                        d.addFirst("z");
+                        d.addLast("y");
+                        break;
+                    default:
+                        d.pollFirst();
+                        d.pollLast();
+                        break;
+                }
+                it.remove();
+            } catch (Throwable e) {
+                Out.ex(e);
+            }
+            Out.state(show(d));
+            for (int m = 0; m < 6; m++) {
+                StringBuilder sb = new StringBuilder();
+                try {
+                    switch (m) {
+                        case 0:
+                            d.stream().forEach(x -> sb.append(x).append(' '));
+                            break;
+                        case 1:
+                            d.forEach(x -> sb.append(x).append(' '));
+                            break;
+                        case 2:
+                            sb.append(d.contains("a")).append(d.size());
+                            break;
+                        case 3:
+                            sb.append(Arrays.toString(d.toArray()));
+                            break;
+                        case 4:
+                            sb.append(d.removeIf(x -> x == null));
+                            break;
+                        default:
+                            sb.append(d.pollFirst()).append(d.pollLast());
+                            break;
+                    }
+                    Out.val("m" + m + " " + sb);
+                } catch (Throwable e) {
+                    Out.val("m" + m + " " + sb);
+                    Out.ex(e);
+                }
+            }
+        }
         for (int round = 0; round < 120; round++) {
             ArrayDeque<Object> d = new ArrayDeque<>();
             int n = rng.between(0, 12);

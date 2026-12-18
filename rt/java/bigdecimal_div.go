@@ -198,13 +198,13 @@ func (d *BigDecimal) DivideContext(o *BigDecimal, mc *MathContext) *BigDecimal {
 // checkQuotientScale checks the scale of a quotient (pref is the preferred
 // scale, scale the one the digits will have). A scale outside the int range
 // is "Overflow" above it and "Underflow" below, as for any rounding; but
-// measured on the JVM, one four billion or more away (beyond ±2^32) reports
+// measured on the JVM, one beyond ±2^32 (about four billion) reports
 // the other, and a preferred scale outside the range (which the JVM
 // saturates) is an "Underflow" even when the quotient's scale is in range.
 func checkQuotientScale(pref, scale int64) {
 	switch {
 	case scale > math.MaxInt32:
-		if scale < 1<<32 {
+		if scale <= 1<<32 {
 			panic(scaleOverflow())
 		}
 		panic(scaleUnderflow())

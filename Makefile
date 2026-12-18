@@ -2,7 +2,13 @@
 # A go.work in the parent directory does not list this module.
 export GOWORK := off
 
-.PHONY: all build test vet gate closure-check release-cross-build
+.PHONY: all build test vet gate closure-check release-cross-build test-times-selftest
+
+# The test timeout `go test` gives each package, in the gate and for the
+# check that warns from half of it and fails from four fifths
+# (scripts/check-test-times). Raising it is not the answer to a slow package.
+GATE_TEST_TIMEOUT := 10m
+GATE_TEST_TIMEOUT_SECONDS := 600
 
 all: build
 
@@ -17,10 +23,25 @@ vet:
 # them rather than passing unrun.
 # External Spring jars aren't inputs of Go's result cache. Always run
 # that package, then let Go cache the rest, including its subpackages.
+#
+# The output is kept, and scripts/check-test-times reads it after the run:
+# a package whose test time is half the timeout is a warning in the gate's
+# output, four fifths fails the gate. It runs even when a test failed, so a
+# timeout is reported as the share of the limit it was.
 test: apt-libs
-	go test -count=1 ./rt/security
-	@rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...) && \
-		test -n "$$rest" && JAGO_APT_LIBS=$(APT_LIBS) go test $$rest
+	@log=$$(mktemp); trap 'rm -f "$$log" "$$log.rc"' EXIT; rc=0; \
+		run() { ( "$$@"; echo $$? > "$$log.rc" ) 2>&1 | tee -a "$$log"; return $$(cat "$$log.rc"); }; \
+		run go test -count=1 -timeout $(GATE_TEST_TIMEOUT) ./rt/security || rc=$$?; \
+		if [ $$rc = 0 ]; then \
+			rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...); \
+			test -n "$$rest" && run env JAGO_APT_LIBS=$(APT_LIBS) go test -timeout $(GATE_TEST_TIMEOUT) $$rest || rc=$$?; \
+		fi; \
+		scripts/check-test-times $(GATE_TEST_TIMEOUT_SECONDS) < "$$log" || rc=$$?; \
+		exit $$rc
+
+# The check's own test, in the gate ahead of the suite.
+test-times-selftest:
+	scripts/check-test-times.selftest
 
 # Check callback reachability before provisioning the integration suite.
 closure-check:
@@ -56,7 +77,7 @@ gate:
 		test -z "$$(git status --porcelain)" || { echo "gate needs a clean checkout" >&2; exit 1; }; \
 		test -z "$$JAGO_SECURITY_CONFIG$$JAGO_SECURITY_BOOT$$JAGO_SECURITY_DIFF_BOOT$$JAGO_SECURITY_DIFF_PAIRS$$JAGO_SECURITY_PROBE_BOOTS$$JAGO_SECURITY_TRACK_ONLY$$JAGO_SECURITY_WRITE_REFUSALS" || \
 			{ echo "remove security test selectors before gating" >&2; exit 1; }; \
-		$(MAKE) release-cross-build closure-check vet oracle-fixture test; \
+		$(MAKE) test-times-selftest release-cross-build closure-check vet oracle-fixture test; \
 		cv -baseline-check; \
 		test "$$(git rev-parse HEAD)" = "$$head" && test -z "$$(git status --porcelain)" || \
 			{ echo "gate checkout changed" >&2; exit 1; }; \

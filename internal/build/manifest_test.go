@@ -36,6 +36,7 @@ func TestManifestRoots(t *testing.T) {
 
 // The committed pilot manifests name no machine's path.
 func TestPilotManifestsAreRooted(t *testing.T) {
+	t.Parallel()
 	for _, p := range []string{"../../pilots/petclinic-rest/jago.yaml", "../../pilots/reitti/jago.yaml"} {
 		data, err := os.ReadFile(p)
 		if err != nil {
@@ -55,6 +56,7 @@ func TestPilotManifestsAreRooted(t *testing.T) {
 // spring-petclinic-rest's jdbc profile registers a JPA provider bean;
 // the operation questions then say what the binary refuses (G4).
 func TestJPAProviderIsNamed(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../pilots/petclinic-rest/facts/reference.json")
 	if err != nil {
 		t.Fatal(err)

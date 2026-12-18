@@ -17,6 +17,7 @@ import (
 // (petclinic's PetDto, whose PetAgeValidator no converted operation
 // runs, refused the start).
 func TestValidatedClassesFollowCascades(t *testing.T) {
+	t.Parallel()
 	vd := &web.ValidationDump{Types: map[string]*web.ValidatedClass{
 		"a.OwnerFields": {Properties: map[string]*web.ValidatedProperty{"name": {Type: "java.lang.String"}}},
 		"a.Visit":       {Properties: map[string]*web.ValidatedProperty{"date": {Type: "java.time.LocalDate", Cascaded: true}}},

@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io/fs"
 	"os"
@@ -55,12 +56,86 @@ func scratchDir() string {
 }
 
 func TestMain(m *testing.M) {
+	flag.Parse()
+	prebuilt := make(chan struct{})
+	if fullRun() {
+		go func() { defer close(prebuilt); prebuildFixtures() }()
+	} else {
+		close(prebuilt)
+	}
 	code := m.Run()
+	<-prebuilt
 	if seed.dir != "" {
 		os.RemoveAll(seed.dir)
 	}
 	os.Exit(code)
 }
+
+// fatalT is what a fixture builder needs of its caller: a test, or the
+// prebuild below, which records the failure for the first test that
+// asks (the builders keep their error in their sync.Once).
+type fatalT interface {
+	Helper()
+	Fatal(args ...any)
+}
+
+type prebuildT struct{}
+
+func (prebuildT) Helper()      {}
+func (prebuildT) Fatal(...any) {}
+
+// fullRun is a run that selects every test, as the gate does. Only then
+// are the fixtures built before a test asks for them.
+func fullRun() bool {
+	for _, name := range []string{"test.run", "test.list", "test.skip"} {
+		if f := flag.Lookup(name); f != nil && f.Value.String() != "" {
+			return false
+		}
+	}
+	if f := flag.Lookup("test.short"); f != nil && f.Value.String() == "true" {
+		return false
+	}
+	return os.Getenv("JAGO_TEST_NO_PREBUILD") == ""
+}
+
+// prebuildFixtures builds the gradle fixtures together. Each is a
+// gradle run and a booted JVM (several seconds, and a quarter of a
+// minute under load), and the tests used to wait for them one at a
+// time as each first needed one: about nine of them end to end. They
+// share nothing but the seed's scratch directory and gradle home, and
+// each has its own project cache. At most four run at once.
+func prebuildFixtures() {
+	var t prebuildT
+	seedApp(t)
+	if seed.err != nil {
+		return
+	}
+	sem := make(chan struct{}, 4)
+	var wg sync.WaitGroup
+	run := func(f func()) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			f()
+		}()
+	}
+	run(func() { registrarApp(t) })
+	run(func() { multiModule(t) })
+	for _, v := range []struct {
+		seed    *seedVariant
+		variant string
+	}{
+		{&bootstrapSeed, "bootstrap"}, {&independentSeed, "independent"}, {&backgroundSeed, "background"},
+		{&adviceSeed, "advice"}, {&jacksonSeed, "jackson2"}, {&scheduledSeed, "scheduled"},
+	} {
+		run(func() { v.seed.build(t, v.variant) })
+	}
+	wg.Wait()
+}
+
+var jacksonSeed, scheduledSeed seedVariant
 
 func java21() (string, error) {
 	if h := os.Getenv("JAGO_JAVA_HOME"); h != "" {
@@ -75,7 +150,7 @@ func java21() (string, error) {
 
 // seedApp builds the seeded application (both variants) and records its
 // witness facts, once per test binary, under the scratch root.
-func seedApp(t *testing.T) {
+func seedApp(t fatalT) {
 	t.Helper()
 	seed.once.Do(func() {
 		seed.err = func() error {
@@ -102,10 +177,14 @@ func seedApp(t *testing.T) {
 				}
 				return nil
 			}
+			// The plain and the changed jar are independent builds.
+			changed := make(chan error, 1)
+			go func() { changed <- gradle("changed", filepath.Join(dir, "build-changed")) }()
 			if err := gradle("", filepath.Join(dir, "build")); err != nil {
+				<-changed
 				return err
 			}
-			if err := gradle("changed", filepath.Join(dir, "build-changed")); err != nil {
+			if err := <-changed; err != nil {
 				return err
 			}
 			seed.jar = filepath.Join(dir, "build", "libs", "seedapp-1.0.jar")
@@ -177,18 +256,26 @@ func questionByID(qs []decisions.Question, id string) *decisions.Question {
 // keeps the fingerprints for the decision files the other tests write.
 func fingerprints(t *testing.T) {
 	t.Helper()
-	if seed.envFP != "" {
-		return
+	fingerprintsOnce.Do(func() {
+		m, _ := manifest(t, seed.jar, "")
+		_, err := Build(m, &Options{Version: "test", NoCheck: true})
+		var qe *QuestionsError
+		if !errors.As(err, &qe) {
+			fingerprintsErr = fmt.Errorf("want open questions, got %v", err)
+			return
+		}
+		seed.envFP = questionByID(qe.Questions, "op:GET /env").Fingerprint
+		seed.conditionFP = questionByID(qe.Questions, "condition:seed.config.ExclaimCondition").Fingerprint
+	})
+	if fingerprintsErr != nil {
+		t.Fatal(fingerprintsErr)
 	}
-	m, _ := manifest(t, seed.jar, "")
-	_, err := Build(m, &Options{Version: "test", NoCheck: true})
-	var qe *QuestionsError
-	if !errors.As(err, &qe) {
-		t.Fatalf("want open questions, got %v", err)
-	}
-	seed.envFP = questionByID(qe.Questions, "op:GET /env").Fingerprint
-	seed.conditionFP = questionByID(qe.Questions, "condition:seed.config.ExclaimCondition").Fingerprint
 }
+
+var (
+	fingerprintsOnce sync.Once
+	fingerprintsErr  error
+)
 
 func decisionsFile(assertion string) string {
 	return fmt.Sprintf(`schema: 1
@@ -211,6 +298,7 @@ decisions:
 // the build stops with a structured question naming the site, what was
 // observed there and the permitted kinds of answer, and writes no Go.
 func TestT9StopsWithStructuredQuestion(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	m, dir := manifest(t, seed.jar, "")
 	res, err := Build(m, &Options{Version: "test", NoCheck: true})
@@ -266,6 +354,7 @@ func TestT9StopsWithStructuredQuestion(t *testing.T) {
 // the code it concerns; changing that code voids the decision and the
 // question returns.
 func TestT9FingerprintVoidsDecision(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	dec := decisionsFile("")
@@ -436,6 +525,7 @@ func oracleReport(candidateIdentity string, cases ...string) []byte {
 // converted GET /greeting, so a covering report needs a passed case
 // for GET /greeting.
 func TestT9AssertionNeedsEvidenceThatCoversThisBuild(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	m, _ := manifest(t, seed.jar, decisionsFile(""))
@@ -510,6 +600,7 @@ func TestT9AssertionNeedsEvidenceThatCoversThisBuild(t *testing.T) {
 // keys the condition does not read, and an outcome Spring contradicted
 // under a reference configuration, are refused even with -provisional.
 func TestT9AssertionContentIsChecked(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	for _, c := range []struct{ name, from, to, why string }{
@@ -542,6 +633,7 @@ func TestT9AssertionContentIsChecked(t *testing.T) {
 // keep-on-java answers a condition question: the operations whose
 // wiring the condition guards stay on Java (finding F-condition-keep).
 func TestT9ConditionKeepOnJava(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	dec := strings.Replace(decisionsFile(""), "    kind: assertion\n", "    kind: keep-on-java\n", 1)
@@ -566,6 +658,7 @@ func TestT9ConditionKeepOnJava(t *testing.T) {
 // A constrain decision is tied to the code that reads its key: a wrong
 // or empty fingerprint voids it (finding F-constrain-no-fingerprint).
 func TestT9ConstrainNeedsItsFingerprint(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	constrain := func(fp string) string {
@@ -601,6 +694,7 @@ func TestT9ConstrainNeedsItsFingerprint(t *testing.T) {
 
 // T9 criterion 5: the build reports the decision count by kind.
 func TestT9DecisionCountsByKind(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	m, dir := manifest(t, seed.jar, decisionsFile(""))
@@ -636,7 +730,7 @@ var registrarSeed struct {
 
 // registrarApp builds the registrar variant of the seed and records its
 // witness facts.
-func registrarApp(t *testing.T) {
+func registrarApp(t fatalT) {
 	t.Helper()
 	seedApp(t)
 	registrarSeed.once.Do(func() {
@@ -674,6 +768,7 @@ func registrarApp(t *testing.T) {
 // servlet filter that adds a header to every response, and GET
 // /greeting, which converts, would silently lose it.
 func TestT9UnmodelledParticipantIsAQuestion(t *testing.T) {
+	t.Parallel()
 	registrarApp(t)
 	fingerprints(t)
 	mk := func(extra string) *Manifest {
@@ -751,6 +846,7 @@ func beansOf(t *testing.T, bin string, args ...string) ([]BeanRow, string) {
 // configuration outside the region is refused, not compared; and
 // --jago.identity names the build.
 func TestT8WiringCheckOnTheBinary(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	m, _ := manifest(t, seed.jar, decisionsFile(""))
@@ -804,6 +900,7 @@ func TestT8WiringCheckOnTheBinary(t *testing.T) {
 // assertions, never from the decisions file or the witness, and a
 // voided assertion stops the build that the check runs.
 func TestT9UnhonouredAssertionAnswersNothing(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	m, _ := manifest(t, seed.jar, strings.Replace(decisionsFile(""), seed.conditionFP, "0"+seed.conditionFP[1:], 1))
@@ -842,7 +939,7 @@ var bootstrapSeed, independentSeed, backgroundSeed seedVariant
 
 // build builds the variant's jar and records its witness facts under
 // the seeded application's directory.
-func (v *seedVariant) build(t *testing.T, variant string) {
+func (v *seedVariant) build(t fatalT, variant string) {
 	t.Helper()
 	v.once.Do(func() {
 		v.err = func() error {
@@ -882,6 +979,7 @@ func (v *seedVariant) build(t *testing.T, variant string) {
 // each property source the witness saw that the build's environment
 // lacks.
 func TestT9BootstrapChangesAreQuestions(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	bootstrapSeed.build(t, "bootstrap")
@@ -954,6 +1052,7 @@ func TestT8WiringCheckStartsTheBinaryAsTheWitness(t *testing.T) {
 // nothing ExclaimCondition governs; the condition's question lists GET
 // /greeting alone, and a decision on it voids nothing of GET /status.
 func TestT9ConditionAffectsOnlyTheOperationsThatReachIt(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	independentSeed.build(t, "independent")
 	m, _ := manifest(t, independentSeed.jar, "")
@@ -985,6 +1084,7 @@ func TestT9ConditionAffectsOnlyTheOperationsThatReachIt(t *testing.T) {
 // application's own factory method SeedConfig#exclaim, and about
 // SeedConfig#period, which the witness saw not registered.
 func TestT9ReplacementQuestionCarriesTheWitness(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	extra := `  - id: bean:seed/config/SeedConfig#exclaim
@@ -1030,6 +1130,7 @@ func TestT9ReplacementQuestionCarriesTheWitness(t *testing.T) {
 // second review). The background variant declares one, and the alias
 // post-processor becomes a question naming it.
 func TestT9BackgroundBeanMakesTheExecutorAliasAQuestion(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	backgroundSeed.build(t, "background")
@@ -1060,6 +1161,7 @@ func TestT9BackgroundBeanMakesTheExecutorAliasAQuestion(t *testing.T) {
 // an advised method's proxy, and only in that round (G25's judgement
 // list: Boot's forceAutoProxyCreatorToUseClassProxying).
 func TestT9AdvisedWiringMakesClassProxyingAQuestion(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	m, _ := manifest(t, seed.jar, "")
 	st, err := MakePlan(m, "test")

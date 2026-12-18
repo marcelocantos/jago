@@ -21,8 +21,9 @@ import (
 // The CLI must retain those three handles without confirming a disabled
 // sibling, an overload or the same class under a different profile.
 func TestLifecycleScheduledCLI(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
-	var fixture seedVariant
+	fixture := &scheduledSeed
 	fixture.build(t, "scheduled")
 	dir := t.TempDir()
 	cli := filepath.Join(dir, "jago")

@@ -21,6 +21,7 @@ import (
 // interface: Spring made one implementation, Go another; and a nested
 // class spelt with '$' on one side and '.' on the other is the same.
 func TestWiringCheckComparesConcreteProducts(t *testing.T) {
+	t.Parallel()
 	app := &appjar.App{Classes: map[string]*appjar.Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]appjar.LibFile{}, LibResources: map[string]bool{}}
 	ix := &spring.Index{App: app}
 	plan := &gen.WiringPlan{Universe: &spring.Universe{}}

@@ -82,6 +82,19 @@ type Ref struct {
 	// narrower meaning for callers that treat a non-nil argument as a
 	// constant. Values[i] is nil when argument i is not known.
 	Values []any
+	// RecvCall is set on an invoke whose receiver is known to be what an
+	// earlier call in the same straight-line run returned (through local
+	// variables and casts). It is not a constant, so Args, Values and
+	// Recv never report it.
+	RecvCall *CallResult
+}
+
+// CallResult is the value an invoke returned: the method and what was
+// known of its arguments (as Values reports them).
+type CallResult struct {
+	Op     uint8
+	Member MemberRef
+	Args   []any
 }
 
 // StaticField is the value of a getstatic: the field, not what it holds.
@@ -199,6 +212,8 @@ type sval struct {
 	c    any // what Ref.Args reports
 	v    any // a richer value: see Ref.Values
 	wide bool
+	// call is the invoke that produced the value, if any (Ref.RecvCall).
+	call *CallResult
 }
 
 // value is what Ref.Values reports for a stack entry.
@@ -463,8 +478,8 @@ func (c *Class) code(r *reader) *Code {
 			// A reference store also ends a long or double that began
 			// in the slot before.
 			delete(locals, idx-1)
-			if v.c != nil || v.v != nil {
-				locals[idx] = sval{c: v.c, v: v.v}
+			if v.c != nil || v.v != nil || v.call != nil {
+				locals[idx] = sval{c: v.c, v: v.v, call: v.call}
 			} else {
 				delete(locals, idx)
 			}
@@ -621,11 +636,16 @@ func (c *Class) code(r *reader) *Code {
 				ref.Values[i] = popped[i].value()
 			}
 			if op != 0xb8 && op != 0xba {
-				ref.Recv = st.pop().c
+				recv := st.pop()
+				ref.Recv = recv.c
+				ref.RecvCall = recv.call
 			}
 			result := sval{wide: ret == "J" || ret == "D"}
 			if op == 0xb8 {
 				result.v = pureFactory(ref.Member, popped)
+			}
+			if op != 0xba && result.v == nil && (strings.HasPrefix(ret, "L") || strings.HasPrefix(ret, "[")) {
+				result.call = &CallResult{Op: op, Member: ref.Member, Args: append([]any(nil), ref.Values...)}
 			}
 			if result.v == nil {
 				// Whatever the call is, it may keep an array it was handed.

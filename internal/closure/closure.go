@@ -902,6 +902,7 @@ func (w *walker) method(class string, m *classfile.Member) {
 					}
 				}
 			}
+		case r.RecvCall != nil && w.remoteStub(r, rat):
 		case r.Member.Owner != "":
 			w.member(r.Member, r.Op == classfile.OpInvokevirtual || r.Op == classfile.OpInvokeinterface, rat)
 		}

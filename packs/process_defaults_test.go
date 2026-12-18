@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"go/token"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -72,4 +73,77 @@ func TestProcessDefaultsAreCurrent(t *testing.T) {
 		return
 	}
 	t.Fatalf("packs/process_defaults.txt is not what the runtime's source says; rerun with JAGO_UPDATE=1 and review the difference")
+}
+
+// TestMemberGoTargets pins each form of template MemberGo maps to the
+// runtime functions it may run. Some forms name the same function for
+// the real packs (a bare method is also the same-named one; Date's
+// java.ToString($recv) is also its ToString), so each is held here on
+// its own.
+func TestMemberGoTargets(t *testing.T) {
+	m := &Model{Imports: map[string]string{"java": "rt/java", "log": "rt/log"}}
+	recv := ModelType{Go: "*java.Thing"}
+	cases := []struct {
+		member, template string
+		want             []string
+	}{
+		{"name()V", "Other", []string{"rt/java.Thing.Other", "rt/java.Thing.Name"}},                          // a bare method
+		{"name()V", "$recv.Other(1)", []string{"rt/java.Thing.Other", "rt/java.Thing.Name"}},                 // a method called on the receiver
+		{"<init>()V", "java.NewThing()", []string{"rt/java.NewThing"}},                                       // a function, and no same-named method
+		{"name()V", "java.ToString($recv)", []string{"rt/java.Thing.Name", "rt/java.Thing.ToString"}},        // a dispatcher on the receiver: its own method
+		{"name()V", "java.ToString($0)", []string{"rt/java.Thing.Name", "rt/java.ToString"}},                 // a dispatcher on an argument: every implementation
+		{"name()V", "java.F($recv, log.Debug)", []string{"rt/java.Thing.Name", "rt/java.F", "rt/log.Debug"}}, // qualified names
+	}
+	for _, c := range cases {
+		got := m.MemberGo(recv, c.member, ModelMember{Go: c.template})
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s %q: MemberGo = %v, want %v", c.member, c.template, got, c.want)
+		}
+	}
+}
+
+// TestProcessDefaultMarks: the derived marks reach members of every
+// template form, and not the members that read nothing from the host.
+func TestProcessDefaultMarks(t *testing.T) {
+	m, err := LoadModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	marked := map[string]string{
+		"java/util/Date toString()Ljava/lang/String;":                                            "the default time zone",
+		"java/lang/String toUpperCase()Ljava/lang/String;":                                       "the default locale",
+		"java/io/PrintStream printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;": "the default locale, the default time zone",
+		"org/slf4j/Logger isDebugEnabled()Z":                                                     "the log level",
+		"java/time/ZoneId of(Ljava/lang/String;)Ljava/time/ZoneId;":                              "the time zone database",
+		"java/time/LocalDate now()Ljava/time/LocalDate;":                                         "the default time zone",
+	}
+	unmarked := []string{
+		"java/lang/String split(Ljava/lang/String;)[Ljava/lang/String;",
+		"java/lang/String toUpperCase(Ljava/util/Locale;)Ljava/lang/String;",
+		"java/lang/Integer toString()Ljava/lang/String;",
+		"java/time/Duration toString()Ljava/lang/String;",
+		"org/slf4j/Logger info(Ljava/lang/String;)V",
+	}
+	for k, want := range marked {
+		ty, member, _ := strings.Cut(k, " ")
+		mm, ok := m.Types[ty].Members[member]
+		if !ok {
+			t.Errorf("%s is not modelled", k)
+			continue
+		}
+		if mm.Workflow != "forbidden" || mm.Reads != want {
+			t.Errorf("%s: workflow %q, reads %q; want forbidden, %q", k, mm.Workflow, mm.Reads, want)
+		}
+	}
+	for _, k := range unmarked {
+		ty, member, _ := strings.Cut(k, " ")
+		mm, ok := m.Types[ty].Members[member]
+		if !ok {
+			t.Errorf("%s is not modelled", k)
+			continue
+		}
+		if mm.Reads != "" {
+			t.Errorf("%s: reads %q, want nothing", k, mm.Reads)
+		}
+	}
 }

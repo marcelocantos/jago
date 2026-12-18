@@ -557,6 +557,11 @@ func jagoRun(args []string) (status int) {
 		case "--jago.beans":
 			printBeans = true
 			continue
+		case "--jago.kafka-listeners":
+			for _, m := range jagoKafkaListenerMethods {
+				fmt.Println(m)
+			}
+			return 0
 		}
 		springArgs = append(springArgs, arg)
 	}

@@ -17,6 +17,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"reflect"
 	"strconv"
 	"strings"
 	"syscall"
@@ -216,4 +217,39 @@ func processAlive(pid int) bool {
 	}
 	err = proc.Signal(syscall.Signal(0))
 	return err == nil || errors.Is(err, syscall.EPERM)
+}
+
+// Members returns each group's member count once every group is Stable
+// with at least one member and has stayed so for hold: the consumers
+// that will take part have joined and rebalancing has ended.
+func (b *Broker) Members(ctx context.Context, groups []string, hold time.Duration) (map[string]int, error) {
+	var since time.Time
+	var last map[string]int
+	for {
+		gs, err := b.Adm.DescribeGroups(ctx, groups...)
+		stable := err == nil
+		counts := map[string]int{}
+		for _, g := range groups {
+			d, ok := gs[g]
+			if !ok || d.Err != nil || d.State != "Stable" || len(d.Members) == 0 {
+				stable = false
+				continue
+			}
+			counts[g] = len(d.Members)
+		}
+		switch {
+		case !stable:
+			since = time.Time{}
+		case since.IsZero() || !reflect.DeepEqual(counts, last):
+			since = time.Now()
+		case time.Since(since) >= hold:
+			return counts, nil
+		}
+		last = counts
+		select {
+		case <-ctx.Done():
+			return nil, fmt.Errorf("groups %v not stable: last seen %v", groups, last)
+		case <-time.After(200 * time.Millisecond):
+		}
+	}
 }

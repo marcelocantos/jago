@@ -60,20 +60,28 @@ type Scenario struct {
 	Args []string
 	// limit bounds the run (120 s when zero).
 	Limit time.Duration
+	// WhenStable produces the input only once the services' groups are
+	// stable (RunSides), instead of before they start.
+	WhenStable bool
 }
 
 // Impl starts one implementation of the fixture against addr and
 // returns a process whose standard output carries EFFECT lines.
 type Impl func(ctx context.Context, addr string, args []string) (*exec.Cmd, io.ReadCloser, error)
 
-func JVM(jar string) Impl {
+func JVM(jar string) Impl { return JVMLaunch([]string{"-jar", jar}) }
+
+// JVMLaunch starts the JVM with launch (what follows the java command
+// up to the application's own arguments: "-jar app.jar", or a class
+// path and main class as internal/cut builds them).
+func JVMLaunch(launch []string) Impl {
 	return func(ctx context.Context, addr string, args []string) (*exec.Cmd, io.ReadCloser, error) {
 		java := "java"
 		if home := os.Getenv("JAVA_HOME"); home != "" {
 			java = filepath.Join(home, "bin", "java")
 		}
-		cmd := exec.CommandContext(ctx, java, append([]string{"-jar", jar,
-			"--spring.kafka.bootstrap-servers=" + addr, "--server.port=0", "--server.address=127.0.0.1"}, args...)...)
+		cmd := exec.CommandContext(ctx, java, append(append(append([]string{}, launch...),
+			"--spring.kafka.bootstrap-servers="+addr, "--server.port=0", "--server.address=127.0.0.1"), args...)...)
 		out, err := cmd.StdoutPipe()
 		if err != nil {
 			return nil, nil, err
@@ -87,67 +95,131 @@ func JVM(jar string) Impl {
 // first, then the service, until every group has committed the end of
 // every partition it reads and the effects have been quiet for settle.
 func Run(ctx context.Context, sc Scenario, start Impl) (Outcome, string, error) {
+	m, logs, err := RunSides(ctx, sc, map[string]Impl{"": start})
+	return Outcome{Effects: m.Effects[""], Committed: m.Committed}, logs[""], err
+}
+
+// Mixed is what several services sharing one broker did: each side's
+// effects, and the groups' committed offsets.
+type Mixed struct {
+	Effects   map[string]map[string][]string
+	Committed map[string]map[string]int64
+	// Members is each group's member count when the input was produced
+	// (Scenario.WhenStable).
+	Members map[string]int
+}
+
+// RunSides plays sc with several services at once on one broker, each
+// side's standard output read on its own: a hybrid deployment's Java
+// service and Go binary, judged by which of them handled each record.
+func RunSides(ctx context.Context, sc Scenario, sides map[string]Impl) (Mixed, map[string]string, error) {
 	limit := sc.Limit
 	if limit == 0 {
 		limit = 120 * time.Second
 	}
 	ctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
+	logs := map[string]string{}
 	b, err := Start(ctx)
 	if err != nil {
-		return Outcome{}, "", err
+		return Mixed{}, logs, err
 	}
 	defer b.Close()
 	var topics []string
 	for name, parts := range sc.Topics {
 		if err := b.CreateTopic(ctx, name, parts); err != nil {
-			return Outcome{}, "", err
+			return Mixed{}, logs, err
 		}
 		topics = append(topics, name)
 	}
-	if err := b.Produce(ctx, sc.Input); err != nil {
-		return Outcome{}, "", err
-	}
-	ends, err := b.EndOffsets(ctx, topics...)
-	if err != nil {
-		return Outcome{}, "", err
+	if !sc.WhenStable {
+		if err := b.Produce(ctx, sc.Input); err != nil {
+			return Mixed{}, logs, err
+		}
 	}
 	pctx, pcancel := context.WithCancel(ctx)
 	defer pcancel()
-	cmd, stdout, err := start(pctx, b.Addr, sc.Args)
-	if err != nil {
-		return Outcome{}, "", err
-	}
 	var mu sync.Mutex
-	effects := map[string][]string{}
-	var log strings.Builder
+	effects := map[string]map[string][]string{}
+	logb := map[string]*strings.Builder{}
 	last := time.Now()
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		sc := bufio.NewScanner(stdout)
-		sc.Buffer(make([]byte, 1<<20), 1<<20)
-		for sc.Scan() {
-			line := sc.Text()
-			mu.Lock()
-			log.WriteString(line + "\n")
-			if rest, ok := strings.CutPrefix(line, "EFFECT "); ok {
-				l, v, _ := strings.Cut(rest, " ")
-				effects[l] = append(effects[l], v)
-				last = time.Now()
-			}
-			mu.Unlock()
-		}
-	}()
+	type proc struct {
+		cmd  *exec.Cmd
+		done chan struct{}
+	}
+	var procs []proc
 	stop := func() {
-		cmd.Process.Signal(os.Interrupt)
-		select {
-		case <-done:
-		case <-time.After(15 * time.Second):
-			cmd.Process.Kill()
-			<-done
+		for _, p := range procs {
+			p.cmd.Process.Signal(os.Interrupt)
 		}
-		cmd.Wait()
+		for _, p := range procs {
+			select {
+			case <-p.done:
+			case <-time.After(15 * time.Second):
+				p.cmd.Process.Kill()
+				<-p.done
+			}
+			p.cmd.Wait()
+		}
+		mu.Lock()
+		for k, l := range logb {
+			logs[k] = l.String()
+		}
+		mu.Unlock()
+	}
+	for _, side := range sortedKeys(sides) {
+		cmd, stdout, err := sides[side](pctx, b.Addr, sc.Args)
+		if err != nil {
+			stop()
+			return Mixed{}, logs, err
+		}
+		effects[side] = map[string][]string{}
+		logb[side] = &strings.Builder{}
+		done := make(chan struct{})
+		procs = append(procs, proc{cmd, done})
+		go func() {
+			defer close(done)
+			s := bufio.NewScanner(stdout)
+			s.Buffer(make([]byte, 1<<20), 1<<20)
+			for s.Scan() {
+				line := s.Text()
+				mu.Lock()
+				logb[side].WriteString(line + "\n")
+				if rest, ok := strings.CutPrefix(line, "EFFECT "); ok {
+					l, v, _ := strings.Cut(rest, " ")
+					effects[side][l] = append(effects[side][l], v)
+					last = time.Now()
+				}
+				mu.Unlock()
+			}
+		}()
+	}
+	var members map[string]int
+	if sc.WhenStable {
+		// Every consumer has joined and the groups have settled before
+		// any record exists, so a consumer that should not be there gets
+		// its share of the partitions and shows in the effects.
+		// A JVM joins within about 10 s (measured); a group that has
+		// no member by 45 s never will.
+		mctx, mcancel := context.WithTimeout(ctx, 45*time.Second)
+		members, err = b.Members(mctx, sc.Groups, 3*time.Second)
+		mcancel()
+		if err != nil {
+			stop()
+			return Mixed{}, logs, fmt.Errorf("%s: %w", sc.Name, err)
+		}
+		if err := b.Produce(ctx, sc.Input); err != nil {
+			stop()
+			return Mixed{}, logs, err
+		}
+		mu.Lock()
+		last = time.Now()
+		mu.Unlock()
+	}
+	ends, err := b.EndOffsets(ctx, topics...)
+	if err != nil {
+		stop()
+		return Mixed{}, logs, err
 	}
 	committed := map[string]map[string]int64{}
 	const settle = 1500 * time.Millisecond
@@ -186,14 +258,14 @@ func Run(ctx context.Context, sc Scenario, start Impl) (Outcome, string, error) 
 			stop()
 			mu.Lock()
 			defer mu.Unlock()
-			return Outcome{}, log.String(), fmt.Errorf("%s: groups did not reach the end %v; committed %v; effects %v", sc.Name, ends, committed, effects)
+			return Mixed{}, logs, fmt.Errorf("%s: groups did not reach the end %v; committed %v; effects %v", sc.Name, ends, committed, effects)
 		case <-time.After(100 * time.Millisecond):
 		}
 	}
 	stop()
 	mu.Lock()
 	defer mu.Unlock()
-	return Outcome{Effects: effects, Committed: committed}, log.String(), nil
+	return Mixed{Effects: effects, Committed: committed, Members: members}, logs, nil
 }
 
 // Binary starts a generated Go binary the way JVM starts the jar: the

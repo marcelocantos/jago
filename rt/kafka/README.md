@@ -58,6 +58,12 @@ uses:
   committed, the same on both). About 28 s. Seeded in `internal/gen`
   and caught: topics emitted unresolved (no group reaches the end, at
   the 60 s limit), the payload dropped (22 s).
+- The same test then runs the hybrid cut (`internal/cut`, design note
+  "Hybrid deployment"): the Java service with no container for the
+  converted listener and the generated binary on one broker and both
+  groups. Each text record is handled by Go once, each order by Java,
+  commits as the Java service alone; two seeds caught (the cut left
+  off; the wrong listener cut).
 - Not caught: a tombstone retried ten times instead of failing at once,
   because the listener is never called either way. Only the error log
   differs, and log text is not a compared channel. `invoke` follows the

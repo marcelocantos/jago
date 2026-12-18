@@ -5,6 +5,7 @@ package json
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -409,7 +410,9 @@ func (e *numberElem) parse(p *parsed, text string, position int) int {
 		return ^position
 	}
 	effMax += e.subsequent
-	var total int64
+	// The magnitude: a pass that is kept reads at most 19 digits, which a
+	// uint64 holds; the first pass of adjacent fields is thrown away.
+	var total uint64
 	pos := position
 	for pass := 0; pass < 2; pass++ {
 		maxEnd := pos + effMax
@@ -426,13 +429,7 @@ func (e *numberElem) parse(p *parsed, text string, position int) int {
 				}
 				break
 			}
-			if pos-position > 18 {
-				// More digits than a long holds: java.time switches to
-				// BigInteger and drops a digit on overflow.
-				pos--
-				break
-			}
-			total = total*10 + int64(ch-'0')
+			total = total*10 + uint64(ch-'0')
 		}
 		if e.subsequent > 0 && pass == 0 {
 			parseLen := pos - position
@@ -446,11 +443,12 @@ func (e *numberElem) parse(p *parsed, text string, position int) int {
 			break
 		}
 	}
+	limit := uint64(math.MaxInt64)
 	if negative {
 		if total == 0 && p.strict {
 			return ^(position - 1)
 		}
-		total = -total
+		limit++
 	} else if e.sign == signExceedsPad && p.strict {
 		parseLen := pos - position
 		if positive {
@@ -461,7 +459,16 @@ func (e *numberElem) parse(p *parsed, text string, position int) int {
 			return ^position
 		}
 	}
-	return p.set(e.field, total, position, pos)
+	// Beyond a long's range java.time leaves the last digit unread.
+	if total > limit {
+		total /= 10
+		pos--
+	}
+	value := int64(total)
+	if negative {
+		value = -value
+	}
+	return p.set(e.field, value, position, pos)
 }
 
 // reducedElem is appendValueReduced(field, 2, 2, 2000): a two-digit year.

@@ -15,7 +15,8 @@ and `@Valid Pet`) calls it twice. The handler's own checks are
 `Result.RejectValue`. The template reads `HasFieldErrors`, `Messages`,
 `AllMessages`, `FieldValue` (what an input shows) and `ActualValue`
 (what a select compares its options with: after a failed conversion the
-two differ).
+two differ). `SuppressedFields` is `getSuppressedFields`, sorted; `Rejected`
+is what rt/view asks of a result.
 
 What the caller supplies, as translated code and generated tables:
 classes and accessors, the `@InitBinder` settings, the application's
@@ -32,6 +33,12 @@ binds `ZÃ¼rich`).
   `birthDate`, `city: x` sets `city`; `first-name: x` sets nothing.
 - `_city` without `city` sets null; `!city` is a default; `city[]` binds
   `city`. A field that is not allowed is dropped silently.
+- Spring also binds spellings that are not the property's own, and these
+  are refused rather than modelled: a property path the allowed fields
+  permit (`address.city`, and `!`, `_` and `[]` around it), and a name
+  that differs from a property only in the first letter's case
+  (`FirstName`, `_FirstName`). Both are screened before any marker is
+  removed. A path the allowed fields do not permit is suppressed.
 - Parameters bind in name order. A repeated String field joins with
   commas; a repeated date or pet type takes the first.
 - The path variables and headers are only used where no parameter has
@@ -48,25 +55,53 @@ compare those as a set.
 
 ## Not implemented (each a refusal)
 
-A parameter that is not valid UTF-8 (the JVM answers 400: the web
-pack's to do); multipart; constraints other than `@NotBlank`, `@Size` and `@Pattern`,
+A parameter or path variable that is not valid UTF-8 (for a parameter the
+JVM answers 400: the web pack's to do); multipart; constraints other than `@NotBlank`, `@Size` and `@Pattern`,
 constraints on a converted field, cascades and custom constraints;
 conversion to any type but `String`, `LocalDate` as `yyyy-MM-dd` and a
-`Formatter`; nested properties and allowed-field patterns; an
+`Formatter`; nested properties, a first letter in the other case, and
+allowed-field patterns; a suppressed path other than names joined by dots
+with plain indexes (Spring rewrites `['a']` and omits `a.`); an
 application's own `ValidationMessages.properties`; `MessageFormat`
 syntax in a bundle message for an error with arguments; expressions and
 escapes in a constraint message; Hibernate Validator other than 9.1
 (`@NotBlank` changed between 8 and 9). Not expressible in the API:
 `setDisallowedFields`, constructor binding.
 
+A `@Pattern` expression is evaluated only within the subset that matches
+as Java's does, listed in [rt/web/javaregexp.go](../web/javaregexp.go);
+`\p{...}`, `\b`, flags, look-around, class intersection and the rest are
+refused. rt/web's own validation (request bodies and parameters) does not
+refuse them: it compiles them as Go reads them.
+
+Known and not handled: Java's matcher recurses, so a repeated group such
+as `(a|b)*` can overflow its stack on a value of several thousand
+characters, where this one answers.
+
 ## Evidence
 
 Measured against PetClinic's jar; see
 [testdata/petclinic/README.md](testdata/petclinic/README.md).
-`TestPetClinicFormsMatchTheJVM` replays 252 recorded requests: the
-errors (field, rejected value, code, codes, default and resolved
-message) on entry to the handler and after it, the bound objects on
-entry, and on each re-rendered form every input's value, error text and
-selected option. All match. The controllers, `PetValidator` and
-`PetTypeFormatter` are hand-written in the test as the translator would
-emit them, so translation of those is not proven here.
+`TestPetClinicFormsMatchTheJVM` replays 252 recorded requests and
+compares:
+
+- the errors (field, rejected value, code, codes, default and resolved
+  message) on entry to the handler and after it, and the bound objects on
+  entry;
+- the suppressed field names, in 244 requests. 6 send an odd path
+  (`city.`, `['city']`), where `SuppressedFields` refuses, and the other 2
+  run no handler or record no result;
+- on each compared page, every `<input>`: 574 labelled ones, 109 hidden
+  `id`s, and 42 hidden `petId`s, which the template takes from the model
+  (`${pet.id}`), so they say nothing about this package; and each error
+  text and selected option. Pages of a GET whose Pet the request does not
+  bind are not compared (3 inputs).
+
+All match. The controllers, `PetValidator` and `PetTypeFormatter` are
+hand-written in the test as the translator would emit them, so
+translation of those is not proven here.
+
+What the recording never sends is in `strict_test.go`, with expectations
+from Spring 7.1's `WebDataBinder`, JDK 21 and Hibernate Validator 9.1.6
+(`hibernate_table_test.go`). `make form-mutate` seeds faults in the
+source one at a time and requires a test to fail for each.

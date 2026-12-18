@@ -276,3 +276,9 @@ translate-test:
 form-test:
 	go vet ./rt/view/... ./rt/form/...
 	go test -count=1 ./rt/view/... ./rt/form/...
+
+# Seeds faults into rt/form one at a time (go test -overlay; the tree is
+# not edited) and requires a test to fail for each.
+.PHONY: form-mutate
+form-mutate:
+	go run ./rt/form/internal/mutate

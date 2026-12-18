@@ -324,6 +324,45 @@ func (c *Class) property(name string) *Property {
 	return nil
 }
 
+// screen refuses a name, in any of its marked spellings, that Spring may
+// bind and this package does not: a property path the allowed-fields
+// list permits, and a property named with its first letter's case
+// changed, which Spring's introspection also finds. What the list does
+// not permit passes, to be suppressed.
+func (b *Binder) screen(name string) error {
+	core := name
+	for {
+		bare := strings.TrimSuffix(strings.TrimLeft(core, "!_"), "[]")
+		if bare == core {
+			break
+		}
+		core = bare
+	}
+	if isPath(core) {
+		if b.allows(canonical(core)) {
+			return notImplemented("binding the nested property %q of %s (sent as %q)", canonical(core), b.Class.Name, name)
+		}
+		return nil
+	}
+	if core == "" || b.Class.property(core) != nil || !b.allows(core) {
+		return nil
+	}
+	first, n := utf8.DecodeRuneInString(core)
+	for _, r := range []rune{unicode.ToLower(first), unicode.ToUpper(first)} {
+		if p := b.Class.property(string(r) + core[n:]); p != nil && p.Set != nil {
+			return notImplemented("binding %q, which Spring takes for the property %q of %s", core, p.Name, b.Class.Name)
+		}
+	}
+	return nil
+}
+
+// isPath reports a name Spring reads as more than one property's name.
+func isPath(name string) bool { return strings.ContainsAny(name, ".[]") }
+
+// canonical is Spring's canonical property name: the quotes of a key
+// removed.
+var canonical = strings.NewReplacer("['", "[", "']", "]", `["`, "[", `"]`, "]").Replace
+
 // get is a property's value with either spelling of null as nil.
 func (e *Env) get(get func(any) any, bean any) any {
 	v := get(bean)
@@ -346,6 +385,11 @@ func (e *Env) Bind(b Binder, target any, in Input, locale string) (*Result, erro
 			return nil, notImplemented("the allowed-fields pattern %q", a)
 		}
 	}
+	for name, value := range in.URIVars {
+		if !utf8.ValidString(value) {
+			return nil, notImplemented("binding path variable %q, which is not valid UTF-8", name)
+		}
+	}
 	// The JVM answers 400 before any handler; that is the web pack's to do.
 	for name, list := range in.Params {
 		if !utf8.ValidString(name) || slices.ContainsFunc(list, func(s string) bool { return !utf8.ValidString(s) }) {
@@ -355,6 +399,13 @@ func (e *Env) Bind(b Binder, target any, in Input, locale string) (*Result, erro
 	r := &Result{Name: b.Name, env: e, class: b.Class, target: target, locale: locale}
 	asIs := func(v pv) pv { return v }
 	all := values(in)
+	// Before any spelling is rewritten: what Spring could bind that this
+	// package would not is refused.
+	for _, v := range all {
+		if err := b.screen(v.name); err != nil {
+			return nil, err
+		}
+	}
 	all = b.special(all, func(n string) (string, bool) { return strings.CutPrefix(n, "!") }, asIs)
 	// A field marker without its field stands for the empty value, which
 	// for the types converted here is null.
@@ -363,13 +414,11 @@ func (e *Env) Bind(b Binder, target any, in Input, locale string) (*Result, erro
 
 	for _, v := range all {
 		if !b.allows(v.name) {
-			continue // suppressed: neither bound nor an error
+			r.suppressed = append(r.suppressed, v.name) // neither bound nor an error
+			continue
 		}
 		p := b.Class.property(v.name)
 		if p == nil || p.Set == nil {
-			if len(b.Allowed) == 0 && strings.ContainsAny(v.name, ".[") {
-				return nil, notImplemented("binding the nested property %q of %s", v.name, b.Class.Name)
-			}
 			continue // ignoreUnknownFields
 		}
 		if p.Convert == nil {

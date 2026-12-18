@@ -43,6 +43,7 @@ type jvmEvent struct {
 	BindingResults []struct {
 		ObjectName string     `json:"objectName"`
 		Errors     []jvmError `json:"errors"`
+		Suppressed []string   `json:"suppressedFields"`
 	} `json:"bindingResults"`
 }
 
@@ -306,6 +307,11 @@ func (a *app) compareErrors(res *form.Result, want []jvmError) error {
 	return nil
 }
 
+// oddPaths are the recorded requests with a disallowed name Spring
+// rewrites or omits in getSuppressedFields, which rt/form refuses.
+var oddPaths = []string{"owner-new-name-b", "owner-new-name-c", "owner-new-name-d",
+	"owner-new-name-j", "owner-new-name-k", "owner-new-name-l"}
+
 // bound is one request replayed: the model objects and their results.
 type bound struct {
 	results []*form.Result
@@ -413,6 +419,22 @@ func (a *app) replay(t testing.TB, r *recording) (*bound, error) {
 			if err := a.compareErrors(res, e.BindingResults[0].Errors); err != nil {
 				return fmt.Errorf("%s: %w", at, err)
 			}
+			got, err := res.SuppressedFields()
+			jvm := slices.Clone(e.BindingResults[0].Suppressed)
+			slices.Sort(jvm)
+			var refusal *form.NotImplementedError
+			switch odd := slices.Contains(oddPaths, r.Name); {
+			case odd && errors.As(err, &refusal):
+				a.tally[at+": suppressed fields refused"]++
+			case err != nil:
+				return fmt.Errorf("%s: %w", at, err)
+			case odd:
+				return fmt.Errorf("%s: suppressed fields of an odd path not refused: %q", at, got)
+			case !slices.Equal(got, jvm):
+				return fmt.Errorf("%s: suppressed fields: go %q, jvm %q", at, got, jvm)
+			default:
+				a.tally[at+": suppressed lists compared"]++
+			}
 		} else if strings.Contains(path, "/pets/new") && r.Request.Method == "POST" {
 			return fmt.Errorf("%s: no BindingResult recorded", at)
 		}
@@ -441,16 +463,49 @@ func (a *app) replay(t testing.TB, r *recording) (*bound, error) {
 
 var (
 	inputValue = regexp.MustCompile(`<input[^>]*\sname="(\w+)" value="([^"]*)"`)
+	inputTag   = regexp.MustCompile(`<input[^>]*>`)
 	labelFor   = regexp.MustCompile(`<label for="(\w+)"`)
 	helpSpan   = regexp.MustCompile(`(?s)<span class="help-inline">(.*?)</span>`)
 	selected   = regexp.MustCompile(`<option value="([^"]*)" selected="selected">`)
 	allErrors  = regexp.MustCompile(`<p>(.*?)</p>`)
 )
 
+// compareInputs holds every <input> of a compared page to its source:
+// those of a labelled field to the Result (read already, in byLabel), the
+// hidden *{id} to the Result's object, and the visit form's hidden petId,
+// which is ${pet.id} and no business of the binder's, to the path.
+func (a *app) compareInputs(res *form.Result, r *recording, byLabel map[string]bool) error {
+	for _, tag := range inputTag.FindAllString(r.page, -1) {
+		m := inputValue.FindStringSubmatch(tag)
+		if m == nil {
+			return fmt.Errorf("page: an input without name and value: %s", tag)
+		}
+		name, got, want := m[1], "", html.UnescapeString(m[2])
+		switch {
+		case byLabel[name]:
+			a.tally["labelled inputs"]++
+			continue
+		case name == "id" && strings.Contains(tag, `type="hidden"`):
+			got = res.ActualValue("id")
+			a.tally["hidden id"]++
+		case name == "petId" && strings.Contains(tag, `type="hidden"`):
+			got = r.Seen.URIVars["petId"]
+			a.tally["hidden petId (from the model, not rt/form)"]++
+		default:
+			return fmt.Errorf("page: nothing checks the input %s", tag)
+		}
+		if got != want {
+			return fmt.Errorf("page: hidden %s: go %q, jvm %q", name, got, want)
+		}
+	}
+	return nil
+}
+
 // comparePage compares what the template reads of a Result with what the
 // JVM's page shows: each input's value, each field's error text, the
 // selected option.
-func (a *app) comparePage(b *bound, page string) (fields int, err error) {
+func (a *app) comparePage(b *bound, r *recording) (fields int, err error) {
+	page, byLabel := r.page, map[string]bool{}
 	res := b.results[len(b.results)-1]
 	if find := strings.Contains(page, `id="search-owner-form"`); find {
 		got, err := res.AllMessages()
@@ -468,7 +523,8 @@ func (a *app) comparePage(b *bound, page string) (fields int, err error) {
 		if got, want := res.FieldValue("lastName"), html.UnescapeString(m[2]); got != want {
 			return 0, fmt.Errorf("page: lastName value: go %q, jvm %q", got, want)
 		}
-		return 1, nil
+		byLabel["lastName"] = true
+		return 1, a.compareInputs(res, r, byLabel)
 	}
 	labels := labelFor.FindAllStringSubmatchIndex(page, -1)
 	for i, l := range labels {
@@ -512,11 +568,12 @@ func (a *app) comparePage(b *bound, page string) (fields int, err error) {
 		if got, want := res.FieldValue(name), html.UnescapeString(m[2]); got != want {
 			return 0, fmt.Errorf("page: value of %s: go %q, jvm %q", name, got, want)
 		}
+		byLabel[name] = true
 	}
 	if fields == 0 {
 		return 0, errors.New("page: no form fields found")
 	}
-	return fields, nil
+	return fields, a.compareInputs(res, r, byLabel)
 }
 
 // compare is one recorded case, whole.
@@ -537,9 +594,10 @@ func (a *app) compare(t testing.TB, r *recording) (fields int, err error) {
 	// A GET of the pet form shows a Pet the request did not bind, and a
 	// found-owners list is not a form.
 	if r.Status != 200 || r.Request.Method == "GET" && (petPath.MatchString(strings.Split(r.Request.Path, "?")[0]) || !strings.Contains(r.page, `id="search-owner-form"`)) {
+		a.tally["inputs on pages not compared"] += len(inputTag.FindAllString(r.page, -1))
 		return 0, nil
 	}
-	return a.comparePage(b, r.page)
+	return a.comparePage(b, r)
 }
 
 func TestPetClinicFormsMatchTheJVM(t *testing.T) {
@@ -569,6 +627,7 @@ func TestPetClinicFormsMatchTheJVM(t *testing.T) {
 			}
 			t.Logf("%d of %d recorded requests match; %d field errors; %d fields on %d form pages",
 				matched, len(recordings), errs, fields, pages)
+			t.Logf("inputs and suppressed fields: %v", a.tally)
 		})
 	}
 }

@@ -5,6 +5,7 @@ package form
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -22,6 +23,9 @@ type Result struct {
 	class  *Class
 	target any
 	locale string
+
+	// suppressed are the names the allowed-fields list dropped.
+	suppressed []string
 }
 
 // Error is a FieldError.
@@ -67,6 +71,34 @@ func (r *Result) property(field string) *Property {
 		panic(fmt.Sprintf("form: NotReadablePropertyException: %s has no property %q", r.class.Name, field))
 	}
 	return p
+}
+
+// plainPath is a property path Spring records as sent: names joined by
+// dots, each with plain indexes.
+var plainPath = regexp.MustCompile(`^\w+(\[\w+\])*(\.\w+(\[\w+\])*)*$`)
+
+// SuppressedFields is BindingResult.getSuppressedFields, sorted (Spring's
+// order is a hash set's). A dropped path of another shape is refused:
+// Spring rewrites some (['a'] to [a]) and omits others (a. or a[).
+func (r *Result) SuppressedFields() ([]string, error) {
+	for _, n := range r.suppressed {
+		if isPath(n) && !plainPath.MatchString(n) {
+			return nil, notImplemented("the suppressed field %q of %s", n, r.class.Name)
+		}
+	}
+	out := slices.Clone(r.suppressed)
+	slices.Sort(out)
+	return slices.Compact(out), nil
+}
+
+// Rejected is the value the field's first error rejected, as rt/view asks
+// it; unconverted marks a conversion failure, whose value is the text as
+// sent.
+func (r *Result) Rejected(field string) (value any, unconverted, ok bool) {
+	if e := r.first(field); e != nil {
+		return e.Rejected, e.BindingFailure, true
+	}
+	return nil, false, false
 }
 
 // HasErrors is BindingResult.hasErrors, and #fields.hasAnyErrors().

@@ -130,6 +130,8 @@ type app struct {
 	classes map[string]*form.Class
 	types   []*PetType
 	today   *java.LocalDate
+	// tally counts the page inputs compared, by what they were held to.
+	tally map[string]int
 }
 
 // schema is what the recorder's witness reported of the model classes.
@@ -166,7 +168,7 @@ func newApp(t testing.TB, cfg form.Config, today string, mutate ...func(*schema)
 	if err != nil {
 		t.Fatal(err)
 	}
-	a := &app{env: env, jdk: cfg.JDK, classes: map[string]*form.Class{}}
+	a := &app{env: env, jdk: cfg.JDK, classes: map[string]*form.Class{}, tally: map[string]int{}}
 	validators, err := web.BuildValidators(&s.Validation, &web.ValidatorArgs{JDK: cfg.JDK, Getter: func(class, property string) func(any) any {
 		return accessors[strings.TrimPrefix(class, pkg)+"."+property].get
 	}})

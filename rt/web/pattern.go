@@ -121,7 +121,8 @@ type PathPattern struct {
 
 func (p *PathPattern) String() string { return p.text }
 
-// javaRegexp compiles a Java regular expression used in a pattern. Go's
+// javaRegexp compiles a Java regular expression used in a path pattern,
+// which Spring compiles with DOTALL. Go's
 // syntax covers the constructs path patterns use; one it does not
 // (look-around, back-references, possessive quantifiers) is an error.
 func javaRegexp(expr string) (*regexp.Regexp, error) {

@@ -38,6 +38,11 @@ func (r *Result) validate(v *web.Validator) error {
 			if c.Custom != nil {
 				return notImplemented("a custom validator for %s on %s.%s in a form", c.Annotation, v.Class, p.Name)
 			}
+			if c.Annotation == constraints+"Pattern" && !c.ExactPattern() {
+				expr, _ := c.Attrs["regexp"].(string)
+				return notImplemented("the @Pattern expression %q on the form field %s.%s, which is not proven to match as Java's does",
+					expr, v.Class, p.Name)
+			}
 			if !r.violated(v, p, c) {
 				continue
 			}

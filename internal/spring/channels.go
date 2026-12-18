@@ -751,20 +751,40 @@ func errorController(ix *Index, class string) bool {
 // that registers this class is not decided ("" when it is). An
 // ErrorController replaces Boot's BasicErrorController (which rt/web
 // models), so what a failing request answers is whatever the
-// application's controller maps at the error path; one that maps none
-// leaves the dispatch with no handler, which is nothing the model
-// records. A class that extends BasicErrorController is refused as an
-// unmodeled web contract.
+// application's controller maps at the error path, server.error.path
+// (default /error), decided like every Spring property against the
+// reference configuration; one that maps none leaves the dispatch with
+// no handler, which is nothing the model records. A class that extends
+// BasicErrorController is refused as an unmodeled web contract.
 func (c *registrationChannels) errorControllerGap(class string) string {
 	e := c.ix.App.Classes[class]
 	if e == nil || e.Class.Access&(classfile.AccInterface|classfile.AccAbstract) != 0 || !errorController(c.ix, class) {
 		return ""
 	}
+	d := c.ix.Property(errorPathProperty)
+	if !d.Decided {
+		why := "implements ErrorController, and the error path it must map (" + errorPathProperty + ") is not decided"
+		if c.ix.Reference != nil {
+			why += ": " + d.Why
+		}
+		return why
+	}
+	errorPath := "/error"
+	if d.Set && d.Value != "" {
+		errorPath = d.Value
+	}
+	// BasicErrorController's own mapping, ${server.error.path:${error.path:/error}},
+	// follows the error path when server.error.path is set, and when it
+	// is not, only if error.path is not set either.
+	placeholder := d.Set
+	if !placeholder {
+		legacy := c.ix.Property("error.path")
+		placeholder = legacy.Decided && !legacy.Set
+	}
 	if c.errorMapped == nil {
 		c.errorMapped = map[string]bool{}
 		for _, op := range c.ix.Operations() {
-			if op.Kind == "http" && (op.Path == "/error" || strings.HasPrefix(op.Path, "${server.error.path") ||
-				strings.HasPrefix(op.Path, "${error.path")) {
+			if op.Kind == "http" && (op.Path == errorPath || placeholder && strings.HasPrefix(op.Path, "${"+errorPathProperty)) {
 				c.errorMapped[op.Class] = true
 			}
 		}
@@ -772,8 +792,10 @@ func (c *registrationChannels) errorControllerGap(class string) string {
 	if c.errorMapped[class] {
 		return ""
 	}
-	return "implements ErrorController and maps no /error handler: what a failing request answers is not modeled"
+	return "implements ErrorController and maps no " + errorPath + " handler (the error path): what a failing request answers is not modeled"
 }
+
+const errorPathProperty = "server.error.path"
 
 // errorControllerProduct is errorControllerGap for a bean method's
 // product: the allocated class when the method shows it, otherwise the

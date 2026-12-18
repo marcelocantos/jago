@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing/fstest"
 
 	"github.com/marcelocantos/jago/internal/appjar"
@@ -40,6 +41,10 @@ type propertyState struct {
 	packaged        *config.Environment // packaged configuration alone, for quoting
 	packagedLoaded  bool
 	outside         map[string]bool // properties asked for with no reference given
+	// outsideConditions are the properties class-level conditions asked for
+	// with no reference given, by the classes that asked.
+	conditionMu       sync.Mutex
+	outsideConditions map[string]map[string]bool
 }
 
 // The one rule for a Spring property. This file is the only code in
@@ -69,7 +74,21 @@ type PropertyDecision struct {
 // Property decides one Spring property. Lists given as key[0], key[1]
 // are read with PropertyList.
 func (ix *Index) Property(key string) PropertyDecision {
-	env, d := ix.decider(key)
+	ix.noteOutside(key)
+	return ix.decide(key)
+}
+
+// ConditionProperty is Property for a class-level condition. It is the same
+// decision; what differs is where an undecided one is stated. The caller
+// records it with noteOutsideCondition once the class's outcome is known to
+// depend on it, and the report puts it under its own heading in the one
+// configuration gap.
+func (ix *Index) ConditionProperty(key, class string) PropertyDecision {
+	return ix.decide(key)
+}
+
+func (ix *Index) decide(key string) PropertyDecision {
+	env, d := ix.environment(key)
 	if env == nil {
 		return d
 	}
@@ -85,7 +104,8 @@ func (ix *Index) Property(key string) PropertyDecision {
 // comma-separated value or as key[0], key[1], ..., supplies the whole
 // list. Set is true when the list has any entry; Value joins it.
 func (ix *Index) PropertyList(key string) (PropertyDecision, []string) {
-	env, d := ix.decider(key)
+	ix.noteOutside(key)
+	env, d := ix.environment(key)
 	if env == nil {
 		return d, nil
 	}
@@ -107,7 +127,8 @@ func (ix *Index) PropertyList(key string) (PropertyDecision, []string) {
 // sorted, each spelled prefix.rest. A prefix that a map cannot bind is
 // not decided.
 func (ix *Index) PropertyKeys(prefix string) (PropertyDecision, []string) {
-	env, d := ix.decider(prefix)
+	ix.noteOutside(prefix)
+	env, d := ix.environment(prefix)
 	if env == nil {
 		return d, nil
 	}
@@ -123,17 +144,21 @@ func (ix *Index) PropertyKeys(prefix string) (PropertyDecision, []string) {
 	return PropertyDecision{Decided: true, Set: len(keys) != 0}, keys
 }
 
-// decider returns the reference environment a decision reads, or, with
-// none, the undecided answer. Asking with no reference given records
-// the key for the run's configuration gap.
-func (ix *Index) decider(key string) (*config.Environment, PropertyDecision) {
-	env, why := ix.referenceEnvironment()
+// noteOutside records, when no reference was given, that a decision
+// asked for key, for the run's configuration gap.
+func (ix *Index) noteOutside(key string) {
 	if ix.Reference == nil {
 		if ix.props.outside == nil {
 			ix.props.outside = map[string]bool{}
 		}
 		ix.props.outside[key] = true
 	}
+}
+
+// environment returns the reference environment a decision reads, or,
+// with none, the undecided answer.
+func (ix *Index) environment(key string) (*config.Environment, PropertyDecision) {
+	env, why := ix.referenceEnvironment()
 	if env == nil {
 		return nil, PropertyDecision{Why: ix.undecided(key, why)}
 	}
@@ -206,6 +231,38 @@ func (ix *Index) loadReference(ref *ReferenceConfig) (*config.Environment, strin
 		return nil, fmt.Sprintf("the reference configuration did not load: %v", err)
 	}
 	return env, ""
+}
+
+func (ix *Index) noteOutsideCondition(keys []string, class string) {
+	if len(keys) == 0 {
+		return
+	}
+	ix.props.conditionMu.Lock()
+	defer ix.props.conditionMu.Unlock()
+	if ix.props.outsideConditions == nil {
+		ix.props.outsideConditions = map[string]map[string]bool{}
+	}
+	for _, key := range keys {
+		if ix.props.outsideConditions[key] == nil {
+			ix.props.outsideConditions[key] = map[string]bool{}
+		}
+		ix.props.outsideConditions[key][class] = true
+	}
+}
+
+// OutsideConditions maps each property a class-level condition read with no
+// reference configuration to the classes whose conditions asked for it.
+func (ix *Index) OutsideConditions() map[string][]string {
+	ix.props.conditionMu.Lock()
+	defer ix.props.conditionMu.Unlock()
+	out := map[string][]string{}
+	for key, classes := range ix.props.outsideConditions {
+		for class := range classes {
+			out[key] = append(out[key], class)
+		}
+		sort.Strings(out[key])
+	}
+	return out
 }
 
 // OutsideProperties lists, sorted, the Spring properties a decision

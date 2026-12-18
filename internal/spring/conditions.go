@@ -4,16 +4,10 @@
 package spring
 
 import (
-	"fmt"
-	"path"
-	"regexp"
-	"slices"
 	"strings"
 	"sync"
 
-	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
-	"github.com/marcelocantos/jago/rt/config"
 	"github.com/marcelocantos/jago/rt/wiring"
 )
 
@@ -36,12 +30,18 @@ const (
 type ClassCondition struct {
 	Outcome ConditionOutcome
 	Why     string
+	// Outside lists the properties the conditions read that were left
+	// undecided for want of a reference configuration. They are stated once
+	// for the run, not on each class or operation, so Why does not carry them.
+	Outside []string
 }
 
 // ClassCondition applies the fold table (candidates.go: the same guards the
 // wiring universe is built from) to a class's own condition annotations.
-// Only conditions the packaged class path and the packaged base
-// configuration answer are decided; the rest stay named. @Conditional is not
+// Only conditions the packaged class path and the reference configuration
+// (Index.Reference, through ConditionProperty) answer are decided; the rest
+// stay named, and a property with no reference configuration is stated once
+// for the run. @Conditional is not
 // inherited, so a condition on a superclass is named and never decided.
 func (ix *Index) ClassCondition(class string) ClassCondition {
 	e := ix.App.Classes[class]
@@ -51,7 +51,7 @@ func (ix *Index) ClassCondition(class string) ClassCondition {
 	// Whether a class has one definition is appjar's answer. Conditions read
 	// from a class that has several are not decided.
 	if issue := ix.App.ClassIssue(class); issue != "" {
-		return ClassCondition{ConditionUnknown, "the class has no single definition: " + issue}
+		return ClassCondition{Outcome: ConditionUnknown, Why: "the class has no single definition: " + issue}
 	}
 	out := ix.conditionOutcome(e.Class.Annotations, class)
 	if out.Outcome == ConditionInactive {
@@ -65,14 +65,14 @@ func (ix *Index) ClassCondition(class string) ClassCondition {
 			break
 		}
 		if issue := ix.App.ClassIssue(super); issue != "" {
-			return ClassCondition{ConditionUnknown, "the superclass " + dotted(super) + " has no single definition: " + issue}
+			return ClassCondition{Outcome: ConditionUnknown, Why: "the superclass " + dotted(super) + " has no single definition: " + issue}
 		}
 		if ix.Has(s.Class.Annotations, annConditional) {
 			why := "a condition declared on the superclass " + dotted(super) + ": " + ix.ConditionText(s.Class.Annotations)
 			if out.Outcome == ConditionUnknown {
 				why = out.Why + "; " + why
 			}
-			return ClassCondition{ConditionUnknown, why}
+			return ClassCondition{Outcome: ConditionUnknown, Why: why, Outside: out.Outside}
 		}
 		super = s.Class.Super
 	}
@@ -99,12 +99,13 @@ func (ix *Index) conditionOutcome(anns []*classfile.Annotation, class string) Cl
 	guards := b.conditions(anns, class, "")
 	if len(guards) == 0 {
 		if ix.Has(anns, annConditional) {
-			return ClassCondition{ConditionUnknown, "@Conditional (no readable condition class)"}
+			return ClassCondition{Outcome: ConditionUnknown, Why: "@Conditional (no readable condition class)"}
 		}
 		return ClassCondition{}
 	}
-	var unknown []string
+	var unknown, pending []string
 	inactive := ""
+	var properties []wiring.Guard
 	for _, g := range guards {
 		switch g.Kind {
 		case wiring.Folded:
@@ -117,22 +118,36 @@ func (ix *Index) conditionOutcome(anns []*classfile.Annotation, class string) Cl
 				inactive = describeGuard(g) + " does not hold on this class path"
 			}
 		case wiring.OnProperty:
-			state, why := ix.packagedConfig().evaluate(g)
-			switch state {
-			case propFalse:
-				inactive = describeGuard(g) + " does not match the packaged configuration: " + why
-			case propUnknown:
-				unknown = append(unknown, describeGuard(g)+" ("+why+")")
-			}
+			properties = append(properties, g)
 		default:
 			unknown = append(unknown, describeGuard(g))
 		}
 	}
+	// A condition the class path decides false makes the property conditions
+	// beside it moot, so they are not read.
+	if inactive == "" {
+		for _, g := range properties {
+			state, why, outside := ix.evaluateProperty(g, class)
+			switch state {
+			case propFalse:
+				inactive = describeGuard(g) + " does not match the reference configuration: " + why
+			case propUnknown:
+				pending = append(pending, outside...)
+				if why != "" {
+					unknown = append(unknown, describeGuard(g)+" ("+why+")")
+				}
+			}
+			if inactive != "" {
+				break
+			}
+		}
+	}
 	switch {
 	case inactive != "":
-		return ClassCondition{ConditionInactive, inactive}
-	case len(unknown) != 0:
-		return ClassCondition{ConditionUnknown, strings.Join(unknown, ", ")}
+		return ClassCondition{Outcome: ConditionInactive, Why: inactive}
+	case len(unknown) != 0 || len(pending) != 0:
+		ix.noteOutsideCondition(pending, class)
+		return ClassCondition{Outcome: ConditionUnknown, Why: strings.Join(unknown, ", "), Outside: dedupe(pending)}
 	}
 	return ClassCondition{}
 }
@@ -155,15 +170,13 @@ func describeGuard(g wiring.Guard) string {
 
 func dotted(class string) string { return strings.ReplaceAll(class, "/", ".") }
 
-// Packaged configuration, as the one reference the property conditions are
-// decided against: the application's own base application.properties or
-// application.yml, read the way Boot reads a lone document. Anything that
-// could supply or change a key from elsewhere in the archive makes the key
-// undecided, and the reason is the text.
-//
-// 🎯T32 replaces this reader: it makes ix.Property the only way to read a
-// property, and the reads below (packagedConfig and its evaluate) become
-// calls to it.
+// Property conditions are decided by Index.ConditionProperty, which is
+// Index.Property's decision (reference.go): the reference configuration
+// that rt/config.Load resolved, with the command line, the environment,
+// SPRING_APPLICATION_JSON, profile files, imports and placeholders in it.
+// With no reference configuration nothing is decided, and the property is
+// recorded for the run's one configuration gap instead of named on each
+// operation. What Load does not model stays named here.
 
 type propState int
 
@@ -173,93 +186,32 @@ const (
 	propUnknown
 )
 
-type packagedProperty struct {
-	value string
-	yaml  bool
-}
-
-type packagedConfiguration struct {
-	file       string                      // the base file, "" when none is packaged
-	values     map[string]packagedProperty // by exact key
-	unresolved string                      // why no key can be decided, "" when they can
-	// sourced notes that a @PropertySource can supply a key the base
-	// configuration lacks, and when it does so depends on the phase the
-	// condition is evaluated in.
+// conditionFacts are what an archive says about inputs Load does not
+// model, read once.
+type conditionFacts struct {
+	// notModelled is a packaged input that can change an environment
+	// property and that Load does not model; "" when there is none.
+	notModelled string
+	// sourced notes that a @PropertySource can supply a key the reference
+	// configuration lacks.
 	sourced bool
 }
 
-var packagedConfigurations sync.Map // *appjar.App -> *packagedConfiguration
+var conditionFactsByApp sync.Map // *appjar.App -> *conditionFacts
 
-func (ix *Index) packagedConfig() *packagedConfiguration {
-	if c, ok := packagedConfigurations.Load(ix.App); ok {
-		return c.(*packagedConfiguration)
+func (ix *Index) conditionFacts() *conditionFacts {
+	if f, ok := conditionFactsByApp.Load(ix.App); ok {
+		return f.(*conditionFacts)
 	}
-	c, _ := packagedConfigurations.LoadOrStore(ix.App, ix.readPackagedConfiguration())
-	return c.(*packagedConfiguration)
-}
-
-var baseConfigurationNames = []string{"application.properties", "application.yml", "application.yaml"}
-
-func (ix *Index) readPackagedConfiguration() *packagedConfiguration {
-	c := &packagedConfiguration{values: map[string]packagedProperty{}}
-	var found []string
-	for name := range ix.App.Resources {
-		if !appjar.IsBootConfiguration(name) {
-			continue
-		}
-		if slices.Contains(baseConfigurationNames, name) {
-			found = append(found, name)
-		} else if c.unresolved == "" || name < c.unresolved {
-			c.unresolved = name + " can supply configuration from outside the base application file"
-		}
+	f := &conditionFacts{sourced: ix.declaresPropertySource()}
+	switch {
+	case len(ix.App.DuplicateConfiguration) != 0:
+		f.notModelled = ix.App.DuplicateConfiguration[0] + " is packaged more than once"
+	default:
+		f.notModelled = ix.environmentContributors()
 	}
-	for name, files := range ix.App.LibMeta {
-		if appjar.IsBootConfiguration(name) && len(files) != 0 {
-			c.unresolved = files[0].Jar + "!" + name + " is configuration from a dependency"
-		}
-	}
-	if len(ix.App.DuplicateConfiguration) != 0 {
-		c.unresolved = ix.App.DuplicateConfiguration[0] + " is packaged more than once"
-	}
-	slices.Sort(found)
-	if len(found) > 1 {
-		c.unresolved = strings.Join(found, " and ") + " are both packaged"
-	}
-	if why := ix.environmentContributors(); why != "" && c.unresolved == "" {
-		c.unresolved = why
-	}
-	if c.unresolved == "" && len(found) == 1 {
-		c.file = found[0]
-		docs, err := config.PackagedPropertyDocuments(ix.App.Resources[c.file], path.Ext(c.file) != ".properties")
-		switch {
-		case err != nil:
-			c.unresolved = c.file + " cannot be read: " + err.Error()
-		case len(docs) > 1:
-			c.unresolved = c.file + " holds several documents"
-		default:
-			for _, doc := range docs {
-				for _, p := range doc {
-					key := routingPropertyKey(p.Key)
-					if strings.HasPrefix(key, "springconfig") || strings.HasPrefix(key, "springprofiles") {
-						c.unresolved = c.file + " sets " + p.Key
-					}
-					yaml := path.Ext(c.file) != ".properties"
-					if yaml && c.unresolved == "" {
-						// YAML 1.1 reads a key such as on, off, yes or no as a boolean.
-						for _, segment := range strings.FieldsFunc(p.Key, func(r rune) bool { return r == '.' || r == '[' || r == ']' }) {
-							if !plainYAMLValue.MatchString(segment) || slices.Contains(yamlSpecial, strings.ToLower(segment)) ||
-								strings.EqualFold(segment, "true") || strings.EqualFold(segment, "false") {
-								c.unresolved = p.Key + " is a YAML key the loader may read as another type"
-							}
-						}
-					}
-					c.values[p.Key] = packagedProperty{value: p.Value, yaml: yaml}
-				}
-			}
-		}
-	}
-	c.sourced = ix.declaresPropertySource()
-	return c
+	actual, _ := conditionFactsByApp.LoadOrStore(ix.App, f)
+	return actual.(*conditionFacts)
 }
 
 // environmentContributors reports a spring.factories entry that adds to the
@@ -300,76 +252,48 @@ func (ix *Index) declaresPropertySource() bool {
 	return false
 }
 
-// A YAML scalar the loader may turn into something else (a YAML 1.1 boolean
-// such as "off", a number in another notation) is not the text it was
-// written as.
-var plainYAMLValue = regexp.MustCompile(`^([A-Za-z_][A-Za-z0-9_-]*|0|[1-9][0-9]*)$`)
-
-var yamlSpecial = []string{"y", "n", "yes", "no", "on", "off", "null", "~", "inf", "nan"}
-
-// evaluate applies Spring's OnPropertyCondition to the packaged
-// configuration. It reports false only for a mismatch the packaged
-// configuration decides, whatever else may be unknown.
-func (c *packagedConfiguration) evaluate(g wiring.Guard) (propState, string) {
+// evaluateProperty applies Spring's OnPropertyCondition to the reference
+// configuration. It reports false for a mismatch the reference decides,
+// whatever else is unknown. outside lists the properties it could not read
+// for want of a reference configuration; why names any other reason.
+func (ix *Index) evaluateProperty(g wiring.Guard, class string) (state propState, why string, outside []string) {
 	if len(g.Names) == 0 {
-		return propUnknown, "the condition names no property"
+		return propUnknown, "the condition names no property", nil
+	}
+	facts := ix.conditionFacts()
+	if facts.notModelled != "" {
+		return propUnknown, facts.notModelled, nil
 	}
 	prefix := g.Prefix
 	if prefix != "" && !strings.HasSuffix(prefix, ".") {
 		prefix += "."
 	}
-	state, reason := propTrue, ""
+	state = propTrue
 	for _, n := range g.Names {
-		s, why := c.property(prefix+n, g)
+		key := prefix + n
+		d := ix.ConditionProperty(key, class)
 		switch {
-		case s == propFalse:
-			return propFalse, why
-		case s == propUnknown && state == propTrue:
-			state, reason = propUnknown, why
-		}
-	}
-	return state, reason
-}
-
-func (c *packagedConfiguration) property(key string, g wiring.Guard) (propState, string) {
-	if c.unresolved != "" {
-		return propUnknown, c.unresolved
-	}
-	p, present := c.values[key]
-	if !present {
-		for k := range c.values {
-			switch {
-			case routingPropertyKey(k) == routingPropertyKey(key):
-				return propUnknown, k + " is spelled differently from " + key
-			case strings.HasPrefix(k, key+".") || strings.HasPrefix(k, key+"["):
-				return propUnknown, k + " sits below " + key
+		case !d.Decided:
+			if ix.Reference == nil {
+				outside = append(outside, key)
+			} else if ix.ReferenceProblem() == "" && why == "" {
+				why = d.Why // a failure in this key; a failed reference is the run's gap
 			}
+			state = propUnknown
+		case !d.Set:
+			switch {
+			case facts.sourced:
+				state, why = propUnknown, key+" is not in the reference configuration, and a @PropertySource may supply it"
+			case !g.MatchIfMissing:
+				return propFalse, key + " is not set", nil
+			}
+		case g.HavingValue == "":
+			if strings.EqualFold(d.Value, "false") {
+				return propFalse, key + " is " + d.Value, nil
+			}
+		case !strings.EqualFold(d.Value, g.HavingValue):
+			return propFalse, key + " is " + d.Value + ", not " + g.HavingValue, nil
 		}
-		if c.sourced {
-			return propUnknown, key + " is not in the base configuration, and a @PropertySource may supply it"
-		}
-		if g.MatchIfMissing {
-			return propTrue, ""
-		}
-		return propFalse, key + " is not set"
 	}
-	v := p.value
-	switch {
-	case strings.Contains(v, "${"):
-		return propUnknown, key + " is a placeholder: " + v
-	case v == "" || v != strings.TrimSpace(v):
-		return propUnknown, key + " has an empty or padded value"
-	case p.yaml && (slices.Contains(yamlSpecial, strings.ToLower(v)) || !plainYAMLValue.MatchString(v) && !strings.EqualFold(v, "true") && !strings.EqualFold(v, "false")):
-		return propUnknown, key + " is a YAML scalar the loader may read as another type: " + v
-	}
-	if g.HavingValue == "" {
-		if strings.EqualFold(v, "false") {
-			return propFalse, fmt.Sprintf("%s is %s", key, v)
-		}
-		return propTrue, ""
-	}
-	if !strings.EqualFold(v, g.HavingValue) {
-		return propFalse, fmt.Sprintf("%s is %s, not %s", key, v, g.HavingValue)
-	}
-	return propTrue, ""
+	return state, why, outside
 }

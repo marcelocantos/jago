@@ -6,6 +6,7 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -54,6 +55,13 @@ class Gate implements Filter {
     if (Boolean.getBoolean("fixture.native")) System.loadLibrary("example_filter");
     chain.doFilter(req, res);
   }
+}
+class OnceGate extends org.springframework.web.filter.OncePerRequestFilter {
+  protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws IOException, ServletException {
+    System.out.println("INVOKED=filter " + req.getDispatcherType() + " " + req.getRequestURI());
+    if (Boolean.getBoolean("fixture.native")) System.loadLibrary("example_filter");
+    chain.doFilter(req, res);
+  }
 }`
 
 const filterImports = `package example;
@@ -65,9 +73,9 @@ import java.io.IOException;
 import java.util.*;
 `
 
-// filterAPI serves three routes: two under the registration's pattern
-// and one outside it. /x/boom fails with sendError, which Tomcat answers
-// by dispatching to /error.
+// filterAPI serves three routes: two under /x and one outside it.
+// /x/boom fails with sendError, which Tomcat answers by dispatching to
+// /error.
 const filterAPI = `package example;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletResponse;
@@ -87,113 +95,206 @@ func filterLines(jvm string) []string {
 	return out
 }
 
+// A registration is decided as the registration rt/web runs: the filter
+// belongs to the closure of the operations its patterns and dispatcher
+// types select, the JVM witness says where it ran, and what the model
+// cannot represent is refused by name.
 func TestTryFilterRegistrationAgainstJVM(t *testing.T) {
 	fixture := newSpringFixture(t)
-	run := func(t *testing.T, registration string) (jvm []string, rep *tryReport) {
-		t.Helper()
-		jar := fixture.jar(t, "example.App", map[string]string{
-			"example/App.java": requestsWitness("/x/ok", "/other", "/x/boom"),
-			"example/Api.java": filterAPI,
-			"example/Web.java": filterImports + "@Configuration public class Web {\n" + registration + "\n}\n" + filterGate,
-		}, nil, filterJars(fixture))
-		out, err := fixture.boot(t, jar, "example.App", nil)
-		if err != nil {
-			t.Fatalf("JVM boot: %v\n%s", err, out)
-		}
-		rep, err = assess(tryOptions{Path: jar})
-		t.Log("\n" + renderTry(rep))
-		if err != nil || rep.Status != "complete" {
-			t.Fatalf("report: %v %s", err, rep.Status)
-		}
-		return filterLines(out), rep
-	}
-	// Every route is answered with the filter's code in its closure: the
-	// registration decides where the filter runs, and the model reads
-	// it as every route and every dispatch the registration might select.
-	closed := func(t *testing.T, rep *tryReport) {
-		t.Helper()
-		if len(rep.Operations) != 3 {
-			t.Fatalf("want 3 operations, got %d", len(rep.Operations))
-		}
-		for _, op := range rep.Operations {
-			if op.Verdict != verdictBlocked || !hasBlockerAt(op, "example/Gate") {
-				t.Errorf("%s: want blocked at example/Gate, got %s", op.Name, op.Verdict)
-			}
-		}
-		if text := renderTry(rep); strings.Contains(text, "unmodeled Spring web contract") ||
-			strings.Contains(text, "FilterRegistrationBean") && strings.Contains(text, "dynamic registration") {
-			t.Errorf("the registration was reported as unmodeled:\n%s", text)
-		}
-	}
-	t.Run("ordinary", func(t *testing.T) {
-		t.Parallel()
-		jvm, rep := run(t, `  @Bean FilterRegistrationBean<Gate> filter() { return new FilterRegistrationBean<>(new Gate()); }`)
-		// The round-3 fault: the filter runs once, for REQUEST, and not
-		// again for the error dispatch.
-		want := []string{
-			"INVOKED=filter REQUEST /x/ok", "REQ /x/ok 200",
-			"INVOKED=filter REQUEST /other", "REQ /other 200",
-			"INVOKED=filter REQUEST /x/boom", "REQ /x/boom 418",
-		}
-		if got := strings.Join(jvm, "\n"); got != strings.Join(want, "\n") {
-			t.Fatalf("JVM witness:\n%s\nwant:\n%s", got, strings.Join(want, "\n"))
-		}
-		closed(t, rep)
-	})
-	t.Run("order_patterns_dispatcher_types", func(t *testing.T) {
-		t.Parallel()
-		jvm, rep := run(t, `  @Bean FilterRegistrationBean<Gate> filter() {
+	const (
+		all  = "/x/ok /other /x/boom"
+		xs   = "/x/ok /x/boom"
+		none = ""
+	)
+	cases := []struct {
+		name, registration string
+		filter             string   // the filter class, default example/Gate
+		jvm                []string // the filter's invocations and each request's status
+		gate               string   // the operations whose closure holds the filter
+		exact              bool     // the filter runs for REQUEST alone: the closure is exactly where it ran
+	}{
+		{name: "ordinary", registration: `@Bean FilterRegistrationBean<Gate> filter() { return new FilterRegistrationBean<>(new Gate()); }`,
+			// The round-3 fault: the filter runs once, for REQUEST, and not
+			// again for the error dispatch.
+			jvm: []string{
+				"INVOKED=filter REQUEST /x/ok", "REQ /x/ok 200",
+				"INVOKED=filter REQUEST /other", "REQ /other 200",
+				"INVOKED=filter REQUEST /x/boom", "REQ /x/boom 418"},
+			gate: all, exact: true},
+		{name: "request_patterns", registration: `@Bean FilterRegistrationBean<Gate> filter() {
+    FilterRegistrationBean<Gate> reg = new FilterRegistrationBean<>(new Gate());
+    reg.setOrder(5);
+    reg.setUrlPatterns(List.of("/x/*"));
+    return reg;
+  }`,
+			jvm: []string{
+				"INVOKED=filter REQUEST /x/ok", "REQ /x/ok 200",
+				"REQ /other 200",
+				"INVOKED=filter REQUEST /x/boom", "REQ /x/boom 418"},
+			gate: xs, exact: true},
+		{name: "exact_patterns", registration: `@Bean FilterRegistrationBean<Gate> filter() {
+    FilterRegistrationBean<Gate> reg = new FilterRegistrationBean<>(new Gate());
+    reg.setUrlPatterns(Arrays.asList("/other", "/x/ok"));
+    return reg;
+  }`,
+			jvm: []string{
+				"INVOKED=filter REQUEST /x/ok", "REQ /x/ok 200",
+				"INVOKED=filter REQUEST /other", "REQ /other 200",
+				"REQ /x/boom 418"},
+			gate: "/x/ok /other", exact: true},
+		{name: "suffix_pattern", registration: `@Bean FilterRegistrationBean<Gate> filter() {
+    FilterRegistrationBean<Gate> reg = new FilterRegistrationBean<>(new Gate());
+    reg.setUrlPatterns(Collections.singletonList("*.json"));
+    return reg;
+  }`,
+			jvm:  []string{"REQ /x/ok 200", "REQ /other 200", "REQ /x/boom 418"},
+			gate: none, exact: true},
+		// setUrlPatterns replaces what addUrlPatterns added; the other way
+		// round keeps both.
+		{name: "add_then_set", registration: `@Bean FilterRegistrationBean<Gate> filter() {
+    FilterRegistrationBean<Gate> reg = new FilterRegistrationBean<>(new Gate());
+    reg.addUrlPatterns("/other");
+    reg.setUrlPatterns(List.of("/x/*"));
+    return reg;
+  }`,
+			jvm: []string{
+				"INVOKED=filter REQUEST /x/ok", "REQ /x/ok 200",
+				"REQ /other 200",
+				"INVOKED=filter REQUEST /x/boom", "REQ /x/boom 418"},
+			gate: xs, exact: true},
+		{name: "set_then_add", registration: `@Bean FilterRegistrationBean<Gate> filter() {
+    FilterRegistrationBean<Gate> reg = new FilterRegistrationBean<>(new Gate());
+    reg.setUrlPatterns(List.of("/x/*"));
+    reg.addUrlPatterns("/other");
+    return reg;
+  }`,
+			jvm: []string{
+				"INVOKED=filter REQUEST /x/ok", "REQ /x/ok 200",
+				"INVOKED=filter REQUEST /other", "REQ /other 200",
+				"INVOKED=filter REQUEST /x/boom", "REQ /x/boom 418"},
+			gate: all, exact: true},
+		// Any dispatcher type besides REQUEST can follow any request
+		// (an error dispatch follows a failure, wherever it was), so the
+		// filter is in every closure: a superset of where the JVM ran it.
+		{name: "order_patterns_dispatcher_types", registration: `@Bean FilterRegistrationBean<Gate> filter() {
     FilterRegistrationBean<Gate> reg = new FilterRegistrationBean<>(new Gate());
     reg.setOrder(5);
     reg.setUrlPatterns(Arrays.asList("/x/*", "/error"));
     reg.setDispatcherTypes(EnumSet.of(DispatcherType.REQUEST, DispatcherType.ERROR));
     return reg;
-  }`)
-		// The patterns keep /other out; ERROR adds the dispatch to /error.
-		want := []string{
-			"INVOKED=filter REQUEST /x/ok", "REQ /x/ok 200",
-			"REQ /other 200",
-			"INVOKED=filter REQUEST /x/boom", "INVOKED=filter ERROR /error", "REQ /x/boom 418",
-		}
-		if got := strings.Join(jvm, "\n"); got != strings.Join(want, "\n") {
-			t.Fatalf("JVM witness:\n%s\nwant:\n%s", got, strings.Join(want, "\n"))
-		}
-		closed(t, rep)
-	})
-	t.Run("error_dispatch_only", func(t *testing.T) {
-		t.Parallel()
-		jvm, rep := run(t, `  @Bean FilterRegistrationBean<Gate> filter() {
+  }`,
+			jvm: []string{
+				"INVOKED=filter REQUEST /x/ok", "REQ /x/ok 200",
+				"REQ /other 200",
+				"INVOKED=filter REQUEST /x/boom", "INVOKED=filter ERROR /error", "REQ /x/boom 418"},
+			gate: all},
+		{name: "error_dispatch_only", registration: `@Bean FilterRegistrationBean<Gate> filter() {
     FilterRegistrationBean<Gate> reg = new FilterRegistrationBean<>(new Gate());
     reg.setDispatcherTypes(DispatcherType.ERROR);
     reg.addUrlPatterns("/error");
     return reg;
-  }`)
-		want := []string{
-			"REQ /x/ok 200", "REQ /other 200",
-			"INVOKED=filter ERROR /error", "REQ /x/boom 418",
-		}
-		if got := strings.Join(jvm, "\n"); got != strings.Join(want, "\n") {
-			t.Fatalf("JVM witness:\n%s\nwant:\n%s", got, strings.Join(want, "\n"))
-		}
-		closed(t, rep)
-	})
+  }`,
+			jvm: []string{
+				"REQ /x/ok 200", "REQ /other 200",
+				"INVOKED=filter ERROR /error", "REQ /x/boom 418"},
+			gate: all},
+		// With no dispatcher types a OncePerRequestFilter is registered for
+		// every one (and skips the error dispatch itself).
+		{name: "once_per_request_default_types", filter: "example/OnceGate", registration: `@Bean FilterRegistrationBean<OnceGate> filter() {
+    FilterRegistrationBean<OnceGate> reg = new FilterRegistrationBean<>(new OnceGate());
+    reg.setUrlPatterns(List.of("/x/*"));
+    return reg;
+  }`,
+			jvm: []string{
+				"INVOKED=filter REQUEST /x/ok", "REQ /x/ok 200",
+				"REQ /other 200",
+				"INVOKED=filter REQUEST /x/boom", "REQ /x/boom 418"},
+			gate: all},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			jar := fixture.jar(t, "example.App", map[string]string{
+				"example/App.java": requestsWitness("/x/ok", "/other", "/x/boom"),
+				"example/Api.java": filterAPI,
+				"example/Web.java": filterImports + "@Configuration public class Web {\n  " + tc.registration + "\n}\n" + filterGate,
+			}, nil, filterJars(fixture))
+			out, err := fixture.boot(t, jar, "example.App", nil)
+			if err != nil {
+				t.Fatalf("JVM boot: %v\n%s", err, out)
+			}
+			jvm := filterLines(out)
+			if got, want := strings.Join(jvm, "\n"), strings.Join(tc.jvm, "\n"); got != want {
+				t.Fatalf("JVM witness:\n%s\nwant:\n%s", got, want)
+			}
+			rep, err := assess(tryOptions{Path: jar})
+			t.Log("\n" + renderTry(rep))
+			if err != nil || rep.Status != "complete" || len(rep.Operations) != 3 {
+				t.Fatalf("report: %v %s", err, rep.Status)
+			}
+			if text := renderTry(rep); strings.Contains(text, "unmodeled Spring web contract") {
+				t.Errorf("the registration was reported as unmodeled:\n%s", text)
+			}
+			filter := tc.filter
+			if filter == "" {
+				filter = "example/Gate"
+			}
+			ranOnRequest := map[string]bool{}
+			for _, line := range jvm {
+				if rest, ok := strings.CutPrefix(line, "INVOKED=filter REQUEST "); ok {
+					ranOnRequest["GET "+rest] = true
+				}
+			}
+			inClosure := map[string]bool{}
+			for _, op := range rep.Operations {
+				inClosure[op.Name] = hasBlockerAt(op, filter)
+			}
+			for op := range ranOnRequest {
+				if !inClosure[op] {
+					t.Errorf("the filter ran for %s on the JVM, and is not in its closure", op)
+				}
+			}
+			for _, path := range strings.Fields(all) {
+				op := "GET " + path
+				want := slices.Contains(strings.Fields(tc.gate), path)
+				if inClosure[op] != want {
+					t.Errorf("%s: filter in closure = %v, want %v", op, inClosure[op], want)
+				}
+				if tc.exact && ranOnRequest[op] != inClosure[op] {
+					t.Errorf("%s: the registration is REQUEST-only, so the closure must be where it ran (ran %v)", op, ranOnRequest[op])
+				}
+			}
+		})
+	}
 	// What the model does not decide stays named: a registration that
-	// only some servlets see, or that can be switched off, or whose filter
-	// is not allocated here.
-	for name, registration := range map[string]struct{ call, text string }{
-		"servlet_names": {`reg.setServletNames(Arrays.asList("dispatcherServlet"));`, "setServletNames"},
-		"disabled":      {`reg.setEnabled(false);`, "setEnabled"},
-		"mutates_state": {`System.setProperty("x", "y");`, "setProperty"},
+	// only some servlets see, or that can be switched off, a value that
+	// is read from somewhere, a call that can run code, a setter under a
+	// branch, a registration Tomcat would not accept.
+	for _, tc := range []struct{ name, signature, members, call, text string }{
+		{name: "servlet_names", call: `reg.setServletNames(Arrays.asList("dispatcherServlet"));`, text: "setServletNames"},
+		{name: "disabled", call: `reg.setEnabled(false);`, text: "setEnabled"},
+		{name: "mutates_state", call: `System.setProperty("x", "y");`, text: "setProperty"},
+		{name: "empty_dispatcher_types", call: `reg.setDispatcherTypes(EnumSet.noneOf(DispatcherType.class));`, text: "empty set"},
+		{name: "pattern_is_not_a_mapping", call: `reg.setUrlPatterns(List.of("api/*"));`, text: "registration cannot be run"},
+		{name: "patterns_from_a_parameter", signature: "List<String> patterns", call: `reg.setUrlPatterns(patterns);`, text: "setUrlPatterns takes patterns the model cannot read"},
+		{name: "patterns_from_a_field", members: `private final List<String> patterns = new ArrayList<>(List.of("/x/*"));`, call: `reg.setUrlPatterns(this.patterns);`, text: "setUrlPatterns takes patterns the model cannot read"},
+		{name: "types_copied_from_a_parameter", signature: "Set<DispatcherType> types", call: `reg.setDispatcherTypes(EnumSet.copyOf(types));`, text: "java/util/EnumSet.copyOf"},
+		{name: "order_from_a_parameter", signature: "int order", call: `reg.setOrder(order);`, text: "setOrder takes a value the model cannot read"},
+		{name: "helper_of_a_parameter", signature: "String prefix", call: `reg.setUrlPatterns(List.of(prefix));`, text: "with arguments the model cannot read"},
+		// The wrapper returned after a join is not a known allocation, so
+		// the method is refused as an unmodeled registration, by type.
+		{name: "setter_under_a_branch", signature: "boolean on", call: `if (on) reg.setOrder(1);`, text: "unmodeled Spring web contract org/springframework/boot/web/servlet/FilterRegistrationBean"},
 	} {
-		t.Run(name, func(t *testing.T) {
+		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			jar := fixture.jar(t, "example.App", map[string]string{
 				"example/App.java": requestsWitness("/x/ok", "/other", "/x/boom"),
 				"example/Api.java": filterAPI,
 				"example/Web.java": filterImports + `@Configuration public class Web {
-  @Bean FilterRegistrationBean<Gate> filter() {
+  ` + tc.members + `
+  @Bean FilterRegistrationBean<Gate> filter(` + tc.signature + `) {
     FilterRegistrationBean<Gate> reg = new FilterRegistrationBean<>(new Gate());
-    ` + registration.call + `
+    ` + tc.call + `
     return reg;
   }
 }
@@ -202,12 +303,40 @@ func TestTryFilterRegistrationAgainstJVM(t *testing.T) {
 			rep, err := assess(tryOptions{Path: jar})
 			text := renderTry(rep)
 			t.Log("\n" + text)
-			if rep == nil || rep.Status != "incomplete" || !strings.Contains(text, registration.text) ||
+			if rep == nil || rep.Status != "incomplete" || !strings.Contains(text, tc.text) ||
 				!strings.Contains(text, "example/Web.filter") {
-				t.Fatalf("the refusal does not name %s on example.Web.filter: %v", registration.text, err)
+				t.Fatalf("the refusal does not name %q on example.Web.filter: %v", tc.text, err)
 			}
 		})
 	}
+	// Two registrations of one order run in the beans' registration
+	// order, which the model does not decide.
+	t.Run("same_order", func(t *testing.T) {
+		t.Parallel()
+		jar := fixture.jar(t, "example.App", map[string]string{
+			"example/App.java": requestsWitness("/x/ok", "/other", "/x/boom"),
+			"example/Api.java": filterAPI,
+			"example/Web.java": filterImports + `@Configuration public class Web {
+  @Bean FilterRegistrationBean<Gate> first() {
+    FilterRegistrationBean<Gate> reg = new FilterRegistrationBean<>(new Gate());
+    reg.setOrder(3);
+    return reg;
+  }
+  @Bean FilterRegistrationBean<OnceGate> second() {
+    FilterRegistrationBean<OnceGate> reg = new FilterRegistrationBean<>(new OnceGate());
+    reg.setOrder(3);
+    return reg;
+  }
+}
+` + filterGate,
+		}, nil, filterJars(fixture))
+		rep, _ := assess(tryOptions{Path: jar})
+		text := renderTry(rep)
+		if rep.Status != "incomplete" || !strings.Contains(text, "example/Web.first: @Bean FilterRegistrationBean has the same order (3) as example/Web.second") ||
+			!strings.Contains(text, "example/Web.second: @Bean FilterRegistrationBean has the same order (3) as example/Web.first") {
+			t.Fatalf("equal orders are not named:\n%s", text)
+		}
+	})
 }
 
 func TestTryErrorControllerAgainstJVM(t *testing.T) {
@@ -221,7 +350,9 @@ func TestTryErrorControllerAgainstJVM(t *testing.T) {
 		}
 		return extra
 	}
-	boot := func(t *testing.T, controller string) (map[string]string, *tryReport) {
+	// bootOrAssess compiles the fixture, boots it on the JVM and assesses it;
+	// a fixture whose Spring wiring would not boot is only assessed.
+	bootOrAssess := func(t *testing.T, controller string, onJVM bool) (map[string]string, *tryReport) {
 		t.Helper()
 		sources := map[string]string{
 			"example/App.java": requestsWitness("/x/ok", "/x/boom"),
@@ -231,9 +362,12 @@ func TestTryErrorControllerAgainstJVM(t *testing.T) {
 			sources["example/Oops.java"] = controller
 		}
 		jar := fixture.jar(t, "example.App", sources, nil, jars())
-		out, err := fixture.boot(t, jar, "example.App", nil)
-		if err != nil {
-			t.Fatalf("JVM boot: %v\n%s", err, out)
+		var out string
+		if onJVM {
+			var err error
+			if out, err = fixture.boot(t, jar, "example.App", nil); err != nil {
+				t.Fatalf("JVM boot: %v\n%s", err, out)
+			}
 		}
 		lines := map[string]string{}
 		for _, line := range strings.Split(out, "\n") {
@@ -251,6 +385,10 @@ func TestTryErrorControllerAgainstJVM(t *testing.T) {
 		rep, _ := assess(tryOptions{Path: jar})
 		t.Log("\n" + renderTry(rep))
 		return lines, rep
+	}
+	boot := func(t *testing.T, controller string) (map[string]string, *tryReport) {
+		t.Helper()
+		return bootOrAssess(t, controller, true)
 	}
 	t.Run("boot_default", func(t *testing.T) {
 		t.Parallel()
@@ -294,6 +432,35 @@ import org.springframework.stereotype.Component;
 		if text := renderTry(rep); rep.Status == "complete" ||
 			!strings.Contains(text, "example/Oops") || !strings.Contains(text, "implements ErrorController and maps no /error handler") {
 			t.Fatalf("an ErrorController with no mapping must be named:\n%s", text)
+		}
+	})
+	// A bean method's product is an ErrorController too: named when the
+	// method shows a class that maps no /error, and when it shows none.
+	t.Run("bean_unmapped", func(t *testing.T) {
+		t.Parallel()
+		_, rep := bootOrAssess(t, `package example;
+import org.springframework.boot.webmvc.error.ErrorController;
+import org.springframework.context.annotation.*;
+@Configuration public class Oops {
+  @Bean ErrorController oops() { return new Plain(); }
+}
+class Plain implements ErrorController {}`, false)
+		if text := renderTry(rep); rep.Status == "complete" ||
+			!strings.Contains(text, "example/Oops.oops: @Bean implements ErrorController and maps no /error handler") {
+			t.Fatalf("a bean ErrorController with no mapping must be named:\n%s", text)
+		}
+	})
+	t.Run("bean_hidden", func(t *testing.T) {
+		t.Parallel()
+		_, rep := bootOrAssess(t, `package example;
+import org.springframework.boot.webmvc.error.ErrorController;
+import org.springframework.context.annotation.*;
+@Configuration public class Oops {
+  @Bean ErrorController oops(java.util.function.Supplier<ErrorController> made) { return made.get(); }
+}`, false)
+		if text := renderTry(rep); rep.Status == "complete" ||
+			!strings.Contains(text, "example/Oops.oops: @Bean returns org/springframework/boot/webmvc/error/ErrorController, whose error mapping the method does not show") {
+			t.Fatalf("a bean ErrorController the method does not show must be named:\n%s", text)
 		}
 	})
 	t.Run("extends_basic", func(t *testing.T) {

@@ -91,19 +91,27 @@ The binary also answers `--jago.temporal-replay [--namespace=NS]
 form) against its converted workflows with the Go SDK's
 `WorkflowReplayer`, using the payload and failure converters its workers
 use, and exits 1 naming the file and the fault when one does not replay.
-The Go SDK matches the closing command to the closing event by type
-alone (`isCommandMatchEvent`, v1.53.0), so a workflow that completed
-with another result would replay cleanly; `rt/temporal.Replay` also
-compares what the workflow returned with the close event, the result
-payload byte for byte or the failure (message, type, non-retryable flag,
-causes), and refuses a history that closes any other way by name. A
-history file holds neither the namespace nor the workflow id, and the
-Go replayer stands in placeholders: `--namespace=` and `--workflow-id=`
-name them for the files after them, and a differing outcome says when
-the workflow read one that was not given. `internal/build`'s
-`TestGeneratedTemporalServiceMatchesJVM` replays the JVM's own
-histories through it; `TestWorkflowFromGoMatchesJVM` seeds another
-result and a completion where the history fails, each caught.
+The Go SDK matches a command to its event by type, and an activity by
+id and type alone (`isCommandMatchEvent`, v1.53.0), so a workflow that
+scheduled an activity with another input, or completed with another
+result, would replay cleanly. `rt/temporal.Replay` records what the
+workflow did through interceptors and compares it with the history:
+each scheduled activity in order (its type, its task queue when set,
+and its input payloads, data and encoding), then the outcome: the
+result payload byte for byte, or the failure at each cause depth
+(the kind of failure info and every field of it, the detail payloads
+by data and encoding, the message and source; not the stack trace).
+A history that closes any other way is refused by name. A history file
+holds neither the namespace nor the workflow id, and the Go replayer
+stands in placeholders: `--namespace=` and `--workflow-id=` name them
+for the files after them, and any fault, the replayer's own or the
+comparison's, says when the workflow read one that was not given.
+`internal/build`'s `TestGeneratedTemporalServiceMatchesJVM` replays
+the JVM's own histories through it; `TestWorkflowFromGoMatchesJVM`
+seeds another result, another failure, another activity input (the
+namespace passed to an activity) and a branch on the workflow id, each
+caught; `TestSameFailure` and `TestMatchesActivities` hold each field
+of the comparison.
 
 ## 3. Interfaces, annotations and type names
 
@@ -248,8 +256,8 @@ charset); identity (an identity hash, so the default `hashCode` and
 process); state shared beyond the execution (statics that are not
 constants, Spring beans); I/O; and other threads. The lists below are
 that rule spelt out member by member. Implicit uses the closure cannot
-see (string concatenation's `toString`, a `HashMap`'s internal
-hashing) are caught at run time: rt/java's identity hash panics by
+see (a `toString` of an operand whose class is not known, a
+`HashMap`'s internal hashing) are caught at run time: rt/java's identity hash panics by
 name on a workflow's thread, failing the workflow task, never
 replaying differently (`TestWorkflowThreadRefusesNondeterminism`, and
 `TestWorkflowFromGoMatchesJVM` replaying a workflow that hashes an
@@ -257,28 +265,67 @@ identity key).
 
 **Process defaults are marked at their source.** A process default is
 a value the program takes from its host: the default locale and zone,
-a log level, a system property, an environment variable. In the
-runtime, every function that reads one calls `java.ProcessDefault`,
-naming what it reads; `TestProcessDefaultsHaveOneSource` holds every
-direct read of the host in the runtime (`os.Getenv`, `time.Local`, the
-values set from them) to that, bar test instrumentation listed with why.
-From the source, `packs` derives `workflow: forbidden` for each model
-member whose Go reaches the mark through static calls
-(`packs/process_defaults.txt`, which `TestProcessDefaultsAreCurrent`
-holds to the source), and the refusal names what it reads. A member that
-comes to read a default is refused without anyone marking it. Today
-that refuses `Logger.isTraceEnabled` to `isErrorEnabled` (the level: a
-replay-aware logger reports every level off while replaying, a plain one
-follows configuration), the no-argument `toUpperCase` and `toLowerCase`,
-`String.format`, `formatted` and `printf`, `new Formatter()` and its
-`format` (`%t` reads the zone), `DateTimeFormatter.ofPattern(String)`,
-`Date.toString`, and the zoned `now()`s; plain log calls convert, since
-what is logged is not a value the workflow reads. Calls that dispatch
-dynamically (`String.valueOf(Object)` of a `Date`, concatenation) are
-not followed statically; the mark fails them on a workflow thread. The
-JVM harnesses run with `-Duser.timezone=UTC -Duser.language=en`, what
-the Go runtime answers unconfigured, checked by a JVM run of
-`new Date(0).toString()`.
+the time zone database, a log level, a system property, an environment
+variable. In the runtime, every function that reads one calls
+`java.ProcessDefault`, naming what it reads. `internal/rtgraph` holds
+that to a closed set: it type-checks the runtime from source and
+classifies every package outside it as pure, as a list of named pure
+objects (`time.Duration`'s methods, `os.Exit`, `runtime.Gosched`), or
+as reading the host; a package it does not classify is an error, so a
+new import is classified before it is used. A package variable counts
+by its initialiser (`var home = os.Getenv("HOME")` reads the host),
+and `time.Unix` counts as pure only when its result is converted at
+once (`.UTC()`, `.In(z)`, `.Unix()`): its zone is the host's.
+`TestWorkflowReachableCodeReadsNoHost` walks every runtime function a
+workflow-reachable model member's Go may run, following interface
+calls to every implementation in the workflow packages (`rt/java`,
+`rt/log`, `rt/temporal`, `rt/json`), and stops at the mark and at the
+sinks (`rt/log.Logger.Log`: logging writes, it decides nothing); every
+host read it finds must be marked or listed with why
+(`rt/log.GetLogger`'s registry, `rt/java.goroutineID`), and every
+function it reaches must be in the workflow packages. From the source,
+`packs` derives `workflow: forbidden` for each model member whose Go
+reaches the mark through static calls only (`packs/process_defaults.txt`,
+which `TestProcessDefaultsAreCurrent` holds to the source;
+`TestMemberGoTargets` pins each template form, `TestProcessDefaultMarks`
+the real marks), and the refusal names what it reads. Interface calls
+are not followed for the marks: doing so marked 448 members, among
+them `String.split`, `Map.of` and every log call, since some
+implementation of an interface they call reads a default; a dynamic
+call is held at run time instead, where the mark panics by name on a
+workflow's thread. A member that comes to read a default is refused
+without anyone marking it. Today that refuses `Logger.isTraceEnabled`
+to `isErrorEnabled` (the level: a replay-aware logger reports every
+level off while replaying, a plain one follows configuration), the
+no-argument `toUpperCase` and `toLowerCase`, `String.format`,
+`formatted` and `printf`, `new Formatter()` and its `format` (`%t`
+reads the zone), `DateTimeFormatter.ofPattern(String)`,
+`Date.toString`, the zoned `now()`s, and `ZoneId.of` (a region reads
+the host's time zone database, which a JVM ships in its own build);
+plain log calls convert, since what is logged is not a value the
+workflow reads, but logging a `Date` fails on a workflow thread, where
+its conversion reaches the mark. A timed wait for a lock or a
+condition reads the clock and is marked too.
+
+**Implicit conversions are checked by the operand's class.**
+Concatenation, `String.valueOf(Object)`, `StringBuilder.append(Object)`
+and `Objects.toString` call the operand's own `toString`, which no
+member reference names. javac 9 to 18 passes each concatenated operand
+to the `StringConcatFactory` site with its static type; current javac
+(and 17u since JDK-8273914) converts it first through
+`String.valueOf(Object)`. The closure checks each converted operand as
+if its `toString` were called, on the class the bytecode shows: an
+allocation's or a constant's, or the bound a cast, a field or a call
+declares (`classfile.Ref.ArgTypes`, tracked through locals in a
+straight-line run). `value + new Date(0L)` and `value + dateField` are
+refused as `Date.toString`; `value + new Box()` as `Object.toString`
+(an identity). An erased generic result is declared `Object`, which
+bounds nothing, so `value + list.get(0)` converts at try time and is
+held at run time.
+
+The JVM harnesses run with `-Duser.timezone=UTC -Duser.language=en
+-Dfile.encoding=UTF-8`, what the Go runtime answers unconfigured,
+checked by a JVM run of `new Date(0).toString()`.
 
 **Refused by name** at the place, when reached from a workflow method
 (`internal/closure/workflow.go`, `TestTryTemporalWorkflowDeterminism`

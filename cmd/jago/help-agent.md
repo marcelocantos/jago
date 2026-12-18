@@ -96,7 +96,14 @@ re-records voided risk-free decisions with their new fingerprints.
 `-inputs DIR` sets `JAGO_INPUTS`, the root a manifest's
 `${JAGO_INPUTS}` paths name. The manifest's `classpath_file` lists
 absolute paths of jars and class directories that are there; a relative,
-missing or unreadable entry, or a wildcard, stops the build. The build
+missing or unreadable entry, or a wildcard, stops the build. Annotation
+processors go in `classpath_file`. `javac_args` takes processor options
+(`-Akey=value`; a path value must be absolute and exist) and flags that
+bring in no input; anything else, such as `-processorpath`,
+`-sourcepath`, `@file` or `JDK_JAVAC_OPTIONS`, is refused by name. A
+reference configuration may read configuration files only under its
+`dir`. An input that changes while the build runs stops it, named: run
+it again once nothing is writing the inputs. The build
 identity covers the running `jago` binary, so evidence recorded with one
 build of `jago` does not carry to another built from other sources.
 

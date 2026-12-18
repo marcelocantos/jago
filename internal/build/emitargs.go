@@ -6,7 +6,6 @@ package build
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io/fs"
 	"maps"
@@ -806,38 +805,24 @@ func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) (*gen.RegionDoc, err
 	for _, id := range sortedKeys(st.Plan.Decisions.Provisional) {
 		d.ProvisionalDecisions = append(d.ProvisionalDecisions, fmt.Sprintf("`%s`: %s", id, st.Plan.Decisions.Provisional[id]))
 	}
-	// input records one input file or tree with its hash. The decisions
-	// file is the one input that may be absent.
-	var unread error
-	input := func(name, path string, sum func(string) (string, error)) {
-		s, err := sum(m.Path(path))
-		if err != nil && unread == nil {
-			unread = fmt.Errorf("REGION.md: %s: %w", name, err)
-		}
-		d.Inputs = append(d.Inputs, gen.Input{Name: name, Path: path, SHA256: s})
+	// Each input with the hash the identity was computed from.
+	input := func(name, path, sum string) {
+		d.Inputs = append(d.Inputs, gen.Input{Name: name, Path: path, SHA256: sum})
 	}
-	input("jar", m.Jar, fileSum)
+	input("jar", m.Jar, st.inputs.jar)
 	for _, mod := range st.App.Modules {
-		d.Inputs = append(d.Inputs, gen.Input{Name: "project module (in the jar)", Path: mod, SHA256: "-"})
+		input("project module (in the jar)", mod, "-")
 	}
-	for _, r := range m.SourceRoots {
-		input("source root", r, treeSum)
+	for i, r := range m.SourceRoots {
+		input("source root", r, st.inputs.sources[i].sum)
 	}
 	if m.ClasspathFile != "" {
-		input("compile class path", m.ClasspathFile, fileSum)
+		input("compile class path", m.ClasspathFile, st.inputs.classpathFile)
 	}
-	input("decisions", m.Decisions, func(p string) (string, error) {
-		s, err := fileSum(p)
-		if errors.Is(err, fs.ErrNotExist) {
-			return "absent", nil
-		}
-		return s, err
-	})
+	input("decisions", m.Decisions, st.decisionsSum)
 	for _, r := range in.refs {
-		input("witness facts, "+r.rc.Name, filepath.Join(m.Facts, r.rc.Name+".json"), fileSum)
-	}
-	if unread != nil {
-		return nil, unread
+		i := slices.IndexFunc(m.ReferenceConfigs, func(rc ReferenceConfig) bool { return rc.Name == r.rc.Name })
+		input("witness facts, "+r.rc.Name, filepath.Join(m.Facts, r.rc.Name+".json"), st.inputs.refs[i].facts)
 	}
 	for _, op := range st.Plan.Operations {
 		d.Operations = append(d.Operations, gen.OpLane{Name: op.Name, Lane: op.Lane, Reason: op.Reason})

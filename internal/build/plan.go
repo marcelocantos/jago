@@ -7,8 +7,10 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"maps"
 	"path/filepath"
 	"slices"
@@ -96,6 +98,10 @@ type State struct {
 	// jpaProvider names the JPA provider bean a reference configuration
 	// registers (DECISIONS.md G4).
 	jpaProvider string
+	// inputs is what the identity was computed from, and what the
+	// conversion reads.
+	inputs       *inputs
+	decisionsSum string
 	// unreached are condition classes with no Go implementation that
 	// no reference configuration reaches (G27).
 	unreached map[string]bool
@@ -115,6 +121,17 @@ func MakePlan(m *Manifest, version string) (*State, error) {
 
 // newState loads the application, the packs and the decisions file.
 func newState(m *Manifest, version string) (*State, error) {
+	return newStateWriting(m, version, m.ownDirs())
+}
+
+// newStateWriting is newState for a build that writes into own.
+func newStateWriting(m *Manifest, version string, own []string) (*State, error) {
+	// The inputs are read before anything else reads them, so that
+	// verify covers every later read.
+	in, err := resolve(m, own)
+	if err != nil {
+		return nil, err
+	}
 	app, err := appjar.Load(m.Path(m.Jar), nil)
 	if err != nil {
 		return nil, err
@@ -143,7 +160,15 @@ func newState(m *Manifest, version string) (*State, error) {
 	st.Analysis = closure.New(app, cat, model)
 	st.Analysis.Ix.Participants = parts
 	st.decisionsFile, st.decisionsDir = file, filepath.Dir(decPath)
-	if st.identity, err = Identity(m, version, file); err != nil {
+	st.inputs = in
+	// The decisions are the one input the identity takes as loaded; this
+	// is the hash REGION.md records for the file.
+	if st.decisionsSum, err = fileSum(decPath); errors.Is(err, fs.ErrNotExist) {
+		st.decisionsSum = absent
+	} else if err != nil {
+		return nil, err
+	}
+	if st.identity, err = in.identity(version, file); err != nil {
 		return nil, err
 	}
 	st.witnessGuards = map[string]string{}

@@ -135,7 +135,26 @@ its findings; they bind the maker as the section above does.
   - An input that cannot be read stops the build, by name. A compile
     class-path entry is an absolute path to a jar or a class directory
     that is there; relative and missing entries and wildcards are
-    refused, and javac is given the same list the identity hashes.
+    refused.
+  - The inputs are resolved once. The identity is computed from that
+    set, javac is handed its class path and source files, and one
+    traversal (`frontend.Walk`, which follows symbolic links) lists a
+    tree for both. After the reference configurations are loaded, and
+    again after javac, every path is read again; if a file was added,
+    removed or written since the identity was computed (by hash, size,
+    inode, modification and change time, so changed and put back
+    counts), the build stops and names it.
+  - What javac reads without the manifest listing it is hashed too: the
+    jars that class-path jars' `Class-Path` manifest headers name,
+    `lombok.config` files above the source roots, and a file or
+    directory a processor option (`-Akey=/path`) names.
+  - `javac_args` is default-deny (`frontend.CheckJavacArgs`): processor
+    options and flags that bring in no input are accepted, and anything
+    else (`-processorpath`, module, source and boot paths, argument
+    files, extra sources, `-J`, `-Xplugin`, `-d`) is refused by name,
+    as is `JDK_JAVAC_OPTIONS` in the environment. So are a `lombok.config`
+    with an `import` and a reference configuration that reads a
+    configuration file outside its `dir`.
   - Not covered: the JDK that runs `javac` and the Go toolchain on
     `PATH` that compiles the output (the one that compiled `jago` is
     covered), and the host platform.

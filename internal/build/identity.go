@@ -39,6 +39,16 @@ import (
 // An input that cannot be read is an error: a placeholder in its place
 // would give two different builds one identity.
 func Identity(m *Manifest, version string, dec *decisions.File) (string, error) {
+	in, err := resolve(m, m.ownDirs())
+	if err != nil {
+		return "", err
+	}
+	return in.identity(version, dec)
+}
+
+// identity is Identity over inputs already resolved.
+func (in *inputs) identity(version string, dec *decisions.File) (string, error) {
+	m := in.m
 	converter, err := ConverterDigest()
 	if err != nil {
 		return "", err
@@ -47,25 +57,16 @@ func Identity(m *Manifest, version string, dec *decisions.File) (string, error) 
 	fmt.Fprintf(h, "jago %s\n", version)
 	fmt.Fprintf(h, "converter %s\n", converter)
 	fmt.Fprintf(h, "transpiler %s\n", TranspilerDigest())
-	jar, err := fileSum(m.Path(m.Jar))
-	if err != nil {
-		return "", fmt.Errorf("build identity: the jar: %w", err)
-	}
-	fmt.Fprintf(h, "jar %s\n", jar)
+	fmt.Fprintf(h, "jar %s\n", in.jar)
 	// Every manifest field that changes the output (second review,
 	// finding 6): the binary's name and module path, and the compile
 	// class path.
 	fmt.Fprintf(h, "name %q module %q\n", m.Name, m.GoModule)
-	entries, err := m.classpath()
-	if err != nil {
-		return "", err
+	for _, e := range in.classpath {
+		fmt.Fprintf(h, "classpath %s %s\n", filepath.Base(e.path), e.sum)
 	}
-	for _, e := range entries {
-		sum, err := entrySum(e)
-		if err != nil {
-			return "", fmt.Errorf("build identity: compile class path entry %s: %w", e, err)
-		}
-		fmt.Fprintf(h, "classpath %s %s\n", filepath.Base(e), sum)
+	for _, e := range in.named {
+		fmt.Fprintf(h, "classpath-named %s %s\n", filepath.Base(e.path), e.sum)
 	}
 	for _, mod := range m.Modules {
 		fmt.Fprintf(h, "module %s\n", mod)
@@ -73,15 +74,14 @@ func Identity(m *Manifest, version string, dec *decisions.File) (string, error) 
 	for _, d := range m.Describe {
 		fmt.Fprintf(h, "describe %s\n", d)
 	}
-	for _, r := range m.SourceRoots {
-		sum, err := treeSum(m.Path(r))
-		if err != nil {
-			return "", fmt.Errorf("build identity: source root %s: %w", r, err)
-		}
-		fmt.Fprintf(h, "source %s\n", sum)
+	for _, t := range in.sources {
+		fmt.Fprintf(h, "source %s\n", t.sum)
 	}
-	fmt.Fprintf(h, "release %q javac %q\n", m.Release, m.JavacArgs)
-	for _, rc := range m.ReferenceConfigs {
+	for _, c := range in.configs {
+		fmt.Fprintf(h, "lombok.config %d %s\n", c.up, c.sum)
+	}
+	fmt.Fprintf(h, "release %q javac %q\n", m.Release, in.javacArgs)
+	for i, rc := range m.ReferenceConfigs {
 		fmt.Fprintf(h, "config %q\n", rc.Name)
 		for _, a := range rc.Args {
 			fmt.Fprintf(h, " arg %q\n", os.ExpandEnv(a))
@@ -90,25 +90,9 @@ func Identity(m *Manifest, version string, dec *decisions.File) (string, error) 
 			fmt.Fprintf(h, " env %q=%q\n", k, os.ExpandEnv(rc.Env[k]))
 		}
 		if rc.Dir != "" {
-			sum, err := treeSum(m.Path(rc.Dir))
-			if err != nil {
-				return "", fmt.Errorf("build identity: working directory of reference configuration %q: %w", rc.Name, err)
-			}
-			fmt.Fprintf(h, " dir %s\n", sum)
+			fmt.Fprintf(h, " dir %s\n", in.refs[i].dir)
 		}
-		// Facts not yet witnessed are a state of their own (jago plan
-		// runs before jago witness; jago build stops for them later).
-		// Facts that are there and cannot be read are an error.
-		facts := ""
-		if m.Facts != "" {
-			facts, err = fileSum(filepath.Join(m.Path(m.Facts), rc.Name+".json"))
-			if errors.Is(err, fs.ErrNotExist) {
-				facts = "absent"
-			} else if err != nil {
-				return "", fmt.Errorf("build identity: witness facts of reference configuration %q: %w", rc.Name, err)
-			}
-		}
-		fmt.Fprintf(h, " facts %s\n", facts)
+		fmt.Fprintf(h, " facts %s\n", in.refs[i].facts)
 	}
 	ds := sha256.Sum256(dec.Identity())
 	fmt.Fprintf(h, "decisions %s\n", hex.EncodeToString(ds[:]))

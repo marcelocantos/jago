@@ -274,3 +274,42 @@ func TestLocalVariableIsForgottenWhenOverwritten(t *testing.T) {
 		})
 	}
 }
+
+// ArgTypes: an argument's class as far as the method shows it, through
+// parameters (wherever their slot is never stored to), array elements,
+// casts and locals; an exact class (an allocation, a string constant)
+// is not replaced by a cast's.
+func TestArgTypes(t *testing.T) {
+	c := compileOne(t, "A", `class A {
+	static void sink(Object o) {}
+	static void probe(Object o) {}
+	static void param(java.util.Date d) { probe(d); }
+	static void wideFirst(long x, double y, java.util.Date d) { probe(d); }
+	static void paramAfterJoin(java.util.Date d, boolean f) { if (f) sink(null); probe(d); }
+	static void reassigned(java.util.Date d, boolean f) { if (f) d = new java.sql.Date(0); probe(d); }
+	void self() { probe(this); }
+	static void element(java.util.Date[] a) { probe(a[0]); }
+	static void elementOfNew() { java.util.Date[] a = new java.util.Date[1]; probe(a[0]); }
+	static void cast(Comparable<?> c) { probe((java.util.Date) c); }
+	static void exactNotWidened() { Object o = "s"; probe((CharSequence) o); }
+	static void erased(java.util.List<java.util.Date> l) { probe(l.get(0)); }
+}`)
+	cases := map[string]string{
+		"param":           "java/util/Date",
+		"wideFirst":       "java/util/Date",
+		"paramAfterJoin":  "java/util/Date",
+		"reassigned":      "", // the slot is stored to: not known after the join
+		"self":            "A",
+		"element":         "java/util/Date",
+		"elementOfNew":    "java/util/Date",
+		"cast":            "java/util/Date",
+		"exactNotWidened": "java/lang/String",
+		"erased":          "", // List.get is declared Object
+	}
+	for method, want := range cases {
+		r := refTo(t, c, method, "probe")
+		if len(r.ArgTypes) != 1 || r.ArgTypes[0] != want {
+			t.Errorf("%s: ArgTypes = %q, want %q", method, r.ArgTypes, want)
+		}
+	}
+}

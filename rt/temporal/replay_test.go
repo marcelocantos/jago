@@ -81,7 +81,7 @@ func TestMatchesActivities(t *testing.T) {
 	// The event the server records for StartToClose 5s, at most one
 	// attempt, on queue q, in a run of workflow queue wfq with no run
 	// timeout.
-	event := func(edit func(*historypb.ActivityTaskScheduledEventAttributes)) *historypb.History {
+	event := func(run time.Duration, edit func(*historypb.ActivityTaskScheduledEventAttributes)) *historypb.History {
 		a := &historypb.ActivityTaskScheduledEventAttributes{
 			ActivityId: "1", ActivityType: &commonpb.ActivityType{Name: "Greet"}, Input: input,
 			TaskQueue:           &taskqueuepb.TaskQueue{Name: "q", Kind: enumspb.TASK_QUEUE_KIND_NORMAL},
@@ -94,7 +94,7 @@ func TestMatchesActivities(t *testing.T) {
 		}
 		return &historypb.History{Events: []*historypb.HistoryEvent{
 			{EventId: 1, EventType: enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_STARTED, Attributes: &historypb.HistoryEvent_WorkflowExecutionStartedEventAttributes{
-				WorkflowExecutionStartedEventAttributes: &historypb.WorkflowExecutionStartedEventAttributes{TaskQueue: &taskqueuepb.TaskQueue{Name: "wfq"}}}},
+				WorkflowExecutionStartedEventAttributes: &historypb.WorkflowExecutionStartedEventAttributes{TaskQueue: &taskqueuepb.TaskQueue{Name: "wfq"}, WorkflowRunTimeout: durationpb.New(run)}}},
 			{EventId: 5, EventType: enumspb.EVENT_TYPE_ACTIVITY_TASK_SCHEDULED, Attributes: &historypb.HistoryEvent_ActivityTaskScheduledEventAttributes{ActivityTaskScheduledEventAttributes: a}},
 			{EventId: 9, EventType: enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED, Attributes: &historypb.HistoryEvent_WorkflowExecutionCompletedEventAttributes{
 				WorkflowExecutionCompletedEventAttributes: &historypb.WorkflowExecutionCompletedEventAttributes{Result: result}}},
@@ -138,13 +138,20 @@ func TestMatchesActivities(t *testing.T) {
 		}, "with heartbeat_timeout"},
 		{"another retry policy", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.RetryPolicy = nil }), nil, "with retry_policy"},
 		{"a header", []scheduledActivity{{activityType: "Greet", args: []any{"a"}, options: options(nil), header: map[string]*commonpb.Payload{"k": input.Payloads[0]}}}, nil, "with header"},
+		{"a schedule-to-start timeout", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.ScheduleToStartTimeout = time.Second }), nil, "with schedule_to_start_timeout"},
+		// A one-minute run caps the timeouts the server fills in.
+		{"timeouts capped by the run timeout", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.StartToCloseTimeout = time.Hour }), func(a *historypb.ActivityTaskScheduledEventAttributes) {
+			a.StartToCloseTimeout, a.ScheduleToCloseTimeout, a.ScheduleToStartTimeout = durationpb.New(time.Minute), durationpb.New(time.Minute), durationpb.New(time.Minute)
+		}, ""},
 		{"a priority", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.Priority = temporal.Priority{PriorityKey: 2} }), nil, "with priority"},
 		{"the workflow's build id", activity("Greet", "a", nil), func(a *historypb.ActivityTaskScheduledEventAttributes) { a.UseWorkflowBuildId = true }, "with use_workflow_build_id"},
 		{"no activity", nil, nil, "which the replayed workflow did not"},
 	}
 	for _, c := range cases {
 		o := &replayOutcome{activities: c.act, done: true, result: "r"}
-		err := o.matches(event(c.event), dc, nil)
+		// Every case runs without a run timeout but this one.
+		run := map[string]time.Duration{"timeouts capped by the run timeout": time.Minute}[c.name]
+		err := o.matches(event(run, c.event), dc, nil)
 		switch {
 		case c.want == "" && err != nil:
 			t.Errorf("%s: %v", c.name, err)

@@ -15,6 +15,7 @@ import (
 // only for the starter version jago try admits, and otherwise refuses by
 // name rather than emitting a model that was never held to that version.
 func TestBuildRefusesAnUnmodelledStarter(t *testing.T) {
+	t.Parallel()
 	app := func(filterJar, providerJar string) *appjar.App {
 		a := &appjar.App{Classes: map[string]*appjar.Entry{}}
 		if filterJar != "" {

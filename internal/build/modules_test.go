@@ -28,7 +28,7 @@ var mm struct {
 // multiModule builds testdata/multimodule (an application module and a
 // library module packaged under BOOT-INF/lib) and records its witness
 // facts.
-func multiModule(t *testing.T) {
+func multiModule(t fatalT) {
 	t.Helper()
 	seedApp(t)
 	mm.once.Do(func() {
@@ -92,6 +92,7 @@ facts: %s
 // its service is the application's code in the closure and the wiring,
 // and both operations convert and compile.
 func TestModulesAreTheApplicationsCode(t *testing.T) {
+	t.Parallel()
 	multiModule(t)
 	lanes := func(st *State) map[string]string {
 		out := map[string]string{}

@@ -10,6 +10,7 @@ import "testing"
 // PageImpl serialises its pageable, sort, totals and flags). A handler
 // that returns or reads a Page as JSON must stay on Java by name.
 func TestUnmodelledJSONShapesAreRefused(t *testing.T) {
+	t.Parallel()
 	refused := []string{
 		"org.springframework.data.domain.Page<org.springframework.samples.petclinic.model.Owner>",
 		"org.springframework.data.domain.PageImpl<java.lang.String>",

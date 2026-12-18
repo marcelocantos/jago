@@ -60,6 +60,7 @@ func get(t *testing.T, port int, path string) (int, string) {
 // the JVM through rt/web's proxy, which needs the connections accepted
 // through web.Listen. Both answers are compared with the JVM's own.
 func TestTwoLaneBinaryProxiesTheJavaLane(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	home, err := java21()
@@ -114,6 +115,7 @@ func TestTwoLaneBinaryProxiesTheJavaLane(t *testing.T) {
 // review, finding 9); here a Jackson write feature set through its map
 // key (the review used a read feature and a media-type mapping).
 func TestEmittedStartupSeesMapShapedKeys(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	m, _ := manifest(t, seed.jar, decisionsFile(""))
@@ -145,6 +147,7 @@ func TestEmittedStartupSeesMapShapedKeys(t *testing.T) {
 // Java service), and serves it in Go once the witness records that the
 // converter cannot write the handler's type (rt/web W42, W46).
 func TestConverterInventoryIsRequiredAndChecked(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	data, err := os.ReadFile(filepath.Join(seed.facts, "default.json"))
@@ -246,6 +249,7 @@ var adviceSeed seedVariant
 // startup asking for one). The advice variant's GET /fail, answered by
 // the advice, is compared with the JVM's.
 func TestProblemDetailEntityFromAdvice(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	adviceSeed.build(t, "advice")
@@ -316,6 +320,7 @@ func TestProblemDetailEntityFromAdvice(t *testing.T) {
 // facts, or with facts under other keys, it would send them to Java (a
 // 501 with no Java service).
 func TestConverterFactKeysAreWhatTheWebPackReads(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	adviceSeed.build(t, "advice")
@@ -410,6 +415,7 @@ func TestConverterFactKeysAreWhatTheWebPackReads(t *testing.T) {
 // rt/web's ListenAddress says, which refuses a server.port Boot's binder
 // would (the inline version passed it to net.Listen).
 func TestListenAddressRefusesABadPort(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	m, _ := manifest(t, seed.jar, decisionsFile(""))

@@ -14,6 +14,7 @@ import (
 // workflow or activity that closes stays on Java while another type on
 // one of its queues does, and the rule follows chains of shared queues.
 func TestPlanTemporalQueues(t *testing.T) {
+	t.Parallel()
 	op := func(name, kind string, queues ...string) spring.Operation {
 		return spring.Operation{Name: name, Kind: kind, Temporal: &spring.TemporalFacts{TaskQueues: queues}}
 	}

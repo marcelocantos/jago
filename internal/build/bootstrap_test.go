@@ -16,6 +16,7 @@ import (
 // Boot's own (G28): the application's, a project module's and a third
 // party's alike; other keys are not.
 func TestFactoriesEntriesAreParticipants(t *testing.T) {
+	t.Parallel()
 	app := &appjar.App{
 		Classes:      map[string]*appjar.Entry{},
 		Resources:    map[string][]byte{"META-INF/spring.factories": []byte("org.springframework.boot.EnvironmentPostProcessor=app.Epp\norg.springframework.boot.diagnostics.FailureAnalyzer=app.Fa\n")},

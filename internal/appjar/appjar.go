@@ -133,6 +133,68 @@ func newApp() *App {
 	return &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}, LibDirectories: map[string]map[string]bool{}, variants: map[string][]*Variant{}}
 }
 
+// Clone is a copy of the application that can be changed (AdoptModules,
+// AdoptClasses, AddVariant) without changing this one. The parsed class
+// files, resource bytes and raw class bytes are shared: nothing changes
+// them after loading. Loading a large archive is most of what a test
+// that builds the same application many times costs, and a test that
+// keeps the loaded application and clones it per build pays it once.
+func (app *App) Clone() *App {
+	c := *app
+	c.Classes = make(map[string]*Entry, len(app.Classes))
+	for k, e := range app.Classes {
+		ce := *e
+		c.Classes[k] = &ce
+	}
+	c.Jars = append([]string(nil), app.Jars...)
+	if app.classPathIndex != nil {
+		c.classPathIndex = make(map[string]int, len(app.classPathIndex))
+		for k, v := range app.classPathIndex {
+			c.classPathIndex[k] = v
+		}
+	}
+	if app.nested != nil {
+		c.nested = make(map[string]bool, len(app.nested))
+		for k, v := range app.nested {
+			c.nested[k] = v
+		}
+	}
+	c.Resources = make(map[string][]byte, len(app.Resources))
+	for k, v := range app.Resources {
+		c.Resources[k] = v
+	}
+	c.DuplicateConfiguration = append([]string(nil), app.DuplicateConfiguration...)
+	c.LibMeta = make(map[string][]LibFile, len(app.LibMeta))
+	for k, v := range app.LibMeta {
+		c.LibMeta[k] = append([]LibFile(nil), v...)
+	}
+	c.LibResources = make(map[string]bool, len(app.LibResources))
+	for k, v := range app.LibResources {
+		c.LibResources[k] = v
+	}
+	c.LibDirectories = make(map[string]map[string]bool, len(app.LibDirectories))
+	for k, v := range app.LibDirectories {
+		d := make(map[string]bool, len(v))
+		for n, b := range v {
+			d[n] = b
+		}
+		c.LibDirectories[k] = d
+	}
+	c.Skipped = append([]string(nil), app.Skipped...)
+	c.Duplicates = append([]string(nil), app.Duplicates...)
+	c.Modules = append([]string(nil), app.Modules...)
+	c.variants = make(map[string][]*Variant, len(app.variants))
+	for k, vs := range app.variants {
+		out := make([]*Variant, len(vs))
+		for i, v := range vs {
+			cv := *v
+			out[i] = &cv
+		}
+		c.variants[k] = out
+	}
+	return &c
+}
+
 // Load reads a Spring Boot executable jar (BOOT-INF layout), a plain
 // jar, or a directory of classes. extraJars are added to the class path
 // after the application's own entries, in the order given.

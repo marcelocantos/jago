@@ -323,6 +323,11 @@ func publicStarterFixture(t *testing.T, variable, prefix string) (springFixture,
 	t.Helper()
 	classpathFile := os.Getenv(variable)
 	if classpathFile == "" {
+		// The gate (make test) builds the class paths and requires them:
+		// there a missing one fails rather than passing unrun.
+		if os.Getenv("JAGO_REQUIRE_STARTER_FIXTURES") != "" {
+			t.Fatalf("%s is not set; make starter-classpaths resolves it (cmd/jago/testdata/try-starters)", variable)
+		}
 		t.Skipf("set %s to the public starter classpath file", variable)
 	}
 	data, err := os.ReadFile(classpathFile)

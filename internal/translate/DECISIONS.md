@@ -2683,9 +2683,10 @@ order before checking sizes, including dimensions after a zero.
   files: `time_units.go` (ChronoUnit, DayOfWeek, Month, the calendar
   helpers, the epoch-day conversions), `time_date.go` (LocalDate, Period),
   `time_clock.go` (LocalTime, LocalDateTime) and `time_instant.go`
-  (ZoneOffset, Instant, Duration): 2,352 lines of function code for the
-  2,144 that were cut (more doc comments, and the four members the new
-  family needed). The functions were cut out of the file by AST line range
+  (ZoneOffset, Instant, Duration): 2,524 lines in the four files, and 174
+  stay in `time.go`, for the 2,144 that were there (more doc comments, a
+  `toString` that appends into a buffer, the fast paths of the performance
+  paragraph, and the members the new family needed). The functions were cut out of the file by AST line range
   without being read. The exported surface is unchanged except for
   `LocalDateTime.PlusAmount` and `MinusAmount` (new, for `plus(TemporalAmount)`)
   and the model entries listed below. `time_fields.go`, `time_offset.go`,

@@ -17,10 +17,14 @@ vet:
 # them rather than passing unrun.
 # External Spring jars aren't inputs of Go's result cache. Always run
 # that package, then let Go cache the rest, including its subpackages.
+# cmd/jago compiles and boots Spring fixtures on a JVM, the starter
+# witnesses among them: about 3 minutes on an idle machine, 8.6 under a
+# shared load near 100, and over Go's default 10 minutes in a full run
+# at that load (18 Dec 2026). The timeout is for that, not a budget.
 test: apt-libs starter-classpaths
 	go test -count=1 ./rt/security
 	@rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...) && \
-		test -n "$$rest" && JAGO_APT_LIBS=$(APT_LIBS) $(STARTER_ENV) go test $$rest
+		test -n "$$rest" && JAGO_APT_LIBS=$(APT_LIBS) $(STARTER_ENV) go test -timeout 30m $$rest
 
 # The public starter witnesses (cmd/jago/testdata/try-starters): their
 # class paths, resolved with Maven from the POMs into the scratch root

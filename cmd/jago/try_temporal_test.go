@@ -17,6 +17,7 @@ import (
 // The public Temporal 1.38.0 starter and temporal-testing artifact run
 // a real workflow and activity over the SDK's in-process test service.
 func TestTryTemporalInventoryAgainstJVM(t *testing.T) {
+	t.Parallel()
 	fixture, libs := publicStarterFixture(t, "JAGO_TEMPORAL_FIXTURE_CLASSPATH", "temporal-")
 	main := strings.Replace(bootDumpMain, `"--server.port=0",`, `
         "--server.port=0", "--spring.temporal.test-server.enabled=true",

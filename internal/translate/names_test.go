@@ -38,6 +38,7 @@ import (
 // the program is translated, built and run, and its output compared with
 // the JVM's.
 func TestNameCollisions(t *testing.T) {
+	overlap(t)
 	if _, err := jdk.Home(); err != nil {
 		t.Skipf("needs a JDK: %v", err)
 	}

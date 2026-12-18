@@ -13,6 +13,7 @@ import (
 )
 
 func TestTryRESTConfigurationAgainstJVM(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	t.Run("ContextPath", func(t *testing.T) {
 		t.Parallel()

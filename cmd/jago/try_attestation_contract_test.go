@@ -14,6 +14,7 @@ import (
 )
 
 func TestAssessmentAttestationsAreBound(t *testing.T) {
+	t.Parallel()
 	if reflect.TypeOf(assessmentEvidence{}.source) == reflect.TypeOf(jarSource{}) {
 		t.Error("the report accepts an unchecked path as source evidence")
 	}
@@ -23,6 +24,7 @@ func TestAssessmentAttestationsAreBound(t *testing.T) {
 }
 
 func TestFinishReportRecounts(t *testing.T) {
+	t.Parallel()
 	rep := newReport("input.jar", kindExecutable)
 	rep.Operations = []operationView{{Name: "GET /route"}}
 	rep.Totals.WouldConvert = 9
@@ -70,6 +72,7 @@ func TestBuildEarlyFailuresHaveGaps(t *testing.T) {
 }
 
 func TestInstallGuideShellAndVersion(t *testing.T) {
+	t.Parallel()
 	doc, err := os.ReadFile(filepath.Join("..", "..", "docs", "install.md"))
 	if err != nil {
 		t.Fatal(err)
@@ -88,6 +91,7 @@ func TestInstallGuideShellAndVersion(t *testing.T) {
 }
 
 func TestPropertiesLauncherIsUnconfirmed(t *testing.T) {
+	t.Parallel()
 	jar := attestJar(t, "/route")
 	if err := replaceZipEntry(jar, "META-INF/MANIFEST.MF", []byte(
 		"Manifest-Version: 1.0\nStart-Class: example.App\nMain-Class: org.springframework.boot.loader.launch.PropertiesLauncher\n",
@@ -99,6 +103,7 @@ func TestPropertiesLauncherIsUnconfirmed(t *testing.T) {
 }
 
 func TestImportedConfigurationCannotAttestConversion(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	jar := fixture.jar(t, "example.App", map[string]string{
 		"example/App.java": `package example;
@@ -117,6 +122,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 }
 
 func TestTryReadsStaticallyLoadedClass(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	jar := fixture.jar(t, "example.App", map[string]string{
 		"example/App.java": `package example;

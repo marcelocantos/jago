@@ -38,6 +38,7 @@ public class App {}`,
 }
 
 func TestTryRequiresEachAttestation(t *testing.T) {
+	t.Parallel()
 	jar := attestJar(t, "/local")
 	source := jarSource{direct: jar}
 	app, origin, err := source.load()
@@ -100,6 +101,7 @@ func TestTryRequiresEachAttestation(t *testing.T) {
 }
 
 func TestTryRequiresReachableCallTarget(t *testing.T) {
+	t.Parallel()
 	jar := springJar(t, map[string]string{
 		"example/App.java": `package example;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -130,6 +132,7 @@ class Helper { static String value() { return "ok"; } }
 }
 
 func TestTryChecksTheMostSpecificDefaultHandler(t *testing.T) {
+	t.Parallel()
 	jar := springJar(t, map[string]string{
 		"example/App.java": `package example;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -157,6 +160,7 @@ interface Actual extends Base {
 }
 
 func TestTryRequiresUnambiguousExecutableStart(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct{ name, manifest string }{
 		{"missing", "Manifest-Version: 1.0\n"},
 		{"duplicate", "Manifest-Version: 1.0\nStart-Class: example.App\nstart-class: other.App\n"},
@@ -174,6 +178,7 @@ func TestTryRequiresUnambiguousExecutableStart(t *testing.T) {
 }
 
 func TestTryRequiresMethodBody(t *testing.T) {
+	t.Parallel()
 	jar := attestJar(t, "/local")
 	const entry = "BOOT-INF/classes/example/Api.class"
 	original := readZipEntry(t, jar, entry)
@@ -189,6 +194,7 @@ func TestTryRequiresMethodBody(t *testing.T) {
 }
 
 func TestTryRequiresDiscoveryAnnotations(t *testing.T) {
+	t.Parallel()
 	jar := attestJar(t, "/local")
 	// Keep the valid App class and controller, with the same annotation
 	// descriptors, but omit the Spring Web annotation definitions.
@@ -219,6 +225,7 @@ func TestTryRequiresDiscoveryAnnotations(t *testing.T) {
 }
 
 func TestTryScanOwnershipAgainstJVM(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, anns, extra, local, remote string
 	}{
@@ -273,6 +280,7 @@ public class App {
 }
 
 func TestTryBuildRequiresReadableInventories(t *testing.T) {
+	t.Parallel()
 	jar := attestJar(t, "/local")
 	if os.Getuid() == 0 {
 		t.Skip("mode 000 does not block root")
@@ -326,6 +334,7 @@ func TestTryBuildRequiresReadableInventories(t *testing.T) {
 }
 
 func TestTryUnknownRegistrationHasItsOwnVerdict(t *testing.T) {
+	t.Parallel()
 	jar := attestJar(t, "/${route:local}")
 	rep, err := assess(tryOptions{Path: jar})
 	if err != nil || len(rep.Operations) != 1 {
@@ -338,6 +347,7 @@ func TestTryUnknownRegistrationHasItsOwnVerdict(t *testing.T) {
 }
 
 func TestInstallGuideRequiresRevisionBeforeExecution(t *testing.T) {
+	t.Parallel()
 	doc, err := os.ReadFile(filepath.Join("..", "..", "docs", "install.md"))
 	if err != nil {
 		t.Fatal(err)

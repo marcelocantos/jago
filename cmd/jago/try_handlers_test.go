@@ -11,6 +11,7 @@ import (
 )
 
 func TestTryHandlerRegistrationAgainstJVM(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	const controller = `package example;
 import org.springframework.web.bind.annotation.*;

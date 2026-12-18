@@ -335,13 +335,15 @@ func rewriteImports(t testing.TB, dir string) {
 
 // emitCase translates one case into the module and returns the
 // diagnostics.
-// emitCaseCover makes emitCase translate with Args.Cover (TestJDKCoverage).
-var emitCaseCover bool
-
 func emitCase(t testing.TB, m *model.Model, pm *packs.Model, root, name string) *Result {
+	return emitCaseCover(t, m, pm, root, name, false)
+}
+
+// emitCaseCover is emitCase with Args.Cover (TestJDKCoverage's programs).
+func emitCaseCover(t testing.TB, m *model.Model, pm *packs.Model, root, name string, cover bool) *Result {
 	t.Helper()
 	pkg := "cases/" + name
-	args := &Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, pkg), Cover: emitCaseCover}
+	args := &Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, pkg), Cover: cover}
 	caseDir := filepath.Join("testdata", "cases", name)
 	// advised.txt lists the methods a case treats as advised, one per
 	// line; the proxies the generators would write are in *.go.txt
@@ -478,6 +480,18 @@ func releaseGroups(kind string, names []string) (map[int][]string, []int) {
 	return groups, rels
 }
 
+// overlap lets a long test run beside the others. The tests share
+// nothing (each has its own module directory, javac output and binaries)
+// except the process environment, which exportCorpusAt changes when a
+// release above the base one has its own JDK (JAGO_JAVA25_HOME): with
+// that set they run one at a time, as they always did.
+func overlap(t *testing.T) {
+	t.Helper()
+	if os.Getenv(java25EnvVar) == "" {
+		t.Parallel()
+	}
+}
+
 // jdkFor is the JDK home the group of a release compiles with, and
 // whether it is available. The base release uses the JDK internal/jdk
 // finds; a newer one needs JAGO_JAVA25_HOME.
@@ -500,6 +514,7 @@ func skipNeedsJDK(release int) string {
 }
 
 func TestDifferential(t *testing.T) {
+	overlap(t)
 	names := caseNames(t)
 	if len(names) == 0 {
 		t.Skip("no cases selected")
@@ -560,6 +575,7 @@ func TestDifferential(t *testing.T) {
 	for _, name := range names {
 		name := name
 		t.Run(name, func(t *testing.T) {
+			overlap(t) // each case is its own binary
 			if rel, skip := skipped[name]; skip {
 				t.Skip(skipNeedsJDK(rel))
 			}

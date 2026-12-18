@@ -103,11 +103,15 @@ hybrid passed `--server.address` to the JVM twice; `java.sql.Date`
 read from JDBC was cast to `java.util.Date` and threw (a model-level
 `widen` plus `rt/jdbc` conversions, `sql_date_widening_test.go`).
 
-**Seeded faults** (`seeds/`, cv job 5567): 240 per-operation faults over
-the 37 operations, 139 caught, 4 missed, 97 not applicable, 0 errors
-(that run counted the three unreachable seeds below as missed; the driver
-now says "not applicable" for them, so a full run reads 139 caught, 1
-missed, 100 not applicable). Every operation of T29.2 has at least two
+**Seeded faults** (`seeds/`, cv job 5692, the `petclinic-seeds` rule on
+all of them): 240 per-operation faults over the 37 operations, 140
+caught, 0 missed, 100 not applicable, 0 errors, 0 caught on another
+channel. (The run of cv 5567 read 139 caught, 4 missed, 97 not applicable:
+the three unreachable seeds below were then counted as missed, and
+`saveUser` was missed for the reason below, closed by the two triggers
+added since. cv 5648, the first run with the channel check, read 138
+caught and two role seeds caught on tx alone, which is why a dropped role
+check may now show on http, sql or tx.) Every operation of T29.2 has at least two
 caught: each DELETE four or five, the vets operations two to four, the v2
 pages three, and the root two (the redirect target and the redirect's
 context path, the two seeds its handler has: it has no status literal,

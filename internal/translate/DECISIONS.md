@@ -1368,6 +1368,8 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   static Go type is `LinkedListType` (a `LinkedList` or the reversed view
   that extends it in Java). `ArrayDeque` keeps the old storage until the
   queues' generator reaches it.
+  (`ArrayList`, `LinkedList` and `ArrayDeque` were rewritten clean-room
+  in D-lists: the structure and behaviour here stand, the code is new.)
 - **Found by the generator and fixed, beyond the reviewer's:**
   `List.of(x).reversed()` is a non-modifiable view whose
   `removeFirst`/`removeLast` delegate without checking (an empty base
@@ -1424,7 +1426,8 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
 
 ## D59. Lists, second pass (8 seeds × 5,000 operations)
 
-- **Found and fixed.** `ArrayList` keeps the JDK's capacity (ten on the
+- **Found and fixed** (the code was rewritten in D-lists; the rule stands).
+  `ArrayList` keeps the JDK's capacity (ten on the
   first add of `new ArrayList()`, then half again, `ensureCapacity`'s
   minimum otherwise): a sub-list whose root shrank reads `null` past the
   size within the capacity and then fails fast, as the JVM does, where a
@@ -1622,7 +1625,8 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   under modification during iteration depends on its circular array (an
   iterator notices a modification only when it meets a null slot) and on
   `delete` moving whichever side is shorter.
-- **Choice.** `ArrayDeque` follows the JDK's class: the array of 16 + 1
+- **Choice** (rewritten in D-lists from the public-domain JSR-166
+  original; the rules stand). `ArrayDeque` follows the JDK's class: the array of 16 + 1
   (or n + 1), growth by `oldCapacity + 2` below 64 and by half above,
   `delete`, `bulkRemove` with its two-finger compaction, `DeqIterator`
   and `DescendingIterator` with `postDelete` and `forEachRemaining`'s
@@ -2389,3 +2393,172 @@ order before checking sizes, including dimensions after a zero.
   per memoised loop, allocated on first use.
 - **Reversal.** Low for callers: `Pattern` and `Matcher` are unchanged. The
   engine can be swapped again against the generators.
+
+## D-lists. ArrayList, LinkedList and ArrayDeque are written clean-room and measured on the JVM (🎯T36; replaces the ports of D56, D59 and D66)
+
+(The landing worker numbers this entry: the number D89 was taken by three
+branches.)
+
+- **Question.** The audit (docs/audits/gpl-provenance-2026-12-18.md) found
+  `list_array.go` (880 lines), `list_linked.go` (547) and `deque.go` (620)
+  to be transcriptions of the JDK's `ArrayList`, `LinkedList` and
+  `ArrayDeque` (13 of 16 unexported names in the first, 7 of 9 in the
+  second, 6 of 7 in the third are the JDK's privates). What replaces them?
+- **Choice.** Three files, 2,375 lines with their comments: `arraylist.go`
+  (`ArrayList`, its `Itr`, `ListItr` and `SubList`), `linkedlist.go`
+  (`LinkedList`, its list and descending iterators, and the view
+  `reversed()` returns) and `arraydeque.go` (`ArrayDeque`, `Deque`, `Queue`
+  and the iterators). `LinkedList` is a doubly linked list of nodes with the
+  attach and detach every textbook has, the modification count kept in
+  thin wrappers around them. `ArrayList` is a Go slice whose *length* is the
+  JDK's capacity (what a stale iterator or sub-list can see of it), grown
+  by the rule measured below. `ArrayDeque` keeps the circular array of
+  the original. Names are the author's own: the JDK's privates
+  (`batchRemove`, `fastRemove`, `equalsRange`, `hashCodeRange`,
+  `indexOfRange`, `replaceAllRange`, `shiftTailOverGap`, `linkFirst`,
+  `linkLast`, `linkBefore`, `unlink`, `checkElementIndex`,
+  `checkPositionIndex`, `bulkRemove`, `circularClear`, `copyElements`,
+  `newCapacity`, `postDelete`) appear nowhere. Shared helpers of the
+  package that these files do not own (`absList`, the reversed views,
+  `ArrayCopy`, `sortObjects`) are used through their exported or
+  package-level signatures only.
+- **Sources.** Used: the public Javadoc of `ArrayList`, `LinkedList`,
+  `ArrayDeque`, `List`, `Deque`, `Queue`, `Collection`, `Iterator`,
+  `ListIterator`, `AbstractList`, `SequencedCollection`; textbook linked
+  lists; the **JSR-166 original of `ArrayDeque.java`** (the project's
+  `src/main/java/util/ArrayDeque.java`, read from the GitHub mirror
+  `kabutz/jsr166`), after its licence was confirmed from the repository
+  itself: its header reads "Written by Josh Bloch of Google Inc. and
+  released to the public domain, as explained at
+  http://creativecommons.org/publicdomain/zero/1.0/", and Doug Lea's
+  project page (gee.cs.oswego.edu/dl/concurrency-interest) says the
+  sources of the classes the JSR-166 group originated are public domain;
+  and the JVM's observable behaviour, JDK 21 run through the generators
+  and the probes of scripts/listsprobe (README there). `ArrayDeque` was
+  written afresh in Go from that original (the circular array, growth by
+  `old + 2` below 64 and by half above, delete moving the shorter side,
+  the iterators' `postDelete` rule, the two-pass `removeIf` with a bit set
+  of the elements to go, the late-binding spliterator), not from the old
+  `deque.go`. **Not opened:** OpenJDK's source (lib/src.zip or any JDK
+  `.java`, local or online), GPL forks of it, and the bodies of the three
+  replaced Go files (the old files were taken out of the tree before the
+  new ones were written; they were consulted only through `go doc` and
+  exported-signature listings, and through their callers).
+- **Accidental disclosures (stated as asked).** (1) While preparing, a
+  `grep -n "Class_() \*Class"` over the old `list_linked.go` printed two
+  one-line method declarations (the class variable names `linkedListClass`
+  and the `linkedReverse` equivalent): names of variables, no algorithm.
+  (2) `go doc` over the old tree printed their doc comments, for example
+  the ArrayList field comment "es is elementData: its length is the JDK's
+  capacity, grown by the JDK's rule… (D56)". That is the same sentence the
+  audit quotes. (3) The earlier maps rewrite (D89) recorded its own
+  glimpses; none concerned these files. No body of the old files and no
+  JDK source line was read.
+- **Method.** The recipe of D88/D89: (1) probe the JVM where the generators
+  cannot see — an ArrayList's capacity is not observable from a program but
+  by effect (reflection on the backing array, scripts/listsprobe/Cap.java:
+  `new ArrayList()` has no array until the first add, then 10; `new
+  ArrayList(0)` and a copy of an empty collection grow 0, 1, 2, 3, 4, 6, 9,
+  13…; `new ArrayList(n)` has n; a copy of a collection its size; a full
+  list grows by `max(needed, old/2)`; nothing shrinks it), so
+  `rt/java/arraylist_test.go` pins it from those measurements (growth to
+  2,000, 21 combinations of `addAll` and `addAll(i, …)`, what clear,
+  removeIf and a sub-list clear leave); (2) extend the generators for what
+  the walk did not reach; (3) write, and iterate on the first difference
+  per seed with `scripts/gen-diff.py`, which lists **every** differing
+  operation; (4) hold out fresh seeds; (5) mutation-test the engine against
+  the held-out set.
+- **Generators extended** (a phase *after* the random walk, so the walk's
+  recorded traces are still a prefix of the new ones; the committed
+  traces were re-recorded, their DIGESTS updated; JDK 25 traces and
+  digests of `lists` are stale, JDK 25 is not installed here):
+  `lists` gets 120 rounds per seed of a list (ArrayList, LinkedList, or a
+  sub-list to depth 2 of either) handed a function that throws or changes
+  the list or its root on its nth call: removeIf, replaceAll, forEach,
+  sort, `Collections.sort`, removeAll and retainAll with a collection that
+  refuses `contains(null)`, addAll, equals and hashCode, iterator and list
+  iterator `forEachRemaining`, `stream().forEach`, an iterator walk with
+  removes, `toArray`, and every method that refuses null called on a list
+  changed behind a sub-list (which is reported first, the null or the
+  change). `queues` gets 60 rounds of an ArrayDeque grown past 64 with
+  iterators kept across the growth and read on, 80 rounds of a deque
+  damaged by a stale iterator's `remove` and then read by every method, and
+  120 rounds of callbacks (removeIf, forEach, `stream().forEach`,
+  iterators, removeAll, retainAll, toArray) that throw or change the deque
+  on their nth call. A collection of its own whose `size()` lies cannot be
+  written in the generators (the translator does not model extending
+  `AbstractCollection`, and `Collection`'s two `toArray` overloads collide
+  in the emitted Go), so that case, measured on JDK 21 (`addAll` and the
+  copy constructors of all three classes take what `toArray()` returns, not
+  `size()`), is a Go test.
+- **Found by the generators and fixed** (all by JVM observation, none by
+  reading): a sub-list's `removeAll`, `retainAll` and `removeIf` check for
+  comodification *before* they check for null; the reversed view of a
+  LinkedList must satisfy the package's `listCore` (it needs `removeRange`)
+  to be wrapped by `Collections.unmodifiableList`; `stream()` is not the
+  iterator: an ArrayList's spliterator takes the size and the array when
+  the terminal operation first asks, reads the array it took (so a
+  removal inside the action shows a null, or an NPE in the action), and
+  throws `ConcurrentModificationException` at the end if the count moved
+  (a sub-list's check is against the *root's* count, taken at binding), a
+  LinkedList's walks nodes (a node taken out ends the walk early: a detached
+  node's `next` is null) at most as many as there were, with the same check
+  at the end, and an ArrayDeque's reads the array it took, with a null
+  check of its two ends before the first element; `count()` of any of them
+  does not traverse.
+- **Evidence.** Differing operations, old engine (master's, in a separate
+  worktree, run on the same generator files and traces) against the new,
+  by `scripts/gen-diff.py` (lists 5,120 operations per seed, queues
+  5,320):
+
+  | seed set | lists old | lists new | queues old | queues new |
+  |---|---|---|---|---|
+  | committed (lists 10 seeds, queues 8) | 4 | 0 | 20 | 0 |
+  | held-out A (1101–1108) | 2 | 0 | 16 | 0 |
+  | held-out B (1201–1208) | 2 | 0 | 30 | 0 |
+  | final, never looked at before the last run (1301–1312, 12 seeds) | 4 | 0 | 32 | 0 |
+
+  (A and B were used to diagnose the survivors of the mutation round, so
+  they are no longer held out; C was recorded last.) The old engine's
+  differences are all in the new generator phases: its `stream()` is the
+  iterator's. With the original generators (the random walk alone) both
+  engines have 0. Mutation testing (29 mutants of the three files, run
+  against held-out set A, and the Go tests): the growth rule by a quarter,
+  the first array of eight, and a default list that grows like `new
+  ArrayList(0)` are seen only by the Go tests (capacity is not observable
+  from a program) and are all caught; the other 24 are caught by the
+  generators with 1 to 17,051 differing operations (no modCount on add:
+  10,591; on LinkedList remove: 9,371; sub-list count not synced up the
+  chain: 17,051; deque delete moving the longer side: 3,566; growth by one
+  below 64: 2,970; removeIf without its end check: 1 and 2; a sub-list's
+  null checked before comodification: 7; stream without the end check: 11
+  and 3; …). Two survive: LinkedList.addAll counting each element
+  instead of once (an observer sees only that the count differs, never by
+  how much, short of 2^31 changes) and the LinkedList stream not bounded by
+  the size (visits nodes added during the walk, but the walk then ends in
+  the exception anyway and the only observable is a hook that fires once):
+  both are unobservable, not missed. Go tests: `go test ./rt/java`,
+  `TestGenerators` (all 10 families' traces), `go vet`.
+- **Performance.** rt/java/lists_bench_test.go, the old engine against the
+  new on the same API (new over old, minimum of five runs of 200 ms,
+  Apple M4 Max): ArrayList add 0.93, get 0.86, iterate 0.93, forEach 0.98,
+  add in the middle 0.96, remove at the front 1.00, removeIf 0.84,
+  removeAll 0.92, sort 0.97, indexOf 1.00, sub-list 0.99, iterator remove
+  1.02; LinkedList add 1.00, iterate 1.06, get 1.01, iterator remove 1.00,
+  as a queue 1.01, removeIf 0.94; ArrayDeque offer and poll 0.99, push and
+  pop 1.00, both ends 0.99, contains 1.01, removeFirstOccurrence 1.05,
+  removeIf 1.08, **iterate 1.12** (24.3 against 27.2 µs for 10,000
+  elements: 2.4 against 2.7 ns each; the iterator's `next` checks the slot
+  for null, as the JDK's does, and keeps `remaining`, the cursor and the
+  last-returned slot; a specialised ascending iterator and inlined ring
+  steps brought it from 1.20 to here and no further, so the rest is
+  unexplained, as small as 0.3 ns per element). The first version of the
+  deque's removeIf was 1.6 (a `[]bool` per call) and is a bit set now.
+- **Cost.** The three files are 2,375 lines against 2,047, of which about
+  600 are the header comments that state their sources and what is
+  measured; `stream()` over these lists is now the spliterator's, not the
+  iterator's (a visible difference only under a change made from inside the
+  traversal). The ArrayDeque layout is the original's, so it keeps the
+  original's arithmetic as well as its behaviour.
+- **Reversal.** Low for callers: the exported API is unchanged. The engines
+  can be swapped again against the generators.

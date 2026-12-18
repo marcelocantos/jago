@@ -17,6 +17,14 @@ bin/seeds -mode seeds ...same flags... -baseline baseline.json -out seeds.json
 `-j 3` left 13 of 16 cores idle (cv 5550, 5567), which is why the default
 is not 2 or 3.
 
+**Baseline shards.** `-mode baseline` cuts the cases into `-j` shards and
+runs the oracle on each at once (the oracle replays one run's cases one
+after another, and the cases share nothing), then merges the reports: the
+cases, with the result and counts recomputed from them. 114 cases took 74
+seconds at 12 shards (cv 5714, load 44), against 6.5 minutes in one run.
+The merged report has no precision or limits statements: for the committed
+report run `-j 1 -repeat`. `cv petclinic-seeds-baseline` is the rule.
+
 **Exit status.** 0 only when the evidence passes; 1 when it says no; 2 when
 the run could not be made (bad flags, a missing file, an oracle that did
 not run or whose exit status and report disagree).

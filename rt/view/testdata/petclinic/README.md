@@ -22,9 +22,16 @@ Names are `<page>.<locale>.<state>`:
   `;jsessionid=`. `next` is a request for the same page with that
   session's cookie and no parameter.
 
+There are 23 cases of each page: `none.first`, and `first` and
+`next` for de, en, es, fa, hi, ja, ko, pt, ru, tr and xx (a language
+with no bundle).
+
 Every request sent `Accept: text/html`. To record again: start the
 jar with `--server.port=<port>`, and for each locale request
 `/?lang=L` with a new cookie jar, then `/` and `/oups` with that jar,
-then `/oups?lang=L` with a new jar.
+then `/oups?lang=L` with a new jar. The translated `notfound` pages
+(19 December 2026, the same jar, the JVM's default locale set to
+en_AU) are recorded by [../record.sh](../record.sh):
+`record.sh <jar> notfound <dir>`.
 
 These files are frozen. A change is its own commit with the reason.

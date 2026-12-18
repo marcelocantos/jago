@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<body>
+<span th:fragment="item (label, extra)" th:title="${label}">
+  <b th:text="${label}">label</b>
+  <th:block th:replace="${extra}">extra</th:block>
+</span>
+</body>
+</html>

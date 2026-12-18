@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h1 title="escapes in text">
+  <p>No static resource nosuch%26x%27y%22z%3Cw%3E.</p>
+  <p>a &amp; b &#39; c &quot; d &lt; e &gt; f é</p>
+  <p>A &amp; © &lt;</p>
+</h1>
+<div id="attrs">
+  <a title="No static resource nosuch%26x%27y%22z%3Cw%3E." class="a &amp; b &#39; c &quot; d &lt; e &gt; f é" href="/p">a</a>
+  <a title = 'a &amp; b &#39; c &quot; d &lt; e &gt; f é' href  =  "/p">spaced and single-quoted</a>
+  <a title="y" z="1">upper TITLE</a>
+  <a title = 'y' >lower title after</a>
+  <a title=404 href=/p>unquoted</a>
+  <a>empty class</a>
+  <a >null title</a>
+  <img src="">
+  <a data-x="1">empty title first</a>
+  <p></p>
+  <p  class="c"  >x</p>
+</div>
+<div id="expr">
+  <i>false</i>
+  <i>true</i>
+  <i>true</i>
+  <i>false</i>
+  <i>true</i>
+  <i>false</i>
+  <i>405</i>
+  <i>anull</i>
+  <i>true</i>
+  <i>false</i>
+  <i>/p?i=404</i>
+  
+  
+  <i>shown</i>
+  <i>shown</i>
+  <i>shown</i>
+  <i>shown</i>
+  <i>nav-item</i>
+  <i>yes</i>
+  <i>xy</i>
+</div>
+<div id="switch">
+  <p>
+    
+    
+  </p>
+  <p>
+    <b><span>grandchild</span></b>
+    
+  </p>
+  <p>
+    <span>numeric text</span>
+    
+  </p>
+  <p>
+    
+    
+  </p>
+</div>
+<div id="links">
+  <a href="404/edit">relative</a>
+  <a href="/o/404">path</a>
+  <a href="/p?page=404">quoted</a>
+  <a href="/p?page=404">concatenated</a>
+</div>
+<div id="fragments">
+  <div class="host"><span title="404">
+  <b>404</b>
+  <em>passed <span>404</span></em>
+</span></div>
+  
+  <span title="a &amp; b &#39; c &quot; d &lt; e &gt; f é">
+  <b>a &amp; b &#39; c &quot; d &lt; e &gt; f é</b>
+  <em>passed <span>404</span></em>
+</span>
+  <em>passed <span>404</span></em>
+</div>
+<!-- a comment with a & b -->
+<p>A&B && 1 < 2 &nbsp;</p><BR><br/>
+<script>if (a && b < c) { x = "<p>"; }</script>
+</body>
+</html>

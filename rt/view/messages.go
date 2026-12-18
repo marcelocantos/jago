@@ -52,21 +52,98 @@ func loadMessages(classpath fs.FS, basename, fallback string) (*messages, error)
 	return m, nil
 }
 
+// candidates are the bundle suffixes Java's ResourceBundle.Control
+// consults for a locale written as Locale.toString writes it
+// ("zh_TW_#Hant"), most specific first.
+func candidates(locale string) ([]string, error) {
+	rest, script, scripted := strings.Cut(locale, "#")
+	if scripted {
+		rest = strings.TrimSuffix(rest, "_")
+		if strings.ContainsAny(script, "_-#") {
+			return nil, unsupported("locale %q with extensions", locale)
+		}
+	}
+	parts := strings.SplitN(rest, "_", 3)
+	for len(parts) < 3 {
+		parts = append(parts, "")
+	}
+	language, region, variant := parts[0], parts[1], parts[2]
+	if language == "no" || language == "nb" || language == "nn" {
+		return nil, unsupported("Norwegian locale %q", locale)
+	}
+	if language == "zh" && script == "" {
+		switch region {
+		case "TW", "HK", "MO":
+			script = "Hant"
+		case "CN", "SG":
+			script = "Hans"
+		}
+	}
+	var variants []string
+	for v := variant; v != ""; {
+		variants = append(variants, v)
+		i := strings.LastIndexByte(v, '_')
+		if i < 0 {
+			break
+		}
+		v = v[:i]
+	}
+	var out []string
+	add := func(script, region, variant string) {
+		name := language
+		if script != "" {
+			name += "_" + script
+		}
+		if region != "" || variant != "" {
+			name += "_" + region
+		}
+		if variant != "" {
+			name += "_" + variant
+		}
+		if name != "" {
+			out = append(out, name)
+		}
+	}
+	tier := func(script, region string) {
+		for _, v := range variants {
+			add(script, region, v)
+		}
+		if region != "" {
+			add(script, region, "")
+		}
+		add(script, "", "")
+	}
+	if script != "" {
+		r := region
+		if language == "zh" && r == "" {
+			switch script {
+			case "Hant":
+				r = "TW"
+			case "Hans":
+				r = "CN"
+			}
+		}
+		tier(script, r)
+	}
+	tier("", region)
+	return out, nil
+}
+
 // chain is the bundles consulted for a locale, most specific first.
+// A locale whose order is not modelled (see candidates) has none.
 func (m *messages) chain(locale string) []map[string]string {
 	own := func(locale string) []map[string]string {
+		names, _ := candidates(locale)
 		var out []map[string]string
-		for locale != "" {
-			if b, ok := m.bundles[locale]; ok {
+		for _, name := range names {
+			if b, ok := m.bundles[name]; ok {
 				out = append(out, b)
 			}
-			i := strings.LastIndexByte(locale, '_')
-			if i < 0 {
-				break
-			}
-			locale = locale[:i]
 		}
 		return out
+	}
+	if _, err := candidates(locale); err != nil {
+		return nil
 	}
 	out := own(locale)
 	if len(out) == 0 && m.fallback != "" && m.fallback != locale {
@@ -80,13 +157,16 @@ func (m *messages) chain(locale string) []map[string]string {
 
 // message resolves a key. An absent message is written the way
 // Thymeleaf writes it.
-func (m *messages) message(key, locale string) string {
+func (m *messages) message(key, locale string) (string, error) {
+	if _, err := candidates(locale); err != nil {
+		return "", err
+	}
 	for _, b := range m.chain(locale) {
 		if v, ok := b[key]; ok {
-			return v
+			return v, nil
 		}
 	}
-	return "??" + key + "_" + locale + "??"
+	return "??" + key + "_" + locale + "??", nil
 }
 
 // parseJavaProperties reads java.util.Properties text from a reader

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<body>
+<h1 title="escapes in text">
+  <p th:text="${message}">text</p>
+  <p th:text="#{chars}">text</p>
+  <p th:text="'&#65; &amp; &copy; &#x3c;'">entities</p>
+</h1>
+<div id="attrs">
+  <a th:title="${message}" th:class="#{chars}" th:href="@{/p}">a</a>
+  <a th:title = '#{chars}' th:href  =  "@{/p}">spaced and single-quoted</a>
+  <a TITLE="x" th:title="'y'" z="1">upper TITLE</a>
+  <a th:title="'y'" title = 'x' >lower title after</a>
+  <a th:title=${status} th:href=@{/p}>unquoted</a>
+  <a class="keep" th:class="''">empty class</a>
+  <a title="keep" th:title="${nothing}" >null title</a>
+  <img src="x" th:src="${nothing}">
+  <a th:title="''"
+     data-x="1">empty title first</a>
+  <p th:text="${nothing}">null text</p>
+  <p  th:if="true"  th:text="'x'"  class="c"  >spaces kept</p>
+</div>
+<div id="expr">
+  <i th:text="${'01' == '1'}">f</i>
+  <i th:text="'01' == '1'">t</i>
+  <i th:text="${status == 404}">t</i>
+  <i th:text="${status == '404'}">f</i>
+  <i th:text="${status} == '404'">t</i>
+  <i th:text="${status != 404}">f</i>
+  <i th:text="${status + 1}">405</i>
+  <i th:text="${'a' + nothing}">anull</i>
+  <i th:text="${nothing} == null">t</i>
+  <i th:text="${nothing} != null">f</i>
+  <i th:text="'/p?i=' + ${status}">concat</i>
+  <i th:if="'OFF'">hidden</i>
+  <i th:if="' no '">hidden</i>
+  <i th:if="'0'">shown</i>
+  <i th:unless="'False'">shown</i>
+  <i th:if="${status}">shown</i>
+  <i th:if="!${nothing}">shown</i>
+  <i th:text="nav-item">token</i>
+  <i th:text="${true ? 'yes' : 'no'}">yes</i>
+  <i th:with="a='x', b=${a + 'y'}" th:text="${b}">xy</i>
+</div>
+<div id="switch">
+  <p th:switch="${status}">
+    <span th:case="404" th:if="false">matched and hidden</span>
+    <span th:case="*">must not show</span>
+  </p>
+  <p th:switch="${status}">
+    <b><span th:case="'404'">grandchild</span></b>
+    <span th:case="*">must not show</span>
+  </p>
+  <p th:switch="'01'">
+    <span th:case="'1'">numeric text</span>
+    <span th:case="*">other</span>
+  </p>
+  <p th:switch="${status}">
+    <span th:unless="true" th:case="404">matched, unless</span>
+    <span th:case="404">second</span>
+  </p>
+</div>
+<div id="links">
+  <a th:href="@{__${status}__/edit}">relative</a>
+  <a th:href="@{/o/__${status}__}">path</a>
+  <a th:href="@{'/p?page=__${status}__'}">quoted</a>
+  <a th:href="@{'/p?page=' + ${status}}">concatenated</a>
+</div>
+<div id="fragments">
+  <div th:insert="~{fragments/edge :: item (${status}, ~{::em})}" class="host">host body</div>
+  <div th:insert="~{fragments/edge :: item ('a', ~{::em})}" th:if="false">never</div>
+  <th:block th:replace="~{fragments/edge :: item (#{chars}, ~{::em})}" />
+  <em>passed <span th:text="${status}">fragment</span></em>
+</div>
+<!-- a comment with a & b -->
+<p>A&B && 1 < 2 &nbsp;</p><BR><br/>
+<script>if (a && b < c) { x = "<p>"; }</script>
+</body>
+</html>

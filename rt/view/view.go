@@ -59,6 +59,7 @@ type template struct {
 	nodes []*node
 	errs  []error  // why this template is refused
 	refs  []string // templates its fragment expressions name
+	frags []*fragUse
 }
 
 // Fragment is the value of a fragment expression.
@@ -101,12 +102,13 @@ func Compile(classpath fs.FS, opts Options) (*Engine, error) {
 			return nil
 		}
 		t.nodes = nodes
-		t.compile(nodes)
+		t.compile(nodes, nil)
 		return nil
 	})
 	if err != nil {
 		return nil, err
 	}
+	e.resolve()
 	e.messages, err = loadMessages(classpath, opts.MessagesBasename, opts.FallbackLocale)
 	if err != nil {
 		return nil, err
@@ -167,25 +169,4 @@ func (e *Engine) Render(w io.Writer, view string, model map[string]any, rc Reque
 	}
 	_, err := io.WriteString(w, r.out.String())
 	return err
-}
-
-// selectFragment finds the elements a selector names: a th:fragment of
-// that name or an element of that name, outermost matches only.
-func (t *template) selectFragment(sel string) []*node {
-	var out []*node
-	var walk func(nodes []*node)
-	walk = func(nodes []*node) {
-		for _, n := range nodes {
-			if n.kind != nElem {
-				continue
-			}
-			if n.name == sel || n.proc != nil && n.proc.fragment != nil && n.proc.fragment.name == sel {
-				out = append(out, n)
-				continue
-			}
-			walk(n.children)
-		}
-	}
-	walk(t.nodes)
-	return out
 }

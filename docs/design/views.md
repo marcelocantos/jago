@@ -246,11 +246,11 @@ versions are read from the jar, not ported.
 
 **The smallest first slice** was the two pages that need no model
 object: `GET /` and the error page. It is built, as the rendering
-function only. Evidence (measured): 47 JVM responses (welcome, `/oups`
-and a missing page; 10 locales, an unknown one and none; new session
-and established session) rendered byte-identical by
-`TestPetClinicPagesMatchTheJVM`; five seeded changes each make the
-page differ; the other nine templates are refused with construct and
+function only. Evidence (measured): 69 JVM responses (23 each of the
+welcome page, `/oups` and a missing page: no session, and a new and an
+established one for 10 locales and an unknown one) rendered
+byte-identical by `TestPetClinicPagesMatchTheJVM`; four seeded changes
+each make the page differ; the other nine templates are refused with construct and
 line, and render nothing. It is not yet an oracle replay of a
 generated binary: PetClinic cannot start on Go until the JPA wiring
 does, and the URL encoder is supplied by the test from the recording

@@ -172,7 +172,7 @@ func runOtelWitness(t *testing.T, fixture springFixture, classes string, p oracl
 // TestServerSpansAgainstJVM records the spans the public OpenTelemetry
 // Spring Boot starter exports for each request of otelSpanProfiles and
 // holds the checked-in recording to them. JAGO_RECORD_OTEL=1 rewrites
-// the recording; rt/web/webjava's TestServerSpansAgainstRecording holds
+// the recording; rt/web/webotel's TestServerSpansAgainstRecording holds
 // the Go runtime to it.
 func TestServerSpansAgainstJVM(t *testing.T) {
 	fixture, _ := publicStarterFixture(t, "JAGO_OTEL_FIXTURE_CLASSPATH", "opentelemetry-")

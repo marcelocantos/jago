@@ -19,6 +19,7 @@ import (
 	"strings"
 	"testing/fstest"
 
+	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/closure"
 	"github.com/marcelocantos/jago/internal/decisions"
@@ -203,9 +204,10 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		}
 	}
 	_, hasSecurity := st.App.Classes[gen.TypeSecurityFilterChain]
-	_, hasOtelFilter := st.App.Classes["io/opentelemetry/instrumentation/spring/webmvc/v6_0/WebMvcTelemetryProducingFilter"]
-	_, hasOtelProvider := st.App.Classes["io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/webmvc/SpringWebMvc6InstrumentationAutoConfiguration"]
-	hasTelemetry := hasOtelFilter && hasOtelProvider
+	hasTelemetry, err := telemetryOf(st.App)
+	if err != nil {
+		return nil, fmt.Errorf("stage 5: %w", err)
+	}
 	securityVersion := jarVersion(st.App.Jars, "spring-security-core-")
 	bootVersion := jarVersion(st.App.Jars, "spring-boot-")
 	bootLine := ""
@@ -1146,3 +1148,18 @@ func loadJSONDump(raw json.RawMessage, work string) (*jsonwitness.Dump, error) {
 
 var _ = bytes.Equal
 var _ = security.UseVersion
+
+// telemetryOf says whether the class path has the OpenTelemetry starter's
+// WebMvc6 provider and filter, so the generated service traces its
+// requests (rt/telemetry). It refuses by name a starter the model was not
+// held to, as jago try does (spring.TelemetryUnmodeled).
+func telemetryOf(app *appjar.App) (bool, error) {
+	provider := app.Classes[spring.TelemetryProviderClass]
+	if provider == nil {
+		return false, nil
+	}
+	if why := spring.TelemetryUnmodeled(app, spring.TelemetryProviderClass, provider.Origin); why != "" {
+		return false, errors.New(why)
+	}
+	return true, nil
+}

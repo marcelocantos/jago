@@ -131,9 +131,10 @@ func FromSource(src Source) (*Settings, error) {
 	delete(s.Attributes, "service.name")
 
 	if v, ok := get("otel.traces.exporter"); ok && v != "" {
+		// The SDK reads the list as a set of non-blank names: "none,none"
+		// is the one entry none, and exports nothing.
 		s.TracesExporter = "otlp"
-		list := strings.Split(strings.ToLower(v), ",")
-		if len(list) == 1 && strings.TrimSpace(list[0]) == "none" {
+		if names := exporterSet(v); len(names) == 1 && names[0] == "none" {
 			s.TracesExporter = "none"
 		}
 	}
@@ -277,4 +278,18 @@ func parsePairs(name, v string, decode bool) (map[string]string, error) {
 		out[k] = val
 	}
 	return out, nil
+}
+
+// exporterSet is the distinct, non-blank, lower-cased names of an
+// exporter list, in order.
+func exporterSet(v string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, e := range strings.Split(strings.ToLower(v), ",") {
+		if e = strings.TrimSpace(e); e != "" && !seen[e] {
+			seen[e] = true
+			out = append(out, e)
+		}
+	}
+	return out
 }

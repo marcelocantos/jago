@@ -148,3 +148,27 @@ func TestCanon(t *testing.T) {
 		t.Errorf("canon: %q %q", a, b)
 	}
 }
+
+// The SDK reads otel.traces.exporter as a set: "none,none" is the one
+// entry none, which exports nothing; none beside another exporter is a
+// configuration error on the JVM.
+func TestTracesExporterList(t *testing.T) {
+	for in, want := range map[string]string{
+		"otlp": "otlp", "otlp,otlp": "otlp", "OTLP": "otlp",
+		"none": "none", "none,none": "none", " none , none ": "none", "none,": "none",
+	} {
+		s, err := FromSource(source(map[string]string{"otel.traces.exporter": in}))
+		if err != nil {
+			t.Errorf("%q: %v", in, err)
+			continue
+		}
+		if s.TracesExporter != want {
+			t.Errorf("otel.traces.exporter=%q gave %q, want %q", in, s.TracesExporter, want)
+		}
+	}
+	for _, in := range []string{"otlp,none", "none,otlp"} {
+		if _, err := FromSource(source(map[string]string{"otel.traces.exporter": in})); err == nil || !strings.Contains(err.Error(), "not implemented") {
+			t.Errorf("%q: got %v, want a refusal", in, err)
+		}
+	}
+}

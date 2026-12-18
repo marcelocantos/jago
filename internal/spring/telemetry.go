@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/rt/telemetry"
 )
 
@@ -45,15 +46,8 @@ func (ix *Index) Telemetry() *TelemetryFacts { return ix.telemetry }
 // Each property it cannot model is named instead of the provider.
 func (c *registrationChannels) telemetryModeled(class, jar string) bool {
 	provider := strings.ReplaceAll(class, "/", ".")
-	filter := c.ix.App.Classes[webMvc6Filter]
-	switch {
-	case filter == nil:
-		c.telemetryWhy = []string{"unsupported provider " + provider + ": the filter's library (opentelemetry-spring-webmvc-6.0) is not on the class path, so there is nothing to model it against"}
-		return false
-	case path.Base(filter.Origin) != "opentelemetry-spring-webmvc-6.0-"+telemetry.ScopeVersion+".jar",
-		path.Base(jar) != "opentelemetry-spring-boot-autoconfigure-"+telemetry.DistroVersion+".jar":
-		c.telemetryWhy = []string{"unsupported provider " + provider + ": modeled only against starter " + telemetry.DistroVersion +
-			" (opentelemetry-spring-webmvc-6.0 " + telemetry.ScopeVersion + "), this class path has " + path.Base(jar) + " and " + path.Base(filter.Origin)}
+	if why := TelemetryUnmodeled(c.ix.App, class, jar); why != "" {
+		c.telemetryWhy = []string{why}
 		return false
 	}
 	// The settings are judged once per run, whichever metadata file lists
@@ -85,3 +79,29 @@ func (c *registrationChannels) telemetryModeled(class, jar string) bool {
 // telemetryProvider reports whether class is the provider telemetryModeled
 // decides.
 func telemetryProvider(class string) bool { return strings.TrimSpace(class) == webMvc6Provider }
+
+// TelemetryUnmodeled says why the OpenTelemetry starter's WebMvc6
+// provider (class, registered from jar) is not one the Go runtime
+// models, or "" when it is: the model is held to the JVM at starter
+// 2.33.0 only. jago try names the reason in place of the provider, and
+// jago build refuses with it.
+func TelemetryUnmodeled(app *appjar.App, class, jar string) string {
+	provider := strings.ReplaceAll(class, "/", ".")
+	filter := app.Classes[webMvc6Filter]
+	switch {
+	case filter == nil:
+		return "unsupported provider " + provider + ": the filter's library (opentelemetry-spring-webmvc-6.0) is not on the class path, so there is nothing to model it against"
+	case path.Base(filter.Origin) != "opentelemetry-spring-webmvc-6.0-"+telemetry.ScopeVersion+".jar",
+		path.Base(jar) != "opentelemetry-spring-boot-autoconfigure-"+telemetry.DistroVersion+".jar":
+		return "unsupported provider " + provider + ": modeled only against starter " + telemetry.DistroVersion +
+			" (opentelemetry-spring-webmvc-6.0 " + telemetry.ScopeVersion + "), this class path has " + path.Base(jar) + " and " + path.Base(filter.Origin)
+	}
+	return ""
+}
+
+// TelemetryProviderClass and TelemetryFilterClass name the starter's
+// WebMvc6 provider and filter.
+const (
+	TelemetryProviderClass = webMvc6Provider
+	TelemetryFilterClass   = webMvc6Filter
+)

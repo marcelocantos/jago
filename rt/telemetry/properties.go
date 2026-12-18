@@ -162,10 +162,17 @@ func checkValue(name, v string) string {
 	lower := strings.ToLower(v)
 	switch name {
 	case "oteltracesexporter":
-		for _, e := range strings.Split(lower, ",") {
-			if e = strings.TrimSpace(e); e != "otlp" && e != "none" && e != "" {
+		names := exporterSet(lower)
+		for _, e := range names {
+			if e != "otlp" && e != "none" {
 				return "only the otlp and none span exporters are implemented"
 			}
+		}
+		if len(names) > 1 {
+			// otel.traces.exporter is a set: none beside another exporter
+			// is the SDK's ConfigurationException, and the application
+			// does not start.
+			return "none beside another exporter is a configuration error on the JVM"
 		}
 	case "oteltracessampler":
 		switch lower {

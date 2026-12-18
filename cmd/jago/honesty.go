@@ -436,6 +436,40 @@ func outsideConfigurationGap(properties []string, conditions map[string][]string
 		counted(depends, "operation"), strings.Join(parts, "; "))}, detail
 }
 
+// outsideEntryNote names, for the run's one configuration gap, the
+// properties that can register a family's entry points by name
+// (spring.temporal.workers) when no reference configuration was given.
+// Such an entry point runs application code no operation accounts for,
+// so the note does not depend on the operations the run found.
+func outsideEntryNote(entries map[string]string) string {
+	if len(entries) == 0 {
+		return ""
+	}
+	var names []string
+	for prefix, family := range entries {
+		names = append(names, prefix+" ("+family+")")
+	}
+	sort.Strings(names)
+	return "Entry points registered by name through " + strings.Join(names, ", ") +
+		" run application code no operation accounts for, and the environment, command-line arguments, SPRING_APPLICATION_JSON, system properties and files outside the jar can set them."
+}
+
+// withEntryNote adds the entry-point note to the run's one
+// configuration gap, making that gap when there is none.
+func withEntryNote(gap *Gap, note string) *Gap {
+	switch {
+	case note == "":
+		return gap
+	case gap == nil:
+		return &Gap{Stage: stageConfig, Reason: note + " No reference configuration was given. " + configurationFlags}
+	}
+	gap.Reason += " " + note
+	return gap
+}
+
+// configurationFlags says how to give the reference configuration.
+const configurationFlags = "Give the configuration the application starts with: --config-dir DIR (required; an empty directory means no other files), --config-arg ARG, --config-env KEY=VALUE and --config-sysprop KEY=VALUE for java -D (each repeatable)."
+
 func counted(n int, noun string) string {
 	if n == 1 {
 		return "1 " + noun

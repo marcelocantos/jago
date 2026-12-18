@@ -110,9 +110,13 @@ func MakePlan(m *Manifest, version string) (*State, error) {
 	return st, nil
 }
 
+// loadApp reads the application's archive. Only this package's tests
+// replace it (cached_load_test.go), with one that parses an archive once.
+var loadApp = appjar.Load
+
 // newState loads the application, the packs and the decisions file.
 func newState(m *Manifest, version string) (*State, error) {
-	app, err := appjar.Load(m.Path(m.Jar), nil)
+	app, err := loadApp(m.Path(m.Jar), nil)
 	if err != nil {
 		return nil, err
 	}

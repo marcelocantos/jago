@@ -12,7 +12,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/sweep"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/packs"
@@ -65,7 +64,7 @@ func TestLifecycleProxyAndPrivateInit(t *testing.T) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
 	t.Logf("JVM verified proxy and initialization counts, witness recorded %+v", got)
-	app, err := appjar.Load(fixture.jar, nil)
+	app, err := loadApp(fixture.jar, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

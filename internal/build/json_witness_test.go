@@ -14,8 +14,9 @@ import (
 )
 
 func TestWitnessUsesFirstMVCJacksonConverter(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
-	var variant seedVariant
+	variant := &jacksonSeed
 	variant.build(t, "jackson2")
 	data, err := os.ReadFile(filepath.Join(variant.facts, "default.json"))
 	if err != nil {

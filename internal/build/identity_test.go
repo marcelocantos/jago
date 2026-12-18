@@ -18,6 +18,7 @@ import (
 // checks that moving the jars to another directory (a machine's paths)
 // does not.
 func TestIdentityCoversEveryOutputInput(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	cp := filepath.Join(dir, "classpath.txt")
 	write := func(lines string) {

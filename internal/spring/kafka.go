@@ -208,18 +208,21 @@ func (ix *Index) kafkaConfigurationRefusals() []KafkaRefusal {
 	if ix.Reference == nil {
 		return nil
 	}
-	d, keys := ix.PropertyKeys("spring.kafka")
+	tree, d := ix.PropertyTree("spring.kafka")
 	if !d.Decided {
 		return []KafkaRefusal{{Name: "spring.kafka (" + d.Why + ")", Class: referenceConfiguration, CrossCutting: true}}
 	}
+	keys := make([]string, 0, len(tree))
+	for k := range tree {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
 	var out []KafkaRefusal
-	for _, k := range keys {
-		rel := strings.TrimPrefix(k, "spring.kafka.")
+	for _, rel := range keys {
 		if !slice.ConsumerKey(rel) {
 			continue
 		}
-		v := ix.Property(k)
-		if ok, why := slice.Key(rel, v.Value); !ok {
+		if ok, why := slice.Key(rel, tree[rel]); !ok {
 			out = append(out, KafkaRefusal{Name: why, Class: referenceConfiguration, CrossCutting: true})
 		}
 	}
@@ -271,8 +274,6 @@ func contains(list []string, s string) bool {
 	}
 	return false
 }
-
-func dotted(internal string) string { return strings.ReplaceAll(internal, "/", ".") }
 
 // referenceConfiguration is where a refused key is found.
 const referenceConfiguration = "the reference configuration"

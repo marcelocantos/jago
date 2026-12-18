@@ -2494,12 +2494,11 @@ order before checking sizes, including dimensions after a zero.
   rest of it cannot be counted; it has 0 differences before that point in
   every seed that gets that far. The first round of the new engine on the
   committed `format` seeds differed in about 380 operations per seed; the
-  classes behind them are items 1-5. The sets used for diagnosis (formatb
-  1-3, 11-18, format 101-108 where the old engine is the check, and 501-508,
-  601-608, 701-708 and 801-808, each of which found one residual message
-  difference before being looked at again) are no longer held out; the
-  final pair (format 901-908, formatb 951-958) was recorded last, not
-  looked at, and agreed on its first run. JDK 25 traces for `formatb` are
+  classes behind them are items 1-5. Sets that diagnosed a difference are
+  no longer held out: formatb 1-3 and 11-18, and format 501-508 (the `%` missing-width message) and formatb
+  801-808 (the out-of-memory message by padding side), each after one
+  residual; format 101-108 and formatb 601-608 agreed on first sight. The final pair (format 901-908, formatb 951-958)
+  was recorded last, not looked at, and agreed on its first run. JDK 25 traces for `formatb` are
   not recorded (no JDK 25 on this machine; `JAGO_JAVA25_HOME`); `format`'s
   are unchanged and agree.
 - **Performance.** `rt/java/format_bench_test.go`, the old engine against

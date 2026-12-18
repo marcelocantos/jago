@@ -85,23 +85,15 @@ func HookRegistered(regs ...Registered) (web.FilterHook, error) {
 			e.types = map[string]bool{web.DispatchRequest: true}
 		}
 		if reg := r.Registration; reg != nil {
+			if err := reg.Validate(); err != nil {
+				return nil, err
+			}
 			e.order = reg.Order
 			if len(reg.DispatcherTypes) > 0 {
 				// Selected: exactly these, whatever the filter's class.
 				e.types = map[string]bool{}
 				for _, t := range reg.DispatcherTypes {
-					name := strings.ToUpper(strings.ReplaceAll(t, "-", "_"))
-					switch name {
-					case web.DispatchRequest, web.DispatchError, "FORWARD", "INCLUDE", "ASYNC":
-						e.types[name] = true
-					default:
-						return nil, fmt.Errorf("webjava: not implemented: the dispatcher type %q of a filter registration", t)
-					}
-				}
-			}
-			for _, p := range reg.URLPatterns {
-				if err := checkURLPattern(p); err != nil {
-					return nil, err
+					e.types[dispatcherName(t)] = true
 				}
 			}
 			e.urls = reg.URLPatterns
@@ -141,6 +133,29 @@ func HookRegistered(regs ...Registered) (web.FilterHook, error) {
 		run(0, request{rq}, response{rs})
 	}, nil
 }
+
+// Validate reports why the registration cannot be run: a dispatcher
+// type the container does not have, or a URL pattern that is not a
+// servlet mapping. HookRegistered refuses with the same error, so a
+// caller that has decided a registration (rather than run it) can ask
+// first.
+func (r *Registration) Validate() error {
+	for _, t := range r.DispatcherTypes {
+		switch dispatcherName(t) {
+		case web.DispatchRequest, web.DispatchError, "FORWARD", "INCLUDE", "ASYNC":
+		default:
+			return fmt.Errorf("webjava: not implemented: the dispatcher type %q of a filter registration", t)
+		}
+	}
+	for _, p := range r.URLPatterns {
+		if err := checkURLPattern(p); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func dispatcherName(t string) string { return strings.ToUpper(strings.ReplaceAll(t, "-", "_")) }
 
 // checkURLPattern accepts what Servlet 6 allows as a mapping.
 func checkURLPattern(p string) error {

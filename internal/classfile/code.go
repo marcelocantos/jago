@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strings"
 )
 
 // Code is a method body reduced to what refers outside the method: the
@@ -23,6 +24,10 @@ type Code struct {
 	// FirstLine is the lowest source line the body maps to, 0 when the
 	// class was compiled without line numbers.
 	FirstLine int
+	// Branches reports a jump, a switch, a subroutine call or an
+	// exception handler: the references are then in code order, not
+	// necessarily in execution order.
+	Branches bool
 	// Digest is a hash of the instructions with every constant-pool
 	// operand replaced by what it names, so it changes when the method
 	// changes and not when the constant pool is merely renumbered.
@@ -70,6 +75,31 @@ type Ref struct {
 	// or nil when unknown.
 	Recv any
 	Args []any
+	// Values is Args and Recv's richer counterpart for the constants a
+	// registration method builds: what Args holds, and also a static
+	// field read (StaticField), an array built in place (Array) and the
+	// result of a pure collection factory (Collection). Args keeps its
+	// narrower meaning for callers that treat a non-nil argument as a
+	// constant. Values[i] is nil when argument i is not known.
+	Values []any
+}
+
+// StaticField is the value of a getstatic: the field, not what it holds.
+type StaticField struct{ Owner, Name string }
+
+// Array is the elements of an array built in place (anewarray and the
+// aastore instructions that fill it), as they were when the call was
+// made. An element that is not known is nil.
+type Array struct {
+	Class string
+	Elems []any
+}
+
+// Collection is what a pure JDK factory returns for known arguments:
+// Kind is "list", "set" or "enumset", Elems the elements in order.
+type Collection struct {
+	Kind  string
+	Elems []any
 }
 
 // NewObject identifies the allocation type of an observed new value.
@@ -166,8 +196,32 @@ func InspectMethod(data []byte, name, descriptor string) ([]Instruction, []Excep
 }
 
 type sval struct {
-	c    any
+	c    any // what Ref.Args reports
+	v    any // a richer value: see Ref.Values
 	wide bool
+}
+
+// value is what Ref.Values reports for a stack entry.
+func (s sval) value() any {
+	if a, ok := s.v.(*liveArray); ok {
+		if a.escaped {
+			return nil
+		}
+		return Array{Class: a.class, Elems: append([]any{}, a.elems...)}
+	}
+	if s.c != nil {
+		return s.c
+	}
+	return s.v
+}
+
+// liveArray is an array under construction. It stops being known once
+// it is handed to a call that may keep it, or filled at an unknown
+// index.
+type liveArray struct {
+	class   string
+	elems   []any
+	escaped bool
 }
 
 type symStack struct{ s []sval }
@@ -250,6 +304,7 @@ func (c *Class) code(r *reader) *Code {
 	// Pass 1: branch targets and the small compiler-bridge instruction set.
 	out.forward = len(out.Handlers) == 0
 	calls, returns := 0, 0
+	subroutines := false // jsr, jsr_w or ret: no local variable is followed
 	if err := walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
 		switch {
 		case op >= 0x15 && op <= 0x2d, op == OpCheckcast:
@@ -264,6 +319,9 @@ func (c *Class) code(r *reader) *Code {
 		if int(out.opcount) < len(out.opcodes) {
 			out.opcodes[out.opcount] = op
 			out.opcount++
+		}
+		if op == 0xa8 || op == 0xa9 || op == 0xc9 {
+			subroutines = true
 		}
 		switch {
 		case op >= 0x99 && op <= 0xa8, op == 0xc6, op == 0xc7:
@@ -293,6 +351,7 @@ func (c *Class) code(r *reader) *Code {
 	}
 
 	out.forward = out.forward && calls == 1 && returns == 1
+	out.Branches = len(targets) > 0 || subroutines
 
 	// Pass 2: symbolic stack, references, digest.
 	st := &symStack{}
@@ -302,27 +361,30 @@ func (c *Class) code(r *reader) *Code {
 	for _, hc := range out.Handlers {
 		fmt.Fprintf(h, "catch %s\n", hc)
 	}
-	// What is known of a local variable's reference: the allocation
-	// type of a new object stored in it. Only the instructions between
-	// two branch targets are followed, so the value read is always the
-	// one stored (a method that branches before it returns a local
-	// variable has no known allocation).
-	locals := map[int]any{}
+	// What is known of a local variable's reference (its value as the
+	// stack held it). Only the instructions between two branch targets
+	// are followed, and any store clears the slots it can overwrite, so
+	// the value read is always the one stored. A method with a
+	// subroutine (jsr, ret) follows no local variable.
+	locals := map[int]sval{}
 	localIndex := func(op uint8, operand []byte) int {
 		switch {
-		case op == 0x19 || op == 0x3a:
+		case op >= 0x15 && op <= 0x19 || op >= 0x36 && op <= 0x3a:
 			if len(operand) == 2 {
 				return int(u2(operand))
 			}
 			return int(operand[0])
-		case op >= 0x2a && op <= 0x2d:
-			return int(op - 0x2a)
+		case op >= 0x1a && op <= 0x2d:
+			return int(op-0x1a) % 4
 		}
-		return int(op - 0x4b)
+		return int(op-0x3b) % 4
 	}
 	_ = walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
 		if targets[pc] {
 			st.clear()
+			clear(locals)
+		}
+		if subroutines {
 			clear(locals)
 		}
 		switch {
@@ -394,13 +456,17 @@ func (c *Class) code(r *reader) *Code {
 			}
 			st.push(sval{wide: true})
 		case op == 0x19, op >= 0x2a && op <= 0x2d:
-			st.push(sval{c: locals[localIndex(op, operand)]})
+			st.push(locals[localIndex(op, operand)])
 		case op == 0x3a, op >= 0x4b && op <= 0x4e:
 			v := st.pop()
-			if v.c != nil {
-				locals[localIndex(op, operand)] = v.c
+			idx := localIndex(op, operand)
+			// A reference store also ends a long or double that began
+			// in the slot before.
+			delete(locals, idx-1)
+			if v.c != nil || v.v != nil {
+				locals[idx] = sval{c: v.c, v: v.v}
 			} else {
-				delete(locals, localIndex(op, operand))
+				delete(locals, idx)
 			}
 		case op == 0x15, op == 0x17:
 			st.push(sval{})
@@ -413,7 +479,24 @@ func (c *Class) code(r *reader) *Code {
 			st.popN(2)
 			st.push(sval{wide: op == 0x2f || op == 0x31})
 		case op >= 0x36 && op <= 0x4e:
+			// istore, lstore, fstore, dstore: the slot, the slot before
+			// (a wide value there ends) and the one after (a wide value
+			// here spans it) no longer hold a reference.
+			idx := localIndex(op, operand)
+			delete(locals, idx-1)
+			delete(locals, idx)
+			delete(locals, idx+1)
 			st.pop()
+		case op == 0x53: // aastore
+			value, index, array := st.pop(), st.pop(), st.pop()
+			if a, ok := array.v.(*liveArray); ok {
+				i, known := index.c.(int32)
+				if !known || i < 0 || int(i) >= len(a.elems) {
+					a.escaped = true
+				} else {
+					a.elems[i] = value.value()
+				}
+			}
 		case op >= 0x4f && op <= 0x56:
 			st.popN(3)
 		case op == 0x57:
@@ -508,7 +591,7 @@ func (c *Class) code(r *reader) *Code {
 			w := len(ref.Member.Descriptor) > 0 && (ref.Member.Descriptor[0] == 'J' || ref.Member.Descriptor[0] == 'D')
 			switch op {
 			case 0xb2:
-				st.push(sval{wide: w})
+				st.push(sval{wide: w, v: StaticField{Owner: ref.Member.Owner, Name: ref.Member.Name}})
 			case 0xb3:
 				st.pop()
 			case 0xb4:
@@ -530,14 +613,30 @@ func (c *Class) code(r *reader) *Code {
 			}
 			params, ret := SplitDescriptor(desc)
 			ref.Args = make([]any, len(params))
+			ref.Values = make([]any, len(params))
+			popped := make([]sval, len(params))
 			for i := len(params) - 1; i >= 0; i-- {
-				ref.Args[i] = st.pop().c
+				popped[i] = st.pop()
+				ref.Args[i] = popped[i].c
+				ref.Values[i] = popped[i].value()
 			}
 			if op != 0xb8 && op != 0xba {
 				ref.Recv = st.pop().c
 			}
+			result := sval{wide: ret == "J" || ret == "D"}
+			if op == 0xb8 {
+				result.v = pureFactory(ref.Member, popped)
+			}
+			if result.v == nil {
+				// Whatever the call is, it may keep an array it was handed.
+				for _, a := range popped {
+					if live, ok := a.v.(*liveArray); ok {
+						live.escaped = true
+					}
+				}
+			}
 			if ret != "V" {
-				st.push(sval{wide: ret == "J" || ret == "D"})
+				st.push(result)
 			}
 		case op == 0xbb:
 			ref.Class = c.className(u2(operand))
@@ -549,8 +648,12 @@ func (c *Class) code(r *reader) *Code {
 		case op == 0xbd:
 			ref.Class = c.className(u2(operand))
 			emit = true
-			st.pop()
-			st.push(sval{})
+			count := st.pop()
+			if n, ok := count.c.(int32); ok && n >= 0 && n <= 64 {
+				st.push(sval{v: &liveArray{class: ref.Class, elems: make([]any, n)}})
+			} else {
+				st.push(sval{})
+			}
 		case op == 0xbe:
 			st.pop()
 			st.push(sval{})
@@ -776,4 +879,91 @@ func (code *Code) digestBootstraps(c *Class) {
 	if used {
 		copy(code.Digest[:], h.Sum(nil))
 	}
+}
+
+// pureFactory evaluates the JDK factories that build a small collection
+// from their arguments and run no application code: the result is known
+// when every element is. An element a factory would reject (a null, or
+// a duplicate in Set.of) makes the result unknown, since the call then
+// throws.
+func pureFactory(m MemberRef, args []sval) any {
+	vals := make([]any, len(args))
+	for i, a := range args {
+		vals[i] = a.value()
+	}
+	params, _ := SplitDescriptor(m.Descriptor)
+	// elements spreads a single array argument, or takes the arguments
+	// themselves.
+	elements := func(from int) ([]any, bool) {
+		var out []any
+		for i := from; i < len(vals); i++ {
+			if strings.HasPrefix(params[i], "[") {
+				arr, ok := vals[i].(Array)
+				if !ok {
+					return nil, false
+				}
+				out = append(out, arr.Elems...)
+			} else {
+				out = append(out, vals[i])
+			}
+		}
+		for _, e := range out {
+			switch e.(type) {
+			case string, int32, Null, StaticField, NewObject, ClassConst:
+			default: // unknown, or a nested array or collection
+				return nil, false
+			}
+		}
+		return out, true
+	}
+	collection := func(kind string, from int) any {
+		elems, ok := elements(from)
+		if !ok {
+			return nil
+		}
+		return Collection{Kind: kind, Elems: elems}
+	}
+	switch m.Owner + "." + m.Name {
+	case "java/util/Arrays.asList":
+		return collection("list", 0)
+	case "java/util/List.of":
+		if c, ok := collection("list", 0).(Collection); ok && !slices.Contains(c.Elems, any(Null{})) {
+			return c
+		}
+	case "java/util/Set.of":
+		if c, ok := collection("set", 0).(Collection); ok && !slices.Contains(c.Elems, any(Null{})) {
+			seen := map[any]bool{}
+			for _, e := range c.Elems {
+				if seen[e] {
+					return nil
+				}
+				seen[e] = true
+			}
+			return c
+		}
+	case "java/util/Collections.singletonList":
+		return collection("list", 0)
+	case "java/util/Collections.singleton":
+		return collection("set", 0)
+	case "java/util/Collections.emptyList":
+		return Collection{Kind: "list"}
+	case "java/util/Collections.emptySet":
+		return Collection{Kind: "set"}
+	case "java/util/EnumSet.of":
+		if c, ok := collection("enumset", 0).(Collection); ok {
+			var unique []any
+			for _, e := range c.Elems {
+				if _, field := e.(StaticField); !field {
+					return nil
+				}
+				if !slices.Contains(unique, e) {
+					unique = append(unique, e)
+				}
+			}
+			return Collection{Kind: "enumset", Elems: unique}
+		}
+	case "java/util/EnumSet.noneOf":
+		return Collection{Kind: "enumset"}
+	}
+	return nil
 }

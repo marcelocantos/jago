@@ -103,3 +103,24 @@ func TestDecodeIsJavas(t *testing.T) {
 		t.Fatalf("%q", s)
 	}
 }
+
+// Boot's relaxed names are one property: the environment variable form
+// is honoured and refused like the kebab-case one.
+func TestConsumerConfigRelaxedNames(t *testing.T) {
+	e, err := config.Load(&config.Args{Dir: t.TempDir(), Environ: []string{
+		"SPRING_KAFKA_CONSUMER_GROUPID=env-group", "SPRING_KAFKA_LISTENER_ACKMODE=batch"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := ConsumerConfigFrom(e)
+	if err != nil || cfg.GroupID != "env-group" {
+		t.Fatalf("%+v %v", cfg, err)
+	}
+	e, err = config.Load(&config.Args{Dir: t.TempDir(), Environ: []string{"SPRING_KAFKA_LISTENER_ACKMODE=record"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ConsumerConfigFrom(e); err == nil || !strings.Contains(err.Error(), "ackmode=record") {
+		t.Fatalf("want a refusal of ack mode record: %v", err)
+	}
+}

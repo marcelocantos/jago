@@ -90,7 +90,7 @@ func jvmImpl(jar string) impl {
 			java = filepath.Join(home, "bin", "java")
 		}
 		cmd := exec.CommandContext(ctx, java, append([]string{"-jar", jar,
-			"--spring.kafka.bootstrap-servers=" + addr}, args...)...)
+			"--spring.kafka.bootstrap-servers=" + addr, "--server.port=0", "--server.address=127.0.0.1"}, args...)...)
 		out, err := cmd.StdoutPipe()
 		if err != nil {
 			return nil, nil, err

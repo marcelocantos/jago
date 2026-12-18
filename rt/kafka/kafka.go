@@ -29,6 +29,7 @@ import (
 	"github.com/twmb/franz-go/pkg/kmsg"
 
 	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/kafka/slice"
 	rtlog "github.com/marcelocantos/jago/rt/log"
 )
 
@@ -48,31 +49,6 @@ type ConsumerConfig struct {
 	MaxPollRecords   int    // 500 unless set
 }
 
-// allowed lists the keys under spring.kafka that this package honours,
-// with the values it accepts ("" = any). Every other consumer, listener
-// or client-wide key is refused by name: it would change what the
-// listener does and is not modelled.
-var allowed = map[string][]string{
-	"bootstrap-servers":           nil,
-	"client-id":                   nil,
-	"consumer.bootstrap-servers":  nil,
-	"consumer.client-id":          nil,
-	"consumer.group-id":           nil,
-	"consumer.auto-offset-reset":  {"earliest", "latest", "none"},
-	"consumer.max-poll-records":   nil,
-	"consumer.enable-auto-commit": {"false"},
-	"consumer.key-deserializer":   {"org.apache.kafka.common.serialization.StringDeserializer"},
-	"consumer.value-deserializer": {"org.apache.kafka.common.serialization.StringDeserializer"},
-	"listener.ack-mode":           {"batch"},
-	"listener.concurrency":        {"1"},
-	"listener.type":               {"single"},
-}
-
-// clientWide are spring.kafka sections that do not reach a consumer:
-// the producer, admin, template, streams and retry topics belong to
-// other operations and are not this package's to judge.
-var clientWide = []string{"producer.", "admin.", "template.", "streams.", "retry.topic."}
-
 // ConsumerConfigFrom reads spring.kafka.* as Boot binds it, refusing by
 // name every key that is not modelled.
 func ConsumerConfigFrom(env Env) (*ConsumerConfig, error) {
@@ -85,31 +61,15 @@ func ConsumerConfigFrom(env Env) (*ConsumerConfig, error) {
 	lists := map[string][]string{}
 	for _, k := range slices.Sorted(mapKeys(props)) {
 		v := props[k]
-		if slices.ContainsFunc(clientWide, func(p string) bool { return strings.HasPrefix(k, p) }) {
+		if !slice.ConsumerKey(k) {
 			continue
 		}
-		base := k
-		// A list bound from YAML or indexed properties: bootstrap-servers[0].
-		if i := strings.LastIndexByte(k, '['); i > 0 && strings.HasSuffix(k, "]") {
-			base = k[:i]
-		} else if i := strings.LastIndexByte(k, '.'); i > 0 {
-			if _, err := strconv.Atoi(k[i+1:]); err == nil {
-				base = k[:i]
-			}
-		}
-		vals, ok := allowed[base]
-		if !ok {
-			refused = append(refused, "spring.kafka."+k)
+		if ok, why := slice.Key(k, v); !ok {
+			refused = append(refused, why)
 			continue
 		}
-		if base != k {
-			lists[base] = append(lists[base], v)
-			continue
-		}
-		if vals != nil && !slices.Contains(vals, strings.ToLower(strings.TrimSpace(v))) {
-			refused = append(refused, fmt.Sprintf("spring.kafka.%s=%s (supported: %s)", k, v, strings.Join(vals, ", ")))
-			continue
-		}
+		base, _ := slice.Base(k)
+		base = slice.Canonical(base)
 		lists[base] = append(lists[base], v)
 	}
 	if len(refused) > 0 {

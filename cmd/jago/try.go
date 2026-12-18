@@ -352,6 +352,7 @@ func fillReport(rep *tryReport, source jarSource, ref *spring.ReferenceConfig) e
 		app.AdoptClasses(func(name string) bool { return scan.Covers(app, name) })
 	}
 	an := closure.NewWithScan(app, cat, model, scan)
+	an.Config = ix
 	sw := an.Sweep()
 	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
 	evidence.sweep = sw.BodyAttestation()
@@ -392,7 +393,14 @@ func fillReport(rep *tryReport, source jarSource, ref *spring.ReferenceConfig) e
 			})
 			rep.UnknownsChecked.ConfigurationDependent++
 		}
-		if u, ok := placeholderUnknown(op); ok {
+		// A registered Kafka listener's topic and group placeholders are
+		// resolved by the binary at startup, as Spring resolves them;
+		// they change no code, so they are a scope note, not an unknown
+		// (docs/design/kafka.md section 5).
+		kafkaRegistered := spring.IsKafkaOperation(op) && checked.Registration.Covers(app, op)
+		if _, ok := placeholderUnknown(op); ok && kafkaRegistered {
+			view.ScopeNotes = append(view.ScopeNotes, "Topics and group come from properties the binary resolves at startup, as Spring does.")
+		} else if u, ok := placeholderUnknown(op); ok {
 			view.ConfigurationDependent = true
 			u.Name = view.Name
 			rep.Unknowns = append(rep.Unknowns, u)
@@ -400,6 +408,9 @@ func fillReport(rep *tryReport, source jarSource, ref *spring.ReferenceConfig) e
 		}
 		switch op.Kind {
 		case "listener":
+			if kafkaRegistered {
+				break
+			}
 			rep.Unknowns = append(rep.Unknowns, unknownView{
 				Kind: "dynamic", Name: op.Name, Class: op.Class,
 				Detail: "A message or endpoint listener found from annotations. Whether it is registered depends on configuration. No boot was run.",

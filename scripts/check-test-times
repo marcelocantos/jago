@@ -1,0 +1,33 @@
+#!/bin/sh
+# Reads `go test` output on stdin and flags any package whose test time is a
+# large share of the gate's per-package test timeout: a warning from 50%, a
+# failure from 80%, so the next package to outgrow the timeout is heard about
+# before it times out (rt/security took 593 s of 600 s and killed gate runs;
+# internal/build was at 538 s).
+#
+#   scripts/check-test-times [timeout-seconds]    (default 600; the gate
+#   passes 600 for rt/security and 1800 for the rest, master's 30m)
+#
+# Only packages that ran carry a time: a cached package ("(cached)") has none
+# and is not judged. The lines it prints start with "time-check:" and go to
+# stdout, so they are in the gate's output and in the cv job's log.
+timeout=${1:-600}
+awk -v timeout="$timeout" '
+BEGIN { warn = 0.5; fail = 0.8; bad = 0; n = 0 }
+/^(ok|FAIL)[ \t]+[^ \t]+[ \t]+[0-9.]+s/ {
+	t = $3; sub(/s$/, "", t)
+	pkgs[n] = $2; secs[n] = t + 0; n++
+}
+END {
+	for (i = 0; i < n; i++) {
+		share = secs[i] / timeout
+		if (share >= fail) {
+			printf "time-check: FAIL %s took %.1fs, %d%% of the %ds test timeout (limit %d%%)\n", pkgs[i], secs[i], share * 100 + 0.5, timeout, fail * 100
+			bad = 1
+		} else if (share >= warn) {
+			printf "time-check: WARN %s took %.1fs, %d%% of the %ds test timeout (warns from %d%%, fails from %d%%)\n", pkgs[i], secs[i], share * 100 + 0.5, timeout, warn * 100, fail * 100
+		}
+	}
+	printf "time-check: %d packages timed (a cached one has no time); %s\n", n, bad ? "FAILED" : "ok"
+	exit bad
+}'

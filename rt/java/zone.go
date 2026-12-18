@@ -38,6 +38,9 @@ func zoneRegionOf(id string) *ZoneOffset {
 		}
 	}
 	if zoneIDsVerified[id] {
+		// The zone rules come from the host (ZONEINFO, the system's zone
+		// files, then the embedded copy), as the JVM's come from its JDK.
+		ProcessDefault("the time zone database")
 		loc, err := time.LoadLocation(id)
 		if err != nil {
 			panic(NewUnsupportedOperationException("jago: the runtime's tz database has no zone " + id))

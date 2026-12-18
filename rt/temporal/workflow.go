@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	commonpb "go.temporal.io/api/common/v1"
 	enumspb "go.temporal.io/api/enums/v1"
 	failurepb "go.temporal.io/api/failure/v1"
 	historypb "go.temporal.io/api/history/v1"
@@ -25,6 +26,7 @@ import (
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/worker"
 	"go.temporal.io/sdk/workflow"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/json"
@@ -173,10 +175,13 @@ func Replay(jdk *json.JDK, workflows map[string]any, histories []History) error 
 		*out = replayOutcome{namespace: hf.Namespace, workflowID: hf.WorkflowID}
 		opts := worker.ReplayWorkflowHistoryOptions{}
 		opts.OriginalExecution.ID = hf.WorkflowID
-		if err := r.ReplayWorkflowHistoryWithOptions(nil, h, opts); err != nil {
-			return fmt.Errorf("%s: %w", f, err)
+		err = r.ReplayWorkflowHistoryWithOptions(nil, h, opts)
+		if err == nil {
+			err = out.matches(h, dc, failures)
 		}
-		if err := out.matches(h, dc, failures); err != nil {
+		if err != nil {
+			// Any fault, the replayer's or the comparison's, may come
+			// from a fact the history file does not hold.
 			if len(out.unknown) > 0 {
 				err = fmt.Errorf("%w; the workflow read its %s, which the history file does not hold (name it: --namespace=, --workflow-id=)", err, strings.Join(out.unknown, " and "))
 			}
@@ -227,9 +232,18 @@ type replayOutcome struct {
 	namespace, workflowID string
 	// unknown lists the facts the workflow read that were not given.
 	unknown []string
-	done    bool
-	result  any
-	err     error
+	// activities are the activities the workflow scheduled, in order.
+	activities []scheduledActivity
+	done       bool
+	result     any
+	err        error
+}
+
+// scheduledActivity is what the workflow asked the SDK to schedule.
+type scheduledActivity struct {
+	activityType string
+	args         []any
+	taskQueue    string
 }
 
 type replayKey struct{}
@@ -252,6 +266,22 @@ type outcomeInbound struct {
 	o *replayOutcome
 }
 
+func (i *outcomeInbound) Init(outbound interceptor.WorkflowOutboundInterceptor) error {
+	o := &outcomeOutbound{o: i.o}
+	o.Next = outbound
+	return i.Next.Init(o)
+}
+
+type outcomeOutbound struct {
+	interceptor.WorkflowOutboundInterceptorBase
+	o *replayOutcome
+}
+
+func (x *outcomeOutbound) ExecuteActivity(ctx workflow.Context, activityType string, args ...any) workflow.Future {
+	x.o.activities = append(x.o.activities, scheduledActivity{activityType, args, workflow.GetActivityOptions(ctx).TaskQueue})
+	return x.Next.ExecuteActivity(ctx, activityType, args...)
+}
+
 func (i *outcomeInbound) ExecuteWorkflow(ctx workflow.Context, in *interceptor.ExecuteWorkflowInput) (any, error) {
 	res, err := i.Next.ExecuteWorkflow(workflow.WithValue(ctx, replayKey{}, i.o), in)
 	i.o.done, i.o.result, i.o.err = true, res, err
@@ -263,6 +293,33 @@ func (o *replayOutcome) matches(h *historypb.History, dc converter.DataConverter
 	events := h.GetEvents()
 	if len(events) == 0 {
 		return nil
+	}
+	// The Go SDK matches a scheduled activity to its event by id and
+	// type alone; the input and task queue are compared here.
+	k := 0
+	for _, e := range events {
+		a := e.GetActivityTaskScheduledEventAttributes()
+		if e.GetEventType() != enumspb.EVENT_TYPE_ACTIVITY_TASK_SCHEDULED || a == nil {
+			continue
+		}
+		if k >= len(o.activities) {
+			return fmt.Errorf("event %d schedules activity %s, which the replayed workflow did not", e.GetEventId(), a.GetActivityType().GetName())
+		}
+		got := o.activities[k]
+		k++
+		if got.activityType != a.GetActivityType().GetName() {
+			return fmt.Errorf("event %d schedules activity %s, and the replayed workflow %s", e.GetEventId(), a.GetActivityType().GetName(), got.activityType)
+		}
+		if got.taskQueue != "" && got.taskQueue != a.GetTaskQueue().GetName() {
+			return fmt.Errorf("event %d schedules activity %s on task queue %s, and the replayed workflow on %s", e.GetEventId(), got.activityType, a.GetTaskQueue().GetName(), got.taskQueue)
+		}
+		in, err := dc.ToPayloads(got.args...)
+		if err != nil {
+			return fmt.Errorf("encoding the replayed activity input: %w", err)
+		}
+		if err := samePayloads(in.GetPayloads(), a.GetInput().GetPayloads()); err != nil {
+			return fmt.Errorf("event %d schedules activity %s with another input: %w", e.GetEventId(), got.activityType, err)
+		}
 	}
 	last := events[len(events)-1]
 	switch last.GetEventType() {
@@ -278,15 +335,8 @@ func (o *replayOutcome) matches(h *historypb.History, dc converter.DataConverter
 		if err != nil {
 			return fmt.Errorf("encoding the replayed result: %w", err)
 		}
-		if len(want) != len(got.GetPayloads()) {
-			return fmt.Errorf("the replayed workflow returned %d payloads, the history %d", len(got.GetPayloads()), len(want))
-		}
-		for k, w := range want {
-			g := got.GetPayloads()[k]
-			if !bytes.Equal(g.GetData(), w.GetData()) || !bytes.Equal(g.GetMetadata()["encoding"], w.GetMetadata()["encoding"]) {
-				return fmt.Errorf("the replayed workflow returned %s %q, and the history records %s %q: the workflow computes another result than the run that recorded it",
-					g.GetMetadata()["encoding"], g.GetData(), w.GetMetadata()["encoding"], w.GetData())
-			}
+		if err := samePayloads(got.GetPayloads(), want); err != nil {
+			return fmt.Errorf("%w: the workflow computes another result than the run that recorded it", err)
 		}
 		return nil
 	case enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_FAILED:
@@ -296,9 +346,7 @@ func (o *replayOutcome) matches(h *historypb.History, dc converter.DataConverter
 		}
 		got := failures.ErrorToFailure(o.err)
 		for depth := 0; want != nil || got != nil; depth++ {
-			if (want == nil) != (got == nil) || got.GetMessage() != want.GetMessage() ||
-				got.GetApplicationFailureInfo().GetType() != want.GetApplicationFailureInfo().GetType() ||
-				got.GetApplicationFailureInfo().GetNonRetryable() != want.GetApplicationFailureInfo().GetNonRetryable() {
+			if !sameFailure(got, want) {
 				return fmt.Errorf("the replayed workflow failed with %s, and the history records %s (cause depth %d)", describeFailure(got), describeFailure(want), depth)
 			}
 			want, got = want.GetCause(), got.GetCause()
@@ -311,11 +359,68 @@ func (o *replayOutcome) matches(h *historypb.History, dc converter.DataConverter
 	return nil
 }
 
+// samePayloads compares payloads as the result is compared: each one's
+// data and encoding, byte for byte.
+func samePayloads(got, want []*commonpb.Payload) error {
+	if len(got) != len(want) {
+		return fmt.Errorf("the replayed workflow has %d payloads, and the history %d", len(got), len(want))
+	}
+	for k, w := range want {
+		g := got[k]
+		if !bytes.Equal(g.GetData(), w.GetData()) || !bytes.Equal(g.GetMetadata()["encoding"], w.GetMetadata()["encoding"]) {
+			return fmt.Errorf("the replayed workflow has %s %q, and the history records %s %q",
+				g.GetMetadata()["encoding"], g.GetData(), w.GetMetadata()["encoding"], w.GetData())
+		}
+	}
+	return nil
+}
+
+// sameFailure compares one level of a failure chain: its message and
+// source, which failure-info kind it is, and that kind's fields, detail
+// payloads compared as samePayloads does. The stack trace is the
+// running process's, and its cause is compared by the caller.
+func sameFailure(got, want *failurepb.Failure) bool {
+	if (got == nil) != (want == nil) {
+		return false
+	}
+	if got == nil {
+		return true
+	}
+	if got.GetMessage() != want.GetMessage() || got.GetSource() != want.GetSource() {
+		return false
+	}
+	g, w := proto.Clone(got).(*failurepb.Failure), proto.Clone(want).(*failurepb.Failure)
+	for _, f := range []*failurepb.Failure{g, w} {
+		f.StackTrace, f.Cause = "", nil
+	}
+	if !detailsMatch(g, w) {
+		return false
+	}
+	return proto.Equal(g, w)
+}
+
+// detailsMatch compares application failure details by data and
+// encoding, and clears them so proto.Equal compares the rest.
+func detailsMatch(g, w *failurepb.Failure) bool {
+	ga, wa := g.GetApplicationFailureInfo(), w.GetApplicationFailureInfo()
+	if (ga == nil) != (wa == nil) {
+		return false
+	}
+	if ga == nil {
+		return true
+	}
+	if samePayloads(ga.GetDetails().GetPayloads(), wa.GetDetails().GetPayloads()) != nil {
+		return false
+	}
+	ga.Details, wa.Details = nil, nil
+	return true
+}
+
 func describeFailure(f *failurepb.Failure) string {
 	if f == nil {
 		return "no failure"
 	}
-	return fmt.Sprintf("%q (type %q, non-retryable %v)", f.GetMessage(), f.GetApplicationFailureInfo().GetType(), f.GetApplicationFailureInfo().GetNonRetryable())
+	return fmt.Sprintf("%q (%T %v)", f.GetMessage(), f.GetFailureInfo(), f.GetFailureInfo())
 }
 
 // GetLoggerClass is Workflow.getLogger(Class): the class's logger,

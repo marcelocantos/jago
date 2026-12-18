@@ -927,6 +927,9 @@ func (w *walker) method(class string, m *classfile.Member) {
 			w.interceptorCall(r)
 		}
 		rat := sweep.Where{Class: class, Member: m.Name + m.Descriptor, Line: r.Line, PC: r.PC}
+		if w.workflow {
+			w.workflowConverts(c, r, rat)
+		}
 		switch {
 		case r.Class != "":
 			w.useType(r.Class, rat)

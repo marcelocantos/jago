@@ -379,6 +379,7 @@ func (l *rlock) acquire(th *Thread, count int32, d time.Duration, interruptible 
 		ch := l.released
 		l.mu.Unlock()
 		if d > 0 && deadline == nil {
+			nondeterministic("a timed wait for a lock")
 			timer := time.NewTimer(d)
 			defer timer.Stop()
 			deadline = timer.C
@@ -454,6 +455,7 @@ func (l *rlock) await(th *Thread, ws *waitSet, d time.Duration, interruptible bo
 
 	var timeout <-chan time.Time
 	if d > 0 {
+		nondeterministic("a timed wait")
 		timer := time.NewTimer(d)
 		defer timer.Stop()
 		timeout = timer.C

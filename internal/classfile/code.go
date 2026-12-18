@@ -82,6 +82,10 @@ type Ref struct {
 	// narrower meaning for callers that treat a non-nil argument as a
 	// constant. Values[i] is nil when argument i is not known.
 	Values []any
+	// ArgTypes[i] is argument i's class as far as the straight-line
+	// run shows it (an allocation, a cast, a field's or a call's
+	// declared type, a string constant), or "" when not known.
+	ArgTypes []string
 	// RecvCall is set on an invoke whose receiver is known to be what an
 	// earlier call in the same straight-line run returned (through local
 	// variables and casts). It is not a constant, so Args, Values and
@@ -215,6 +219,8 @@ type sval struct {
 	wide bool
 	// call is the invoke that produced the value, if any (Ref.RecvCall).
 	call *CallResult
+	// t is the value's class, if known (Ref.ArgTypes).
+	t string
 }
 
 // value is what Ref.Values reports for a stack entry.
@@ -456,7 +462,11 @@ func (c *Class) code(r *reader) *Code {
 				ref.Op = OpLdc
 				ref.Const = k
 				emit = true
-				st.push(sval{c: k})
+				v := sval{c: k}
+				if _, ok := k.(string); ok {
+					v.t = "java/lang/String"
+				}
+				st.push(v)
 			case int32:
 				st.push(sval{c: k})
 			default:
@@ -479,8 +489,8 @@ func (c *Class) code(r *reader) *Code {
 			// A reference store also ends a long or double that began
 			// in the slot before.
 			delete(locals, idx-1)
-			if v.c != nil || v.v != nil || v.call != nil {
-				locals[idx] = sval{c: v.c, v: v.v, call: v.call}
+			if v.c != nil || v.v != nil || v.call != nil || v.t != "" {
+				locals[idx] = sval{c: v.c, v: v.v, call: v.call, t: v.t}
 			} else {
 				delete(locals, idx)
 			}
@@ -607,12 +617,12 @@ func (c *Class) code(r *reader) *Code {
 			w := len(ref.Member.Descriptor) > 0 && (ref.Member.Descriptor[0] == 'J' || ref.Member.Descriptor[0] == 'D')
 			switch op {
 			case 0xb2:
-				st.push(sval{wide: w, v: StaticField{Owner: ref.Member.Owner, Name: ref.Member.Name}})
+				st.push(sval{wide: w, v: StaticField{Owner: ref.Member.Owner, Name: ref.Member.Name}, t: classOf(ref.Member.Descriptor)})
 			case 0xb3:
 				st.pop()
 			case 0xb4:
 				st.pop()
-				st.push(sval{wide: w})
+				st.push(sval{wide: w, t: classOf(ref.Member.Descriptor)})
 			case 0xb5:
 				st.popN(2)
 			}
@@ -630,18 +640,20 @@ func (c *Class) code(r *reader) *Code {
 			params, ret := SplitDescriptor(desc)
 			ref.Args = make([]any, len(params))
 			ref.Values = make([]any, len(params))
+			ref.ArgTypes = make([]string, len(params))
 			popped := make([]sval, len(params))
 			for i := len(params) - 1; i >= 0; i-- {
 				popped[i] = st.pop()
 				ref.Args[i] = popped[i].c
 				ref.Values[i] = popped[i].value()
+				ref.ArgTypes[i] = popped[i].t
 			}
 			if op != 0xb8 && op != 0xba {
 				recv := st.pop()
 				ref.Recv = recv.c
 				ref.RecvCall = recv.call
 			}
-			result := sval{wide: ret == "J" || ret == "D"}
+			result := sval{wide: ret == "J" || ret == "D", t: classOf(ret)}
 			if op == 0xb8 {
 				result.v = pureFactory(ref.Member, popped)
 			}
@@ -662,7 +674,7 @@ func (c *Class) code(r *reader) *Code {
 		case op == 0xbb:
 			ref.Class = c.className(u2(operand))
 			emit = true
-			st.push(sval{c: NewObject{Class: ref.Class}})
+			st.push(sval{c: NewObject{Class: ref.Class}, t: ref.Class})
 		case op == 0xbc:
 			st.pop()
 			st.push(sval{})
@@ -681,7 +693,13 @@ func (c *Class) code(r *reader) *Code {
 		case op == 0xc0:
 			ref.Class = c.className(u2(operand))
 			emit = true
-			// The value is unchanged by a cast.
+			// The value is unchanged by a cast; its known class narrows
+			// to the cast's unless already narrower.
+			v := st.pop()
+			if v.t == "" || v.t == "java/lang/Object" {
+				v.t = ref.Class
+			}
+			st.push(v)
 		case op == 0xc1:
 			ref.Class = c.className(u2(operand))
 			emit = true
@@ -992,4 +1010,16 @@ func pureFactory(m MemberRef, args []sval) any {
 		return Collection{Kind: "enumset"}
 	}
 	return nil
+}
+
+// classOf is the class a field or return descriptor names ("" for a
+// primitive or void); an array is its descriptor.
+func classOf(desc string) string {
+	switch {
+	case strings.HasPrefix(desc, "L"):
+		return strings.TrimSuffix(desc[1:], ";")
+	case strings.HasPrefix(desc, "["):
+		return desc
+	}
+	return ""
 }

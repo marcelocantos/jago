@@ -55,7 +55,10 @@ type Client struct {
 // JavaIdentity is the Java SDK's default client and worker identity,
 // ManagementFactory.getRuntimeMXBean().getName(): "pid@hostname". The
 // Go SDK's default adds a trailing "@" and the task queue, and the
-// server records the identity in the history.
+// server records the identity in the history. It reads the host
+// (os.Hostname) for the client and the workers only: workflow code does
+// not reach it (TestWorkflowReachableCodeReadsNoHost), and the history
+// records it as noise.
 func JavaIdentity() string {
 	host, err := os.Hostname()
 	if err != nil {

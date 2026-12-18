@@ -13,6 +13,7 @@ import (
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/sweep"
+	"github.com/marcelocantos/jago/packs"
 )
 
 // The determinism profile (🎯T39, docs/design/temporal.md section 5).
@@ -29,10 +30,8 @@ import (
 // differently.
 
 // workflowFrameworks are the framework families workflow code may
-// reach: Temporal's own (each member as modelled), logging (a plain
-// logger logs again on replay on the JVM too) and the pure value
-// libraries. Every other family is I/O or a Spring bean's state.
-var workflowFrameworks = map[string]bool{"temporal": true, "logging": true, "jackson": true, "lombok": true}
+// reach (packs.WorkflowFrameworks).
+var workflowFrameworks = packs.WorkflowFrameworks
 
 const replayNote = "it does not replay as it ran (docs/design/temporal.md section 5)"
 
@@ -64,6 +63,71 @@ func (w *walker) workflowMember(owner string, ref classfile.MemberRef, at sweep.
 		return true
 	}
 	return false
+}
+
+// workflowConverts holds a string conversion in workflow code to the
+// profile: concatenation, String.valueOf(Object), StringBuilder.append
+// (Object) and Objects.toString call the operand's own toString, which
+// no member reference names (javac 9+ compiles `s + o` to an
+// invokedynamic site, and since JDK 19 converts o first through
+// String.valueOf). Each converted operand whose class the bytecode
+// shows (ArgTypes, or a concatenation site's declared operand type) is
+// checked as if its toString were called: Date's reads the default
+// zone, Object's is an identity, an application class's own is walked.
+// An operand whose class is not known statically is held at run time,
+// where the conversion reaches the same marked function.
+func (w *walker) workflowConverts(c *classfile.Class, r *classfile.Ref, at sweep.Where) {
+	var params []string
+	var converted []int
+	switch {
+	case r.Dynamic != nil:
+		if r.Dynamic.Bootstrap >= len(c.Bootstrap) || c.Bootstrap[r.Dynamic.Bootstrap].Handle.Ref.Owner != "java/lang/invoke/StringConcatFactory" {
+			return
+		}
+		params, _ = classfile.SplitDescriptor(r.Dynamic.Descriptor)
+		for i := range params {
+			converted = append(converted, i)
+		}
+	case r.Member.Owner != "":
+		converted = conversions[r.Member.Owner+"."+r.Member.Name+r.Member.Descriptor]
+		if converted == nil {
+			return
+		}
+		params, _ = classfile.SplitDescriptor(r.Member.Descriptor)
+	default:
+		return
+	}
+	for _, i := range converted {
+		if i >= len(params) {
+			continue
+		}
+		owner := ""
+		if i < len(r.ArgTypes) {
+			owner = r.ArgTypes[i]
+		}
+		if owner == "" && params[i] != "Ljava/lang/Object;" {
+			owner = strings.TrimSuffix(strings.TrimPrefix(params[i], "L"), ";")
+		}
+		switch {
+		case owner == "", owner == "java/lang/String", !strings.HasPrefix(params[i], "L") && !strings.HasPrefix(params[i], "["):
+			continue
+		case strings.HasPrefix(owner, "["):
+			owner = "java/lang/Object" // an array's toString is Object's
+		}
+		w.member(classfile.MemberRef{Owner: owner, Name: "toString", Descriptor: "()Ljava/lang/String;"}, true, at)
+	}
+}
+
+// conversions are the JDK members that convert an Object argument by
+// its toString: the argument indices they convert.
+var conversions = map[string][]int{
+	"java/lang/String.valueOf(Ljava/lang/Object;)Ljava/lang/String;":                     {0},
+	"java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;":        {0},
+	"java/lang/StringBuilder.insert(ILjava/lang/Object;)Ljava/lang/StringBuilder;":       {1},
+	"java/lang/StringBuffer.append(Ljava/lang/Object;)Ljava/lang/StringBuffer;":          {0},
+	"java/lang/StringBuffer.insert(ILjava/lang/Object;)Ljava/lang/StringBuffer;":         {1},
+	"java/util/Objects.toString(Ljava/lang/Object;)Ljava/lang/String;":                   {0},
+	"java/util/Objects.toString(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;": {0},
 }
 
 // The platform side of the profile: JDK members are the translator's to

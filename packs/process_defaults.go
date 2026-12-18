@@ -23,6 +23,14 @@ import (
 // Object) are not followed; the runtime mark itself fails them on a
 // workflow thread.
 
+// WorkflowFrameworks are the framework families Temporal workflow code
+// may reach: Temporal's own (each member as modelled), logging (a plain
+// logger logs again on replay on the JVM too) and the pure value
+// libraries. Every other family is I/O or a Spring bean's state. The
+// closure's workflow profile refuses the rest; TestWorkflowReachableCode
+// ReadsNoHost holds what these and the JDK reach in the runtime.
+var WorkflowFrameworks = map[string]bool{"temporal": true, "logging": true, "jackson": true, "lombok": true}
+
 // processDefaults returns the list: function key to what it reads.
 func processDefaults() (map[string]string, error) {
 	data, err := files.ReadFile("process_defaults.txt")
@@ -40,18 +48,25 @@ func processDefaults() (map[string]string, error) {
 	return out, nil
 }
 
+// dispatchers are the runtime's functions that call a Java method on
+// their argument by dynamic dispatch. A template that applies one to
+// $recv reaches the receiver type's own method, not every
+// implementation.
+var dispatchers = map[string]string{"rt/java.ToString": "ToString", "rt/java.HashCode": "HashCode", "rt/java.Equals": "Equals"}
+
 var (
-	templateCall   = regexp.MustCompile(`\b([a-z]\w*)\.([A-Z]\w*)\b`)
-	templateMethod = regexp.MustCompile(`\$recv\.([A-Z]\w*)\b`)
-	bareMethod     = regexp.MustCompile(`^[A-Z]\w*$`)
+	templateRecvDispatch = regexp.MustCompile(`\b([a-z]\w*)\.([A-Z]\w*)\(\$recv\b`)
+	templateCall         = regexp.MustCompile(`\b([a-z]\w*)\.([A-Z]\w*)\b`)
+	templateMethod       = regexp.MustCompile(`\$recv\.([A-Z]\w*)\b`)
+	bareMethod           = regexp.MustCompile(`^[A-Z]\w*$`)
 )
 
-// memberGo returns the runtime functions a member's Go may run, by key
+// MemberGo returns the runtime functions a member's Go may run, by key
 // ("rt/java.StringFormatDefault", "rt/java.Date.ToString"): the
 // functions its template names, the methods it calls on the receiver,
 // and the receiver type's method named as the member is (toString,
 // ToString), which java.ToString($recv) and the like dispatch to.
-func (m *Model) memberGo(t ModelType, member string, mm ModelMember) []string {
+func (m *Model) MemberGo(t ModelType, member string, mm ModelMember) []string {
 	var out []string
 	recv := ""
 	if t.Go != "" {
@@ -72,9 +87,22 @@ func (m *Model) memberGo(t ModelType, member string, mm ModelMember) []string {
 			out = append(out, recv+strings.ToUpper(name[:1])+name[1:])
 		}
 	}
+	onRecv := map[string]bool{}
+	for _, sm := range templateRecvDispatch.FindAllStringSubmatch(mm.Go, -1) {
+		if path, ok := m.Imports[sm[1]]; ok && recv != "" {
+			if method, ok := dispatchers[path+"."+sm[2]]; ok {
+				onRecv[path+"."+sm[2]] = true
+				out = append(out, recv+method)
+			}
+		}
+	}
 	for _, sm := range templateCall.FindAllStringSubmatch(mm.Go, -1) {
 		if path, ok := m.Imports[sm[1]]; ok {
-			out = append(out, path+"."+sm[2])
+			fn := path + "." + sm[2]
+			if onRecv[fn] && strings.Count(mm.Go, sm[0]+"(") == strings.Count(mm.Go, sm[0]+"($recv") {
+				continue // applied to $recv only: the receiver's own method
+			}
+			out = append(out, fn)
 		}
 	}
 	return out
@@ -86,7 +114,7 @@ func (m *Model) markProcessDefaults(reads map[string]string) {
 	for _, t := range m.Types {
 		for name, mm := range t.Members {
 			var what []string
-			for _, fn := range m.memberGo(t, name, mm) {
+			for _, fn := range m.MemberGo(t, name, mm) {
 				if r, ok := reads[fn]; ok {
 					what = append(what, strings.Split(r, ", ")...)
 				}

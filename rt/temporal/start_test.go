@@ -140,7 +140,7 @@ type jvm struct {
 
 // pinnedJVM pins the JVM's process defaults to what the Go runtime
 // answers when JAGO_USER_TIMEZONE and JAGO_USER_LANGUAGE are unset.
-var pinnedJVM = []string{"-Duser.timezone=UTC", "-Duser.language=en", "-Duser.country=US"}
+var pinnedJVM = []string{"-Duser.timezone=UTC", "-Duser.language=en", "-Duser.country=US", "-Dfile.encoding=UTF-8"}
 
 func startJVM(cp string, args ...string) (*jvm, error) {
 	dir, err := filepath.Abs("testdata/recorder")

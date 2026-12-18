@@ -381,7 +381,7 @@ func startCase(home, jar, bin string, mode e2eDeployment, work string) (o e2eOut
 	}
 	// The host's zone and locale are pinned on both sides, as the other
 	// recorders pin them: a comparison must not vary with the machine.
-	launch = append([]string{"-Duser.timezone=UTC", "-Duser.language=en", "-Duser.country=US"}, launch...)
+	launch = append([]string{"-Duser.timezone=UTC", "-Duser.language=en", "-Duser.country=US", "-Dfile.encoding=UTF-8"}, launch...)
 	java := exec.CommandContext(ctx, filepath.Join(home, "bin", "java"), launch...)
 	port, err := run("java", java)
 	defer stop(java)

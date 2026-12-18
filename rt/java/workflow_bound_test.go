@@ -30,6 +30,12 @@ func TestWorkflowThreadRefusesNondeterminism(t *testing.T) {
 		"new Object().toString()":     func(*Thread) { ToString(NewObject()) },
 		"HashMap with an Object key":  func(*Thread) { NewHashMap().Put(NewObject(), "a") },
 		"identity hash of a Go value": func(*Thread) { IdentityHashCode(&struct{ x int }{}) },
+		// The process-default mark itself, and readers that call it.
+		"ProcessDefault":                 func(*Thread) { ProcessDefault("a process default") },
+		"the default zone":               func(*Thread) { NewDateMillis(0).ToString() },
+		"the default locale":             func(*Thread) { StringToUpperCaseDefault("a") },
+		"a system property":              func(*Thread) { SystemGetProperty("user.dir") },
+		"string concatenation of a Date": func(*Thread) { Concat("at ", ToString(NewDateMillis(0))) },
 	}
 	for name, call := range calls {
 		th := NewThread(nil, "workflow-method-x")

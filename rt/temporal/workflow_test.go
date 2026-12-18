@@ -253,6 +253,18 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 			}
 		}
 	}
+	// The Go SDK matches a scheduled activity by id and type alone; an
+	// activity input computed from the namespace the history file does
+	// not hold is caught by the input comparison, which says so.
+	if err := replay("namespace as input", base[0][0].history, func(th *java.Thread, value string) string {
+		o := NewActivityOptionsBuilder().SetStartToCloseTimeout(java.DurationOfSeconds(5))
+		o.SetTaskQueue(activityQueue).SetRetryOptions(NewRetryOptionsBuilder().SetMaximumAttempts(1).Build())
+		return NewActivityStub(th, tasksClass, o.Build()).(*tasksStub).Greet(GetInfo(th).GetNamespace())
+	}); err == nil || !strings.Contains(err.Error(), "with another input") || !strings.Contains(err.Error(), "the workflow read its namespace") {
+		t.Errorf("seed: an activity input from the namespace: replay error %v, want the input and the namespace named", err)
+	} else {
+		t.Logf("seed with the namespace as activity input caught: %.240s", err)
+	}
 	info := indexOf(inputs, "info")
 	if err := replay("info", base[info][0].history, flowBody); err == nil || !strings.Contains(err.Error(), "the workflow read its namespace and workflow id, which the history file does not hold") {
 		t.Errorf("info replayed without its namespace and workflow id: error %v, want them named", err)
@@ -374,6 +386,14 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 		s := NewActivityStub(th, tasksClass, o.Build()).(*tasksStub)
 		s.typeName = "Greet"
 		return s.Greet(value)
+	}
+	// A replayer error, not only the outcome comparison's, carries the
+	// hint when the workflow read a fact the history file lacks.
+	if err := replay("changed after reading the workflow id", base[0][0].history, func(th *java.Thread, value string) string {
+		GetInfo(th).GetWorkflowId()
+		return changed(th, value)
+	}); err == nil || !strings.Contains(err.Error(), "TMPRL1100") || !strings.Contains(err.Error(), "the workflow read its workflow id") {
+		t.Errorf("a nondeterminism error after reading the workflow id: %v, want the replayer's error with the hint", err)
 	}
 	if err := replay("changed", base[0][0].history, changed); err == nil {
 		t.Errorf("a workflow that schedules another activity type replays the JVM history without a nondeterminism error")

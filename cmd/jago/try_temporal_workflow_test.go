@@ -108,6 +108,21 @@ func TestTryTemporalWorkflowDeterminism(t *testing.T) {
 			want: "java/time/format/DateTimeFormatter.ofPattern(Ljava/lang/String;)Ljava/time/format/DateTimeFormatter; in workflow code: it reads the default locale"},
 		{name: "a Date in the default zone", edit: flow("", "value += new java.util.Date(0L).toString();"),
 			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
+		// Concatenation converts each operand by its own toString, which
+		// no member reference names: the operand types come from the
+		// invokedynamic site.
+		{name: "concatenating a Date", edit: flow("", "value = value + new java.util.Date(0L);"),
+			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
+		{name: "concatenating an Object", edit: flow("", "Object o = new Object(); value = value + o;"),
+			want: "java/lang/Object.toString()Ljava/lang/String; in workflow code"},
+		{name: "appending a held Date", edit: flow("", "java.util.Date d = new java.util.Date(0L); value = new StringBuilder(value).append(d).toString();"),
+			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
+		{name: "concatenating a class without its own toString", edit: flow("static final class Box { }", "value = value + new Box();"),
+			want: "java/lang/Object.toString()Ljava/lang/String; in workflow code"},
+		{name: "a region zone", edit: flow("", "value += java.time.ZoneId.of(\"Europe/Paris\").getId();"),
+			want: "java/time/ZoneId.of(Ljava/lang/String;)Ljava/time/ZoneId; in workflow code: it reads the time zone database"},
+		{name: "concatenating strings, numbers and a Duration converts", edit: flow("",
+			"value = value + 1 + 2L + true + java.time.Duration.ofSeconds(3);")},
 		{name: "plain log calls and an explicit locale convert", edit: flow(
 			"private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FlowImpl.class);",
 			"log.info(\"run {}\", value); value = value.toUpperCase(java.util.Locale.ROOT);")},

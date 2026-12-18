@@ -198,3 +198,30 @@ func TestNoWindow(t *testing.T) {
 		t.Fatal("a run with no window compared")
 	}
 }
+
+// A run-dependent value can coincide between the two JVM runs (cv 5852
+// saw two dev servers record one event time to the nanosecond). A listed
+// field whose values all have its form is noise even then; a value
+// without the form is still compared exactly.
+func TestNoiseThatCoincides(t *testing.T) {
+	ref, control, cand := load(t, "JVM-reference"), load(t, "JVM-control"), load(t, "generated-Go")
+	for path, i := range map[string]int{"eventTime": 0, "workflowTaskStartedEventAttributes.identity": 2} {
+		parts := strings.Split(path, ".")
+		var v any = ref.Events[i]
+		for _, p := range parts {
+			v = v.(map[string]any)[p]
+		}
+		c := load(t, "JVM-control")
+		set(c, i, path, v)
+		if d := Compare(ref, c, cand).Diffs; len(d) != 0 {
+			t.Errorf("%s equal in both JVM runs: %s", path, strings.Join(d, "\n"))
+		}
+	}
+	// The first workflow task goes to the workflow's own queue: the same
+	// name in every run, not of the sticky form, so compared exactly.
+	g := load(t, "generated-Go")
+	set(g, 1, "workflowTaskScheduledEventAttributes.taskQueue.name", "fixture-other")
+	if d := Compare(ref, control, g).Diffs; len(d) == 0 {
+		t.Error("the first workflow task's queue is not compared")
+	}
+}

@@ -208,6 +208,41 @@ import org.springframework.web.servlet.config.annotation.*;
   public void addInterceptors(InterceptorRegistry registry) { registry.addInterceptor(new Gate()); }
 }`,
 		}, request: "/ok", jvm: "INVOKED=interceptor", route: "GET /ok", blocker: "example/Gate"},
+		// A reference held in a local variable names the interceptor as
+		// well as an expression does.
+		{name: "installed interceptor in a local", sources: map[string]string{
+			"example/Gate.java": fmt.Sprintf(interceptor, blocker),
+			"example/Web.java": `package example;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.config.annotation.*;
+@Component public class Web implements WebMvcConfigurer {
+  public void addInterceptors(InterceptorRegistry registry) {
+    HandlerInterceptor gate = new Gate();
+    registry.addInterceptor(gate);
+  }
+}`,
+		}, request: "/ok", jvm: "INVOKED=interceptor", route: "GET /ok", blocker: "example/Gate"},
+		{name: "uninstalled peer of an interceptor in a local", sources: map[string]string{
+			"example/Gate.java": fmt.Sprintf(interceptor, blocker),
+			"example/Web.java": `package example;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.config.annotation.*;
+import org.springframework.web.servlet.HandlerInterceptor;
+import jakarta.servlet.http.*;
+@Component public class Web implements WebMvcConfigurer {
+  public void addInterceptors(InterceptorRegistry registry) {
+    HandlerInterceptor only = new Only();
+    registry.addInterceptor(only);
+  }
+}
+class Only implements HandlerInterceptor {
+  @Override public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) {
+    System.out.println("INVOKED=only");
+    return true;
+  }
+}`,
+		}, request: "/ok", jvm: "INVOKED=only", absent: "INVOKED=interceptor", route: "GET /ok", analyzes: "example/Only", ignores: "example/Gate"},
 		{name: "uninstalled peer", sources: map[string]string{
 			"example/Gate.java": fmt.Sprintf(interceptor, blocker),
 			"example/Web.java": `package example;

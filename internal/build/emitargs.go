@@ -377,9 +377,24 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 	for _, name := range slices.Sorted(maps.Keys(stubs)) {
 		a.TemporalStubs = append(a.TemporalStubs, *stubs[name])
 	}
+	// Converted activities (🎯T40): jago try converts one only when its
+	// namespace and literal task queues are decided and every type on
+	// those queues converts, so the binary's workers are the queues'
+	// only ones.
 	for _, opName := range in.ops {
 		op := convertedOp[opName].Operation
-		if spring.IsKafkaOperation(op) {
+		if op.Kind != "activity" {
+			continue
+		}
+		if op.Temporal == nil || len(op.Temporal.TaskQueues) == 0 {
+			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "generate", What: "the activity's task queues are not decided", Count: 1}}
+		}
+		a.TemporalActivities = append(a.TemporalActivities, gen.TemporalActivity{Key: op.Class + "." + op.Method,
+			Type: strings.TrimPrefix(op.Name, "temporal activity "), Queues: op.Temporal.TaskQueues})
+	}
+	for _, opName := range in.ops {
+		op := convertedOp[opName].Operation
+		if spring.IsKafkaOperation(op) || op.Kind == "activity" {
 			continue
 		}
 		if op.Kind == "http" && !routeFor[opName] {

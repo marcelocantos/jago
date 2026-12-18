@@ -180,7 +180,7 @@ func hybridCut(t *testing.T, jar, bin string) {
 		t.Fatalf("the binary reports listeners %q, want [%s]", listeners, text)
 	}
 	launch := func(ls []string) []string {
-		args, err := cut.JavaArgs(jar, t.TempDir(), ls)
+		args, err := cut.JavaArgs(jar, t.TempDir(), cut.Cuts{KafkaListeners: ls})
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -6,7 +6,7 @@ import io.temporal.spring.boot.ActivityImpl;
 import org.springframework.stereotype.Component;
 
 @Component
-@ActivityImpl(taskQueues = "fixture")
+@ActivityImpl(taskQueues = "fixture-activities")
 public class TasksImpl implements Tasks {
   @Override
   public String greet(String value) {

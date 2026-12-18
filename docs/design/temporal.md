@@ -56,6 +56,26 @@ The thinnest slice is therefore `GET /start` in Go with `PublicFlow`
 and `PublicGreeting` still on the JVM. It needs a Go client, the
 workflow stub, the options and the payload converter, and no Go worker.
 
+**Hybrid deployment (🎯T40).** `jago try` and `jago build` apply the
+same rule: an activity converts only when every type on each of its
+task queues converts, and while workflows stay on Java (🎯T39) that
+means an activity on a queue of its own. The generated binary starts
+one worker per such queue on the root namespace's client, with each
+activity registered under its type name and run on its bean, once the
+context is ready, as the starter's `WorkerFactoryStarter` does. At
+startup it refuses by name a configuration under which the starter
+would not register activity beans (`rt/temporal.ActivityDiscovery`:
+`workers-auto-discovery`, explicit `spring.temporal.workers`,
+`start-workers`). The binary answers `--jago.temporal-activities` with
+the bean classes whose activities it runs (only when built with the
+probe tag, `cut.ProbeTag`; `jago hybrid` never runs a binary without
+it). `jago hybrid` starts the Java service with internal/cut's
+`TemporalCut`, which hides those beans from the starter's activity
+discovery: they stay in the context, are registered on no task queue,
+and a queue with nothing registered has no Java poller. A named class
+the starter never discovers, or one that explicit worker configuration
+registers, stops the Java service at startup.
+
 ## 3. Interfaces, annotations and type names
 
 | Java | Go |
@@ -247,16 +267,20 @@ plus what the Temporal server recorded. The oracle gains a channel,
   marker or a missing timer is a difference.
 
 The slice's proof is the oracle run of the fixture with `GET /start`
-in Go behind `jago hybrid` and the worker on the JVM: HTTP and history
-equal to the JVM's. Until the oracle has the channel (🎯T42, owned by
-the oracle maker), two tests make the same claim with the same
-projection (`temporaltest.Compare`): `TestStartFromGoMatchesJVM` in
-rt/temporal for the runtime (with five seeded faults, each caught), and
-`TestGeneratedTemporalClientMatchesJVM` in internal/build for jago
-build's output: the generated binary serves `GET /start` beside the
-JVM worker, run directly rather than behind `jago hybrid`. Both run on
-dev servers in Docker, so they opt in with `JAGO_TEMPORAL_E2E=1`
-(`cv -d temporal-test`).
+and the activity in Go behind `jago hybrid` and the workflow on the
+JVM: HTTP and history equal to the JVM's. Until the oracle has the
+channel (🎯T42, owned by the oracle maker), three tests make the same
+claim with the same projection (`temporaltest.Compare`):
+`TestStartFromGoMatchesJVM` and `TestActivityFromGoMatchesJVM` in
+rt/temporal for the runtime (each with seeded faults, each caught), and
+`TestGeneratedTemporalServiceMatchesJVM` in internal/build for jago
+build's output: the generated binary serves `GET /start` and runs the
+activity, and the JVM service, started with the arguments `jago hybrid`
+gives it (`cut.Launch`), runs the workflow. The history shows the
+binary's process took the activity task and the JVM's starter
+registered no activity; a seeded run without the cut fails that check.
+They run on dev servers in Docker, so they opt in with
+`JAGO_TEMPORAL_E2E=1` (`cv -d temporal-test`).
 
 `historySizeBytes` is compared exactly after re-encoding each earlier
 event with only the listed run-dependent fields fixed: the identities

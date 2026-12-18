@@ -6,14 +6,19 @@ Java side on the server. Design: [docs/design/temporal.md](../../docs/design/tem
 
 ## What is implemented
 
-The client side only (🎯T37, 🎯T38): an HTTP operation that starts a
-workflow through the starter's `WorkflowClient` converts; the workflow
-and its activities stay on the JVM, which polls the same task queue.
+The client side (🎯T37, 🎯T38): an HTTP operation that starts a
+workflow through the starter's `WorkflowClient` converts. Activities
+(🎯T40): an activity converts when every type on its task queues does,
+and runs in a Go worker the binary starts; `jago hybrid` starts the
+Java service with internal/cut's `TemporalCut`, so the queue has no
+Java poller. Workflows stay on the JVM (🎯T39).
 
 | Java | Go | Held to |
 |---|---|---|
 | `DefaultDataConverter` for `java.lang.String` and null | `NewDataConverter`: the Java chain, with `json/plain` written by `rt/json` under the Java SDK's own `ObjectMapper` configuration | `TestPayloadsMatchJVM`: 8 recorded values, metadata, data and the whole `Payload` proto byte for byte, and read back |
-| the starter's `WorkflowClient` bean | `NewClient(env, jdk)` (bean.go): binds `spring.temporal`, refuses what the slice does not cover, connects lazily as the Java stubs do | `TestStartFromGoMatchesJVM`, `TestGeneratedTemporalClientMatchesJVM` |
+| the starter's `WorkflowClient` bean | `NewClient(env, jdk)` (bean.go): binds `spring.temporal`, refuses what the slice does not cover, connects lazily as the Java stubs do | `TestStartFromGoMatchesJVM`, `TestGeneratedTemporalServiceMatchesJVM` |
+| the starter's worker for an `@ActivityImpl` bean's queue | `Client.NewWorker`, `RegisterActivity` under the decided type name, `Invoke` on the bean (worker.go); started by the generated `jagoStartTemporal` once `ActivityDiscovery` (discovery.go) finds the starter would register the bean | `TestActivityFromGoMatchesJVM`, `TestActivityDiscovery`, `TestGeneratedTemporalServiceMatchesJVM` |
+| a Java exception leaving an activity | `JavaError`, written by the Java-form failure converter (failure.go): the class as the application failure type, the message, retryable, the causes | `TestActivityFromGoMatchesJVM`: four recorded cases |
 | `WorkflowOptions.newBuilder().setWorkflowId().setTaskQueue().build()` | `NewWorkflowOptionsBuilder` and its setters | the same |
 | `client.newWorkflowStub(I.class, options)` | `Client.NewWorkflowStub`: the stub jago build generates for `I` (`jago_temporal.go`, registered with `RegisterWorkflowStub`) | the same |
 | a `@WorkflowMethod` call on the stub | `Client.Call`: `ExecuteWorkflow` with the workflow type the annotation names, then wait for the result | the same |
@@ -66,10 +71,15 @@ dev server image `temporalio/temporal:1.11.0` (Server 1.33.0):
 - Seeded faults, each caught by the history: a retry policy on the
   start, a one-hour run timeout, a 20 s workflow task timeout, a lost
   workflow id, another task queue.
-- `TestGeneratedTemporalClientMatchesJVM` (internal/build): jago build
-  converts the fixture's `GET /start`; the generated binary, on a fresh
-  dev server with the JVM service as worker, answers `hello e2e` as the
-  JVM does, and the history matches on 95 fields. About 45 s.
+- `TestGeneratedTemporalServiceMatchesJVM` (internal/build): jago build
+  converts the fixture's `GET /start` and its `PublicGreeting` activity
+  (alone on `fixture-activities`). On a fresh dev server the generated
+  binary serves `GET /start` and runs the activity, beside the JVM
+  service started as `jago hybrid` starts it (`cut.Launch`), which runs
+  the workflow. It answers `hello e2e` as the JVM does, the history
+  matches on 95 fields, the activity task was taken by the binary's
+  process, and the JVM's starter registered no activity. A seeded run
+  without the cut fails that last check. About 45 s.
 - `historySizeBytes` is compared exactly. Each earlier event is
   re-encoded with only the listed run-dependent fields fixed (the
   identities, and the event times' nanoseconds, whose varint takes four

@@ -145,6 +145,19 @@ func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 	return out
 }
 
+// TemporalOperations are the Temporal workflow and activity operations
+// with the facts the class files decide alone: the task queues (a
+// literal taskQueues value). jago build plans them beside Operations;
+// whether the starter registers them under a configuration is checked
+// at startup by the binary (rt/temporal.ActivityDiscovery).
+func (ix *Index) TemporalOperations() []Operation {
+	var out []Operation
+	for _, a := range ix.temporalCandidates(ScanAttestation{}) {
+		out = append(out, a.Operation)
+	}
+	return out
+}
+
 // attestActivity attests the starter's registration of an activity
 // (🎯T40): its namespace and task queues decided, registered as a
 // Spring bean the scan owns, unconditionally. Whether its queue moves

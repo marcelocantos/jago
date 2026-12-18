@@ -8,6 +8,10 @@ package java
 // Iterator and from the JVM's behaviour (fail-fast iterators; views that
 // are the same object each time they are asked for; forEach that walks
 // the table to its end and only then notices a change).
+//
+// Not opened: OpenJDK's source (lib/src.zip and any .java of the JDK, on
+// disk or online), GPL forks of it, and the Go files this one replaces
+// (hashmap.go, hashmap_tree.go, chm.go).
 
 const (
 	viewKeys = iota

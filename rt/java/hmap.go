@@ -23,7 +23,7 @@ import "math/bits"
 //     capacity * load factor, and past 16 slots it is doubled with the
 //     table (so a load factor that is not a power of two drifts from
 //     capacity * load factor);
-//   - a split at a growTable keeps the relative order of the nodes;
+//   - a split at a doubling keeps the relative order of the nodes;
 //   - a bin that a put makes nine nodes long (compute, computeIfAbsent
 //     and merge: eight) is made a red-black tree when the table has 64
 //     slots or more, and otherwise grows the table (hmap_tree.go).
@@ -67,7 +67,7 @@ const (
 	binTreeLen         = 8
 	minTreeifyCapacity = 64
 	// untreeifyThreshold is the length at or under which a bin split off
-	// by a growTable goes back to a chain.
+	// by a doubling goes back to a chain.
 	untreeifyThreshold = 6
 )
 

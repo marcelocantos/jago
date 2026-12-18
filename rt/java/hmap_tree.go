@@ -24,10 +24,16 @@ package java
 //     as a chain, copied, if its tree has become too thin; otherwise it
 //     takes the node out of the chain and the tree, and moves the root to
 //     the front;
-//   - a bin that a growTable splits keeps the order of its chain in both
+//   - a bin that a doubling of the table splits keeps the order of its chain in both
 //     halves; a half of 6 or fewer nodes is a chain again, a longer half
 //     is a tree: the same one when the other half is empty, a rebuilt
 //     one (root first) when it is not.
+
+//
+// Sources: CLRS and the JVM, as above; the Javadoc of java.util.HashMap.
+// Not opened: OpenJDK's source (lib/src.zip and any .java of the JDK, on
+// disk or online), GPL forks of it, and the Go files this one replaces
+// (hashmap.go, hashmap_tree.go, chm.go).
 
 // comparableSelfJDK are the JDK classes the runtime models that declare
 // "implements Comparable<itself>" (read off the JVM by reflection).

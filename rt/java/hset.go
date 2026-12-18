@@ -9,6 +9,10 @@ package java
 // AbstractCollection and from the JVM's behaviour; the capacity a set
 // built from a collection gets is fitted to the JVM (a table of the
 // collection's size over the load factor, at least 12 / 0.75 slots).
+//
+// Not opened: OpenJDK's source (lib/src.zip and any .java of the JDK, on
+// disk or online), GPL forks of it, and the Go files this one replaces
+// (hashmap.go, hashmap_tree.go, chm.go).
 
 type setBase struct {
 	m     Map

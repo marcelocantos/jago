@@ -9,6 +9,10 @@ package java
 // Javadoc of java.util.Collections and the JVM's behaviour (a wrapper of
 // its own kind is returned as it is; a set's equals and hashCode are the
 // wrapped set's, a collection's are the object's own).
+//
+// Not opened: OpenJDK's source (lib/src.zip and any .java of the JDK, on
+// disk or online), GPL forks of it, and the Go files this one replaces
+// (hashmap.go, hashmap_tree.go, chm.go).
 
 var (
 	unmodCollectionCls = jdkClass("java.util.Collections$UnmodifiableCollection", KindClass)

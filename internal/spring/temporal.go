@@ -300,3 +300,33 @@ func coveredByPackage(pkg string, roots []string) bool {
 	}
 	return false
 }
+
+// Temporal stub factories: each returns a proxy of the interface its
+// first argument names, whose calls go to the Temporal server.
+var temporalStubFactories = map[string]string{
+	"io/temporal/client/WorkflowClient.newWorkflowStub":  temporalWorkflowInterface,
+	"io/temporal/workflow/Workflow.newChildWorkflowStub": temporalWorkflowInterface,
+	"io/temporal/workflow/Workflow.newActivityStub":      temporalActivityInterface,
+	"io/temporal/workflow/Workflow.newLocalActivityStub": temporalActivityInterface,
+}
+
+// TemporalStubInterface returns the application interface a Temporal
+// stub factory call builds a stub of (its Class argument), or "" when the
+// call is not such a factory or the class is not a constant.
+func TemporalStubInterface(call *classfile.CallResult) string {
+	if call == nil || temporalStubFactories[call.Member.Owner+"."+call.Member.Name] == "" ||
+		!strings.HasPrefix(call.Member.Descriptor, "(Ljava/lang/Class;") || len(call.Args) == 0 {
+		return ""
+	}
+	k, ok := call.Args[0].(classfile.ClassConst)
+	if !ok {
+		return ""
+	}
+	return k.Name
+}
+
+// TemporalStubAnnotation is the annotation the stub's interface must
+// carry for the factory call to build a stub of it.
+func TemporalStubAnnotation(call *classfile.CallResult) string {
+	return temporalStubFactories[call.Member.Owner+"."+call.Member.Name]
+}

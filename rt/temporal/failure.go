@@ -39,6 +39,11 @@ func (f javaFailures) ErrorToFailure(err error) *failurepb.Failure {
 func (f javaFailures) FailureToError(fl *failurepb.Failure) error { return f.dflt.FailureToError(fl) }
 
 func throwableFailure(t java.Throwable, seen map[java.Throwable]bool) *failurepb.Failure {
+	// A Temporal failure the SDK built from a failure is written back as
+	// that failure, as the Java SDK's TemporalFailure keeps it (🎯T39).
+	if tf, ok := t.(temporalFailure); ok && tf.As_TemporalFailure().failure != nil {
+		return tf.As_TemporalFailure().failure
+	}
 	seen[t] = true
 	msg := t.GetMessage()
 	if msg == java.NullString {

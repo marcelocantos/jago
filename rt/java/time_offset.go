@@ -318,7 +318,10 @@ type Date struct{ ms int64 }
 func (d *Date) Class_() *Class { return dateClass }
 
 // NewDate is `new Date()`.
-func NewDate() *Date { return &Date{time.Now().UnixMilli()} }
+func NewDate() *Date {
+	nondeterministic("new Date()")
+	return &Date{time.Now().UnixMilli()}
+}
 
 // NewDateMillis is `new Date(long)`.
 func NewDateMillis(ms int64) *Date { return &Date{ms} }
@@ -371,6 +374,7 @@ func NewUUID(msb, lsb int64) *UUID { return &UUID{msb, lsb} }
 
 // UUIDRandom is UUID.randomUUID: version 4.
 func UUIDRandom() *UUID {
+	nondeterministic("UUID.randomUUID")
 	var b [16]byte
 	if _, err := rand.Read(b[:]); err != nil {
 		panic(NewIllegalStateException("no entropy: " + err.Error()))

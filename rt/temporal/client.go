@@ -173,6 +173,30 @@ func javaRequests(ctx context.Context, method string, req, reply any, cc *grpc.C
 		if c := r.GetWorkerVersionCapabilities(); c != nil && !c.GetUseVersioning() {
 			r.WorkerVersionCapabilities = &commonpb.WorkerVersionCapabilities{}
 		}
+	case *workflowservice.PollWorkflowTaskQueueRequest:
+		// The same build id on workflow tasks (🎯T39), and the sticky
+		// queue's name in the Java form (javaStickyQueue).
+		if c := r.GetWorkerVersionCapabilities(); c != nil && !c.GetUseVersioning() {
+			r.WorkerVersionCapabilities = &commonpb.WorkerVersionCapabilities{}
+		}
+		if q := r.GetTaskQueue(); q.GetKind() == enumspb.TASK_QUEUE_KIND_STICKY {
+			q.Name = javaStickyQueue(q.GetName())
+		}
+	case *workflowservice.RespondWorkflowTaskCompletedRequest:
+		// The Java SDK stamps a completed workflow task with an empty
+		// version, and the server records it on WorkflowTaskCompleted.
+		if v := r.GetWorkerVersionStamp(); v == nil || !v.GetUseVersioning() {
+			r.WorkerVersionStamp = &commonpb.WorkerVersionStamp{}
+		}
+		if q := r.GetStickyAttributes().GetWorkerTaskQueue(); q != nil {
+			q.Name = javaStickyQueue(q.GetName())
+		}
+	case *workflowservice.RespondWorkflowTaskFailedRequest:
+		if v := r.GetWorkerVersion(); v != nil && !v.GetUseVersioning() {
+			r.WorkerVersion = &commonpb.WorkerVersionStamp{}
+		}
+	case *workflowservice.ShutdownWorkerRequest:
+		r.StickyTaskQueue = javaStickyQueue(r.GetStickyTaskQueue())
 	case *workflowservice.RespondActivityTaskCompletedRequest:
 		// The same build id, stamped on the activity's outcome: the
 		// server records this stamp on ActivityTaskStarted, and the Java
@@ -190,6 +214,18 @@ func javaRequests(ctx context.Context, method string, req, reply any, cc *grpc.C
 		}
 	}
 	return invoker(ctx, method, req, reply, cc, opts...)
+}
+
+// javaStickyQueue names a worker's sticky queue as the Java SDK does,
+// "<identity>:<uuid4>", where the Go SDK's is "<hostname>:<uuid4>"; the
+// server records the name on each workflow task sent to it. The Go
+// worker keeps its own random part, so the name stays its own.
+func javaStickyQueue(name string) string {
+	host, err := os.Hostname()
+	if err != nil || !strings.HasPrefix(name, host+":") {
+		return name
+	}
+	return JavaIdentity() + name[len(host):]
 }
 
 func javaTaskQueue(q *taskqueuepb.TaskQueue) *taskqueuepb.TaskQueue {

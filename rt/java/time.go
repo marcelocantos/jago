@@ -378,6 +378,7 @@ func LocalDateOfEpochDay(epochDay int64) *LocalDate {
 
 // LocalDateNow is LocalDate.now(): the default zone.
 func LocalDateNow() *LocalDate {
+	nondeterministic("LocalDate.now")
 	return LocalDateOfEpochDay(floorDiv(time.Now().Unix()+int64(DefaultZone.offsetSecondsAt(time.Now().Unix())), secondsPerDay))
 }
 
@@ -1631,6 +1632,7 @@ func InstantOfEpochMilli(ms int64) *Instant {
 
 // InstantNow is Instant.now().
 func InstantNow() *Instant {
+	nondeterministic("the system clock (Instant.now)")
 	now := time.Now()
 	return &Instant{now.Unix(), int32(now.Nanosecond())}
 }

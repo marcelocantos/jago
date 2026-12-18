@@ -60,6 +60,48 @@ func Cur(th *Thread) *Thread {
 	return th
 }
 
+// BindWorkflow binds th to the running goroutine as Bind does and
+// marks it as running a Temporal workflow's code (rt/temporal.Run):
+// until unbind is called, the system clock, randomness, sleeping and
+// starting threads fail on it with a named fault that translated code
+// cannot catch. jago refuses these calls in a workflow's closure
+// statically (docs/design/temporal.md section 5); this is the check
+// behind that list, so a gap in it is a named failure and never a
+// workflow that replays differently.
+func BindWorkflow(th *Thread) (unbind func()) {
+	th.workflow = true
+	workflowThreads.Add(1)
+	u := Bind(th)
+	return func() {
+		u()
+		workflowThreads.Add(-1)
+	}
+}
+
+// workflowThreads counts the threads BindWorkflow has bound: while it
+// is zero, nondeterministic costs one atomic load.
+var workflowThreads atomic.Int32
+
+// nondeterministic panics when the running goroutine runs a Temporal
+// workflow's code. The panic is a Go value, not a Java exception, so no
+// catch in translated code takes it; the Go SDK fails the workflow
+// task with it, and the workflow waits, as for any workflow fault.
+func nondeterministic(what string) {
+	if workflowThreads.Load() == 0 {
+		return
+	}
+	if t, ok := bound.Load(goroutineID()); ok && t.(*Thread).workflow {
+		panic(NondeterministicCall{What: what})
+	}
+}
+
+// NondeterministicCall is the fault nondeterministic raises.
+type NondeterministicCall struct{ What string }
+
+func (n NondeterministicCall) Error() string {
+	return "rt/java: " + n.What + " on a Temporal workflow thread: workflow code must be deterministic (docs/design/temporal.md section 5)"
+}
+
 // CurrentThread returns the token bound to the running goroutine. It
 // serves code the runtime calls without a token (a toString that
 // takes a lock). On a goroutine nothing was bound to, it returns a
@@ -142,6 +184,7 @@ func liveWait() {
 
 // Start is Thread.start.
 func (t *Thread) Start() {
+	nondeterministic("Thread.start")
 	t.imu.Lock()
 	if t.started {
 		t.imu.Unlock()

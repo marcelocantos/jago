@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestToolVersionReportsRevision(t *testing.T) {
@@ -232,13 +233,20 @@ func captureStdout(t *testing.T, fn func() error) (string, error) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Drain the pipe while fn runs: reading only after it returns
+	// deadlocks once fn writes more than the pipe buffer holds.
+	var buf bytes.Buffer
+	done := make(chan struct{})
+	go func() {
+		io.Copy(&buf, r)
+		close(done)
+	}()
 	old := os.Stdout
 	os.Stdout = w
 	ferr := fn()
-	w.Close()
 	os.Stdout = old
-	var buf bytes.Buffer
-	io.Copy(&buf, r)
+	w.Close()
+	<-done
 	r.Close()
 	return buf.String(), ferr
 }
@@ -260,4 +268,25 @@ func writeZip(path string, files map[string]string) error {
 		}
 	}
 	return w.Close()
+}
+
+// TestCaptureStdoutTakesMoreThanAPipeHolds: a report larger than the
+// pipe buffer must come back whole, not block the writer forever.
+func TestCaptureStdoutTakesMoreThanAPipeHolds(t *testing.T) {
+	want := strings.Repeat("x", 1<<20)
+	stdout := os.Stdout
+	got := make(chan string, 1)
+	go func() {
+		out, _ := captureStdout(t, func() error { _, err := os.Stdout.WriteString(want); return err })
+		got <- out
+	}()
+	select {
+	case out := <-got:
+		if out != want {
+			t.Fatalf("captured %d bytes, want %d", len(out), len(want))
+		}
+	case <-time.After(10 * time.Second):
+		os.Stdout = stdout // the stuck helper still holds the pipe
+		t.Fatal("captureStdout blocked on a 1 MiB write")
+	}
 }

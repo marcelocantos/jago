@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"os/exec"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -214,11 +215,20 @@ func sortedKeys[V any](m map[string]V) []string {
 
 func keys(m map[string]string) string { return strings.Join(sortedKeys(m), " ") }
 
-// identitySized makes each workflow task's historySizeBytes comparable:
-// the size counts the identities in the events before it, and an
-// identity's length follows its process id. The size less those lengths
-// is what the implementation decided.
+// identitySized makes each workflow task's historySizeBytes comparable.
+// The size is the protobuf encoding of the events before it, and two
+// parts of that follow the run, not the implementation: the length of
+// every string holding a process's identity (pid@host, and the sticky
+// task queue named after it), and the varint width of every timestamp's
+// nanoseconds (765644989 takes five bytes, 221654304 four). The size
+// less those is what the implementation decided.
 func identitySized(h map[string]string) {
+	var ids []string
+	for k, v := range h {
+		if strings.HasSuffix(k, ".identity") {
+			ids = append(ids, strings.Trim(v, `"`))
+		}
+	}
 	for k, v := range h {
 		if !strings.HasSuffix(k, ".historySizeBytes") {
 			continue
@@ -226,13 +236,28 @@ func identitySized(h map[string]string) {
 		event := eventIndex(k)
 		var size int
 		fmt.Sscanf(strings.Trim(v, `"`), "%d", &size)
-		for j, id := range h {
-			if strings.HasSuffix(j, ".identity") && eventIndex(j) < event {
-				size -= len(strings.Trim(id, `"`))
+		for j, x := range h {
+			if eventIndex(j) >= event || !strings.HasPrefix(x, `"`) {
+				continue
+			}
+			x = strings.Trim(x, `"`)
+			if slices.ContainsFunc(ids, func(id string) bool { return strings.Contains(x, id) }) {
+				size -= len(x)
+			} else if ts, err := time.Parse(time.RFC3339Nano, x); err == nil && ts.Nanosecond() != 0 {
+				size -= varintLen(uint64(ts.Nanosecond()))
 			}
 		}
-		h[k] = fmt.Sprintf("%q (less identities)", fmt.Sprint(size))
+		h[k] = fmt.Sprintf("%q (less identities and timestamp widths)", fmt.Sprint(size))
 	}
+}
+
+func varintLen(v uint64) int {
+	n := 1
+	for v >= 0x80 {
+		v >>= 7
+		n++
+	}
+	return n
 }
 
 func eventIndex(key string) int {

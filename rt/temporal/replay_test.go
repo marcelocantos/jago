@@ -6,13 +6,18 @@ package temporal
 import (
 	"strings"
 	"testing"
+	"time"
 
+	commandpb "go.temporal.io/api/command/v1"
 	commonpb "go.temporal.io/api/common/v1"
 	enumspb "go.temporal.io/api/enums/v1"
 	failurepb "go.temporal.io/api/failure/v1"
 	historypb "go.temporal.io/api/history/v1"
 	taskqueuepb "go.temporal.io/api/taskqueue/v1"
 	"go.temporal.io/sdk/converter"
+	"go.temporal.io/sdk/temporal"
+	"go.temporal.io/sdk/workflow"
+	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 // TestSameFailure: replay compares a failure's kind and its fields, not
@@ -59,9 +64,10 @@ func TestReplayArgs(t *testing.T) {
 	}
 }
 
-// TestMatchesActivities: replay compares each scheduled activity's type,
-// task queue and input with the history's, in order (the Go SDK's own
-// replayer matches an activity by id and type alone).
+// TestMatchesActivities: replay compares every field of each scheduled
+// activity with the history's, in order (the Go SDK's own replayer
+// matches an activity by id and type alone), after the server's
+// normalisation; the fields it does not compare are named.
 func TestMatchesActivities(t *testing.T) {
 	dc := converter.GetDefaultDataConverter()
 	input, err := dc.ToPayloads("a")
@@ -72,33 +78,104 @@ func TestMatchesActivities(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := &historypb.History{Events: []*historypb.HistoryEvent{
-		{EventId: 5, EventType: enumspb.EVENT_TYPE_ACTIVITY_TASK_SCHEDULED, Attributes: &historypb.HistoryEvent_ActivityTaskScheduledEventAttributes{
-			ActivityTaskScheduledEventAttributes: &historypb.ActivityTaskScheduledEventAttributes{
-				ActivityType: &commonpb.ActivityType{Name: "Greet"}, TaskQueue: &taskqueuepb.TaskQueue{Name: "q"}, Input: input}}},
-		{EventId: 9, EventType: enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED, Attributes: &historypb.HistoryEvent_WorkflowExecutionCompletedEventAttributes{
-			WorkflowExecutionCompletedEventAttributes: &historypb.WorkflowExecutionCompletedEventAttributes{Result: result}}},
-	}}
+	// The event the server records for StartToClose 5s, at most one
+	// attempt, on queue q, in a run of workflow queue wfq with no run
+	// timeout.
+	event := func(edit func(*historypb.ActivityTaskScheduledEventAttributes)) *historypb.History {
+		a := &historypb.ActivityTaskScheduledEventAttributes{
+			ActivityId: "1", ActivityType: &commonpb.ActivityType{Name: "Greet"}, Input: input,
+			TaskQueue:           &taskqueuepb.TaskQueue{Name: "q", Kind: enumspb.TASK_QUEUE_KIND_NORMAL},
+			StartToCloseTimeout: durationpb.New(5 * time.Second), ScheduleToCloseTimeout: durationpb.New(0), ScheduleToStartTimeout: durationpb.New(0),
+			RetryPolicy:                  &commonpb.RetryPolicy{InitialInterval: durationpb.New(time.Second), MaximumInterval: durationpb.New(100 * time.Second), BackoffCoefficient: 2, MaximumAttempts: 1},
+			WorkflowTaskCompletedEventId: 4,
+		}
+		if edit != nil {
+			edit(a)
+		}
+		return &historypb.History{Events: []*historypb.HistoryEvent{
+			{EventId: 1, EventType: enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_STARTED, Attributes: &historypb.HistoryEvent_WorkflowExecutionStartedEventAttributes{
+				WorkflowExecutionStartedEventAttributes: &historypb.WorkflowExecutionStartedEventAttributes{TaskQueue: &taskqueuepb.TaskQueue{Name: "wfq"}}}},
+			{EventId: 5, EventType: enumspb.EVENT_TYPE_ACTIVITY_TASK_SCHEDULED, Attributes: &historypb.HistoryEvent_ActivityTaskScheduledEventAttributes{ActivityTaskScheduledEventAttributes: a}},
+			{EventId: 9, EventType: enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED, Attributes: &historypb.HistoryEvent_WorkflowExecutionCompletedEventAttributes{
+				WorkflowExecutionCompletedEventAttributes: &historypb.WorkflowExecutionCompletedEventAttributes{Result: result}}},
+		}}
+	}
+	options := func(edit func(*workflow.ActivityOptions)) workflow.ActivityOptions {
+		o := workflow.ActivityOptions{TaskQueue: "q", StartToCloseTimeout: 5 * time.Second, RetryPolicy: &temporal.RetryPolicy{MaximumAttempts: 1}}
+		if edit != nil {
+			edit(&o)
+		}
+		return o
+	}
+	activity := func(typ, arg string, edit func(*workflow.ActivityOptions)) []scheduledActivity {
+		return []scheduledActivity{{activityType: typ, args: []any{arg}, options: options(edit)}}
+	}
+	onWorkflowQueue := func(o *workflow.ActivityOptions) { o.TaskQueue = "" }
 	cases := []struct {
-		name string
-		act  []scheduledActivity
-		want string // "" when it matches
+		name  string
+		act   []scheduledActivity
+		event func(*historypb.ActivityTaskScheduledEventAttributes)
+		want  string // "" when it matches
 	}{
-		{"the same activity", []scheduledActivity{{"Greet", []any{"a"}, "q"}}, ""},
-		{"the default task queue", []scheduledActivity{{"Greet", []any{"a"}, ""}}, ""},
-		{"another type", []scheduledActivity{{"Wave", []any{"a"}, "q"}}, "and the replayed workflow Wave"},
-		{"another task queue", []scheduledActivity{{"Greet", []any{"a"}, "p"}}, "on task queue q, and the replayed workflow on p"},
-		{"another input", []scheduledActivity{{"Greet", []any{"b"}, "q"}}, "with another input"},
-		{"no activity", nil, "which the replayed workflow did not"},
+		{"the same activity", activity("Greet", "a", nil), nil, ""},
+		{"the workflow's own queue", activity("Greet", "a", onWorkflowQueue), func(a *historypb.ActivityTaskScheduledEventAttributes) {
+			a.TaskQueue.Name, a.UseWorkflowBuildId = "wfq", true
+		}, ""},
+		{"the workflow's queue against payments", activity("Greet", "a", onWorkflowQueue), func(a *historypb.ActivityTaskScheduledEventAttributes) {
+			a.TaskQueue.Name, a.UseWorkflowBuildId = "payments", true
+		}, `with task_queue {name:"payments"`},
+		{"another type", activity("Wave", "a", nil), nil, "and the replayed workflow Wave"},
+		{"another task queue", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.TaskQueue = "p" }), nil, `with task_queue {name:"q"`},
+		{"another input", activity("Greet", "b", nil), nil, "with another input"},
+		{"a 1s start-to-close against 1h", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.StartToCloseTimeout = time.Hour }), func(a *historypb.ActivityTaskScheduledEventAttributes) {
+			a.StartToCloseTimeout = durationpb.New(time.Second)
+		}, "with start_to_close_timeout"},
+		{"a schedule-to-close timeout", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.ScheduleToCloseTimeout = time.Minute }), nil, "with schedule_to_close_timeout"},
+		{"a heartbeat timeout", activity("Greet", "a", func(o *workflow.ActivityOptions) {
+			o.ScheduleToCloseTimeout, o.HeartbeatTimeout = time.Minute, time.Second
+		}), func(a *historypb.ActivityTaskScheduledEventAttributes) {
+			a.ScheduleToCloseTimeout, a.ScheduleToStartTimeout, a.StartToCloseTimeout = durationpb.New(time.Minute), durationpb.New(time.Minute), durationpb.New(5*time.Second)
+		}, "with heartbeat_timeout"},
+		{"another retry policy", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.RetryPolicy = nil }), nil, "with retry_policy"},
+		{"a header", []scheduledActivity{{activityType: "Greet", args: []any{"a"}, options: options(nil), header: map[string]*commonpb.Payload{"k": input.Payloads[0]}}}, nil, "with header"},
+		{"a priority", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.Priority = temporal.Priority{PriorityKey: 2} }), nil, "with priority"},
+		{"the workflow's build id", activity("Greet", "a", nil), func(a *historypb.ActivityTaskScheduledEventAttributes) { a.UseWorkflowBuildId = true }, "with use_workflow_build_id"},
+		{"no activity", nil, nil, "which the replayed workflow did not"},
 	}
 	for _, c := range cases {
 		o := &replayOutcome{activities: c.act, done: true, result: "r"}
-		err := o.matches(h, dc, nil)
+		err := o.matches(event(c.event), dc, nil)
 		switch {
 		case c.want == "" && err != nil:
 			t.Errorf("%s: %v", c.name, err)
 		case c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)):
 			t.Errorf("%s: got %v, want an error naming %q", c.name, err, c.want)
+		}
+	}
+}
+
+// TestActivityFieldsAccounted: every field of the scheduling command and
+// of the event it becomes is compared or named with why it is not.
+func TestActivityFieldsAccounted(t *testing.T) {
+	cf := (&commandpb.ScheduleActivityTaskCommandAttributes{}).ProtoReflect().Descriptor().Fields()
+	ef := (&historypb.ActivityTaskScheduledEventAttributes{}).ProtoReflect().Descriptor().Fields()
+	for i := range cf.Len() {
+		n := cf.Get(i).Name()
+		_, only := activityCommandOnly[n]
+		if only == (ef.ByName(n) != nil) {
+			t.Errorf("command field %s: in the event %v, listed as command-only %v", n, ef.ByName(n) != nil, only)
+		}
+	}
+	for i := range ef.Len() {
+		n := ef.Get(i).Name()
+		_, only := activityEventOnly[n]
+		if only == (cf.ByName(n) != nil) {
+			t.Errorf("event field %s: in the command %v, listed as event-only %v", n, cf.ByName(n) != nil, only)
+		}
+	}
+	for n := range activityComparedApart {
+		if cf.ByName(n) == nil || ef.ByName(n) == nil {
+			t.Errorf("%s is compared apart but is not a field of both", n)
 		}
 	}
 }

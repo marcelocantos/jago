@@ -448,7 +448,7 @@ func (c *Class) member(r *reader, method bool, visitCode func(*Member, []byte)) 
 			m.AnnotationDefault = &ev
 		case "Code":
 			if method {
-				m.Code = c.code(body)
+				m.Code = c.code(body, m)
 				if visitCode != nil {
 					visitCode(m, body.b)
 				}

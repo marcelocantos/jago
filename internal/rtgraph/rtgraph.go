@@ -71,6 +71,35 @@ var OutsidePackages = map[string][]string{
 		"DateTime", "DateOnly", "TimeOnly", "Layout", "ANSIC", "RFC1123", "RFC1123Z", "Kitchen", "Stamp"},
 	"fmt": {"Errorf", "Fprint", "Fprintf", "Fprintln", "Sprint", "Sprintf", "Sprintln", "Stringer", "Stringer.String",
 		"Append", "Appendf", "Formatter", "State", "Sscan", "Sscanf"},
+	// context: values and cancellation are pure; a timeout or deadline
+	// reads the clock.
+	"context": {"Context", "Context.Done", "Context.Err", "Context.Value", "Background", "TODO", "Canceled",
+		"DeadlineExceeded", "CancelFunc", "WithCancel", "WithValue", "Cause", "WithoutCancel"},
+	// sync: locks, once, maps and conditions synchronise; a Pool hands
+	// back whatever the garbage collector left it, so Get reads the host.
+	"sync": {"Mutex", "Mutex.Lock", "Mutex.Unlock", "Mutex.TryLock", "RWMutex", "RWMutex.Lock", "RWMutex.Unlock",
+		"RWMutex.RLock", "RWMutex.RUnlock", "Once", "Once.Do", "OnceFunc", "OnceValue", "OnceValues", "WaitGroup",
+		"WaitGroup.Add", "WaitGroup.Done", "WaitGroup.Wait", "Map", "Map.Load", "Map.Store", "Map.LoadOrStore",
+		"Map.LoadAndDelete", "Map.Delete", "Map.Swap", "Map.Range", "Map.CompareAndSwap", "Cond", "NewCond",
+		"Cond.Wait", "Cond.Signal", "Cond.Broadcast", "Locker"},
+	// reflect: types and values are pure. An address (Value.Pointer,
+	// UnsafeAddr) differs between processes; a reflective call or a
+	// made function runs code the graph does not see.
+	"reflect": {"Type", "Value", "Kind", "TypeOf", "TypeFor", "ValueOf", "Zero", "New", "PointerTo", "MakeSlice",
+		"Copy", "DeepEqual", "StructField", "Method",
+		"Invalid", "Bool", "Int", "Int8", "Int16", "Int32", "Int64", "Uint", "Uint8", "Uint16", "Uint32", "Uint64",
+		"Uintptr", "Float32", "Float64", "Complex64", "Complex128", "Array", "Chan", "Func", "Interface", "Map",
+		"Pointer", "Ptr", "Slice", "String", "Struct", "UnsafePointer",
+		"Type.Comparable", "Type.Elem", "Type.Field", "Type.Implements", "Type.Kind", "Type.Name", "Type.NumField",
+		"Type.NumIn", "Type.NumOut", "Type.Out", "Type.In", "Type.String", "Type.PkgPath", "Type.Key", "Type.Len",
+		"Type.AssignableTo", "Type.ConvertibleTo",
+		"Value.Bool", "Value.Cap", "Value.Convert", "Value.Elem", "Value.Field", "Value.FieldByName", "Value.Float",
+		"Value.Index", "Value.Int", "Value.Interface", "Value.IsNil", "Value.IsValid", "Value.IsZero", "Value.Kind",
+		"Value.Len", "Value.Set", "Value.Slice", "Value.String", "Value.Type", "Value.Uint", "Value.CanInterface",
+		"Value.CanSet", "Value.NumField", "Value.MapKeys", "Value.MapIndex", "Value.SetMapIndex"},
+	// weak: a weak pointer's target is there or not as the garbage
+	// collector decides, so Value reads the host.
+	"weak":        {"Pointer", "Make"},
 	"crypto/rand": nil, "math/rand/v2": nil, "math/rand": nil,
 	"net": nil, "net/http": nil, "crypto/tls": nil, "google.golang.org/grpc": nil,
 	"github.com/jackc/pgx/v5/pgconn": nil, "github.com/jackc/pgx/v5/pgproto3": nil,
@@ -82,17 +111,18 @@ var OutsidePackages = map[string][]string{
 	// Pure: values, encodings, algorithms, synchronisation, and the
 	// Temporal API types and workflow API, whose values come from the
 	// history.
-	"bufio": {"*"}, "bytes": {"*"}, "cmp": {"*"}, "context": {"*"}, "container/list": {"*"}, "crypto/md5": {"*"},
+	"bufio": {"*"}, "bytes": {"*"}, "cmp": {"*"}, "container/list": {"*"}, "crypto/md5": {"*"},
 	"crypto/pbkdf2": {"*"}, "crypto/sha1": {"*"}, "crypto/sha256": {"*"}, "crypto/subtle": {"*"},
 	"encoding/base64": {"*"}, "encoding/binary": {"*"}, "encoding/hex": {"*"}, "encoding/json": {"*"},
 	"errors": {"*"}, "hash": {"*"}, "html": {"*"}, "io": {"*"}, "io/fs": {"*"}, "iter": {"*"}, "maps": {"*"},
 	"math": {"*"}, "math/big": {"*"}, "math/bits": {"*"}, "net/textproto": {"*"}, "net/url": {"*"},
-	"reflect": {"*"}, "regexp": {"*"}, "slices": {"*"}, "sort": {"*"}, "strconv": {"*"}, "strings": {"*"},
-	"sync": {"*"}, "sync/atomic": {"*"}, "unicode": {"*"}, "unicode/utf16": {"*"}, "unicode/utf8": {"*"},
-	"unsafe": {"*"}, "weak": {"*"},
+	"regexp": {"*"}, "slices": {"*"}, "sort": {"*"}, "strconv": {"*"}, "strings": {"*"},
+	"sync/atomic": {"*"}, "unicode": {"*"}, "unicode/utf16": {"*"}, "unicode/utf8": {"*"},
+	"unsafe":                     {"*"},
 	"golang.org/x/crypto/argon2": {"*"}, "golang.org/x/crypto/md4": {"*"}, "golang.org/x/crypto/scrypt": {"*"},
-	"google.golang.org/protobuf/proto": {"*"},
-	"go.temporal.io/api/common/v1":     {"*"}, "go.temporal.io/api/enums/v1": {"*"}, "go.temporal.io/api/failure/v1": {"*"},
+	"google.golang.org/protobuf/proto": {"*"}, "google.golang.org/protobuf/reflect/protoreflect": {"*"},
+	"google.golang.org/protobuf/types/known/durationpb": {"*"}, "go.temporal.io/api/command/v1": {"*"},
+	"go.temporal.io/api/common/v1": {"*"}, "go.temporal.io/api/enums/v1": {"*"}, "go.temporal.io/api/failure/v1": {"*"},
 	"go.temporal.io/api/history/v1": {"*"}, "go.temporal.io/api/taskqueue/v1": {"*"},
 	"go.temporal.io/api/workflowservice/v1": {"*"},
 	"go.temporal.io/sdk/activity":           {"*"}, "go.temporal.io/sdk/converter": {"*"}, "go.temporal.io/sdk/interceptor": {"*"},

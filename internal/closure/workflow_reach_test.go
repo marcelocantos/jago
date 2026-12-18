@@ -19,6 +19,15 @@ import (
 var hostReaders = map[string]string{
 	"rt/log.GetLogger":    "looks the logger up in the registry rt/log.global holds; the clock and output global also holds are read only by Logger.Log (a sink)",
 	"rt/java.goroutineID": "the calling goroutine's id, parsed from runtime.Stack's first line: it identifies the logical thread, and no program value is computed from it",
+	// Addresses and weak pointers: compared or used as keys, never
+	// returned, so no value differs between processes.
+	"rt/java.Same":                    "compares two values' addresses (reflect.Value.Pointer, and zerobase for empty slices) for identity; the addresses are not returned",
+	"rt/java.ArraysDeepToString":      "keys the arrays it is already printing by address, to print a cycle as Java does; the addresses are not printed",
+	"rt/java.monitorOf":               "keys an object's monitor by its address; the address is not returned",
+	"rt/java.collectionsReverseOrder": "finds the comparator a reversed one reverses through a weak pointer to the live closure it is given, so the answer does not depend on what the collector has freed",
+	// Reflective calls the graph does not follow.
+	"rt/java.As":        "calls a translated class's generated As_<Interface> view method, which returns the receiver as that interface",
+	"rt/java.storeElem": "calls a translated class's generated As_<Interface> view method, which returns the receiver as that interface",
 }
 
 // TestWorkflowReachableCodeReadsNoHost: what workflow code can reach in

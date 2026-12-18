@@ -9,6 +9,7 @@ import (
 	"crypto/md5"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"slices"
 	"strconv"
@@ -240,11 +241,6 @@ type replayOutcome struct {
 }
 
 // scheduledActivity is what the workflow asked the SDK to schedule.
-type scheduledActivity struct {
-	activityType string
-	args         []any
-	taskQueue    string
-}
 
 type replayKey struct{}
 
@@ -278,7 +274,9 @@ type outcomeOutbound struct {
 }
 
 func (x *outcomeOutbound) ExecuteActivity(ctx workflow.Context, activityType string, args ...any) workflow.Future {
-	x.o.activities = append(x.o.activities, scheduledActivity{activityType, args, workflow.GetActivityOptions(ctx).TaskQueue})
+	header := map[string]*commonpb.Payload{}
+	maps.Copy(header, interceptor.WorkflowHeader(ctx))
+	x.o.activities = append(x.o.activities, scheduledActivity{activityType, args, workflow.GetActivityOptions(ctx), header})
 	return x.Next.ExecuteActivity(ctx, activityType, args...)
 }
 
@@ -295,7 +293,8 @@ func (o *replayOutcome) matches(h *historypb.History, dc converter.DataConverter
 		return nil
 	}
 	// The Go SDK matches a scheduled activity to its event by id and
-	// type alone; the input and task queue are compared here.
+	// type alone; every other field is compared here (replay_activity.go).
+	run := startedExecution(events)
 	k := 0
 	for _, e := range events {
 		a := e.GetActivityTaskScheduledEventAttributes()
@@ -307,18 +306,8 @@ func (o *replayOutcome) matches(h *historypb.History, dc converter.DataConverter
 		}
 		got := o.activities[k]
 		k++
-		if got.activityType != a.GetActivityType().GetName() {
-			return fmt.Errorf("event %d schedules activity %s, and the replayed workflow %s", e.GetEventId(), a.GetActivityType().GetName(), got.activityType)
-		}
-		if got.taskQueue != "" && got.taskQueue != a.GetTaskQueue().GetName() {
-			return fmt.Errorf("event %d schedules activity %s on task queue %s, and the replayed workflow on %s", e.GetEventId(), got.activityType, a.GetTaskQueue().GetName(), got.taskQueue)
-		}
-		in, err := dc.ToPayloads(got.args...)
-		if err != nil {
-			return fmt.Errorf("encoding the replayed activity input: %w", err)
-		}
-		if err := samePayloads(in.GetPayloads(), a.GetInput().GetPayloads()); err != nil {
-			return fmt.Errorf("event %d schedules activity %s with another input: %w", e.GetEventId(), got.activityType, err)
+		if err := sameActivity(got, a, run, dc); err != nil {
+			return fmt.Errorf("event %d schedules activity %s %w", e.GetEventId(), a.GetActivityType().GetName(), err)
 		}
 	}
 	last := events[len(events)-1]

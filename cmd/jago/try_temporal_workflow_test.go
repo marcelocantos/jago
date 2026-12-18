@@ -125,6 +125,12 @@ func TestTryTemporalWorkflowDeterminism(t *testing.T) {
 		// where the use needs the type: its toString is held at run
 		// time (rt/java's workflow-bound test), not refused here.
 		{name: "concatenating list elements converts", edit: flow("", "java.util.List<Integer> l = java.util.List.of(1, 2); value = value + l.get(0) + l.get(1);")},
+		{name: "concatenating a Date parameter", edit: flow("String show(java.util.Date d) { return \"\" + d; }", "value += show(null);"),
+			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
+		{name: "concatenating an element of a Date array", edit: flow("String first(java.util.Date[] a) { return \"\" + a[0]; }", "value += first(new java.util.Date[1]);"),
+			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
+		{name: "concatenating a Comparable cast to a Date", edit: flow("Comparable<java.util.Date> held = null;", "value += \"at \" + (java.util.Date) held;"),
+			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
 		{name: "a region zone", edit: flow("", "value += java.time.ZoneId.of(\"Europe/Paris\").getId();"),
 			want: "java/time/ZoneId.of(Ljava/lang/String;)Ljava/time/ZoneId; in workflow code: it reads the time zone database"},
 		{name: "concatenating strings, numbers and a Duration converts", edit: flow("",

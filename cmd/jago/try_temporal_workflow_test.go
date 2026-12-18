@@ -119,6 +119,12 @@ func TestTryTemporalWorkflowDeterminism(t *testing.T) {
 			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
 		{name: "concatenating a class without its own toString", edit: flow("static final class Box { }", "value = value + new Box();"),
 			want: "java/lang/Object.toString()Ljava/lang/String; in workflow code"},
+		{name: "concatenating a Date field", edit: flow("java.util.Date at = new java.util.Date(0L);", "value = value + at;"),
+			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
+		// A generic result is declared Object, and javac casts it only
+		// where the use needs the type: its toString is held at run
+		// time (rt/java's workflow-bound test), not refused here.
+		{name: "concatenating list elements converts", edit: flow("", "java.util.List<Integer> l = java.util.List.of(1, 2); value = value + l.get(0) + l.get(1);")},
 		{name: "a region zone", edit: flow("", "value += java.time.ZoneId.of(\"Europe/Paris\").getId();"),
 			want: "java/time/ZoneId.of(Ljava/lang/String;)Ljava/time/ZoneId; in workflow code: it reads the time zone database"},
 		{name: "concatenating strings, numbers and a Duration converts", edit: flow("",

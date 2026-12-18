@@ -83,8 +83,9 @@ type Ref struct {
 	// constant. Values[i] is nil when argument i is not known.
 	Values []any
 	// ArgTypes[i] is argument i's class as far as the straight-line
-	// run shows it (an allocation, a cast, a field's or a call's
-	// declared type, a string constant), or "" when not known.
+	// run shows it: an allocation's or a string constant's exact class,
+	// or the bound a cast, a field or a call declares (Object, which
+	// bounds nothing, is not recorded); "" when not known.
 	ArgTypes []string
 	// RecvCall is set on an invoke whose receiver is known to be what an
 	// earlier call in the same straight-line run returned (through local
@@ -617,12 +618,12 @@ func (c *Class) code(r *reader) *Code {
 			w := len(ref.Member.Descriptor) > 0 && (ref.Member.Descriptor[0] == 'J' || ref.Member.Descriptor[0] == 'D')
 			switch op {
 			case 0xb2:
-				st.push(sval{wide: w, v: StaticField{Owner: ref.Member.Owner, Name: ref.Member.Name}, t: classOf(ref.Member.Descriptor)})
+				st.push(sval{wide: w, v: StaticField{Owner: ref.Member.Owner, Name: ref.Member.Name}, t: boundOf(ref.Member.Descriptor)})
 			case 0xb3:
 				st.pop()
 			case 0xb4:
 				st.pop()
-				st.push(sval{wide: w, t: classOf(ref.Member.Descriptor)})
+				st.push(sval{wide: w, t: boundOf(ref.Member.Descriptor)})
 			case 0xb5:
 				st.popN(2)
 			}
@@ -653,7 +654,7 @@ func (c *Class) code(r *reader) *Code {
 				ref.Recv = recv.c
 				ref.RecvCall = recv.call
 			}
-			result := sval{wide: ret == "J" || ret == "D", t: classOf(ret)}
+			result := sval{wide: ret == "J" || ret == "D", t: boundOf(ret)}
 			if op == 0xb8 {
 				result.v = pureFactory(ref.Member, popped)
 			}
@@ -1012,10 +1013,15 @@ func pureFactory(m MemberRef, args []sval) any {
 	return nil
 }
 
-// classOf is the class a field or return descriptor names ("" for a
-// primitive or void); an array is its descriptor.
-func classOf(desc string) string {
+// boundOf is the class a field or return descriptor declares ("" for
+// a primitive or void); an array is its descriptor. Object bounds
+// nothing: a generic method's erased result (List.get) is declared
+// Object whatever it holds, and javac casts it only where the use
+// needs the type, so Object counts as not known.
+func boundOf(desc string) string {
 	switch {
+	case desc == "Ljava/lang/Object;":
+		return ""
 	case strings.HasPrefix(desc, "L"):
 		return strings.TrimSuffix(desc[1:], ";")
 	case strings.HasPrefix(desc, "["):

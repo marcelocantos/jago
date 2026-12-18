@@ -117,6 +117,11 @@ type Analysis struct {
 	// refuses a configuration that would register them. Nil means
 	// every bean may be registered.
 	Inactive map[string]bool
+	// Config, when set, is the index that carries the reference
+	// configuration; operation checks that read Spring properties (the
+	// Kafka listener slice) decide against it. Nil means Ix, which has
+	// none, so such keys stay constrained at startup.
+	Config *spring.Index
 }
 
 // SetInactive records the bean sources that the supported region never
@@ -441,6 +446,9 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 		}
 		w.drain()
 		w.unresolved = append(w.unresolved, "Interceptor registration target is unresolved")
+	}
+	if spring.IsKafkaOperation(op) {
+		w.kafkaBlockers(op)
 	}
 	baseBlockers := len(w.blockers)
 	if op.Kind == "http" {

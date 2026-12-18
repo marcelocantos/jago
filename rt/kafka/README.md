@@ -32,7 +32,7 @@ keys belong to other operations and are not judged here.
 (Boot 3.5.16, spring-kafka 3.3.16, kafka-clients 3.9.2) against Redpanda
 v24.3.6, the broker the oracle uses:
 
-- `TestListenerMatchesJVM`: the fixture's two listeners (topic from a
+- `TestListenerMatchesJVM`: the fixture's two listeners, TextListener and OrderListener (topic from a
   property with the default group; literal topic with `groupId` from a
   property, JSON parsed in the body) run on the JVM twice and in Go
   ([testdata/golistener](testdata/golistener), written as generated code

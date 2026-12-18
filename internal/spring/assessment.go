@@ -55,7 +55,7 @@ type RegistrationAttestation struct {
 }
 
 func (a RegistrationAttestation) Covers(app *appjar.App, op Operation) bool {
-	return app != nil && a.app == app && op.Kind == "http" &&
+	return app != nil && a.app == app && (op.Kind == "http" || IsKafkaOperation(op)) &&
 		a.name == op.Name && a.class == op.Class && a.method == op.Method
 }
 
@@ -72,7 +72,11 @@ func (ix *Index) AssessmentOperations(scan ScanAttestation) []AssessedOperation 
 		if scan.Covers(ix.App, "") && (!scan.Covers(ix.App, op.Class) || op.Kind == "http" && !scan.Registers(ix.App, op.Class)) {
 			continue
 		}
-		operations = append(operations, AssessedOperation{op, scan.attestHTTP(ix, op)})
+		reg := scan.attestHTTP(ix, op)
+		if IsKafkaOperation(op) {
+			reg = scan.attestKafka(ix, op)
+		}
+		operations = append(operations, AssessedOperation{op, reg})
 	}
 	return append(operations, ix.temporalCandidates(scan)...)
 }

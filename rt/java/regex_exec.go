@@ -559,7 +559,7 @@ func (m *rxMachine) run(pc int, pos int, mustEnd int) (int, bool) {
 					p += w
 					count++
 				}
-				if in.mode == modeGreedy && p > minPos {
+				if in.mode == modeGreedy && p > minPos && !in.noGive {
 					m.stack = append(m.stack, rxEntry{kind: eRepG, pc: int32(pc + 1), pos: int32(p), a: int32(minPos), b: int32(start)})
 				}
 			}
@@ -714,10 +714,7 @@ func (m *rxMachine) run(pc int, pos int, mustEnd int) (int, bool) {
 				p := int(e.pos)
 				// The instruction after the repeat: where it needs one of a few
 				// ASCII units, the positions that hold another cannot succeed.
-				var need *[128]bool
-				if nx := &insts[e.pc]; nx.op >= opChar && nx.op <= opSet {
-					need = nx.asc
-				}
+				need := insts[e.pc-1].need
 				for {
 					w := 1
 					if rxIsLow(m.text[p-1]) && p-2 >= int(e.b) && rxIsHigh(m.text[p-2]) {

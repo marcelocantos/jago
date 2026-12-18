@@ -460,13 +460,21 @@ func (m *Matcher) search(from int) bool {
 	first := m.pat.prog.first
 	for i := from; i <= last; i++ {
 		if first != nil {
-			for i <= last && i < m.to {
-				u := m.text[i]
-				if u < 128 && !first.ascii[u] || u >= 128 && !first.nonASCII {
-					i++
-					continue
+			// The scan is the hot loop of a search: one table lookup a unit.
+			end := last + 1
+			if end > m.to {
+				end = m.to
+			}
+			text, tab, non := m.text[:end], &first.ascii, first.nonASCII
+			for i < len(text) {
+				if u := text[i]; u < 128 {
+					if tab[u] {
+						break
+					}
+				} else if non {
+					break
 				}
-				break
+				i++
 			}
 			if i > last {
 				break

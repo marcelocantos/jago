@@ -48,6 +48,8 @@ type rxInst struct {
 	flags  int32
 	pred   rxPred
 	asc    *[128]bool // an atom: which ASCII units it matches
+	noGive bool       // a greedy repeat that giving back cannot help: the next atom is a unit the repeat never takes
+	need   *[128]bool // a greedy repeat: the ASCII units the next atom accepts (see rxNeeds)
 }
 
 type rxProg struct {
@@ -249,6 +251,7 @@ func rxCompile(root *rxNode, ngroups int) *rxProg {
 	for i := range c.insts {
 		rxAtomTable(&c.insts[i])
 	}
+	rxNeeds(c.insts)
 	p := &rxProg{insts: c.insts, ngroups: ngroups, nloops: c.nloops, nmemo: c.nmemo, hasFreeze: c.freeze}
 	p.anchored = rxStartsAnchored(root)
 	var study rxInfo
@@ -591,4 +594,24 @@ func rxHasBackref(n *rxNode) bool {
 		}
 	}
 	return false
+}
+
+// rxNeeds finds, for each greedy repeat of an atom, the atom that must
+// follow it (past any group markers, which neither consume nor fail), so
+// that giving back can skip the positions that atom cannot accept.
+func rxNeeds(insts []rxInst) {
+	for i := range insts {
+		if in := &insts[i]; in.op == opRepAtom && in.mode == modeGreedy {
+			k := i + 1
+			for k < len(insts) && (insts[k].op == opGOpen || insts[k].op == opGClose) {
+				k++
+			}
+			if k < len(insts) && insts[k].op >= opChar && insts[k].op <= opSet {
+				in.need = insts[k].asc
+				if nx := &insts[k]; nx.op == opChar && nx.cp < 128 && in.asc != nil && !in.asc[nx.cp] {
+					in.noGive = true
+				}
+			}
+		}
+	}
 }

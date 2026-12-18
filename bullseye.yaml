@@ -632,9 +632,10 @@ targets:
     achieved: 2026-12-18
   T33:
     name: A FilterRegistrationBean with order, patterns, or dispatcher types, and an ErrorController error dispatch, are modeled or named
-    status: identified
+    status: achieved
     value: 0.0
     cost: 0.0
+    attestation: 'Made by a Claude Sonnet 5.5 delegate on branch jago/t33-filter-registration (round 2 after a Cursor review); the independent confirming review on a different provider is still owed by the Overseer. jago try now builds the registration as rt/web runs it (order, URL patterns, dispatcher types) and decides only what that model represents. Measured on public fixtures against the JVM (TestTryFilterRegistrationAgainstJVM and TestTryErrorControllerAgainstJVM in cmd/jago/try_filter_registration_test.go, Boot 4.2), per path and per dispatch: an ordinary registration, request patterns, exact patterns, a suffix pattern, add-then-set and set-then-add, order with patterns and dispatcher types, an ERROR-only filter and a OncePerRequestFilter default all agree with the JVM, and the filter is in an operation''s closure only where the JVM runs it. Refused by name: a non-constant argument (parameter, field, copied set), an empty dispatcher-type set, a pattern that is not a servlet mapping, setServletNames, setEnabled, setters under a branch, any other call, and two registrations with the same order. A custom ErrorController that maps /error stays decided; one that maps none, and an @Bean returning an ErrorController whose class the method does not show, are named. Local-variable tracking in internal/classfile is now cleared at branch targets, on any store that overwrites the slot and in methods with jsr or ret; the callers it changes (interceptors, reflection and static reads, property keys, TypeExcludeFilter scan) each have a test where the new precision decides the result. Twelve seeded faults across the registration, order tie, bean error controller, validation and local-variable tracking each fail a test.'
     acceptance:
     - The direct new FilterRegistrationBean<>(new Gate()) shape in the filter_registration test stays in the request closure, as it does now.
     - A @Bean that calls setUrlPatterns, setOrder, or setDispatcherTypes is not reported as an unmodeled FilterRegistrationBean. A witness boot shows the filter runs for those patterns and dispatcher types. An ordinary registration still runs once for REQUEST, which is the round-3 fault where Go also ran it for ERROR.
@@ -647,6 +648,7 @@ targets:
     - web
     origin: owner try gaps 2026-12-18
     discovered: 2026-12-18
+    achieved: 2026-12-18
   T34:
     name: The Temporal Spring Boot starter 1.38 providers, WorkflowClient, WorkflowInterface, and ActivityInterface are modeled
     status: identified

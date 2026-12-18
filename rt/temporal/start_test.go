@@ -113,6 +113,12 @@ func TestStartFromGoMatchesJVM(t *testing.T) {
 
 func fixtureClasspath(t *testing.T) string {
 	t.Helper()
+	// The dev servers are Docker containers, which the default gate
+	// does not assume: cv -d temporal-test opts in, as kafka-test does
+	// for its brokers.
+	if os.Getenv("JAGO_TEMPORAL_E2E") == "" {
+		t.Skip("set JAGO_TEMPORAL_E2E=1 (cv -d temporal-test): the Temporal dev server runs in Docker")
+	}
 	file := os.Getenv(classpathVar)
 	if file == "" {
 		t.Skipf("set %s to the public Temporal starter class path file", classpathVar)

@@ -194,6 +194,23 @@ jdbcBoot ?= 3.5.16
 !fact-court-replay [pool: default]:
     pilots/fact/replay.sh
 
+# Temporal client pack (rt/temporal): builds the client fixture offline
+# from the Gradle cache, then holds the runtime and jago build's output
+# to the Java SDK on throwaway Temporal dev servers in Docker
+# (docs/design/temporal.md). About 2 minutes: the start test runs eight
+# servers in parallel (three base runs, five seeded faults); the
+# end-to-end test builds the fixture, boots the witness, compiles the
+# output and runs three cases.
+!temporal-test [pool: default] [needs: cpu=4 mem=6G]:
+    make starter-classpaths && \
+    scratch="$$(scratch-root)/jago-temporal-build" && mkdir -p "$$scratch" && \
+    gradle --offline -q -p rt/temporal/testdata/service printClasspath -PfixtureBuildDir="$$scratch/service" --project-cache-dir "$$scratch/gradle-cache" && \
+    go vet ./rt/temporal/... ./rt/wiring && \
+    JAGO_SPRING_CLASSPATH="$$(tr "\n" : < "$$scratch/service/classpath.txt")" go test -count=1 -run Expression ./rt/wiring && \
+    JAGO_TEMPORAL_E2E=1 JAGO_TEMPORAL_FIXTURE_CLASSPATH="$$(scratch-root)/jago-starter-classpaths/temporal.txt" go test -count=1 -timeout 15m ./rt/temporal/... && \
+    JAGO_TEMPORAL_FIXTURE_CLASSPATH="$$(scratch-root)/jago-starter-classpaths/temporal.txt" go test -count=1 -run 'TestTryTemporal' ./cmd/jago && \
+    JAGO_TEMPORAL_E2E=1 go test -count=1 -timeout 15m -run 'TestGeneratedTemporalClientMatchesJVM' ./internal/build
+
 # Kafka listener pack (rt/kafka): builds the spring-kafka fixture
 # offline from the Gradle cache, then runs the JVM-referenced comparison
 # on throwaway Redpanda brokers (docs/design/kafka.md). About 2 minutes:

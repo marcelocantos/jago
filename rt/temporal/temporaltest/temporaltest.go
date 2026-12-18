@@ -153,10 +153,11 @@ func SetAside(key string) bool { return strings.HasSuffix(key, ".stackTrace") }
 // Compare holds a candidate history to a reference one. A field is noise
 // when the two reference runs disagree on it, and it must be one of
 // NoiseFields: any other field on which they disagree is reported, so a
-// flaky run cannot hide a payload or a timeout. Every other field of
-// every event must be equal, payload bytes included, and the structure
-// (which fields exist) must match exactly. In all three runs each
-// NoiseFields field has its form, and the event times are in order and
+// flaky run cannot hide a payload or a timeout. A NoiseFields field whose
+// values all have its form is noise even when the two runs agree on it.
+// Every other field of every event must be equal, payload bytes
+// included, and the structure (which fields exist) must match exactly.
+// In all three runs each NoiseFields field has its form, and the event times are in order and
 // inside the run's window.
 func Compare(ref, control, cand Run) Comparison {
 	a, b, c := flatten(ref.Events), flatten(control.Events), flatten(cand.Events)
@@ -184,11 +185,19 @@ func Compare(ref, control, cand Run) Comparison {
 	}
 	noise := map[string]bool{}
 	for k, v := range a {
+		f, ok := noiseByPath[fieldPath(k)]
 		if b[k] == v {
+			// Run-dependent values can coincide (two dev servers once
+			// recorded one event time to the nanosecond): a listed field
+			// whose values all have its form is noise even then. One
+			// without the form, such as the workflow's own queue where
+			// a sticky one may stand, is compared exactly.
+			if cv, in := c[k]; ok && in && f.matches(v) && f.matches(cv) {
+				noise[k] = true
+			}
 			continue
 		}
 		noise[k] = true
-		f, ok := noiseByPath[fieldPath(k)]
 		if !ok {
 			out.Diffs = append(out.Diffs, fmt.Sprintf("%s: the two JVM runs differ (%s, %s), and it is not a run-dependent field (temporaltest.NoiseFields): the comparison cannot hold it", k, v, b[k]))
 			continue

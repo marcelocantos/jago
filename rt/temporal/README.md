@@ -55,11 +55,12 @@ dev server image `temporalio/temporal:1.11.0` (Server 1.33.0):
   dev server with the fixture's Java worker: two JVM starts (reference
   and control), one Go start, and five Go starts with a seeded fault.
   11 events; 95 fields compared exactly, payloads included; 25 noise
-  fields, the fields that differ between the two JVM runs. Each must be
-  on the pinned list `temporaltest.NoiseFields` (event times, run ids,
+  fields: the fields that differ between the two JVM runs, each of which
+  must be on the pinned list `temporaltest.NoiseFields` (event times, run ids,
   request ids, identities, the sticky task queue, the Java activity id),
-  so a flaky run cannot hide a payload or a timeout, and each has its
-  form in all three runs: event times in order and inside the run's
+  so a flaky run cannot hide a payload or a timeout, and a listed field
+  whose values have its form even where the two runs happen to agree.
+  Each has its form in all three runs: event times in order and inside the run's
   window, identities `pid@host`, request ids random UUIDs, the activity
   id the Java SDK's name-based UUID. About 9 s.
 - Seeded faults, each caught by the history: a retry policy on the

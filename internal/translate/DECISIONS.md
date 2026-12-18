@@ -1781,6 +1781,10 @@ below still holds; the claim that it follows the JDK's source does not.*
 
 ## D69. BigDecimal and BigInteger (family 7): the JDK's division, scale checks and parsers
 
+*The division, rounding and scale code described below is superseded by
+D-bigdecimal: it is written clean-room. The behaviour listed still holds; the
+claim that it is ported from the JDK's source does not.*
+
 - **Question.** `BigDecimal` ran on `math/big` with Go-shaped
   algorithms: scales aligned by multiplying by 10^Δscale, division by
   one rational rounding, a hand-written parser. Which results and
@@ -2520,3 +2524,141 @@ order before checking sizes, including dimensions after a zero.
   still refused with `UnsupportedOperationException` (as before; D67's list).
 - **Reversal.** Low: the exported surface is unchanged, and the engine
   can be swapped again against the generators.
+
+## D-bigdecimal. BigDecimal's division, rounding and scale are written clean-room and measured on the JVM (🎯T36; replaces the port of D69)
+
+- **Question.** The audit (docs/audits/gpl-provenance-2026-12-18.md)
+  found the division and scale family of `rt/java/bigdecimal.go`
+  (`stripZerosToMatchScale`, `divideAndRound`, `compareMagnitudeNormalized`,
+  `divideMC`, `checkScale`, `checkScaleNonZero`, `lowBits` and what hangs
+  on them) to follow the JDK's source. What replaces it?
+- **Choice.** Three new files, 881 lines: `bigdecimal_round.go` (digit
+  counts, powers of ten, one rounding division that every mode and every
+  caller goes through, `setScale`, `round`, `stripTrailingZeros`, magnitude
+  comparison, the scale checks), `bigdecimal_div.go` (`divide` in each of
+  its forms, `divideToIntegralValue`, `remainder`, `add`, `subtract` and
+  `multiply` with a `MathContext`) and `bigdecimal_sqrt.go` (`sqrt`, a new
+  member). The 32 functions they replace were cut out of `bigdecimal.go`
+  without being read; what stays (845 lines) is the arithmetic on
+  `math/big`, the parser, `toString` and its relatives, the conversions and
+  `BigInteger`, which the audit does not question. The exported surface is
+  unchanged except for `Sqrt`. `format_num.go` was checked: it prints a
+  `BigDecimal` from its digits and does its own half-up rounding on them,
+  never calling these functions, so it needs no change.
+- **Sources.** Only: the public Javadoc of `BigDecimal`, `MathContext` and
+  `RoundingMode` (preferred scale of each operation, the rounding modes,
+  the exceptions); the General Decimal Arithmetic specification
+  (Cowlishaw, IBM): rounding to a precision, the ideal exponent, rounding
+  of a sum with a zero operand; integer division with remainder and
+  integer square root (`math/big`); and the observable behaviour of JDK 21,
+  read through the generators `bignum` and `bignumb`. Not opened: any
+  OpenJDK source (lib/src.zip or any file, local or online), any GPL fork,
+  Apache Harmony, and the bodies of the 32 replaced functions. Two honest
+  limits on that: the author knows how the JDK's `divide` is structured
+  from general reading (not this task), so a few choices (the exact
+  `divide(BigDecimal)` as `divide(mc)` at a bounded precision with
+  `UNNECESSARY`, any failure turning into the non-terminating message) were
+  chosen with that in mind, and each was checked against the traces and
+  kept only where the traces agreed; and while the functions were being cut
+  out, a line range of `sed` printed the six-line body of the old
+  `checkScale` once (a scale outside an int throws unless the value is
+  zero), which the traces confirm and which is the one fact in the new
+  code that was seen before it was measured.
+- **Method.** The JVM first: the existing `bignum` family already covered
+  every operation, so the new family `bignumb` (4 seeds × 1,500 committed)
+  adds what it reached only by chance: results on a rounding boundary in
+  every mode (ties built from a divisor's half), quotients with exact and
+  repeating expansions, zero dividends and divisors, precisions far above
+  and below the operands', operands whose scales are thousands apart,
+  scales at the limit of an int (add, subtract, multiply, divide, compare,
+  `movePoint`, `scaleByPowerOfTen`, `ulp`, `toString`), and `sqrt`.
+  Gate rows for `sqrt` were added to `packs/models/jdk-coverage.tsv`. What
+  the JVM does that the Javadoc does not say, all fitted from observation:
+  1. A zero divisor has two kinds of exception. `divide(BigDecimal)`,
+     `divide(BigDecimal, MathContext)`, `divideToIntegralValue`,
+     `remainder` and `divideAndRemainder` check it first ("Division by
+     zero", "Division undefined" for 0/0). `divide(BigDecimal, int,
+     RoundingMode)`, `divide(BigDecimal, RoundingMode)` and the legacy int
+     forms do not: the division itself fails, "/ by zero" when the dividend
+     (multiplied by a power of ten if the scales need it, no more than 18
+     digits' worth, and not past a long) and the divisor are longs and
+     "BigInteger divide by zero" when either is not, so a zero dividend with
+     a scale gap above 18 gives the second. An invalid legacy rounding mode
+     is "Invalid rounding mode", and is checked before the divisor.
+  2. A scale outside an int is "Overflow" or "Underflow" by operation:
+     for add, multiply, pow, `movePoint` and `scaleByPowerOfTen` a scale
+     above the int range is "Underflow" and below it "Overflow"; for a
+     result rounded to a precision (`round`, `divide` with a context, the
+     context forms of add and multiply) the opposite, and the scale is
+     checked before the digits are rounded, so an `UNNECESSARY` context
+     reports the scale first. A zero keeps the nearest scale instead. For a
+     quotient, a scale beyond ±2^32 reports the other of the two again,
+     and a preferred scale outside the int range, which the JVM
+     saturates, makes an in-range result an "Underflow".
+  3. `setScale` and the alignment of an add by a gap of scales above an int
+     is "Underflow"; a power of ten above 536,870,919 (measured by
+     bisection against the JVM: 536,870,919 computes, 536,870,920 throws) is
+     "BigInteger would overflow supported range", before anything is
+     computed. An operand that is zero is never multiplied, so a zero with a
+     huge scale gap adds without error.
+  4. `add(BigDecimal, MathContext)` with a zero operand rounds the other
+     and then shows it at the larger scale as far as the precision allows;
+     with an operand wholly below the digits the result keeps it is
+     computed with a stand-in digit below every rounding boundary, so no
+     power of ten larger than the precision is formed.
+  5. `sqrt` is the preferred scale `scale/2`, always stripped of trailing
+     zeros down to it (even when the root is not exact: `sqrt(9999999999)`
+     at 10 digits rounded up is `100000`), "Computed square root not exact."
+     for an exact context that cannot be met. Not matched: `sqrt` of values
+     whose scale is within a few digits of ±2^31: the JVM reports
+     Underflow or Overflow by a rule that depends on the precision (not
+     found), so the generators do not drive `sqrt` there.
+- **Evidence.** Operations that differ from the JVM, by `scripts/gen-diff.py`
+  (which lists every difference per seed); the old engine is the parent
+  commit's, run in a separate worktree (`sqrt` is new, so the old engine
+  was given a copy of the new `Sqrt` over its own `Round`):
+
+  | set | seeds | new | old |
+  |---|---|---|---|
+  | bignum 1-8 (committed) | 8 × 4,000 | 0 | 0 |
+  | bignum 101-108 | 8 × 4,000 | 0 | 0 |
+  | bignum 501-508 | 8 × 4,000 | 0 | 0 |
+  | **bignum 901-908 (final, unseen)** | 8 × 4,000 | **0** | 0 |
+  | bignumb 1-4 (committed) | 4 × 1,500 | 0 | hangs |
+  | bignumb 11-18 | 8 × 3,000 | 0 | hangs |
+  | bignumb 701-708 | 8 × 3,000 | 0 | |
+  | **bignumb 951-958 (final, unseen)** | 8 × 3,000 | **0** | hangs |
+
+  "Hangs": the old engine does not finish `bignumb`: an add or subtract
+  across scales that differ by about 2^31 multiplies by 10^(2^31), which
+  the JVM refuses at once, and the seed times out at 60 s. That is a fault
+  of the old engine this rewrite also fixes. The first round of the new
+  engine on the committed `bignum` seeds differed in 596 operations: the
+  Overflow/Underflow direction (item 2), the legacy-mode and zero-divisor
+  messages (items 1, 3) and nothing else. Sets that found a difference
+  before it was fixed (`bignumb` committed, 11-18 and 701-708) are no
+  longer held out; the final pair was recorded last and agreed on its
+  first run. JDK 25 traces for `bignumb` are not recorded (no JDK 25 on
+  this machine).
+- **Performance.** `rt/java/bigdecimal_bench_test.go`, old against new
+  (new over old, minimum of five runs of 300 ms, Apple M4 Max; ns/op old →
+  new; allocations in brackets): `divide(mc)` 392 → 54 (0.14, 29 → 7),
+  with 34 digits 373 → 120 (0.32), exact `divide` 418 → 75 (0.18),
+  `divide(scale, mode)` 99 → 37 (0.37), 30-digit dividend 840 → 217 (0.26),
+  `divideToIntegralValue` 864 → 59 (0.07), `remainder` 926 → 127 (0.14),
+  `setScale` 104 → 25 (0.24), to a smaller scale on a 60-digit value 222 →
+  153 (0.69), widening 69 → 20 (0.28), `round` 192 → 26 (0.13), on 60 digits
+  452 → 156 (0.34), `stripTrailingZeros` 84 → 22 (0.25), `add(mc)` 269 → 72
+  (0.27), `multiply(mc)` 84 → 31 (0.36), a price × rate / 100 line 249 → 152
+  (0.61); `pow(10)` 60 → 61 (1.02: unchanged code, noise). The speed-ups:
+  digit counts without converting to a string, a cache of powers of ten,
+  `int64` fast paths for the rounding division and the multiplication by a
+  power of ten, and the exact quotient through one division instead of a
+  gcd.
+- **Cost.** The rule of item 2 for a quotient beyond ±2^32 and for a saturated
+  preferred scale was fitted to a dozen cases; the generator found the
+  boundaries (the inclusive 2^32) one at a time, so another may remain
+  at a scale no seed has reached. `sqrt` is not matched near the ends of the
+  int range (item 5).
+- **Reversal.** Low: only `Sqrt` is new on the exported surface. The engine can
+  be swapped again against the generators.

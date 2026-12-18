@@ -116,7 +116,8 @@ translate-gen-check` re-runs the JVM and fails if a digest moved.
 | `format` (Formatter, `String.format`, `formatted`, `printf`, Formattable) | 8 × 4,000 | D67, D89 |
 | `formatb` (floating point, BigDecimal, malformed specifiers, indexes, date/time, Formattable) | 4 × 1,500 | D89 |
 | `time` (every modelled java.time type) | 8 × 4,000 | D68 |
-| `bignum` (BigDecimal, BigInteger, MathContext, RoundingMode) | 8 × 4,000 | D69 |
+| `bignum` (BigDecimal, BigInteger, MathContext, RoundingMode) | 8 × 4,000 | D69, D-bigdecimal |
+| `bignumb` (BigDecimal division, rounding and scale at their edges: ties, preferred scales, scales near the int limits, `sqrt`, every ArithmeticException message) | 4 × 1,500 | D-bigdecimal |
 | `strings` (String, StringBuilder, StringBuffer, Character, CharSequence) | 10 × 4,000 | D70, D84 |
 | `numbers` (Math, StrictMath and the number boxes) | 8 × 4,000 | D72 |
 | `misc` (Optional, Objects, Arrays, UUID, Base64, StringJoiner) | 8 × 4,000 | D73 |

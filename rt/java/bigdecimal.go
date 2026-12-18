@@ -10,6 +10,13 @@ import (
 	"strings"
 )
 
+// java.math: RoundingMode, MathContext, BigDecimal and BigInteger on math/big.
+// This file has the types, the constructors and the string parser, add,
+// subtract and multiply, comparison, toString and the conversions, and
+// BigInteger. BigDecimal's division, rounding, scale and sqrt are written
+// clean-room in bigdecimal_round.go, bigdecimal_div.go and
+// bigdecimal_sqrt.go (🎯T36, D-bigdecimal), which list their sources.
+
 // RoundingMode is java.math.RoundingMode.
 type RoundingMode struct{ Enum }
 

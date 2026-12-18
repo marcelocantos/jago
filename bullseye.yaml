@@ -350,22 +350,79 @@ targets:
     discovered: 2026-12-17
   T27:
     name: Jago converts an operation when only the executable jar is available, with no source
-    status: identified
+    status: converging
     value: 0.0
     cost: 0.0
     acceptance:
     - Given only a Spring Boot executable jar (no source tree), Jago generates Go for at least one operation and that operation passes the same JVM replay oracle as source-based conversion
     - Where bytecode-only translation cannot resolve something that source would, the assessment names it as a blocker; nothing is credited that the source path would reject
     - The design note states what is lost without source (generics, names, generated sources, Lombok etc.) and how each is recovered or blocked
-    context: 'Owner, 17 Dec 2026: "The current approach is fine to start off with, but there will be cases where I''d only have a jar file." Start design after the 18 Dec allowance reset.'
+    context: 'Owner, 17 Dec 2026: "The current approach is fine to start off with, but there will be cases where I''d only have a jar file." Start design after the 18 Dec allowance reset. Design of 19 December 2026: docs/design/jar-only.md. Decompile the application''s own classes, compile the result through the existing javac frontend, and accept a method''s tree only when its recompiled bytecode equals the jar''s; an unverified method is a blocker for the operations that reach it, so a decompiler fault can lower how much converts but cannot produce a wrong conversion. Children 🎯T27.1 (round-trip census, the decision gate), 🎯T27.2 (one operation from the jar), 🎯T27.3 (sample apps and `jago try`). Waiting on the owner: may jago take on a decompiler as a build-time tool (recommended Vineflower, Apache 2.0, pinned by SHA-256).'
+    depends_on:
+    - T27.1
+    - T27.2
+    - T27.3
     tags:
     - at-work
     - bytecode
     origin: manual
     discovered: 2026-12-17
+  T27.1:
+    name: A round-trip census says, per method of a jar, whether its decompiled source is proven equal to its bytecode
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - '`jago roundtrip <jar>` decompiles the application''s own classes, compiles the result with javac of the jar''s major version, and compares each method with the jar''s after removing only what carries no meaning (constant-pool numbering, local slots, branch offsets, line numbers, frames, debug tables); declarations must be equal outright.'
+    - 'It reports per class and method: verified, differs (with the first differing instruction), or did not compile; two runs give byte-identical reports.'
+    - Run on PetClinic, PetClinic REST and FACT, the report gives the share of application methods, and of the methods in the closures of converting operations, that verify.
+    - 'Seeded faults are each reported as not verified: two calls swapped, a condition inverted, a constant changed, a body replaced by another method''s, a class from another compiler.'
+    context: 'Slice 1 of docs/design/jar-only.md, and its decision gate: below about 95% of closure methods verified, fix the comparison or compiler matching before slice 2. Blocked on the owner''s answer to question 1 of that doc (taking on a decompiler, recommended Vineflower pinned by SHA-256). New comparison code in internal/classfile. About one worker-day (judgement).'
+    tags:
+    - at-work
+    - bytecode
+    origin: manual
+    discovered: 2026-12-19
+  T27.2:
+    name: PetClinic REST's GET /api/owners is built from the jar alone and passes the same oracle replay as the source build
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - '`jago build` with a manifest that names no source roots, class path file or javac arguments generates Go for `GET /api/owners` of PetClinic REST, with trees only for methods the round trip verified.'
+    - That operation passes the existing `jago-oracle` replay against the existing JVM recording.
+    - An operation whose closure reaches an unverified method does not close and names the method and the reason; nothing the source build refuses is accepted.
+    - The generated Go is compared with the source build's and every difference is explained in the report.
+    context: 'Slice 2 of docs/design/jar-only.md: the parent''s acceptance at its smallest. Feeds the existing frontend and translator; the class path is the jar''s own BOOT-INF/lib. About one worker-day (judgement).'
+    depends_on:
+    - T27.1
+    tags:
+    - at-work
+    - bytecode
+    - petclinic-rest
+    origin: manual
+    discovered: 2026-12-19
+  T27.3:
+    name: Jar-only conversion of the sample apps converts what source conversion converts, or names each gap, and jago try says so in advance
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - For PetClinic REST and FACT (heavy Lombok), a report lists the operations that convert from the jar alone beside those that convert from source; the first set is a subset of the second, and each operation missing from it names the unverified method that holds it back.
+    - Every jar-only converted operation passes the same replay as its source-built counterpart.
+    - '`jago try` on a jar reports, per operation, whether jar-only conversion would hold, without needing source.'
+    - Classes from another compiler (Kotlin, Groovy) and obfuscated classes are refused per class, named with the compiler.
+    context: Slices 3 and 4 of docs/design/jar-only.md. Also answers owner question 3 of that doc (should the jar become the usual input) with numbers. About two worker-days (judgement).
+    depends_on:
+    - T27.2
+    tags:
+    - at-work
+    - bytecode
+    origin: manual
+    discovered: 2026-12-19
   T28:
     name: Several independent Spring Boot jars run as one executable behind a single web front door
-    status: identified
+    status: converging
     value: 0.0
     cost: 0.0
     acceptance:
@@ -373,12 +430,49 @@ targets:
     - Route, bean-name, property and static-resource collisions are detected and resolved by recorded decisions (e.g. path prefixes), never silently
     - Each app's operations pass the JVM replay oracle against that app running alone; calls between the apps that previously went over HTTP are identified
     - Operations that cannot convert stay on their own JVM behind the same front door
-    context: 'Owner, 17 Dec 2026: "can we support the model of multiple JAR files that were never designed to run together to be able to run as a single executable against a single web front door?" Think it through after the 18 Dec allowance reset.'
+    context: 'Owner, 17 Dec 2026: "can we support the model of multiple JAR files that were never designed to run together to be able to run as a single executable against a single web front door?" Think it through after the 18 Dec allowance reset. Design of 19 December 2026: docs/design/multi-jar.md. Each jar is converted alone into its own Go packages with its own wiring, configuration, data sources, security and sessions; one main starts them all behind one listener that dispatches by mount (host, path prefix as the servlet context path, or flat when the build proves no request is ambiguous). The work is in what a process shares that separate JVMs did not; section 4 of the doc is the table of those and the rule for each. Children 🎯T28.1 (the same application twice: isolation first) and 🎯T28.2 (two different jars, URLs unchanged, collisions as questions). Questions for the owner are in section 9 of the doc, each with a recommendation.'
+    depends_on:
+    - T28.1
+    - T28.2
     tags:
     - at-work
     - multi-app
     origin: manual
     discovered: 2026-12-17
+  T28.1:
+    name: Two instances of PetClinic REST with different configurations run in one binary behind one listener, and each behaves as it does alone
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - One executable serves two instances of PetClinic REST, each with its own database and one property that differs, on two host mounts and then on two path prefixes, through one HTTP listener.
+    - Each instance passes the existing suite against its own database, replayed alone and with both replayed at the same time; a prefix mount equals the JVM run with that context path.
+    - A checker fails jago's own build when a mutable package-level variable in `rt/` is not classified as an immutable table or held per application; packs not yet per-application make the build refuse a combination that needs them set differently, naming the pack.
+    - 'Seeded faults caught: a request handed to the wrong instance, one instance reading the other''s property value, one instance''s session cookie accepted by the other, a process-wide default leaking, the wrong data source used.'
+    context: 'Slice 1 of docs/design/multi-jar.md. The same application twice is the worst case for collisions (every class, bean, route and key collides) and needs only one convertible application, which exists today. It attacks shared process state before routing. About two worker-days (judgement). The oracle needs a stand that serves several suites from one binary (section 7 of the doc): raise with the oracle maker.'
+    tags:
+    - at-work
+    - multi-app
+    origin: manual
+    discovered: 2026-12-19
+  T28.2:
+    name: Two different Spring Boot jars run as one executable with their URLs unchanged, and collisions stop the build with a question
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - PetClinic REST and a second, unrelated application (the oracle's ledger fixture or FACT) run in one binary behind one listener with every URL unchanged; each passes its own suite, recorded from its own JVM alone, replayed alone and together.
+    - The build proves no request can match two applications, counting what each answers without a handler (404 and error pages, security chains over `/**`, CORS preflights, static files, `/error`, actuator); when it cannot, it stops with a question whose answers are a prefix or a host per application, recorded in the decisions file.
+    - Operations that do not convert are served by their own application's JVM behind the same listener and pass their cases.
+    - Calls between the applications that go over HTTP are listed in the build report; `jago try` on a set of jars says whether they would combine and what would collide.
+    context: 'Slices 2 to 4 of docs/design/multi-jar.md: the owner''s sentence, literally. Depends on the owner''s answers to that doc''s questions 1 (how URLs are divided) and 3 (configuration names); the recommendations are flat when provably unambiguous, and a prefix per application for environment variables and arguments. About three worker-days (judgement).'
+    depends_on:
+    - T28.1
+    tags:
+    - at-work
+    - multi-app
+    origin: manual
+    discovered: 2026-12-19
   T29:
     name: Every operation of PetClinic, PetClinic REST and FACT is served by generated Go and passes oracle replay
     status: converging
@@ -529,7 +623,7 @@ targets:
     discovered: 2026-12-17
   T29.7:
     name: PetClinic's server-rendered pages (Thymeleaf views, forms, validation, flash and locale sessions) are served by Go with byte-identical HTML
-    status: identified
+    status: converging
     value: 0.0
     cost: 0.0
     acceptance:
@@ -537,13 +631,137 @@ targets:
     - WebDataBinder with `@InitBinder` allowed fields, `@ModelAttribute`, PetTypeFormatter, Bean Validation plus PetValidator and BindingResult.rejectValue, RedirectAttributes flash, SessionLocaleResolver with LocaleChangeInterceptor, and the error view for GET /oups run in Go.
     - GET / and GET /oups pass replay first (no JPA); the 10 other views and the 5 POSTs pass once the JPA streams land; session-touching operations move to Go together, never split across the JVM and Go.
     - 'Seeded faults caught: one whitespace change in rendered HTML, an escaped/unescaped swap, a wrong locale message, a flash message lost, a validation error on the wrong field.'
-    context: '16 of PetClinic''s 17 operations render a view; `jago try` reports none of them as view-blocked (its first blocker is JPA or WebMvcConfigurer), but the JPA witness denies all 16 as \"view, not a response body\". New rt/view package and rt/web extensions for binding, flash and session locale; shares the JCache/Caffeine cache with the JPA-read stream (that stream owns it). Practical because the template set is small and fixed; a general Thymeleaf is not in scope. Estimate: four to five worker-days. Kind: architecture and design.'
+    context: '16 of PetClinic''s 17 operations render a view; `jago try` reports none of them as view-blocked (its first blocker is JPA or WebMvcConfigurer), but the JPA witness denies all 16 as \"view, not a response body\". New rt/view package and rt/web extensions for binding, flash and session locale; shares the JCache/Caffeine cache with the JPA-read stream (that stream owns it). Practical because the template set is small and fixed; a general Thymeleaf is not in scope. Estimate: four to five worker-days. Kind: architecture and design. Design of 19 December 2026: docs/design/views.md, split into children 🎯T29.7.1 to 🎯T29.7.6. Slice 1 (render core) is built on jago/design-views-jars and awaits review. Slices 2 to 5 (all templates on recorded models, form binding, session and links, static files) depend only on slice 1, not on the JPA streams, and can run as four workers at once: about two elapsed days against the four to five first estimated (judgement). Slice 6 joins them to generated code and follows the JPA wiring. Measured on the JVM and not in the first estimate: a new session writes `;jsessionid=` into every link of its first response, webjar links gain a version, the error page depends on `Accept`, and pages are unstyled unless static files are served, so static files are in scope (🎯T29.7.5).'
+    depends_on:
+    - T29.7.1
+    - T29.7.2
+    - T29.7.3
+    - T29.7.4
+    - T29.7.5
+    - T29.7.6
     tags:
     - sample-apps
     - petclinic
     - views
     origin: manual
     discovered: 2026-12-17
+  T29.7.1:
+    name: rt/view renders PetClinic's welcome and error pages with the JVM's bytes, and refuses every template outside its subset
+    status: converging
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - The welcome page and the error page (status 500 and 404) rendered by `rt/view` equal the bodies recorded from the PetClinic JVM byte for byte, for each of the 10 bundled locales, an unknown locale and none, with a new session (links carry `;jsessionid=`) and an established one.
+    - A template that uses a construct outside the subset is refused with template, line and construct; a refused view renders nothing. The set of supported PetClinic templates is pinned by a test.
+    - 'Seeded changes each make the page differ from the JVM''s: one whitespace character, a message from another locale, a changed message, a markup character in a message.'
+    - A reviewer on another provider accepts it from the diff.
+    context: 'Slice 1 of docs/design/views.md. Built by the design worker (Claude Fable 5.2) on branch jago/design-views-jars, commit ced0462f: `go test ./rt/view` passes 47 recorded pages and 5 seeded faults in 0.3 s. Not yet reviewed, so not achieved (makers never grade their own work). Not an oracle replay of a generated binary: the test supplies the URL encoder (webjar versions, session id), which slice 4 builds. Known limits: no committed fixture carries a character that needs escaping; the attribute-whitespace rule rests on one tag.'
+    tags:
+    - sample-apps
+    - petclinic
+    - views
+    origin: manual
+    discovered: 2026-12-19
+  T29.7.2:
+    name: All 12 PetClinic templates render with the JVM's bytes from models recorded inside the real application
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'A view recorder inside the real application (an extension of `jago witness`) writes, per request: view name, the model as a typed tree, binding results, locale, whether the session was new, and the body the JVM sent.'
+    - '`rt/view` renders every recorded model of every one of the 9 views byte-identical to the JVM, including lists with paging, owner details with pets and visits, each form empty, filled and with errors on every field, in at least two locales.'
+    - The witness dumps Thymeleaf's own parsed event stream per template and `jago build` refuses a template whose Go parse differs from it.
+    - 'Seeded faults caught: an escaped/unescaped swap, a wrong date format, a paging link off by one, an error shown on the wrong field, a minimized tag written differently.'
+    context: 'Slice 2 of docs/design/views.md (sections 4.1 to 4.3). Adds th:each, th:object and *{}, th:field, th:errors, th:value/for/min/action, #fields, #temporals, #numbers, #strings, inlined [[...]], minimized tags with a body, unmatched close tags, property/index/safe-navigation access, comparison and arithmetic. Needs nothing from the JPA streams: the model comes from the recording. Owns rt/view and the recorder under internal/witness. About one worker-day (judgement). Can run beside slices 3, 4 and 5.'
+    depends_on:
+    - T29.7.1
+    tags:
+    - sample-apps
+    - petclinic
+    - views
+    origin: manual
+    discovered: 2026-12-19
+  T29.7.3:
+    name: PetClinic's form binding and validation give the JVM's BindingResult, field by field, in every locale
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'For every recorded form request, the Go binder''s result equals the JVM''s `BindingResult`: field, rejected value, error codes in order and resolved message.'
+    - '`@ModelAttribute` methods, `@InitBinder` disallowed fields and added validators, the `PetTypeFormatter` bean, `typeMismatch` code resolution, Bean Validation and `rejectValue` from translated code are covered; anything else is refused at build time.'
+    - Bean Validation messages come from the Hibernate Validator bundles in the application's jar, for each bundled locale, not from a hand-written table.
+    - 'Seeded faults caught: an error on the wrong field, a disallowed field bound, a validator skipped, a message from the wrong locale, two error codes in the wrong order.'
+    context: 'Slice 3 of docs/design/views.md (section 4.4). Binding is a pure function of the handler, request parameters, path variables and session attributes, compared with the view recorder''s dump; it needs nothing from the JPA streams. Owns form binding in rt/web (bind.go, validation.go, constraints.go: keep the REST body path unchanged). About one worker-day (judgement).'
+    depends_on:
+    - T29.7.1
+    tags:
+    - sample-apps
+    - petclinic
+    - views
+    origin: manual
+    discovered: 2026-12-19
+  T29.7.4:
+    name: 'A PetClinic browser session behaves on Go as on the JVM: language, flash messages, redirects and session links'
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - 'A recorded multi-step session (choose a language, load a form, post it invalid, post it valid, follow the redirect, reload) gives the JVM''s response at every step: the language persists, a flash message shows once and is gone on reload.'
+    - Links in the first response of a new session, and its `Location` header, carry `;jsessionid=` exactly where Tomcat puts it; later responses do not. Webjar links carry the version Spring inserts.
+    - '`redirect:` views expand URI template variables; `Content-Language` matches; an unknown `lang` falls back as the JVM does, with the JVM''s default locale a fixed, stated key of the region.'
+    - 'The build treats an application''s session-using operations as one unit: all convert or all stay on Java, with the blocker naming the operation that holds the others back.'
+    - 'Seeded faults caught: a flash message lost, a flash message shown twice, the session id left off a link, a webjar link without its version, the language lost on the second request.'
+    context: 'Slice 4 of docs/design/views.md (section 4.5). Measured on the JVM: `GET /?lang=de` creates a session and writes the session id into 11 URLs of that response; `Accept-Language` is ignored; `?lang=xx` falls back through the machine''s locale. Owns the session store, locale resolver, flash map and encodeURL in rt/web. The oracle must treat a session id in an HTML body or `Location` as a correlated generated value (section 4.7): raise with the oracle maker, do not edit oracle/. About one worker-day (judgement).'
+    depends_on:
+    - T29.7.1
+    tags:
+    - sample-apps
+    - petclinic
+    - views
+    - session
+    origin: manual
+    discovered: 2026-12-19
+  T29.7.5:
+    name: The stylesheet, images and webjars PetClinic's pages link to are served by Go with the JVM's bytes and cache headers
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - Every file a PetClinic page links to (`/resources/**`, `/webjars/**` with and without the version in the path) is served with the JVM's body, `Content-Type`, `Cache-Control` (max-age from `spring.web.resources.cache.*`), `Last-Modified` and `Accept-Ranges`.
+    - Conditional requests (`If-Modified-Since`) and a missing file answer as the JVM does.
+    - '`rt/web` no longer refuses an application with static content when there is no upstream; what it does not implement of the resource chain it refuses by property.'
+    - 'Seeded faults caught: a wrong `Cache-Control`, a wrong content type, a webjar served without version resolution, one byte of a file changed.'
+    context: 'Slice 5 of docs/design/views.md (section 4.6). Without it the pages render unstyled, which is the first thing a person would see. Measured on the JVM: `Cache-Control: max-age=43200`, `Last-Modified` from the jar entry, `Accept-Ranges: bytes`. Owns rt/web/static.go. About half a worker-day (judgement).'
+    tags:
+    - sample-apps
+    - petclinic
+    - views
+    - static
+    origin: manual
+    discovered: 2026-12-19
+  T29.7.6:
+    name: jago build generates PetClinic's view-returning operations, and GET / and GET /oups pass oracle replay
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - '`jago build` converts handlers that return a view name, a `ModelAndView` or `redirect:`, with the implicit model, and the error view chosen by `Accept` (HTML for a browser, JSON otherwise); an operation whose view `rt/view` refuses does not close and names the template, line and construct.'
+    - A `spring-petclinic` suite and JVM stand exist (clerk's role), recorded with the JVM's default locale pinned, covering the cases listed in docs/design/views.md section 2.
+    - '`GET /` and `GET /oups` pass `jago-oracle` replay against the generated binary, in every bundled locale; the remaining 15 operations pass as the JPA streams land.'
+    - 'Seeded Go-side faults are each caught on the HTTP channel: one whitespace character in rendered HTML, an escaped/unescaped swap, a wrong locale message, a flash message lost, a validation error on the wrong field.'
+    context: Slice 6 of docs/design/views.md. Joins slices 1 to 5 to generated code. PetClinic cannot start on Go while its JPA provider bean has no Go implementation, so this follows the JPA wiring (T29.3, T29.4). About half a worker-day once that is in place (judgement). Removes the `views` refusal in rt/web for view-returning controllers.
+    depends_on:
+    - T29.7.2
+    - T29.7.3
+    - T29.7.4
+    - T29.7.5
+    - T29.3
+    tags:
+    - sample-apps
+    - petclinic
+    - views
+    origin: manual
+    discovered: 2026-12-19
   T29.8:
     name: jago try reports every blocker the three sample apps actually have, and completes on PetClinic REST
     status: identified

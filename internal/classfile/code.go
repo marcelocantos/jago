@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -82,6 +83,24 @@ type Ref struct {
 	// narrower meaning for callers that treat a non-nil argument as a
 	// constant. Values[i] is nil when argument i is not known.
 	Values []any
+	// ArgTypes[i] is argument i's class as far as the straight-line
+	// run shows it: an allocation's or a string constant's exact class,
+	// or the bound a cast, a field or a call declares (Object, which
+	// bounds nothing, is not recorded); "" when not known.
+	ArgTypes []string
+	// RecvCall is set on an invoke whose receiver is known to be what an
+	// earlier call in the same straight-line run returned (through local
+	// variables and casts). It is not a constant, so Args, Values and
+	// Recv never report it.
+	RecvCall *CallResult
+}
+
+// CallResult is the value an invoke returned: the method and what was
+// known of its arguments (as Values reports them).
+type CallResult struct {
+	Op     uint8
+	Member MemberRef
+	Args   []any
 }
 
 // StaticField is the value of a getstatic: the field, not what it holds.
@@ -113,6 +132,7 @@ const (
 	OpLdc             = 0x12
 	OpGetstatic       = 0xb2
 	OpPutstatic       = 0xb3
+	OpMonitorenter    = 0xc2
 	OpGetfield        = 0xb4
 	OpPutfield        = 0xb5
 	OpInvokevirtual   = 0xb6
@@ -199,6 +219,13 @@ type sval struct {
 	c    any // what Ref.Args reports
 	v    any // a richer value: see Ref.Values
 	wide bool
+	// call is the invoke that produced the value, if any (Ref.RecvCall).
+	call *CallResult
+	// t is the value's class, if known (Ref.ArgTypes); exact when it
+	// is the class itself (an allocation, a string constant), not a
+	// bound a declaration gives.
+	t     string
+	exact bool
 }
 
 // value is what Ref.Values reports for a stack entry.
@@ -248,7 +275,7 @@ func (st *symStack) popN(n int) {
 
 func (st *symStack) clear() { st.s = st.s[:0] }
 
-func (c *Class) code(r *reader) *Code {
+func (c *Class) code(r *reader, m *Member) *Code {
 	r.u2() // max_stack
 	r.u2() // max_locals
 	bc := r.bytes(int(r.u4()))
@@ -304,8 +331,26 @@ func (c *Class) code(r *reader) *Code {
 	// Pass 1: branch targets and the small compiler-bridge instruction set.
 	out.forward = len(out.Handlers) == 0
 	calls, returns := 0, 0
-	subroutines := false // jsr, jsr_w or ret: no local variable is followed
+	subroutines := false     // jsr, jsr_w or ret: no local variable is followed
+	stored := map[int]bool{} // the local slots any store writes
 	if err := walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
+		switch {
+		case op >= 0x36 && op <= 0x4e:
+			// A long or double store spans the next slot too.
+			slot, wideValue := 0, op == 0x37 || op == 0x39 || op >= 0x3f && op <= 0x42 || op >= 0x47 && op <= 0x4a
+			switch {
+			case op > 0x3a:
+				slot = int(op-0x3b) % 4
+			case len(operand) == 2:
+				slot = int(binary.BigEndian.Uint16(operand))
+			default:
+				slot = int(operand[0])
+			}
+			stored[slot] = true
+			if wideValue {
+				stored[slot+1] = true
+			}
+		}
 		switch {
 		case op >= 0x15 && op <= 0x2d, op == OpCheckcast:
 		case op == OpInvokevirtual || op == OpInvokespecial || op == OpInvokeinterface:
@@ -367,6 +412,28 @@ func (c *Class) code(r *reader) *Code {
 	// the value read is always the one stored. A method with a
 	// subroutine (jsr, ret) follows no local variable.
 	locals := map[int]sval{}
+	// A parameter's slot that no instruction stores to holds the
+	// parameter throughout: its declared class (and the receiver's)
+	// is known at every instruction, a join point included.
+	params := map[int]sval{}
+	if m != nil {
+		slot := 0
+		if m.Access&AccStatic == 0 {
+			params[0] = sval{t: c.Name}
+			slot = 1
+		}
+		ps, _ := SplitDescriptor(m.Descriptor)
+		for _, p := range ps {
+			if t := boundOf(p); t != "" && !stored[slot] {
+				params[slot] = sval{t: t}
+			}
+			slot++
+			if p == "J" || p == "D" {
+				slot++
+			}
+		}
+	}
+	maps.Copy(locals, params)
 	localIndex := func(op uint8, operand []byte) int {
 		switch {
 		case op >= 0x15 && op <= 0x19 || op >= 0x36 && op <= 0x3a:
@@ -383,6 +450,7 @@ func (c *Class) code(r *reader) *Code {
 		if targets[pc] {
 			st.clear()
 			clear(locals)
+			maps.Copy(locals, params)
 		}
 		if subroutines {
 			clear(locals)
@@ -440,7 +508,11 @@ func (c *Class) code(r *reader) *Code {
 				ref.Op = OpLdc
 				ref.Const = k
 				emit = true
-				st.push(sval{c: k})
+				v := sval{c: k}
+				if _, ok := k.(string); ok {
+					v.t, v.exact = "java/lang/String", true
+				}
+				st.push(v)
 			case int32:
 				st.push(sval{c: k})
 			default:
@@ -460,11 +532,10 @@ func (c *Class) code(r *reader) *Code {
 		case op == 0x3a, op >= 0x4b && op <= 0x4e:
 			v := st.pop()
 			idx := localIndex(op, operand)
-			// A reference store also ends a long or double that began
-			// in the slot before.
-			delete(locals, idx-1)
-			if v.c != nil || v.v != nil {
-				locals[idx] = sval{c: v.c, v: v.v}
+			// locals holds only references, so the slot before (which a
+			// long or double might have spanned) holds nothing to forget.
+			if v.c != nil || v.v != nil || v.call != nil || v.t != "" {
+				locals[idx] = sval{c: v.c, v: v.v, call: v.call, t: v.t, exact: v.exact}
 			} else {
 				delete(locals, idx)
 			}
@@ -475,17 +546,28 @@ func (c *Class) code(r *reader) *Code {
 		case op >= 0x1a && op <= 0x2d:
 			k := (op - 0x1a) / 4 // 0 i, 1 l, 2 f, 3 d, 4 a
 			st.push(sval{wide: k == 1 || k == 3})
+		case op == 0x32:
+			// aaload: the element's class is the array's component.
+			st.pop()
+			a := st.pop()
+			v := sval{}
+			if strings.HasPrefix(a.t, "[") {
+				v.t = boundOf(a.t[1:])
+			}
+			st.push(v)
 		case op >= 0x2e && op <= 0x35:
 			st.popN(2)
 			st.push(sval{wide: op == 0x2f || op == 0x31})
 		case op >= 0x36 && op <= 0x4e:
-			// istore, lstore, fstore, dstore: the slot, the slot before
-			// (a wide value there ends) and the one after (a wide value
-			// here spans it) no longer hold a reference.
+			// istore, lstore, fstore, dstore: the slot no longer holds a
+			// reference, nor, for a long or double, the next one, which
+			// it spans. The slot before keeps its reference: only a wide
+			// value there would span this one, and locals holds none.
 			idx := localIndex(op, operand)
-			delete(locals, idx-1)
 			delete(locals, idx)
-			delete(locals, idx+1)
+			if op == 0x37 || op == 0x39 || op >= 0x3f && op <= 0x42 || op >= 0x47 && op <= 0x4a {
+				delete(locals, idx+1)
+			}
 			st.pop()
 		case op == 0x53: // aastore
 			value, index, array := st.pop(), st.pop(), st.pop()
@@ -591,12 +673,12 @@ func (c *Class) code(r *reader) *Code {
 			w := len(ref.Member.Descriptor) > 0 && (ref.Member.Descriptor[0] == 'J' || ref.Member.Descriptor[0] == 'D')
 			switch op {
 			case 0xb2:
-				st.push(sval{wide: w, v: StaticField{Owner: ref.Member.Owner, Name: ref.Member.Name}})
+				st.push(sval{wide: w, v: StaticField{Owner: ref.Member.Owner, Name: ref.Member.Name}, t: boundOf(ref.Member.Descriptor)})
 			case 0xb3:
 				st.pop()
 			case 0xb4:
 				st.pop()
-				st.push(sval{wide: w})
+				st.push(sval{wide: w, t: boundOf(ref.Member.Descriptor)})
 			case 0xb5:
 				st.popN(2)
 			}
@@ -614,18 +696,25 @@ func (c *Class) code(r *reader) *Code {
 			params, ret := SplitDescriptor(desc)
 			ref.Args = make([]any, len(params))
 			ref.Values = make([]any, len(params))
+			ref.ArgTypes = make([]string, len(params))
 			popped := make([]sval, len(params))
 			for i := len(params) - 1; i >= 0; i-- {
 				popped[i] = st.pop()
 				ref.Args[i] = popped[i].c
 				ref.Values[i] = popped[i].value()
+				ref.ArgTypes[i] = popped[i].t
 			}
 			if op != 0xb8 && op != 0xba {
-				ref.Recv = st.pop().c
+				recv := st.pop()
+				ref.Recv = recv.c
+				ref.RecvCall = recv.call
 			}
-			result := sval{wide: ret == "J" || ret == "D"}
+			result := sval{wide: ret == "J" || ret == "D", t: boundOf(ret)}
 			if op == 0xb8 {
 				result.v = pureFactory(ref.Member, popped)
+			}
+			if op != 0xba && result.v == nil && (strings.HasPrefix(ret, "L") || strings.HasPrefix(ret, "[")) {
+				result.call = &CallResult{Op: op, Member: ref.Member, Args: append([]any(nil), ref.Values...)}
 			}
 			if result.v == nil {
 				// Whatever the call is, it may keep an array it was handed.
@@ -641,7 +730,7 @@ func (c *Class) code(r *reader) *Code {
 		case op == 0xbb:
 			ref.Class = c.className(u2(operand))
 			emit = true
-			st.push(sval{c: NewObject{Class: ref.Class}})
+			st.push(sval{c: NewObject{Class: ref.Class}, t: ref.Class, exact: true})
 		case op == 0xbc:
 			st.pop()
 			st.push(sval{})
@@ -650,9 +739,9 @@ func (c *Class) code(r *reader) *Code {
 			emit = true
 			count := st.pop()
 			if n, ok := count.c.(int32); ok && n >= 0 && n <= 64 {
-				st.push(sval{v: &liveArray{class: ref.Class, elems: make([]any, n)}})
+				st.push(sval{v: &liveArray{class: ref.Class, elems: make([]any, n)}, t: arrayOf(ref.Class)})
 			} else {
-				st.push(sval{})
+				st.push(sval{t: arrayOf(ref.Class)})
 			}
 		case op == 0xbe:
 			st.pop()
@@ -660,13 +749,27 @@ func (c *Class) code(r *reader) *Code {
 		case op == 0xc0:
 			ref.Class = c.className(u2(operand))
 			emit = true
-			// The value is unchanged by a cast.
+			// The value is unchanged by a cast. Its known class becomes
+			// the cast's unless it is exact: javac casts to the type the
+			// use needs (an erased generic result to its argument, a
+			// declared supertype down), never up, so the cast's class is
+			// the narrower bound.
+			v := st.pop()
+			if !v.exact {
+				v.t = ref.Class
+			}
+			st.push(v)
 		case op == 0xc1:
 			ref.Class = c.className(u2(operand))
 			emit = true
 			st.pop()
 			st.push(sval{})
-		case op == 0xc2, op == 0xc3:
+		case op == 0xc2:
+			// monitorenter: recorded, so a closure can see a
+			// synchronized block (a Temporal workflow's may not hold one).
+			st.pop()
+			emit = true
+		case op == 0xc3:
 			st.pop()
 		case op == 0xc5:
 			ref.Class = c.className(u2(operand))
@@ -966,4 +1069,30 @@ func pureFactory(m MemberRef, args []sval) any {
 		return Collection{Kind: "enumset"}
 	}
 	return nil
+}
+
+// arrayOf is the descriptor of an array of class (an internal name, or
+// an array's descriptor).
+func arrayOf(class string) string {
+	if strings.HasPrefix(class, "[") {
+		return "[" + class
+	}
+	return "[L" + class + ";"
+}
+
+// boundOf is the class a field or return descriptor declares ("" for
+// a primitive or void); an array is its descriptor. Object bounds
+// nothing: a generic method's erased result (List.get) is declared
+// Object whatever it holds, and javac casts it only where the use
+// needs the type, so Object counts as not known.
+func boundOf(desc string) string {
+	switch {
+	case desc == "Ljava/lang/Object;":
+		return ""
+	case strings.HasPrefix(desc, "L"):
+		return strings.TrimSuffix(desc[1:], ";")
+	case strings.HasPrefix(desc, "["):
+		return desc
+	}
+	return ""
 }

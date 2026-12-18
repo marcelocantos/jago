@@ -26,7 +26,13 @@ var (
 // input of the service. JAGO_USER_TIMEZONE names it (a ZoneId.of id);
 // unset, it is the region "UTC", what a JVM started with
 // -Duser.timezone=UTC (or TZ=UTC) answers.
-var DefaultZone = defaultZoneFromEnv()
+var defaultZone = defaultZoneFromEnv()
+
+// DefaultZone reads the default zone: a process default.
+func DefaultZone() *ZoneOffset {
+	ProcessDefault("the default time zone")
+	return defaultZone
+}
 
 func defaultZoneFromEnv() *ZoneOffset {
 	if id := os.Getenv("JAGO_USER_TIMEZONE"); id != "" {
@@ -112,7 +118,7 @@ func ZoneIdOf(id string) *ZoneOffset {
 }
 
 // ZoneIdSystemDefault is ZoneId.systemDefault.
-func ZoneIdSystemDefault() *ZoneOffset { return DefaultZone }
+func ZoneIdSystemDefault() *ZoneOffset { return DefaultZone() }
 
 // OffsetDateTime is java.time.OffsetDateTime.
 type OffsetDateTime struct {
@@ -149,7 +155,7 @@ func OffsetDateTimeOfInstant(i *Instant, zone *ZoneOffset) *OffsetDateTime {
 }
 
 // OffsetDateTimeNow is OffsetDateTime.now(): the default zone.
-func OffsetDateTimeNow() *OffsetDateTime { return OffsetDateTimeOfInstant(InstantNow(), DefaultZone) }
+func OffsetDateTimeNow() *OffsetDateTime { return OffsetDateTimeOfInstant(InstantNow(), DefaultZone()) }
 
 func (o *OffsetDateTime) ToLocalDateTime() *LocalDateTime { return o.ldt }
 func (o *OffsetDateTime) ToLocalDate() *LocalDate         { return o.ldt.date }
@@ -318,7 +324,10 @@ type Date struct{ ms int64 }
 func (d *Date) Class_() *Class { return dateClass }
 
 // NewDate is `new Date()`.
-func NewDate() *Date { return &Date{time.Now().UnixMilli()} }
+func NewDate() *Date {
+	nondeterministic("new Date()")
+	return &Date{time.Now().UnixMilli()}
+}
 
 // NewDateMillis is `new Date(long)`.
 func NewDateMillis(ms int64) *Date { return &Date{ms} }
@@ -349,13 +358,13 @@ func (d *Date) HashCode() int32 { return int32(d.ms) ^ int32(d.ms>>32) }
 // default zone.
 func (d *Date) ToString() string {
 	sec := floorDiv(d.ms, 1000)
-	ldt := LocalDateTimeOfEpochSecond(sec, 0, DefaultZone.offsetAt(sec))
+	ldt := LocalDateTimeOfEpochSecond(sec, 0, DefaultZone().offsetAt(sec))
 	zone := "UTC"
-	if DefaultZone.loc != nil {
-		panic(NewUnsupportedOperationException("jago: Date.toString in the default zone " + DefaultZone.GetId() + " (a TimeZone display name) is not modelled"))
+	if DefaultZone().loc != nil {
+		panic(NewUnsupportedOperationException("jago: Date.toString in the default zone " + DefaultZone().GetId() + " (a TimeZone display name) is not modelled"))
 	}
-	if DefaultZone.seconds != 0 {
-		zone = "GMT" + DefaultZone.plain().ToString()
+	if DefaultZone().seconds != 0 {
+		zone = "GMT" + DefaultZone().plain().ToString()
 	}
 	return dayNames[ldt.date.GetDayOfWeek().ordinal][:3] + " " + monthNames[ldt.date.month-1][:3] + " " + pad(int64(ldt.date.day), 2) + " " +
 		pad(int64(ldt.time.hour), 2) + ":" + pad(int64(ldt.time.minute), 2) + ":" + pad(int64(ldt.time.second), 2) + " " + zone + " " + IntToString(ldt.date.year)
@@ -371,6 +380,7 @@ func NewUUID(msb, lsb int64) *UUID { return &UUID{msb, lsb} }
 
 // UUIDRandom is UUID.randomUUID: version 4.
 func UUIDRandom() *UUID {
+	nondeterministic("UUID.randomUUID")
 	var b [16]byte
 	if _, err := rand.Read(b[:]); err != nil {
 		panic(NewIllegalStateException("no entropy: " + err.Error()))

@@ -22,6 +22,15 @@ const (
 	temporalActivityMethod    = "io/temporal/activity/ActivityMethod"
 )
 
+// TemporalWorkflowInterfaceAnnotation is @WorkflowInterface,
+// TemporalActivityInterfaceAnnotation @ActivityInterface, and
+// TemporalWorkflowMethodAnnotation @WorkflowMethod.
+const (
+	TemporalWorkflowInterfaceAnnotation = temporalWorkflowInterface
+	TemporalActivityInterfaceAnnotation = temporalActivityInterface
+	TemporalWorkflowMethodAnnotation    = temporalWorkflowMethod
+)
+
 // Names of the facts a Temporal declaration depends on.
 const (
 	TemporalNamespace     = "namespace"
@@ -99,20 +108,9 @@ func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 					if ann == nil {
 						continue
 					}
-					kind, remoteName = "workflow", ann.Attrs.String("name")
-					if remoteName == "" {
-						remoteName = contract[strings.LastIndexAny(contract, "/$")+1:]
-					}
+					kind, remoteName = "workflow", TemporalWorkflowType(ix, contract, method)
 				case activity && activityType != nil:
-					kind = "activity"
-					if ann := ix.Find(method.Annotations, temporalActivityMethod); ann != nil {
-						remoteName = ann.Attrs.String("name")
-					}
-					if remoteName == "" {
-						letters := []rune(method.Name)
-						letters[0] = unicode.ToUpper(letters[0])
-						remoteName = activityType.Attrs.String("namePrefix") + string(letters)
-					}
+					kind, remoteName = "activity", TemporalActivityType(ix, contract, method)
 				default:
 					continue
 				}
@@ -120,9 +118,8 @@ func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 				key := [3]string{label, name, signature}
 				if !seen[key] {
 					seen[key] = true
-					out = append(out, AssessedOperation{Operation: Operation{
-						Name: label, Kind: kind, Class: name, Method: signature, Temporal: facts,
-					}})
+					op := Operation{Name: label, Kind: kind, Class: name, Method: signature, Temporal: facts}
+					out = append(out, AssessedOperation{Operation: op, Registration: scan.attestActivity(ix, op)})
 				}
 			}
 		}
@@ -138,6 +135,47 @@ func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 		return a.Method < b.Method
 	})
 	return out
+}
+
+// TemporalOperations are the Temporal workflow and activity operations
+// with the facts the class files decide alone: the task queues (a
+// literal taskQueues value). jago build plans them beside Operations;
+// whether the starter registers them under a configuration is checked
+// at startup by the binary (rt/temporal.ActivityDiscovery).
+func (ix *Index) TemporalOperations() []Operation {
+	var out []Operation
+	for _, a := range ix.temporalCandidates(ScanAttestation{}) {
+		out = append(out, a.Operation)
+	}
+	return out
+}
+
+// attestActivity attests the starter's registration of an activity
+// (🎯T40) or a workflow (🎯T39): its namespace and task queues decided,
+// and, for an activity, registered as a Spring bean the scan owns,
+// unconditionally; for a workflow, under a decided workflow package
+// with no condition the starter's class path scan would evaluate.
+// Whether its queue moves to Go whole is the report's to decide, across
+// operations.
+func (a ScanAttestation) attestActivity(ix *Index, op Operation) RegistrationAttestation {
+	f := op.Temporal
+	if f == nil || len(f.Unresolved) != 0 || len(f.TaskQueues) == 0 || f.Namespace == "" ||
+		ix.Has(ix.ClassAnnotations(op.Class), annConditional) {
+		return RegistrationAttestation{}
+	}
+	switch op.Kind {
+	case "activity":
+		if !f.RegistersActivityBeans || !a.Registers(ix.App, op.Class) || ix.ClassCondition(op.Class).Outcome != ConditionActive {
+			return RegistrationAttestation{}
+		}
+	case "workflow":
+		if len(f.Packages) == 0 {
+			return RegistrationAttestation{}
+		}
+	default:
+		return RegistrationAttestation{}
+	}
+	return RegistrationAttestation{app: ix.App, name: op.Name, class: op.Class, method: op.Method}
 }
 
 // Temporal starter 1.38 property names (WorkersAutoDiscoveryProperties).
@@ -299,4 +337,54 @@ func coveredByPackage(pkg string, roots []string) bool {
 		}
 	}
 	return false
+}
+
+// TemporalActivityType is the activity type name of an @ActivityInterface
+// method: @ActivityMethod(name), else the interface's namePrefix and the
+// method's name with its first letter capitalised.
+func TemporalActivityType(ix *Index, iface string, method *classfile.Member) string {
+	if ann := ix.Find(method.Annotations, temporalActivityMethod); ann != nil {
+		if name := ann.Attrs.String("name"); name != "" {
+			return name
+		}
+	}
+	prefix := ""
+	if e := ix.App.Classes[iface]; e != nil {
+		if ann := ix.Find(e.Class.Annotations, temporalActivityInterface); ann != nil {
+			prefix = ann.Attrs.String("namePrefix")
+		}
+	}
+	letters := []rune(method.Name)
+	letters[0] = unicode.ToUpper(letters[0])
+	return prefix + string(letters)
+}
+
+// Temporal stub factories: each returns a proxy of the interface its
+// first argument names, whose calls go to the Temporal server.
+var temporalStubFactories = map[string]string{
+	"io/temporal/client/WorkflowClient.newWorkflowStub":  temporalWorkflowInterface,
+	"io/temporal/workflow/Workflow.newChildWorkflowStub": temporalWorkflowInterface,
+	"io/temporal/workflow/Workflow.newActivityStub":      temporalActivityInterface,
+	"io/temporal/workflow/Workflow.newLocalActivityStub": temporalActivityInterface,
+}
+
+// TemporalStubInterface returns the application interface a Temporal
+// stub factory call builds a stub of (its Class argument), or "" when the
+// call is not such a factory or the class is not a constant.
+func TemporalStubInterface(call *classfile.CallResult) string {
+	if call == nil || temporalStubFactories[call.Member.Owner+"."+call.Member.Name] == "" ||
+		!strings.HasPrefix(call.Member.Descriptor, "(Ljava/lang/Class;") || len(call.Args) == 0 {
+		return ""
+	}
+	k, ok := call.Args[0].(classfile.ClassConst)
+	if !ok {
+		return ""
+	}
+	return k.Name
+}
+
+// TemporalStubAnnotation is the annotation the stub's interface must
+// carry for the factory call to build a stub of it.
+func TemporalStubAnnotation(call *classfile.CallResult) string {
+	return temporalStubFactories[call.Member.Owner+"."+call.Member.Name]
 }

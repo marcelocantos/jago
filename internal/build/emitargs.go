@@ -10,10 +10,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
+	"path"
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -349,9 +352,89 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 		a.KafkaListeners = append(a.KafkaListeners, gen.KafkaListener{Key: op.Class + "." + op.Method, ID: spec.ID,
 			ExplicitID: spec.ExplicitID, IDIsGroup: spec.IDIsGroup, GroupID: spec.GroupID, Topics: spec.Topics})
 	}
+	// Workflow stubs (docs/design/temporal.md section 3): every
+	// @WorkflowInterface whose methods a converted closure reaches through
+	// a stub call, with the workflow type each @WorkflowMethod starts.
+	stubs := map[string]*gen.TemporalStub{}
+	for _, r := range in.converted {
+		for _, key := range r.Methods {
+			owner, nd, _ := strings.Cut(key, ".")
+			e := ix.App.Classes[owner]
+			if e == nil || e.Class.Access&classfile.AccInterface == 0 || !ix.Has(e.Class.Annotations, spring.TemporalWorkflowInterfaceAnnotation) {
+				continue
+			}
+			s := stubs[owner]
+			if s == nil {
+				s = &gen.TemporalStub{Interface: owner, WorkflowTypes: map[string]string{}}
+				stubs[owner] = s
+			}
+			for _, m := range e.Class.Methods {
+				if m.Name+m.Descriptor == nd && ix.Find(m.Annotations, spring.TemporalWorkflowMethodAnnotation) != nil {
+					s.WorkflowTypes[key] = spring.TemporalWorkflowType(ix, owner, m)
+				}
+			}
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(stubs)) {
+		a.TemporalStubs = append(a.TemporalStubs, *stubs[name])
+	}
+	// Activity stubs (🎯T39): every @ActivityInterface whose methods a
+	// converted workflow reaches through Workflow.newActivityStub, with
+	// the activity type each method schedules.
+	astubs := map[string]*gen.TemporalActivityStub{}
+	for _, r := range in.converted {
+		for _, key := range r.Methods {
+			owner, nd, _ := strings.Cut(key, ".")
+			e := ix.App.Classes[owner]
+			if e == nil || e.Class.Access&classfile.AccInterface == 0 || !ix.Has(e.Class.Annotations, spring.TemporalActivityInterfaceAnnotation) {
+				continue
+			}
+			s := astubs[owner]
+			if s == nil {
+				s = &gen.TemporalActivityStub{Interface: owner, ActivityTypes: map[string]string{}}
+				astubs[owner] = s
+			}
+			for _, m := range e.Class.Methods {
+				if m.Name+m.Descriptor == nd && m.Access&classfile.AccStatic == 0 {
+					s.ActivityTypes[key] = spring.TemporalActivityType(ix, owner, m)
+				}
+			}
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(astubs)) {
+		a.TemporalActivityStubs = append(a.TemporalActivityStubs, *astubs[name])
+	}
+	// Converted workflows (🎯T39), on the same terms as activities.
 	for _, opName := range in.ops {
 		op := convertedOp[opName].Operation
-		if spring.IsKafkaOperation(op) {
+		if op.Kind != "workflow" {
+			continue
+		}
+		if op.Temporal == nil || len(op.Temporal.TaskQueues) == 0 {
+			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "generate", What: "the workflow's task queues are not decided", Count: 1}}
+		}
+		a.TemporalWorkflows = append(a.TemporalWorkflows, gen.TemporalWorkflow{Key: op.Class + "." + op.Method,
+			Type: strings.TrimPrefix(op.Name, "temporal workflow "), Queues: op.Temporal.TaskQueues,
+			Package: strings.ReplaceAll(path.Dir(op.Class), "/", ".")})
+	}
+	// Converted activities (🎯T40): jago try converts one only when its
+	// namespace and literal task queues are decided and every type on
+	// those queues converts, so the binary's workers are the queues'
+	// only ones.
+	for _, opName := range in.ops {
+		op := convertedOp[opName].Operation
+		if op.Kind != "activity" {
+			continue
+		}
+		if op.Temporal == nil || len(op.Temporal.TaskQueues) == 0 {
+			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "generate", What: "the activity's task queues are not decided", Count: 1}}
+		}
+		a.TemporalActivities = append(a.TemporalActivities, gen.TemporalActivity{Key: op.Class + "." + op.Method,
+			Type: strings.TrimPrefix(op.Name, "temporal activity "), Queues: op.Temporal.TaskQueues})
+	}
+	for _, opName := range in.ops {
+		op := convertedOp[opName].Operation
+		if spring.IsKafkaOperation(op) || op.Kind == "activity" || op.Kind == "workflow" {
 			continue
 		}
 		if op.Kind == "http" && !routeFor[opName] {

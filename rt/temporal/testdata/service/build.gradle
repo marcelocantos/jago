@@ -1,0 +1,64 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Temporal client fixture rt/temporal and jago build are held to
+// (docs/design/temporal.md section 7): GET /start starts PublicFlow
+// through the starter's WorkflowClient; the workflow and its activity
+// run in the same service's worker.
+// Build: gradle --offline -p rt/temporal/testdata/service bootJar
+// (Temporal 1.38.0 resolves from the Maven repository that
+// cmd/jago/testdata/try-starters/temporal/pom.xml fills).
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.2'
+}
+
+group = 'jago.fixture'
+version = '0.1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+def bootVersion = '4.0.2'
+dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    // No spring-boot-starter-validation, on purpose: the witness dumps
+    // MVC routes without Jakarta Validation, and this fixture proves it.
+    implementation 'io.temporal:temporal-spring-boot-starter:1.38.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.compilerArgs << '-parameters'
+}
+
+if (project.hasProperty('fixtureBuildDir')) {
+    layout.buildDirectory = file(project.property('fixtureBuildDir'))
+}
+
+bootJar {
+    archiveFileName = 'service.jar'
+}
+
+jar {
+    enabled = false
+}
+
+// The compile class path, for jago build's manifest.
+tasks.register('printClasspath') {
+    def cp = sourceSets.main.compileClasspath
+    def out = layout.buildDirectory.file('classpath.txt')
+    outputs.file(out)
+    doLast {
+        out.get().asFile.text = cp.files.collect { it.absolutePath }.join('\n') + '\n'
+    }
+}

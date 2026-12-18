@@ -65,7 +65,7 @@ type RegistrationAttestation struct {
 }
 
 func (a RegistrationAttestation) Covers(app *appjar.App, op Operation) bool {
-	return app != nil && a.app == app && (op.Kind == "http" || IsKafkaOperation(op)) &&
+	return app != nil && a.app == app && (op.Kind == "http" || op.Kind == "activity" || op.Kind == "workflow" || IsKafkaOperation(op)) &&
 		a.name == op.Name && a.class == op.Class && a.method == op.Method
 }
 

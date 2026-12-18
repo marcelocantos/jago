@@ -115,7 +115,16 @@ func Configure(cfg *Config) error {
 // Logger is org.slf4j.Logger.
 type Logger struct {
 	name string
+	// skip, when set, turns the logger off while it reports true: a
+	// Temporal workflow's replay-aware logger (rt/temporal).
+	skip func() bool
 }
+
+// ReplayAware is the logger of l's name that logs nothing while skip
+// reports true, as the Temporal Java SDK's ReplayAwareLogger, which
+// Workflow.getLogger returns, logs nothing while the workflow replays.
+// skip is asked at each call, of the calling thread.
+func (l *Logger) ReplayAware(skip func() bool) *Logger { return &Logger{name: l.name, skip: skip} }
 
 // GetLogger is LoggerFactory.getLogger(String).
 func GetLogger(name string) *Logger {
@@ -158,13 +167,27 @@ func (l *Logger) effective() Level {
 	}
 }
 
-// IsEnabled is isTraceEnabled() and the rest.
-func (l *Logger) IsEnabled(level Level) bool { return level >= l.effective() && level != Off }
+// IsEnabled is isTraceEnabled() and the rest. The level is a process
+// default (configuration, and on a Temporal workflow whether it is
+// replaying), so the answer is one too.
+func (l *Logger) IsEnabled(level Level) bool {
+	java.ProcessDefault("the log level")
+	return l.enabled(level)
+}
+
+// enabled is IsEnabled for writing a line: what is logged is not a
+// value the program reads.
+func (l *Logger) enabled(level Level) bool {
+	if l.skip != nil && l.skip() {
+		return false
+	}
+	return level >= l.effective() && level != Off
+}
 
 // Log is one slf4j call: the message pattern and its arguments (a
 // Throwable among them as slf4j treats it).
 func (l *Logger) Log(level Level, pattern string, args []any) {
-	if !l.IsEnabled(level) {
+	if !l.enabled(level) {
 		return
 	}
 	msg, thrown := Format(pattern, args)

@@ -43,7 +43,8 @@ func runHybrid(args []string) error {
 	fs.Usage = func() {
 		fmt.Fprintln(fs.Output(), "Usage: jago hybrid -go BIN -jar APP.jar [-java JAVA] [-jvm-arg ARG]... [-ready PATH] -- [Spring arguments ...]")
 		fmt.Fprintln(fs.Output(), "Both processes get the Spring arguments and this environment; the Java service's --server.port is replaced by a free port.")
-		fmt.Fprintln(fs.Output(), "Kafka listeners the binary converted get no container in the Java service (docs/design/kafka.md, Hybrid deployment).")
+		fmt.Fprintln(fs.Output(), "Kafka listeners the binary converted get no container in the Java service (docs/design/kafka.md, Hybrid deployment);")
+		fmt.Fprintln(fs.Output(), "Temporal activity beans whose activities the binary runs are registered on no task queue there (docs/design/temporal.md, Hybrid deployment).")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -69,19 +70,17 @@ func runHybrid(args []string) error {
 	if err != nil {
 		return err
 	}
-	// The Kafka listeners the binary runs get no container in the Java
-	// service (internal/cut): otherwise both join the listener's group
-	// and each sees only the partitions it is assigned.
-	listeners, err := cut.Listeners(*goBin)
-	if err != nil {
-		return fmt.Errorf("hybrid: %w", err)
-	}
 	work, err := os.MkdirTemp("", "jago-hybrid-")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(work)
-	launch, err := cut.JavaArgs(*jar, work, listeners)
+	// What the binary converted is cut from the Java service
+	// (internal/cut): a Kafka listener gets no container, or both join
+	// its group and each sees only the partitions it is assigned; a
+	// Temporal activity bean is registered on no task queue, or the two
+	// take each other's tasks.
+	launch, err := cut.Launch(*goBin, *jar, work)
 	if err != nil {
 		return fmt.Errorf("hybrid: %w", err)
 	}

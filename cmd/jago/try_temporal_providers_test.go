@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/rt/temporal/slice"
 )
 
 // temporalWitnessSources is the public workflow and activity the
@@ -104,23 +106,18 @@ func TestTryTemporalProvidersAgainstJVM(t *testing.T) {
 		t.Errorf("status %s, diagnostic %s", rep.Status, rep.Diagnostic)
 	}
 
-	// What stays unmodeled is named, not hidden: GET /start is blocked
-	// by exactly these Temporal types, each with its place, and the
-	// first is the starter's client bean.
-	wantBlocked := []string{
-		"io/temporal/activity/ActivityInterface", "io/temporal/activity/ActivityMethod",
-		"io/temporal/activity/ActivityOptions", "io/temporal/activity/ActivityOptions$Builder",
-		"io/temporal/client/WorkflowClient", "io/temporal/client/WorkflowOptions",
-		"io/temporal/client/WorkflowOptions$Builder", "io/temporal/spring/boot/ActivityImpl",
-		"io/temporal/spring/boot/WorkflowImpl", "io/temporal/workflow/Workflow",
-		"io/temporal/workflow/WorkflowInterface", "io/temporal/workflow/WorkflowMethod",
-	}
+	// GET /start's own code converts (🎯T38: the client is modelled and
+	// the stub call is remote, so the workflow's and activity's types are
+	// not its blockers). What keeps it on Java is named: this run gives no
+	// reference arguments, so connection.target is unset and the starter
+	// would register no WorkflowClient.
+	wantBlocked := []string{slice.NoTarget}
 	seen := map[string]bool{}
 	for _, op := range rep.Operations {
 		switch op.Name {
 		case "GET /start":
-			if op.Verdict != verdictBlocked || op.WouldConvert || op.First == nil || op.First.Name != "io/temporal/client/WorkflowClient" {
-				t.Errorf("want GET /start refused with WorkflowClient first, got %+v", op)
+			if op.Verdict != verdictBlocked || op.WouldConvert || op.First == nil || op.First.Name != slice.NoTarget {
+				t.Errorf("want GET /start refused for its missing target, got %+v", op)
 			}
 			var got []string
 			for _, b := range op.Blockers {

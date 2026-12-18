@@ -396,11 +396,19 @@ type walker struct {
 	unresolved             []string
 	scopeNotes             map[string]bool
 	unresolvedInterceptors bool
+	// temporalClient is set when the closure uses a Temporal client type.
+	temporalClient bool
+	// workflow is set for an operation of kind workflow: its closure
+	// is held to the determinism profile (workflow.go).
+	workflow bool
 }
 
 // Analyze computes the closure of one operation.
 func (a *Analysis) Analyze(op spring.Operation) *Result {
-	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
+	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}, workflow: op.Kind == "workflow"}
+	if w.workflow {
+		w.workflowInstance(op)
+	}
 	name, desc := splitMember(op.Method)
 	entry := a.findMethod(op.Class, name, desc, true)
 	if entry != nil && entry.method.Access&classfile.AccAbstract == 0 {
@@ -454,6 +462,15 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	}
 	if spring.IsKafkaOperation(op) {
 		w.kafkaBlockers(op)
+	}
+	// A worker (an activity's or a workflow's) polls through the root
+	// namespace's client whether or not its code names one, so the
+	// client's region refusals are the worker's too.
+	if w.temporalClient || op.Kind == "activity" || op.Kind == "workflow" {
+		w.temporalBlockers()
+	}
+	for _, r := range a.Ix.TemporalActivityRefusals(op) {
+		w.block(Blocker{Kind: BlockFeature, Name: r.Name, Framework: "temporal", Where: sweep.Where{Class: r.Class, Member: r.Member}})
 	}
 	baseBlockers := len(w.blockers)
 	if op.Kind == "http" {
@@ -640,6 +657,23 @@ func (a *Analysis) declaringSuper(class, name, desc string) string {
 	return ""
 }
 
+// platformSuper is the nearest JDK supertype of class whose model
+// declares name+desc (Object last), or "". declaringSuper sees only
+// supertypes in the jar; the JDK's are known by their model entries.
+func (a *Analysis) platformSuper(class, name, desc string) string {
+	for _, n := range append(a.Ix.Supers(class), "java/lang/Object") {
+		if !classfile.IsPlatformType(n) {
+			continue
+		}
+		if mt, ok := a.Model.Types[n]; ok {
+			if _, ok := mt.Members[name+desc]; ok {
+				return n
+			}
+		}
+	}
+	return ""
+}
+
 func (w *walker) block(b Blocker) {
 	k := b.Kind + "\x00" + b.Name
 	if w.seenB[k] {
@@ -683,6 +717,9 @@ func (w *walker) useType(name string, at sweep.Where) {
 	}
 	if name == "" || len(name) == 1 {
 		return
+	}
+	if strings.HasPrefix(name, temporalClientPrefix) {
+		w.temporalClient = true
 	}
 	if w.a.kept[name] {
 		w.class(name)
@@ -842,6 +879,9 @@ func (w *walker) method(class string, m *classfile.Member) {
 		h.Write(m.Code.Digest[:])
 	}
 	w.digest = append(w.digest, "M "+class+"."+m.Name+m.Descriptor+" "+hex.EncodeToString(h.Sum(nil)))
+	if w.workflow {
+		w.workflowMethod(class, m, at)
+	}
 
 	for _, t := range classfile.DescriptorClasses(m.Descriptor) {
 		w.useType(t, at)
@@ -887,6 +927,9 @@ func (w *walker) method(class string, m *classfile.Member) {
 			w.interceptorCall(r)
 		}
 		rat := sweep.Where{Class: class, Member: m.Name + m.Descriptor, Line: r.Line, PC: r.PC}
+		if w.workflow {
+			w.workflowConverts(c, r, rat)
+		}
 		switch {
 		case r.Class != "":
 			w.useType(r.Class, rat)
@@ -902,7 +945,10 @@ func (w *walker) method(class string, m *classfile.Member) {
 					}
 				}
 			}
+		case w.workflow && w.workflowRef(class, m, r, rat):
+		case r.RecvCall != nil && w.remoteStub(r, rat):
 		case r.Member.Owner != "":
+			w.untracedStub(r, rat)
 			w.member(r.Member, r.Op == classfile.OpInvokevirtual || r.Op == classfile.OpInvokeinterface, rat)
 		}
 	}
@@ -971,6 +1017,12 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 			if real := w.a.declaringSuper(owner, ref.Name, ref.Descriptor); real != "" {
 				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, at)
 				concrete = true // the framework/JDK side decides this call
+			} else if real := w.a.platformSuper(owner, ref.Name, ref.Descriptor); real != "" {
+				// Inherited from a JDK type (an enum's ordinal, a class's
+				// default hashCode): that type's model entry is the use,
+				// with its marks.
+				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, at)
+				concrete = true
 			}
 		}
 		if virtual {
@@ -991,6 +1043,12 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 			w.unresolved = append(w.unresolved, ref.String()+": no concrete declaration was resolved")
 		}
 		return
+	}
+	if w.workflow && w.workflowMember(owner, ref, at) {
+		return
+	}
+	if strings.HasPrefix(owner, temporalClientPrefix) {
+		w.temporalClient = true
 	}
 	if w.a.App.Classes[owner] == nil && !classfile.IsPlatformType(owner) && !strings.HasPrefix(ref.Owner, "[") {
 		w.unresolved = append(w.unresolved, ref.String()+": reference owner is missing")

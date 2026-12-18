@@ -38,6 +38,9 @@ func zoneRegionOf(id string) *ZoneOffset {
 		}
 	}
 	if zoneIDsVerified[id] {
+		// The zone rules come from the host (ZONEINFO, the system's zone
+		// files, then the embedded copy), as the JVM's come from its JDK.
+		ProcessDefault("the time zone database")
 		loc, err := time.LoadLocation(id)
 		if err != nil {
 			panic(NewUnsupportedOperationException("jago: the runtime's tz database has no zone " + id))
@@ -283,7 +286,7 @@ func ZonedDateTimeNowZone(zone *ZoneOffset) *ZonedDateTime {
 }
 
 // ZonedDateTimeNow is ZonedDateTime.now(): the default zone.
-func ZonedDateTimeNow() *ZonedDateTime { return ZonedDateTimeNowZone(DefaultZone) }
+func ZonedDateTimeNow() *ZonedDateTime { return ZonedDateTimeNowZone(DefaultZone()) }
 
 // ZonedDateTimeNowClock is ZonedDateTime.now(Clock).
 func ZonedDateTimeNowClock(c *Clock) *ZonedDateTime {
@@ -546,7 +549,7 @@ func newClock(zone *ZoneOffset, fixed *Instant) *Clock {
 func ClockSystemUTC() *Clock { return newClock(zoneUTC, nil) }
 
 // ClockSystemDefaultZone is Clock.systemDefaultZone.
-func ClockSystemDefaultZone() *Clock { return newClock(DefaultZone, nil) }
+func ClockSystemDefaultZone() *Clock { return newClock(DefaultZone(), nil) }
 
 // ClockSystem is Clock.system(ZoneId).
 func ClockSystem(zone *ZoneOffset) *Clock { return newClock(needZone(zone), nil) }

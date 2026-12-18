@@ -543,7 +543,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	// Stage 6: check.
 	if !a.opt.NoCheck {
 		bin := filepath.Join(a.out, "bin", m.Name)
-		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-tags", cut.ProbeTag, "-o", bin, ".")
+		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-tags", cut.ProbeTags, "-o", bin, ".")
 		cmd.Dir = a.out
 		cmd.Env = reproducibleEnv()
 		if data, err := cmd.CombinedOutput(); err != nil {
@@ -1055,6 +1055,12 @@ func runtimePacks(e *gen.EmitArgs) []string {
 	for _, path := range e.Model.Imports {
 		p := strings.TrimPrefix(path, "rt/")
 		set[p] = true
+	}
+	if len(e.TemporalActivities) > 0 || len(e.TemporalWorkflows) > 0 || len(e.TemporalActivityStubs) > 0 {
+		set["temporal"] = true
+	}
+	if set["temporal"] {
+		set["temporal/slice"] = true
 	}
 	if e.Telemetry {
 		// Kept out of webjava so a service without the starter does

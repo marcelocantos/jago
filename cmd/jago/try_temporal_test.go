@@ -43,17 +43,23 @@ func TestTryTemporalInventoryAgainstJVM(t *testing.T) {
 	}
 	for _, op := range rep.Operations {
 		if kind := want[op.Name]; kind != "" {
-			// With the starter's providers admitted, GET /start is decided
-			// by what its code uses: WorkflowClient has no model.
-			verdict := verdictUnconfirmed
-			if kind == "http" {
-				verdict = verdictBlocked
+			// GET /start's code converts (🎯T38), and so do the workflow
+			// (🎯T39) and the activity (🎯T40), but this JVM ran the
+			// starter's in-process service: connection.target=local and
+			// test-server.enabled=true are refused by name, as values of
+			// the constrained region the Go binary has no counterpart
+			// for, at the client operation and at both workers, which
+			// poll through the same client.
+			if op.Kind != kind || op.Verdict != verdictBlocked {
+				t.Errorf("want a %s %s candidate, got %+v", verdictBlocked, kind, op)
 			}
-			if op.Kind != kind || op.Verdict != verdict {
-				t.Errorf("want a %s %s candidate, got %+v", verdict, kind, op)
+			var names []string
+			for _, b := range op.Blockers {
+				names = append(names, b.Name)
 			}
-			if kind == "http" && (op.First == nil || op.First.Name != "io/temporal/client/WorkflowClient") {
-				t.Errorf("want WorkflowClient as the first blocker, got %+v", op.First)
+			if len(names) != 2 || !strings.HasPrefix(names[0], "spring.temporal.connection.target=local ") ||
+				!strings.HasPrefix(names[1], "spring.temporal.test-server.enabled=true ") {
+				t.Errorf("%s: want a refusal on connection.target=local and test-server.enabled=true only, got %q", op.Name, names)
 			}
 			delete(want, op.Name)
 		}

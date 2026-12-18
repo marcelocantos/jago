@@ -160,6 +160,7 @@ class F {
 type classBuilder struct {
 	pool  [][]byte
 	index map[string]int
+	desc  string // m's descriptor; "" is ()V
 }
 
 func (b *classBuilder) add(key string, entry []byte) int {
@@ -186,10 +187,15 @@ func (b *classBuilder) method(owner, name, desc string) int {
 	return b.add("m"+owner+name+desc, append(append([]byte{10}, u2b(b.class(owner))...), u2b(b.nameAndType(name, desc))...))
 }
 
-// build makes class C with one static method m()V whose code is given.
+// build makes class C with one static method m()V (or b.desc) whose
+// code is given.
 func (b *classBuilder) build(code []byte) []byte {
+	mdesc := b.desc
+	if mdesc == "" {
+		mdesc = "()V"
+	}
 	this, super := b.class("C"), b.class("java/lang/Object")
-	name, desc, codeAttr := b.utf8("m"), b.utf8("()V"), b.utf8("Code")
+	name, desc, codeAttr := b.utf8("m"), b.utf8(mdesc), b.utf8("Code")
 	out := []byte{0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 61}
 	out = append(out, u2b(len(b.pool)+1)...)
 	for _, e := range b.pool {
@@ -224,6 +230,7 @@ func TestLocalVariableIsForgottenWhenOverwritten(t *testing.T) {
 		astore1, astore2         = 0x4c, 0x4d
 		aload1, aload2           = 0x2b, 0x2c
 		iconst1, istore1         = 0x04, 0x3c
+		istore2, aconstNull      = 0x3d, 0x01
 		lconst0, lstore1         = 0x09, 0x40
 		jsr                      = 0xa8
 	)
@@ -238,6 +245,16 @@ func TestLocalVariableIsForgottenWhenOverwritten(t *testing.T) {
 		{"overwritten by an int", func(class, sink int) []byte {
 			return append([]byte{newOp, byte(class >> 8), byte(class), astore1, iconst1, istore1, aload1, invokestatic, byte(sink >> 8), byte(sink)}, ret)
 		}, false},
+		{"kept past an int stored in the slot before", func(class, sink int) []byte {
+			// istore_1 takes slot 1 only.
+			return append([]byte{newOp, byte(class >> 8), byte(class), astore2, iconst1, istore1, aload2, invokestatic, byte(sink >> 8), byte(sink)}, ret)
+		}, true},
+		{"kept past a reference stored in the slot before", func(class, sink int) []byte {
+			return append([]byte{newOp, byte(class >> 8), byte(class), astore2, aconstNull, astore1, aload2, invokestatic, byte(sink >> 8), byte(sink)}, ret)
+		}, true},
+		{"kept past an int stored in the slot after", func(class, sink int) []byte {
+			return append([]byte{newOp, byte(class >> 8), byte(class), astore1, iconst1, istore2, aload1, invokestatic, byte(sink >> 8), byte(sink)}, ret)
+		}, true},
 		{"covered by a long stored in the slot before", func(class, sink int) []byte {
 			// lstore_1 takes slots 1 and 2.
 			return append([]byte{newOp, byte(class >> 8), byte(class), astore2, lconst0, lstore1, aload2, invokestatic, byte(sink >> 8), byte(sink)}, ret)
@@ -270,6 +287,110 @@ func TestLocalVariableIsForgottenWhenOverwritten(t *testing.T) {
 			}
 			if _, known := got.(NewObject); known != tc.known {
 				t.Errorf("Args[0] = %v, known should be %v", got, tc.known)
+			}
+		})
+	}
+}
+
+// ArgTypes: an argument's class as far as the method shows it, through
+// parameters (wherever their slot is never stored to), array elements,
+// casts and locals; an exact class (an allocation, a string constant)
+// is not replaced by a cast's.
+func TestArgTypes(t *testing.T) {
+	c := compileOne(t, "A", `class A {
+	static void sink(Object o) {}
+	static void probe(Object o) {}
+	static void param(java.util.Date d) { probe(d); }
+	static void wideFirst(long x, double y, java.util.Date d) { probe(d); }
+	static void paramAfterJoin(java.util.Date d, boolean f) { if (f) sink(null); probe(d); }
+	static void reassigned(java.util.Date d, boolean f) { if (f) d = new java.sql.Date(0); probe(d); }
+	void self() { probe(this); }
+	static void element(java.util.Date[] a) { probe(a[0]); }
+	static void elementOfNew() { java.util.Date[] a = new java.util.Date[1]; probe(a[0]); }
+	static void cast(Comparable<?> c) { probe((java.util.Date) c); }
+	static void exactNotWidened() { Object o = "s"; probe((CharSequence) o); }
+	static void erased(java.util.List<java.util.Date> l) { probe(l.get(0)); }
+	static void intAfter(java.util.Date d) { int n = 0; probe(d); }
+	static void nullAfter(java.util.Date d) { Object o = null; probe(d); }
+	static void longAfter(java.util.Date d) { long n = 0; probe(d); }
+	static void inHandler(java.util.Date d) { try { Integer.parseInt("1"); } catch (RuntimeException e) { probe(d); } }
+}`)
+	cases := map[string]string{
+		"param":           "java/util/Date",
+		"wideFirst":       "java/util/Date",
+		"paramAfterJoin":  "java/util/Date",
+		"reassigned":      "", // the slot is stored to: not known after the join
+		"self":            "A",
+		"element":         "java/util/Date",
+		"elementOfNew":    "java/util/Date",
+		"cast":            "java/util/Date",
+		"exactNotWidened": "java/lang/String",
+		"erased":          "", // List.get is declared Object
+		// A store to the slot after a parameter keeps it.
+		"intAfter":  "java/util/Date",
+		"nullAfter": "java/util/Date",
+		"longAfter": "java/util/Date",
+		"inHandler": "java/util/Date",
+	}
+	for method, want := range cases {
+		r := refTo(t, c, method, "probe")
+		if len(r.ArgTypes) != 1 || r.ArgTypes[0] != want {
+			t.Errorf("%s: ArgTypes = %q, want %q", method, r.ArgTypes, want)
+		}
+	}
+}
+
+// A parameter's class is known only while its slot holds it: a store to
+// the slot, or a long or double stored in the slot before (which spans
+// it), ends that, though javac never emits either.
+func TestParameterClassEndsWithAStoreToItsSlot(t *testing.T) {
+	const (
+		invokestatic, ret = 0xb8, 0xb1
+		aload2            = 0x2c
+		lconst0, lstore1  = 0x09, 0x40
+		iconst1, istore2  = 0x04, 0x3d
+		gotoOp            = 0xa7
+	)
+	cases := []struct {
+		name string
+		code func(sink int) []byte
+		want string
+	}{
+		{"held", func(sink int) []byte { return []byte{aload2, invokestatic, byte(sink >> 8), byte(sink), ret} }, "java/util/Date"},
+		{"overwritten by an int", func(sink int) []byte {
+			return []byte{iconst1, istore2, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
+		}, ""},
+		{"covered by a long stored in the slot before", func(sink int) []byte {
+			return []byte{lconst0, lstore1, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
+		}, ""},
+		// After a join only the prescan of stores knows the slot changed.
+		{"overwritten before a join", func(sink int) []byte {
+			return []byte{iconst1, istore2, gotoOp, 0, 3, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
+		}, ""},
+		{"covered by a long before a join", func(sink int) []byte {
+			return []byte{lconst0, lstore1, gotoOp, 0, 3, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
+		}, ""},
+		{"held across a join", func(sink int) []byte {
+			return []byte{gotoOp, 0, 3, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
+		}, "java/util/Date"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			// m(JLjava/util/Date;)V: the long takes slots 0 and 1, the Date 2.
+			b := &classBuilder{index: map[string]int{}, desc: "(JLjava/util/Date;)V"}
+			sink := b.method("C", "sink", "(Ljava/lang/Object;)V")
+			c, err := Parse(b.build(tc.code(sink)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			code := c.Methods[0].Code
+			if code.Err != nil {
+				t.Fatal(code.Err)
+			}
+			for _, r := range code.Refs {
+				if r.IsInvoke() && (len(r.ArgTypes) != 1 || r.ArgTypes[0] != tc.want) {
+					t.Errorf("ArgTypes = %q, want %q", r.ArgTypes, tc.want)
+				}
 			}
 		})
 	}

@@ -1,0 +1,8 @@
+{"case":"string-controls","java_type":"java.lang.String","metadata":{"encoding":"anNvbi9wbGFpbg=="},"data":"Ilx1MDAwMFx1MDAwMVxiXHRcblxmXHJcdTAwMUZ/woDCnyI=","proto":"ChYKCGVuY29kaW5nEgpqc29uL3BsYWluEiMiXHUwMDAwXHUwMDAxXGJcdFxuXGZcclx1MDAxRn/CgMKfIg=="}
+{"case":"string-empty","java_type":"java.lang.String","metadata":{"encoding":"anNvbi9wbGFpbg=="},"data":"IiI=","proto":"ChYKCGVuY29kaW5nEgpqc29uL3BsYWluEgIiIg=="}
+{"case":"string-html","java_type":"java.lang.String","metadata":{"encoding":"anNvbi9wbGFpbg=="},"data":"ImE8Yj4mYydkXCJlL2ZcXGci","proto":"ChYKCGVuY29kaW5nEgpqc29uL3BsYWluEhIiYTxiPiZjJ2RcImUvZlxcZyI="}
+{"case":"string-line-separators","java_type":"java.lang.String","metadata":{"encoding":"anNvbi9wbGFpbg=="},"data":"InjigKh54oCpeiI=","proto":"ChYKCGVuY29kaW5nEgpqc29uL3BsYWluEgsieOKAqHnigKl6Ig=="}
+{"case":"string-non-ascii","java_type":"java.lang.String","metadata":{"encoding":"anNvbi9wbGFpbg=="},"data":"IsOpIMO8IMOxIOS4reaWhyDXoteR16jXmdeqIg==","proto":"ChYKCGVuY29kaW5nEgpqc29uL3BsYWluEhwiw6kgw7wgw7Eg5Lit5paHINei15HXqNeZ16oi"}
+{"case":"string-null","java_type":"null","metadata":{"encoding":"YmluYXJ5L251bGw="},"data":"","proto":"ChcKCGVuY29kaW5nEgtiaW5hcnkvbnVsbA=="}
+{"case":"string-plain","java_type":"java.lang.String","metadata":{"encoding":"anNvbi9wbGFpbg=="},"data":"InNhbXBsZSI=","proto":"ChYKCGVuY29kaW5nEgpqc29uL3BsYWluEggic2FtcGxlIg=="}
+{"case":"string-supplementary","java_type":"java.lang.String","metadata":{"encoding":"anNvbi9wbGFpbg=="},"data":"Ilx1RDgzRFx1REUwMCBcdUQ4MzRcdUREMUUi","proto":"ChYKCGVuY29kaW5nEgpqc29uL3BsYWluEhsiXHVEODNEXHVERTAwIFx1RDgzNFx1REQxRSI="}

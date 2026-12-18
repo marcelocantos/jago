@@ -435,7 +435,7 @@ public final class Witness implements ApplicationListener<ApplicationReadyEvent>
         try {
             mvcDump = Class.forName("jago.witness.MvcDump");
         } catch (ClassNotFoundException e) {
-            errors.put("mvc", "not compiled: Spring MVC or Jakarta Validation is not on the class path");
+            errors.put("mvc", "not compiled: Spring MVC is not on the class path");
         }
         if (mvcDump != null && ctx.containsBean("requestMappingHandlerMapping")) {
             try {
@@ -450,7 +450,13 @@ public final class Witness implements ApplicationListener<ApplicationReadyEvent>
                     }
                 }
                 List<String> validate = new ArrayList<>((java.util.Set<String>) needsClass.getField("validate").get(needs));
-                validation = mvcDump.getMethod("validation", org.springframework.context.ApplicationContext.class, List.class).invoke(null, ctx, validate);
+                try {
+                    validation = Class.forName("jago.witness.ValidationDump")
+                            .getMethod("validation", org.springframework.context.ApplicationContext.class, List.class).invoke(null, ctx, validate);
+                } catch (ClassNotFoundException e) {
+                    // No Jakarta Validation: Spring validates nothing, so there is nothing to dump.
+                    errors.put("validation", "not compiled: Jakarta Validation is not on the class path");
+                }
                 try {
                     Class<?> jsonDump = Class.forName("jago.witness.JsonDump");
                     json = jsonDump.getMethod("dump", org.springframework.context.ApplicationContext.class, List.class, Map.class)

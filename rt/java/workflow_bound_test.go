@@ -24,6 +24,12 @@ func TestWorkflowThreadRefusesNondeterminism(t *testing.T) {
 		"SecureRandom.nextBytes":   func(*Thread) { (&SecureRandom{}).NextBytes(make([]int8, 4)) },
 		"Thread.sleep":             func(th *Thread) { ThreadSleep(th, 1) },
 		"Thread.start":             func(*Thread) { NewThread(nil, "t").Start() },
+		// Identity hashes differ between processes (🎯T39 review): the
+		// default hashCode and toString, and hashing an identity key.
+		"Object.hashCode":             func(*Thread) { NewObject().HashCode() },
+		"new Object().toString()":     func(*Thread) { ToString(NewObject()) },
+		"HashMap with an Object key":  func(*Thread) { NewHashMap().Put(NewObject(), "a") },
+		"identity hash of a Go value": func(*Thread) { IdentityHashCode(&struct{ x int }{}) },
 	}
 	for name, call := range calls {
 		th := NewThread(nil, "workflow-method-x")

@@ -1,3 +1,8 @@
+// Modified by jago from temporalio/samples-java HelloTypedSearchAttributes.java at commit
+// 016353cc6031f57a1c227013b0961f2d8ec45fbe (Apache License 2.0, see
+// LICENSE and NOTICE in this directory): each workflow implementation is
+// annotated @io.temporal.spring.boot.WorkflowImpl(taskQueues = TASK_QUEUE),
+// and main and the io.temporal.envconfig imports are removed.
 package io.temporal.samples.hello;
 
 import io.temporal.activity.ActivityInterface;

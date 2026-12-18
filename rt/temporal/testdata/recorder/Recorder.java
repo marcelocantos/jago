@@ -81,6 +81,9 @@ public class Recorder {
 
     public String run(String value) {
       log.info("flow {}", Workflow.getInfo().getRunId());
+      if (value.equals("time")) {
+        return String.valueOf(Workflow.currentTimeMillis());
+      }
       if (value.equals("info")) {
         WorkflowInfo i = Workflow.getInfo();
         return i.getNamespace() + "|" + i.getWorkflowId() + "|" + i.getWorkflowType() + "|" + i.getTaskQueue()

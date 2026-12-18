@@ -657,6 +657,23 @@ func (a *Analysis) declaringSuper(class, name, desc string) string {
 	return ""
 }
 
+// platformSuper is the nearest JDK supertype of class whose model
+// declares name+desc (Object last), or "". declaringSuper sees only
+// supertypes in the jar; the JDK's are known by their model entries.
+func (a *Analysis) platformSuper(class, name, desc string) string {
+	for _, n := range append(a.Ix.Supers(class), "java/lang/Object") {
+		if !classfile.IsPlatformType(n) {
+			continue
+		}
+		if mt, ok := a.Model.Types[n]; ok {
+			if _, ok := mt.Members[name+desc]; ok {
+				return n
+			}
+		}
+	}
+	return ""
+}
+
 func (w *walker) block(b Blocker) {
 	k := b.Kind + "\x00" + b.Name
 	if w.seenB[k] {
@@ -997,6 +1014,12 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 			if real := w.a.declaringSuper(owner, ref.Name, ref.Descriptor); real != "" {
 				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, at)
 				concrete = true // the framework/JDK side decides this call
+			} else if real := w.a.platformSuper(owner, ref.Name, ref.Descriptor); real != "" {
+				// Inherited from a JDK type (an enum's ordinal, a class's
+				// default hashCode): that type's model entry is the use,
+				// with its marks.
+				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, at)
+				concrete = true
 			}
 		}
 		if virtual {

@@ -10,10 +10,12 @@ import (
 	stdjson "encoding/json"
 	"os"
 	"testing"
+	"time"
 
 	commonpb "go.temporal.io/api/common/v1"
 	"go.temporal.io/sdk/converter"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/web/webjava"
@@ -154,5 +156,27 @@ func TestPayloadUnrecordedTypeRefused(t *testing.T) {
 		t.Fatal("an int was encoded without a recorded fixture")
 	} else if want := "int32"; !bytes.Contains([]byte(err.Error()), []byte(want)) {
 		t.Fatalf("refusal does not name the type: %v", err)
+	}
+}
+
+// Only the recorded types cross: byte arrays and protobuf messages,
+// which the Java SDK's chain has converters for and no fixture records,
+// are refused at runtime as at plan time, in both directions.
+func TestPayloadUnrecordedConvertersAbsent(t *testing.T) {
+	dc, err := NewDataConverter(webjava.JDK())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range []any{[]byte{1, 2}, &commonpb.Payload{}, durationpb.New(time.Second)} {
+		if p, err := dc.ToPayload(v); err == nil {
+			t.Errorf("%T was encoded as %s", v, p.GetMetadata()[converter.MetadataEncoding])
+		}
+	}
+	for _, enc := range []string{"binary/plain", "json/protobuf", "binary/protobuf"} {
+		var s string
+		p := &commonpb.Payload{Metadata: map[string][]byte{converter.MetadataEncoding: []byte(enc)}, Data: []byte(`"x"`)}
+		if err := dc.FromPayload(p, &s); err == nil {
+			t.Errorf("a %s payload was decoded as %q", enc, s)
+		}
 	}
 }

@@ -14,6 +14,7 @@ package slice
 import (
 	"fmt"
 	"net"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -85,11 +86,18 @@ func Target(v string) (ok bool, why string) {
 		return false, fmt.Sprintf("%s.connection.target=%s (the starter's in-process service has no Go counterpart; supported: host:port)", Prefix, v)
 	}
 	host, port, err := net.SplitHostPort(v)
-	if n, perr := strconv.Atoi(port); err != nil || perr != nil || host == "" || n < 1 || n > 65535 {
-		return false, fmt.Sprintf("%s.connection.target=%q is not host:port", Prefix, v)
+	if n, perr := strconv.Atoi(port); err != nil || perr != nil || n < 1 || n > 65535 || net.ParseIP(host) == nil && !hostname.MatchString(host) {
+		// A scheme (https://, dns:///), user info or a path makes the
+		// target a gRPC URI, which the Go SDK would not read as the
+		// Java SDK does.
+		return false, fmt.Sprintf("%s.connection.target=%q is not host:port (a host name or IP address, and a port)", Prefix, v)
 	}
 	return true, ""
 }
+
+// hostname is a DNS name: labels of letters, digits, hyphens and
+// underscores, joined by dots.
+var hostname = regexp.MustCompile(`^[A-Za-z0-9_]([A-Za-z0-9_-]*[A-Za-z0-9_])?(\.[A-Za-z0-9_]([A-Za-z0-9_-]*[A-Za-z0-9_])?)*$`)
 
 // NoTarget is why a configuration without connection.target has no
 // client: the starter's root namespace and service stubs are guarded by

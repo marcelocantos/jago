@@ -22,10 +22,12 @@ const (
 	temporalActivityMethod    = "io/temporal/activity/ActivityMethod"
 )
 
-// TemporalWorkflowInterfaceAnnotation is @WorkflowInterface, and
+// TemporalWorkflowInterfaceAnnotation is @WorkflowInterface,
+// TemporalActivityInterfaceAnnotation @ActivityInterface, and
 // TemporalWorkflowMethodAnnotation @WorkflowMethod.
 const (
 	TemporalWorkflowInterfaceAnnotation = temporalWorkflowInterface
+	TemporalActivityInterfaceAnnotation = temporalActivityInterface
 	TemporalWorkflowMethodAnnotation    = temporalWorkflowMethod
 )
 

@@ -4,6 +4,7 @@
 package closure
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/classfile"
@@ -52,8 +53,41 @@ func (w *walker) remoteStub(r *classfile.Ref, at sweep.Where) bool {
 		for _, r := range w.a.Ix.TemporalStubCallRefusals(f.class, f.method) {
 			w.block(Blocker{Kind: BlockFeature, Name: r.Name, Framework: "temporal", Where: at})
 		}
+		// rt/temporal throws a RuntimeException carrying the Go SDK's
+		// message; the Java SDK's exception types are not modelled.
+		w.noteScope(fmt.Sprintf("Temporal stub call %s.%s: a failed start or run throws RuntimeException with the Go SDK's message, where Java throws WorkflowFailedException, WorkflowExecutionAlreadyStarted or WorkflowServiceException; code that catches them by type, or reads the message, behaves differently", owner, r.Member.Name))
 	}
 	return true
+}
+
+// untracedStub refuses a call on a @WorkflowInterface or
+// @ActivityInterface application interface whose receiver jago traces
+// neither to a stub factory (remoteStub) nor to an allocation: a stub
+// held in a field or passed in, or a bean of the interface. A stub runs
+// on the server and an implementation runs locally, and the ordinary
+// rule would take it as local.
+func (w *walker) untracedStub(r *classfile.Ref, at sweep.Where) {
+	if r.Op != classfile.OpInvokeinterface && r.Op != classfile.OpInvokevirtual {
+		return
+	}
+	if _, allocated := r.Recv.(classfile.NewObject); allocated {
+		return
+	}
+	switch r.Member.Name {
+	case "equals", "hashCode", "toString", "getClass":
+		return
+	}
+	e := w.a.App.Classes[r.Member.Owner]
+	if e == nil || e.Class.Access&classfile.AccInterface == 0 {
+		return
+	}
+	for _, ann := range []string{spring.TemporalWorkflowInterfaceAnnotation, spring.TemporalActivityInterfaceAnnotation} {
+		if w.a.Ix.Has(e.Class.Annotations, ann) {
+			w.block(Blocker{Kind: BlockFeature, Framework: "temporal", Where: at, Name: fmt.Sprintf(
+				"call on %s.%s, whose receiver is not traced to a Temporal stub factory or an allocation: a stub held in a field or passed in would run on the server, a bean or allocation locally, and jago cannot tell which", r.Member.Owner, r.Member.Name)})
+			return
+		}
+	}
 }
 
 // temporalClientPrefix is the package of the Temporal client types; a

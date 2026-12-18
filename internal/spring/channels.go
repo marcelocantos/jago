@@ -4,6 +4,7 @@
 package spring
 
 import (
+	"fmt"
 	"path"
 	"slices"
 	"sort"
@@ -73,6 +74,8 @@ type registrationChannels struct {
 	dynamic     []DynamicRegistration
 	external    []string
 	contextPath string
+	// errorMapped are the classes that map the error path.
+	errorMapped map[string]bool
 }
 
 // AssessChannels applies the closed registration rule: every channel
@@ -591,6 +594,7 @@ func (c *registrationChannels) beanRegistrations() []string {
 		}
 	}
 	seen := map[[2]string]bool{}
+	var decided []*FilterRegistration
 	add := func(class, name, reason string) {
 		id := [2]string{class, name}
 		if seen[id] {
@@ -619,6 +623,9 @@ func (c *registrationChannels) beanRegistrations() []string {
 			if typ := webContracts[name]; typ != "" {
 				add(name, name, "component uses unmodeled Spring web contract "+typ)
 			}
+			if why := c.errorControllerGap(name); why != "" {
+				add(name, name, "component "+why)
+			}
 			for _, hook := range registrationHooks {
 				if ix.IsA(name, hook) {
 					add(name, name, "component implements "+hook)
@@ -630,13 +637,26 @@ func (c *registrationChannels) beanRegistrations() []string {
 			if ix.Has(m.Annotations, AnnBean) {
 				_, desc := classfile.SplitDescriptor(m.Descriptor)
 				products := classfile.DescriptorClasses(desc)
-				filter := DirectFilterRegistration(m)
+				reg, wrapper, refusal := DecideFilterRegistration(ix, name, m)
+				filter := wrapper && refusal == ""
+				if reg != nil {
+					decided = append(decided, reg)
+				}
 				for _, product := range products {
 					if filter && filterRegistrationType(product) {
 						continue
 					}
+					if refusal != "" && filterRegistrationType(product) {
+						// Named for what the model cannot decide, and not only
+						// for the type.
+						add(name, member, "@Bean "+refusal)
+						continue
+					}
 					if kind := c.handlerType(product); kind != "" {
 						add(name, member, "@Bean returns "+product+" ("+kind+")")
+					}
+					if why := c.errorControllerProduct(m, product); why != "" {
+						add(name, member, "@Bean "+why)
 					}
 					if typ := c.unsupportedWebBeanType(product); typ != "" {
 						add(name, member, "@Bean returns unmodeled Spring web contract "+typ)
@@ -683,6 +703,7 @@ func (c *registrationChannels) beanRegistrations() []string {
 							}
 							if typ := c.unsupportedWebBeanType(ref.Class); typ != "" &&
 								!(filter && filterRegistrationType(ref.Class)) &&
+								!(refusal != "" && filterRegistrationType(ref.Class)) &&
 								slices.ContainsFunc(products, func(p string) bool { return ix.IsA(ref.Class, p) }) {
 								add(name, member, "@Bean constructs product with unmodeled Spring web contract "+typ)
 							}
@@ -714,7 +735,76 @@ func (c *registrationChannels) beanRegistrations() []string {
 			}
 		}
 	}
+	// Filters of equal order run in bean registration order, which the
+	// model does not decide.
+	for i, a := range decided {
+		for _, b := range decided[i+1:] {
+			if a.EffectiveOrder() == b.EffectiveOrder() {
+				for _, r := range []*FilterRegistration{a, b} {
+					other := b
+					if r == b {
+						other = a
+					}
+					add(r.Class, r.Class+"."+r.Method, fmt.Sprintf("@Bean FilterRegistrationBean has the same order (%d) as %s.%s: the order between them is the beans' registration order, which the model does not decide",
+						r.EffectiveOrder(), other.Class, other.Method))
+				}
+			}
+		}
+	}
 	return gaps
+}
+
+var errorControllerTypes = []string{
+	"org/springframework/boot/web/servlet/error/ErrorController",
+	"org/springframework/boot/webmvc/error/ErrorController",
+}
+
+func errorController(ix *Index, class string) bool {
+	return slices.ContainsFunc(errorControllerTypes, func(t string) bool { return ix.IsA(class, t) })
+}
+
+// errorControllerGap explains why the error dispatch of an application
+// that registers this class is not decided ("" when it is). An
+// ErrorController replaces Boot's BasicErrorController (which rt/web
+// models), so what a failing request answers is whatever the
+// application's controller maps at the error path; one that maps none
+// leaves the dispatch with no handler, which is nothing the model
+// records. A class that extends BasicErrorController is refused as an
+// unmodeled web contract.
+func (c *registrationChannels) errorControllerGap(class string) string {
+	e := c.ix.App.Classes[class]
+	if e == nil || e.Class.Access&(classfile.AccInterface|classfile.AccAbstract) != 0 || !errorController(c.ix, class) {
+		return ""
+	}
+	if c.errorMapped == nil {
+		c.errorMapped = map[string]bool{}
+		for _, op := range c.ix.Operations() {
+			if op.Kind == "http" && (op.Path == "/error" || strings.HasPrefix(op.Path, "${server.error.path") ||
+				strings.HasPrefix(op.Path, "${error.path")) {
+				c.errorMapped[op.Class] = true
+			}
+		}
+	}
+	if c.errorMapped[class] {
+		return ""
+	}
+	return "implements ErrorController and maps no /error handler: what a failing request answers is not modeled"
+}
+
+// errorControllerProduct is errorControllerGap for a bean method's
+// product: the allocated class when the method shows it, otherwise the
+// declared type, which names nothing the model can check.
+func (c *registrationChannels) errorControllerProduct(m *classfile.Member, product string) string {
+	if !errorController(c.ix, product) || c.unsupportedWebBeanType(product) != "" {
+		return ""
+	}
+	if m.Code != nil && m.Code.Err == nil && m.Code.ReturnAllocation != "" && c.ix.App.Classes[m.Code.ReturnAllocation] != nil {
+		return c.errorControllerGap(m.Code.ReturnAllocation)
+	}
+	if e := c.ix.App.Classes[product]; e != nil && e.Class.Access&(classfile.AccInterface|classfile.AccAbstract) == 0 {
+		return c.errorControllerGap(product)
+	}
+	return "returns " + product + ", whose error mapping the method does not show"
 }
 
 func filterRegistrationType(name string) bool {
@@ -722,47 +812,9 @@ func filterRegistrationType(name string) bool {
 		name == "org/springframework/boot/web/server/servlet/FilterRegistrationBean"
 }
 
-// DirectFilterRegistration recognises the Boot wrapper with a directly
-// allocated filter and no wrapper mutators. Its filter belongs to the
-// request closure independently of injection at application call sites.
-func DirectFilterRegistration(m *classfile.Member) bool {
-	if m.Code == nil || m.Code.Err != nil || !filterRegistrationType(m.Code.ReturnAllocation) {
-		return false
-	}
-	_, ret := classfile.SplitDescriptor(m.Descriptor)
-	if ret != "L"+m.Code.ReturnAllocation+";" {
-		return false
-	}
-	constructors := 0
-	var filterClass string
-	for _, ref := range m.Code.Refs {
-		if ref.Member.Owner != m.Code.ReturnAllocation {
-			continue
-		}
-		if ref.Member.Name != "<init>" || !strings.HasPrefix(ref.Member.Descriptor, "(Ljakarta/servlet/Filter;") ||
-			len(ref.Args) == 0 {
-			return false
-		}
-		filter, ok := ref.Args[0].(classfile.NewObject)
-		if !ok {
-			return false
-		}
-		filterClass = filter.Class
-		constructors++
-	}
-	if constructors != 1 {
-		return false
-	}
-	for _, ref := range m.Code.Refs {
-		if ref.Op == classfile.OpPutstatic || ref.Op == classfile.OpPutfield {
-			return false
-		}
-		if ref.IsInvoke() && (ref.Member.Name != "<init>" ||
-			(ref.Member.Owner != m.Code.ReturnAllocation && ref.Member.Owner != filterClass)) {
-			return false
-		}
-	}
-	return true
+func abstractFilterRegistrationType(name string) bool {
+	return name == "org/springframework/boot/web/servlet/AbstractFilterRegistrationBean" ||
+		name == "org/springframework/boot/web/server/servlet/AbstractFilterRegistrationBean"
 }
 
 // Only these extension methods have assessment rules that preserve the

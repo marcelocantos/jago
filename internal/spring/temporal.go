@@ -124,9 +124,8 @@ func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 				key := [3]string{label, name, signature}
 				if !seen[key] {
 					seen[key] = true
-					out = append(out, AssessedOperation{Operation: Operation{
-						Name: label, Kind: kind, Class: name, Method: signature, Temporal: facts,
-					}})
+					op := Operation{Name: label, Kind: kind, Class: name, Method: signature, Temporal: facts}
+					out = append(out, AssessedOperation{Operation: op, Registration: scan.attestActivity(ix, op)})
 				}
 			}
 		}
@@ -142,6 +141,20 @@ func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 		return a.Method < b.Method
 	})
 	return out
+}
+
+// attestActivity attests the starter's registration of an activity
+// (🎯T40): its namespace and task queues decided, registered as a
+// Spring bean the scan owns, unconditionally. Whether its queue moves
+// to Go whole is the report's to decide, across operations.
+func (a ScanAttestation) attestActivity(ix *Index, op Operation) RegistrationAttestation {
+	f := op.Temporal
+	if op.Kind != "activity" || f == nil || len(f.Unresolved) != 0 || len(f.TaskQueues) == 0 || f.Namespace == "" ||
+		!f.RegistersActivityBeans || !a.Registers(ix.App, op.Class) || ix.Has(ix.ClassAnnotations(op.Class), annConditional) ||
+		ix.ClassCondition(op.Class).Outcome != ConditionActive {
+		return RegistrationAttestation{}
+	}
+	return RegistrationAttestation{app: ix.App, name: op.Name, class: op.Class, method: op.Method}
 }
 
 // Temporal starter 1.38 property names (WorkersAutoDiscoveryProperties).

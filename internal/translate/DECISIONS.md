@@ -2626,10 +2626,11 @@ order before checking sizes, including dimensions after a zero.
   | **bignum 901-908 (final, unseen)** | 8 × 4,000 | **0** | 0 |
   | bignumb 1-4 (committed) | 4 × 1,500 | 0 | hangs |
   | bignumb 11-18 | 8 × 3,000 | 0 | hangs |
-  | bignumb 701-708 | 8 × 3,000 | 0 | |
+  | bignumb 701-708 | 8 × 3,000 | 0 | not run |
   | **bignumb 951-958 (final, unseen)** | 8 × 3,000 | **0** | hangs |
 
-  "Hangs": the old engine does not finish `bignumb`: an add or subtract
+  "Hangs": the old engine does not finish `bignumb` (a seed in each of the
+  three sets run was still going after 60 s): an add or subtract
   across scales that differ by about 2^31 multiplies by 10^(2^31), which
   the JVM refuses at once, and the seed times out at 60 s. That is a fault
   of the old engine this rewrite also fixes. The first round of the new

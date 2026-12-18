@@ -1,0 +1,252 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/owners/1/pets/new",
+  "body": "id=&name=nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn&birthDate=2020-01-05&type=dog"
+ },
+ "status": 200,
+ "seen": {
+  "headers": [
+   [
+    "Host",
+    "127.0.0.1:60990"
+   ],
+   [
+    "User-Agent",
+    "Go-http-client/1.1"
+   ],
+   [
+    "Content-Length",
+    "70"
+   ],
+   [
+    "Accept",
+    "text/html"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ],
+   [
+    "X-Case",
+    "pet-new-name-31"
+   ],
+   [
+    "Accept-Encoding",
+    "gzip"
+   ]
+  ],
+  "uriVars": {
+   "ownerId": "1"
+  }
+ },
+ "events": [
+  {
+   "event": "modelAttribute",
+   "name": "owner",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Owner",
+    "id": 1,
+    "firstName": "George",
+    "lastName": "Franklin",
+    "address": "1 High St",
+    "city": "Perth",
+    "telephone": "0123456789",
+    "pets": [
+     {
+      "class": "org.springframework.samples.petclinic.owner.Pet",
+      "id": 1,
+      "name": "Leo",
+      "birthDate": "2010-09-07",
+      "type": "cat"
+     },
+     {
+      "class": "org.springframework.samples.petclinic.owner.Pet",
+      "id": 14,
+      "name": "Today",
+      "birthDate": "2026-12-19",
+      "type": "dog"
+     }
+    ]
+   }
+  },
+  {
+   "event": "modelAttribute",
+   "name": "pet",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Pet",
+    "id": null,
+    "name": null,
+    "birthDate": null,
+    "type": null
+   }
+  },
+  {
+   "event": "modelAttribute",
+   "name": "types",
+   "value": {
+    "class": "java.util.ArrayList",
+    "text": "[bird, cat, dog, hamster, lizard, snake]"
+   }
+  },
+  {
+   "event": "initBinder",
+   "objectName": "owner",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "pet",
+   "allowedFields": [
+    "name",
+    "birthDate",
+    "type"
+   ]
+  },
+  {
+   "event": "enter",
+   "method": "processCreationForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 1,
+     "firstName": "George",
+     "lastName": "Franklin",
+     "address": "1 High St",
+     "city": "Perth",
+     "telephone": "0123456789",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 1,
+       "name": "Leo",
+       "birthDate": "2010-09-07",
+       "type": "cat"
+      },
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 14,
+       "name": "Today",
+       "birthDate": "2026-12-19",
+       "type": "dog"
+      }
+     ]
+    },
+    {
+     "class": "org.springframework.samples.petclinic.owner.Pet",
+     "id": null,
+     "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+     "birthDate": "2020-01-05",
+     "type": "dog"
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "pet",
+     "errors": [
+      {
+       "field": "name",
+       "rejectedValue": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+       "bindingFailure": false,
+       "code": "size",
+       "codes": [
+        "size.pet.name",
+        "size.name",
+        "size.java.lang.String",
+        "size"
+       ],
+       "defaultMessage": "Name must be no more than 30 characters",
+       "message": "Name must be no more than 30 characters"
+      }
+     ],
+     "suppressedFields": [
+      "xCase",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "id",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ]
+  },
+  {
+   "event": "exit",
+   "method": "processCreationForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 1,
+     "firstName": "George",
+     "lastName": "Franklin",
+     "address": "1 High St",
+     "city": "Perth",
+     "telephone": "0123456789",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 1,
+       "name": "Leo",
+       "birthDate": "2010-09-07",
+       "type": "cat"
+      },
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 14,
+       "name": "Today",
+       "birthDate": "2026-12-19",
+       "type": "dog"
+      }
+     ]
+    },
+    {
+     "class": "org.springframework.samples.petclinic.owner.Pet",
+     "id": null,
+     "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+     "birthDate": "2020-01-05",
+     "type": "dog"
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "pet",
+     "errors": [
+      {
+       "field": "name",
+       "rejectedValue": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+       "bindingFailure": false,
+       "code": "size",
+       "codes": [
+        "size.pet.name",
+        "size.name",
+        "size.java.lang.String",
+        "size"
+       ],
+       "defaultMessage": "Name must be no more than 30 characters",
+       "message": "Name must be no more than 30 characters"
+      }
+     ],
+     "suppressedFields": [
+      "xCase",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "id",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ],
+   "returned": "pets/createOrUpdatePetForm"
+  }
+ ]
+}

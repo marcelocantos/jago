@@ -1,0 +1,72 @@
+# rt/form: Spring MVC form binding and validation
+
+`form` turns a form request into a bound model object and Spring's
+`BindingResult`, as a function of the object as loaded, the request and
+the locale (design: [docs/design/views.md](../../docs/design/views.md)
+4.4). It implements what Spring PetClinic's forms use and refuses the
+rest with a `*NotImplementedError` that names it.
+
+## Use
+
+`New` reads the application's message bundles and the Hibernate
+Validator bundles of its jar. `Env.Bind(binder, target, input, locale)`
+binds and validates one model attribute; a handler with two (`Owner`
+and `@Valid Pet`) calls it twice. The handler's own checks are
+`Result.RejectValue`. The template reads `HasFieldErrors`, `Messages`,
+`AllMessages`, `FieldValue` (what an input shows) and `ActualValue`
+(what a select compares its options with: after a failed conversion the
+two differ).
+
+What the caller supplies, as translated code and generated tables:
+classes and accessors, the `@InitBinder` settings, the application's
+`Validator` and `Formatter`, and the request's parameters, path
+variables and headers. **Header names must be as the client spelled
+them**: Spring binds headers by that spelling, and Go's `net/http`
+canonicalises them. Header values are the bytes received; the binder
+reads them as ISO-8859-1, as Tomcat does (`City: Zürich` sent as UTF-8
+binds `ZÃ¼rich`).
+
+## Behaviour that is Spring's, not obvious
+
+- Request headers bind: `City: x` sets `city`, `Birth-Date: x` sets
+  `birthDate`, `city: x` sets `city`; `first-name: x` sets nothing.
+- `_city` without `city` sets null; `!city` is a default; `city[]` binds
+  `city`. A field that is not allowed is dropped silently.
+- Parameters bind in name order. A repeated String field joins with
+  commas; a repeated date or pet type takes the first.
+- The path variables and headers are only used where no parameter has
+  the name.
+
+## Order of Bean Validation errors
+
+The JVM lists them in no fixed order (measured: 28 orders in 40
+identical posts of a blank owner). Here they are by property name, then
+constraint. A page with two such errors on one field (a blank
+telephone) therefore differs from some JVM responses byte for byte, as
+the JVM's own responses differ from each other: the oracle has to
+compare those as a set.
+
+## Not implemented (each a refusal)
+
+A parameter that is not valid UTF-8 (the JVM answers 400: the web
+pack's to do); multipart; constraints other than `@NotBlank`, `@Size` and `@Pattern`,
+constraints on a converted field, cascades and custom constraints;
+conversion to any type but `String`, `LocalDate` as `yyyy-MM-dd` and a
+`Formatter`; nested properties and allowed-field patterns; an
+application's own `ValidationMessages.properties`; `MessageFormat`
+syntax in a bundle message for an error with arguments; expressions and
+escapes in a constraint message; Hibernate Validator other than 9.1
+(`@NotBlank` changed between 8 and 9). Not expressible in the API:
+`setDisallowedFields`, constructor binding.
+
+## Evidence
+
+Measured against PetClinic's jar; see
+[testdata/petclinic/README.md](testdata/petclinic/README.md).
+`TestPetClinicFormsMatchTheJVM` replays 252 recorded requests: the
+errors (field, rejected value, code, codes, default and resolved
+message) on entry to the handler and after it, the bound objects on
+entry, and on each re-rendered form every input's value, error text and
+selected option. All match. The controllers, `PetValidator` and
+`PetTypeFormatter` are hand-written in the test as the translator would
+emit them, so translation of those is not proven here.

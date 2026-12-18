@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" type="image/x-icon" href="/resources/images/favicon.png;jsessionid=95ADB924C933FB74D9A2F8AC80649C09">
+  <title>PetClinic :: Spring Framework 데모</title>
+  <link href="/webjars/font-awesome/4.7.0/css/font-awesome.min.css;jsessionid=95ADB924C933FB74D9A2F8AC80649C09" rel="stylesheet">
+  <link rel="stylesheet" href="/resources/css/petclinic.css;jsessionid=95ADB924C933FB74D9A2F8AC80649C09" />
+
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark" role="navigation">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/;jsessionid=95ADB924C933FB74D9A2F8AC80649C09"><span></span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="main-navbar" style>
+
+        
+
+        <ul class="nav navbar-nav me-auto">
+
+          <li class="nav-item">
+            <a class="nav-link" href="/;jsessionid=95ADB924C933FB74D9A2F8AC80649C09" title="home page">
+              <span class="fa fa-home"></span>
+              <span>홈</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link active" href="/owners/find;jsessionid=95ADB924C933FB74D9A2F8AC80649C09" title="find owners">
+              <span class="fa fa-search"></span>
+              <span>소유자들 찾기</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="/vets.html;jsessionid=95ADB924C933FB74D9A2F8AC80649C09" title="veterinarians">
+              <span class="fa fa-th-list"></span>
+              <span>수의사</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="/oups;jsessionid=95ADB924C933FB74D9A2F8AC80649C09" title="trigger a RuntimeException to see how it is handled">
+              <span class="fa fa-exclamation-triangle"></span>
+              <span>오류</span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="container-fluid">
+    <div class="container xd-container">
+
+      <body>
+
+  <h2>
+    새로운
+    Visit
+  </h2>
+
+  <b>반려동물</b>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>이름</th>
+        <th>생년월일</th>
+        <th>종류</th>
+        <th>소유자</th>
+      </tr>
+    </thead>
+    <tr>
+      <td>Samantha</td>
+      <td>2012-09-04</td>
+      <td>cat</td>
+      <td>Jean Coleman</td>
+    </tr>
+  </table>
+
+  <form class="form-horizontal" method="post">
+    <div class="form-group has-feedback">
+      
+      <div class="form-group has-error">
+        <label for="date" class="col-sm-2 control-label">날짜</label>
+        <div class="col-sm-10">
+          <div>
+            
+            <input class="form-control" type="date" min="2026-12-20" id="date" name="date" value="x" />
+          </div>
+          
+          
+            <span class="fa fa-remove form-control-feedback" aria-hidden="true"></span>
+            <span class="help-inline">잘못된 날짜입니다</span>
+          
+        </div>
+      </div>
+    
+      
+      <div class="form-group has-error">
+        <label for="description" class="col-sm-2 control-label">설명</label>
+        <div class="col-sm-10">
+          <div>
+            <input class="form-control" type="text" id="description" name="description" value="dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" />
+            
+          </div>
+          
+          
+            <span class="fa fa-remove form-control-feedback" aria-hidden="true"></span>
+            <span class="help-inline">크기가 0에서 255 사이여야 합니다</span>
+          
+        </div>
+      </div>
+    
+    </div>
+
+    <div class="form-group">
+      <div class="col-sm-offset-2 col-sm-10">
+        <input type="hidden" name="petId" value="7" />
+        <button class="btn btn-primary" type="submit">방문 추가</button>
+      </div>
+    </div>
+  </form>
+
+  <br />
+  <b>이전 방문</b>
+  <table class="table table-striped">
+    <tr>
+      <th>날짜</th>
+      <th>설명</th>
+    </tr>
+    <tr>
+      <td></td>
+      <td>d</td>
+    </tr>
+    <tr>
+      <td>2013-01-01</td>
+      <td>rabies shot</td>
+    </tr>
+    <tr>
+      <td>2013-01-04</td>
+      <td>spayed</td>
+    </tr>
+    <tr>
+      <td>2999-01-01</td>
+      <td>,</td>
+    </tr>
+    <tr>
+      <td>2999-01-01</td>
+      <td>from a header</td>
+    </tr>
+    
+  </table>
+
+</body>
+
+      <br />
+      <br />
+      <div class="container">
+        <div class="row">
+          <div class="col-12 text-center">
+            <img src="/resources/images/spring-logo.svg;jsessionid=95ADB924C933FB74D9A2F8AC80649C09" alt="VMware Tanzu Logo" class="logo">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/webjars/bootstrap/5.3.9/dist/js/bootstrap.bundle.min.js;jsessionid=95ADB924C933FB74D9A2F8AC80649C09"></script>
+
+</body>
+
+</html>

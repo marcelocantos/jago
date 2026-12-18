@@ -1,0 +1,308 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/owners/1/pets/new",
+  "body": "id=&name=&birthDate=2020-01-05&type=%7B"
+ },
+ "status": 200,
+ "seen": {
+  "headers": [
+   [
+    "Host",
+    "127.0.0.1:60990"
+   ],
+   [
+    "User-Agent",
+    "Go-http-client/1.1"
+   ],
+   [
+    "Content-Length",
+    "39"
+   ],
+   [
+    "Accept",
+    "text/html"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ],
+   [
+    "X-Case",
+    "pet-new-type-j"
+   ],
+   [
+    "Accept-Encoding",
+    "gzip"
+   ]
+  ],
+  "uriVars": {
+   "ownerId": "1"
+  }
+ },
+ "events": [
+  {
+   "event": "modelAttribute",
+   "name": "owner",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Owner",
+    "id": 1,
+    "firstName": "George",
+    "lastName": "Franklin",
+    "address": "1 High St",
+    "city": "Perth",
+    "telephone": "0123456789",
+    "pets": [
+     {
+      "class": "org.springframework.samples.petclinic.owner.Pet",
+      "id": 1,
+      "name": "Leo",
+      "birthDate": "2010-09-07",
+      "type": "cat"
+     },
+     {
+      "class": "org.springframework.samples.petclinic.owner.Pet",
+      "id": 14,
+      "name": "Today",
+      "birthDate": "2026-12-19",
+      "type": "dog"
+     }
+    ]
+   }
+  },
+  {
+   "event": "modelAttribute",
+   "name": "pet",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Pet",
+    "id": null,
+    "name": null,
+    "birthDate": null,
+    "type": null
+   }
+  },
+  {
+   "event": "modelAttribute",
+   "name": "types",
+   "value": {
+    "class": "java.util.ArrayList",
+    "text": "[bird, cat, dog, hamster, lizard, snake]"
+   }
+  },
+  {
+   "event": "initBinder",
+   "objectName": "owner",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "pet",
+   "allowedFields": [
+    "name",
+    "birthDate",
+    "type"
+   ]
+  },
+  {
+   "event": "enter",
+   "method": "processCreationForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 1,
+     "firstName": "George",
+     "lastName": "Franklin",
+     "address": "1 High St",
+     "city": "Perth",
+     "telephone": "0123456789",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 1,
+       "name": "Leo",
+       "birthDate": "2010-09-07",
+       "type": "cat"
+      },
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 14,
+       "name": "Today",
+       "birthDate": "2026-12-19",
+       "type": "dog"
+      }
+     ]
+    },
+    {
+     "class": "org.springframework.samples.petclinic.owner.Pet",
+     "id": null,
+     "name": "",
+     "birthDate": "2020-01-05",
+     "type": null
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "pet",
+     "errors": [
+      {
+       "field": "type",
+       "rejectedValue": "{",
+       "bindingFailure": true,
+       "code": "typeMismatch",
+       "codes": [
+        "typeMismatch.pet.type",
+        "typeMismatch.type",
+        "typeMismatch.org.springframework.samples.petclinic.owner.PetType",
+        "typeMismatch"
+       ],
+       "defaultMessage": "Failed to convert property value of type 'java.lang.String' to required type 'org.springframework.samples.petclinic.owner.PetType' for property 'type'; Failed to convert from type [java.lang.String] to type [@jakarta.persistence.ManyToOne @jakarta.persistence.JoinColumn org.springframework.samples.petclinic.owner.PetType] for value [{]",
+       "message": "Failed to convert property value of type 'java.lang.String' to required type 'org.springframework.samples.petclinic.owner.PetType' for property 'type'; Failed to convert from type [java.lang.String] to type [@jakarta.persistence.ManyToOne @jakarta.persistence.JoinColumn org.springframework.samples.petclinic.owner.PetType] for value [{]"
+      },
+      {
+       "field": "name",
+       "rejectedValue": "",
+       "bindingFailure": false,
+       "code": "required",
+       "codes": [
+        "required.pet.name",
+        "required.name",
+        "required.java.lang.String",
+        "required"
+       ],
+       "defaultMessage": "required",
+       "message": "is required"
+      },
+      {
+       "field": "type",
+       "rejectedValue": null,
+       "bindingFailure": false,
+       "code": "required",
+       "codes": [
+        "required.pet.type",
+        "required.type",
+        "required.org.springframework.samples.petclinic.owner.PetType",
+        "required"
+       ],
+       "defaultMessage": "required",
+       "message": "is required"
+      }
+     ],
+     "suppressedFields": [
+      "xCase",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "id",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ]
+  },
+  {
+   "event": "exit",
+   "method": "processCreationForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 1,
+     "firstName": "George",
+     "lastName": "Franklin",
+     "address": "1 High St",
+     "city": "Perth",
+     "telephone": "0123456789",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 1,
+       "name": "Leo",
+       "birthDate": "2010-09-07",
+       "type": "cat"
+      },
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 14,
+       "name": "Today",
+       "birthDate": "2026-12-19",
+       "type": "dog"
+      }
+     ]
+    },
+    {
+     "class": "org.springframework.samples.petclinic.owner.Pet",
+     "id": null,
+     "name": "",
+     "birthDate": "2020-01-05",
+     "type": null
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "pet",
+     "errors": [
+      {
+       "field": "type",
+       "rejectedValue": "{",
+       "bindingFailure": true,
+       "code": "typeMismatch",
+       "codes": [
+        "typeMismatch.pet.type",
+        "typeMismatch.type",
+        "typeMismatch.org.springframework.samples.petclinic.owner.PetType",
+        "typeMismatch"
+       ],
+       "defaultMessage": "Failed to convert property value of type 'java.lang.String' to required type 'org.springframework.samples.petclinic.owner.PetType' for property 'type'; Failed to convert from type [java.lang.String] to type [@jakarta.persistence.ManyToOne @jakarta.persistence.JoinColumn org.springframework.samples.petclinic.owner.PetType] for value [{]",
+       "message": "Failed to convert property value of type 'java.lang.String' to required type 'org.springframework.samples.petclinic.owner.PetType' for property 'type'; Failed to convert from type [java.lang.String] to type [@jakarta.persistence.ManyToOne @jakarta.persistence.JoinColumn org.springframework.samples.petclinic.owner.PetType] for value [{]"
+      },
+      {
+       "field": "name",
+       "rejectedValue": "",
+       "bindingFailure": false,
+       "code": "required",
+       "codes": [
+        "required.pet.name",
+        "required.name",
+        "required.java.lang.String",
+        "required"
+       ],
+       "defaultMessage": "required",
+       "message": "is required"
+      },
+      {
+       "field": "type",
+       "rejectedValue": null,
+       "bindingFailure": false,
+       "code": "required",
+       "codes": [
+        "required.pet.type",
+        "required.type",
+        "required.org.springframework.samples.petclinic.owner.PetType",
+        "required"
+       ],
+       "defaultMessage": "required",
+       "message": "is required"
+      }
+     ],
+     "suppressedFields": [
+      "xCase",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "id",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ],
+   "returned": "pets/createOrUpdatePetForm"
+  }
+ ]
+}

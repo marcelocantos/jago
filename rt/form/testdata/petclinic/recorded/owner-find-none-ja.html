@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" type="image/x-icon" href="/resources/images/favicon.png;jsessionid=31927E86C4D9590DEB2901393E2551BE">
+  <title>PetClinic :: Spring Framework デモ</title>
+  <link href="/webjars/font-awesome/4.7.0/css/font-awesome.min.css;jsessionid=31927E86C4D9590DEB2901393E2551BE" rel="stylesheet">
+  <link rel="stylesheet" href="/resources/css/petclinic.css;jsessionid=31927E86C4D9590DEB2901393E2551BE" />
+
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark" role="navigation">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/;jsessionid=31927E86C4D9590DEB2901393E2551BE"><span></span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="main-navbar" style>
+
+        
+
+        <ul class="nav navbar-nav me-auto">
+
+          <li class="nav-item">
+            <a class="nav-link" href="/;jsessionid=31927E86C4D9590DEB2901393E2551BE" title="home page">
+              <span class="fa fa-home"></span>
+              <span>ホーム</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link active" href="/owners/find;jsessionid=31927E86C4D9590DEB2901393E2551BE" title="find owners">
+              <span class="fa fa-search"></span>
+              <span>オーナーを検索</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="/vets.html;jsessionid=31927E86C4D9590DEB2901393E2551BE" title="veterinarians">
+              <span class="fa fa-th-list"></span>
+              <span>獣医師</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="/oups;jsessionid=31927E86C4D9590DEB2901393E2551BE" title="trigger a RuntimeException to see how it is handled">
+              <span class="fa fa-exclamation-triangle"></span>
+              <span>エラー</span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="container-fluid">
+    <div class="container xd-container">
+
+      <body>
+
+  <h2>オーナーを検索</h2>
+
+  <form action="/owners;jsessionid=31927E86C4D9590DEB2901393E2551BE" method="get" class="form-horizontal" id="search-owner-form">
+    <div class="form-group">
+      <div class="control-group" id="lastNameGroup">
+        <label class="col-sm-2 control-label">姓</label>
+        <div class="col-sm-10">
+          <input class="form-control" size="30" maxlength="80" id="lastName" name="lastName" value="Zzz" />
+          <span class="help-inline">
+            <div>
+              <p>見つかりません</p>
+            </div>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="col-sm-offset-2 col-sm-10">
+        <button type="submit" class="btn btn-primary">オーナーを検索</button>
+      </div>
+    </div>
+
+    <a class="btn btn-primary" href="/owners/new;jsessionid=31927E86C4D9590DEB2901393E2551BE">オーナーを追加</a>
+
+  </form>
+
+</body>
+
+      <br />
+      <br />
+      <div class="container">
+        <div class="row">
+          <div class="col-12 text-center">
+            <img src="/resources/images/spring-logo.svg;jsessionid=31927E86C4D9590DEB2901393E2551BE" alt="VMware Tanzu Logo" class="logo">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/webjars/bootstrap/5.3.9/dist/js/bootstrap.bundle.min.js;jsessionid=31927E86C4D9590DEB2901393E2551BE"></script>
+
+</body>
+
+</html>

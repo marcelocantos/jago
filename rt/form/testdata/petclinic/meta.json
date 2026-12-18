@@ -1,0 +1,30 @@
+{
+ "cases": 252,
+ "errorOrders": [
+  "1 x address:NotBlank city:NotBlank lastName:NotBlank telephone:NotBlank firstName:NotBlank telephone:Pattern",
+  "1 x address:NotBlank city:NotBlank telephone:NotBlank lastName:NotBlank firstName:NotBlank telephone:Pattern",
+  "1 x city:NotBlank address:NotBlank lastName:NotBlank telephone:NotBlank firstName:NotBlank telephone:Pattern",
+  "1 x city:NotBlank address:NotBlank telephone:NotBlank lastName:NotBlank firstName:NotBlank telephone:Pattern",
+  "1 x lastName:NotBlank telephone:NotBlank firstName:NotBlank telephone:Pattern address:NotBlank city:NotBlank",
+  "1 x lastName:NotBlank telephone:NotBlank firstName:NotBlank telephone:Pattern city:NotBlank address:NotBlank",
+  "1 x telephone:NotBlank firstName:NotBlank lastName:NotBlank telephone:Pattern address:NotBlank city:NotBlank",
+  "1 x telephone:NotBlank firstName:NotBlank lastName:NotBlank telephone:Pattern city:NotBlank address:NotBlank",
+  "1 x telephone:NotBlank firstName:NotBlank telephone:Pattern address:NotBlank city:NotBlank lastName:NotBlank",
+  "1 x telephone:NotBlank lastName:NotBlank firstName:NotBlank telephone:Pattern city:NotBlank address:NotBlank",
+  "1 x telephone:Pattern address:NotBlank city:NotBlank lastName:NotBlank telephone:NotBlank firstName:NotBlank",
+  "1 x telephone:Pattern city:NotBlank address:NotBlank telephone:NotBlank lastName:NotBlank firstName:NotBlank",
+  "2 x telephone:NotBlank firstName:NotBlank telephone:Pattern address:NotBlank lastName:NotBlank city:NotBlank",
+  "2 x telephone:NotBlank firstName:NotBlank telephone:Pattern city:NotBlank address:NotBlank lastName:NotBlank",
+  "2 x telephone:Pattern address:NotBlank lastName:NotBlank city:NotBlank telephone:NotBlank firstName:NotBlank",
+  "2 x telephone:Pattern city:NotBlank address:NotBlank lastName:NotBlank telephone:NotBlank firstName:NotBlank",
+  "3 x city:NotBlank address:NotBlank telephone:NotBlank firstName:NotBlank lastName:NotBlank telephone:Pattern",
+  "3 x firstName:NotBlank lastName:NotBlank telephone:Pattern address:NotBlank city:NotBlank telephone:NotBlank",
+  "4 x address:NotBlank city:NotBlank telephone:NotBlank firstName:NotBlank lastName:NotBlank telephone:Pattern",
+  "5 x address:NotBlank telephone:NotBlank firstName:NotBlank telephone:Pattern lastName:NotBlank city:NotBlank",
+  "5 x firstName:NotBlank telephone:Pattern lastName:NotBlank city:NotBlank address:NotBlank telephone:NotBlank"
+ ],
+ "jar": "spring-petclinic-4.0.0-SNAPSHOT.jar",
+ "jarSHA256": "7a040d9390df0162cae21585d1030a0eae524ffd5d71c09adf2b39afc1735a90",
+ "locale": "en_AU",
+ "today": "2026-12-19"
+}

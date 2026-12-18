@@ -46,7 +46,7 @@ The work was measured on two kinds of tree:
   would see once everything held lands. cv 5759 ran every item's public
   fixture test on it: all passed, in 148 s, with Temporal starter 1.38 and
   OpenTelemetry starter 2.33 resolved from Maven Central.
-- **T43 branch** (`jago/t43-inactive-providers` 475ebfab, from
+- **T43 branch** (`jago/t43-inactive-providers` 1ed00f5f, from
   `jago/t35-conditions`). This is the fix made in this round.
 
 Each fixture test boots the same jar on the JVM as its witness, then
@@ -241,7 +241,7 @@ OTel starter 2.33 providers (43).
   Because it stays refused, a service using this starter stays incomplete
   (see E9).
 
-T43's gate is cv 5770 (see [T43 gate](#t43-gate)). The test-first record
+T43's gate is green in cv 5787 (see [T43 gate](#t43-gate)). The test-first record
 and the seeded faults are listed under [T43](#t43).
 
 ### R3b
@@ -435,11 +435,13 @@ public fault class behind it is itemised above.
 
 The rule: a provider is judged only when Spring registers it.
 
-- **Branch and base.** `jago/t43-inactive-providers` 475ebfab, from
+- **Branch and base.** `jago/t43-inactive-providers` 475ebfab and
+  1ed00f5f, from
   `jago/t35-conditions` 2d137f48. It uses `Index.ClassCondition`, so it
   must be rebased onto T35's reworked head when that lands.
 - **Code.** `internal/spring/channels.go`: `registers`,
   `factoriesAutoConfigurationRead` and `conditionGatedRegistration`.
+  `internal/spring/conditions.go`: `InactiveByOwnCondition`.
 - **Test first.** `TestTryTelemetryProvidersAgainstJVM` was red (cv 5763)
   with WebMvc5 and WebFlux refused. The JVM registers only WebMvc6.
 - **Green** (cv 5766):
@@ -453,21 +455,34 @@ The rule: a provider is judged only when Spring registers it.
     unset.
   - `TestFactoriesAutoConfigurationIsReadOnlyByABootThatAsksForIt`. It
     uses the published Boot 2.7.18 and Boot 4 selector class files.
-- **Seeded faults** (cv 5767). All four were caught on the intended
+- **Seeded faults** (cv 5767, then all five in cv 5786). Each was caught on the intended
   assertion:
   - no rule;
   - every metadata key treated as condition-gated, which admits the
     listener;
   - an unknown condition treated as inactive, which admits ByProperty and
     WebMvc6;
-  - the Boot 2.7 `spring.factories` read missed.
-- **Gate:** cv 5770; see [T43 gate](#t43-gate).
+  - the Boot 2.7 `spring.factories` read missed;
+  - the provider's properties leaked into the configuration gap (cv 5786).
+- **Gate:** green in cv 5787 on 1ed00f5f; see [T43 gate](#t43-gate).
 
 ## T43 gate
 
-cv 5770, `make gate` on `jago/t43-inactive-providers` 475ebfab, with both
-starter classpaths set. The result is recorded in the commit that follows
-this ledger, in the T43 attestation.
+- **Gate 5770 (failed).** It ran on 475ebfab and found a real fault in
+  this change. Judging providers through `ClassCondition` added their
+  undecided properties to the run's configuration gap, so
+  `TestTryConditionsAgainstReferenceAgainstJVM` counted two classes with
+  conditions instead of one. 1ed00f5f fixes it with
+  `Index.InactiveByOwnCondition`, which records nothing. That fault is now
+  seeded fault five (cv 5786).
+- **Gate 5782 (failed, not on a test).** `rt/security` hit the 10-minute
+  test timeout at a load average of 125 to 147. That is a known limit
+  under load (cvfile.baseline.json; cv 4547 failed the same way at load
+  62.5), and this change does not touch `rt/security`.
+- **Gate 5787 (green)** on 1ed00f5f (gate-tree 1c262dc6), with both
+  starter classpaths set. `rt/security` took 435 s and `cmd/jago` 424 s at
+  a load average of about 60 to 100. The quiet floor is 357 s (cv 5726,
+  5733).
 
 ## What would close the rest, in order of the owner's unknowns cleared per unit of work
 

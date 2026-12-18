@@ -15,9 +15,11 @@
 # converted closure and registers it with rt/temporal
 # (internal/gen/temporal.go); newWorkflowStub finds it by the class.
 #
-# The worker side (@WorkflowImpl, @ActivityImpl, Workflow,
-# ActivityOptions, the activity annotations) is not modelled yet
-# (🎯T39, 🎯T40): those operations stay on the JVM behind jago hybrid.
+# Activities (🎯T40): an @ActivityImpl bean on a queue whose every type
+# converts runs in a Go worker (internal/gen/temporal.go); jago hybrid
+# cuts it from the Java service (internal/cut). Workflows (@WorkflowImpl,
+# Workflow, ActivityOptions) are not modelled yet (🎯T39): they stay on
+# the JVM behind jago hybrid.
 pack: temporal
 imports:
   java: rt/java

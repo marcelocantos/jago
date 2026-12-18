@@ -1056,6 +1056,9 @@ func runtimePacks(e *gen.EmitArgs) []string {
 		p := strings.TrimPrefix(path, "rt/")
 		set[p] = true
 	}
+	if len(e.TemporalActivities) > 0 {
+		set["temporal"] = true
+	}
 	if set["temporal"] {
 		set["temporal/slice"] = true
 	}

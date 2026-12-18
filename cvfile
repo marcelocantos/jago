@@ -209,7 +209,7 @@ jdbcBoot ?= 3.5.16
     JAGO_SPRING_CLASSPATH="$$(tr "\n" : < "$$scratch/service/classpath.txt")" go test -count=1 -run Expression ./rt/wiring && \
     JAGO_TEMPORAL_E2E=1 JAGO_TEMPORAL_FIXTURE_CLASSPATH="$$(scratch-root)/jago-starter-classpaths/temporal.txt" go test -count=1 -timeout 15m ./rt/temporal/... && \
     JAGO_TEMPORAL_FIXTURE_CLASSPATH="$$(scratch-root)/jago-starter-classpaths/temporal.txt" go test -count=1 -run 'TestTryTemporal' ./cmd/jago && \
-    JAGO_TEMPORAL_E2E=1 go test -count=1 -timeout 15m -run 'TestGeneratedTemporalClientMatchesJVM' ./internal/build
+    JAGO_TEMPORAL_E2E=1 go test -count=1 -timeout 15m -run 'TestGeneratedTemporalServiceMatchesJVM' ./internal/build
 
 # Kafka listener pack (rt/kafka): builds the spring-kafka fixture
 # offline from the Gradle cache, then runs the JVM-referenced comparison

@@ -13,7 +13,7 @@ import (
 // dumped, so its HTTP operations can convert; the validation half is
 // compiled only beside a Validator. (The end-to-end proof is the
 // Temporal fixture, which has no validation: internal/build's
-// TestGeneratedTemporalClientMatchesJVM.)
+// TestGeneratedTemporalServiceMatchesJVM.)
 func TestSourceSetsMVCWithoutValidation(t *testing.T) {
 	const (
 		mvc  = "org/springframework/web/servlet/mvc/method/annotation/RequestMappingHandlerMapping.class"

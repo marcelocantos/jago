@@ -25,6 +25,8 @@ import (
 
 var listeners = []string{"a.B#on(java.lang.String)"}
 
+var activities = []string{"a.TasksImpl"}
+
 func main() {
 	if probe(os.Args[1:]) {
 		return
@@ -48,6 +50,12 @@ func probe(args []string) bool {
 	if len(args) == 1 && args[0] == "--jago.kafka-listeners" {
 		for _, l := range listeners {
 			fmt.Println(l)
+		}
+		return true
+	}
+	if len(args) == 1 && args[0] == "--jago.temporal-activities" {
+		for _, a := range activities {
+			fmt.Println(a)
 		}
 		return true
 	}
@@ -97,6 +105,10 @@ func TestListenersNeverRunsABinaryWithoutTheProbe(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "rebuild it with jago build") {
 			t.Errorf("%s: Listeners err = %v, want a refusal naming the rebuild", name, err)
 		}
+		_, err = TemporalActivities(bin)
+		if err == nil || !strings.Contains(err.Error(), "rebuild it with jago build") {
+			t.Errorf("%s: TemporalActivities err = %v, want a refusal naming the rebuild", name, err)
+		}
 		if _, statErr := os.Stat(ran); statErr == nil {
 			t.Fatalf("%s: the binary was executed", name)
 		}
@@ -121,5 +133,58 @@ func TestListenersAsksABinaryWithTheProbe(t *testing.T) {
 	}
 	if _, err := os.Stat(ran); err == nil {
 		t.Fatal("the probe started the service")
+	}
+}
+
+func TestTemporalActivitiesAsksABinaryWithTheProbe(t *testing.T) {
+	ran := filepath.Join(t.TempDir(), "ran")
+	t.Setenv("STANDIN_RAN", ran)
+	got, err := TemporalActivities(buildStandIn(t, ProbeTag))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"a.TasksImpl"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("TemporalActivities = %q, want %q", got, want)
+	}
+	if _, err := os.Stat(ran); err == nil {
+		t.Fatal("the probe started the service")
+	}
+}
+
+// With nothing to cut the jar runs as it is; a malformed name is refused
+// before anything is compiled.
+func TestJavaArgs(t *testing.T) {
+	got, err := JavaArgs("app.jar", t.TempDir(), Cuts{})
+	if err != nil || !reflect.DeepEqual(got, []string{"-jar", "app.jar"}) {
+		t.Fatalf("JavaArgs with no cuts = %q, %v", got, err)
+	}
+	for _, c := range []Cuts{
+		{KafkaListeners: []string{"a.B.on"}},
+		{TemporalActivities: []string{"a.B;c.D"}},
+		{TemporalActivities: []string{"a.B#on()"}},
+		{TemporalActivities: []string{""}},
+	} {
+		if _, err := JavaArgs("app.jar", t.TempDir(), c); err == nil {
+			t.Errorf("JavaArgs(%+v) accepted a malformed name", c)
+		}
+	}
+}
+
+// Each cut compiles alone: a service without spring-kafka can still cut
+// its Temporal activities, and the reverse.
+func TestSourcesPerCut(t *testing.T) {
+	k, err := sources(Cuts{KafkaListeners: []string{"a.B#on()"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tc, err := sources(Cuts{TemporalActivities: []string{"a.B"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(k.files) != 1 || !strings.HasSuffix(k.files[0], "KafkaCut.java") || k.initializers != "jago.cut.KafkaCut" {
+		t.Errorf("Kafka cut sources %+v", k)
+	}
+	if len(tc.files) != 1 || !strings.HasSuffix(tc.files[0], "TemporalCut.java") || tc.initializers != "jago.cut.TemporalCut" {
+		t.Errorf("Temporal cut sources %+v", tc)
 	}
 }

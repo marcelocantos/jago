@@ -122,6 +122,9 @@ type EmitArgs struct {
 	// TemporalStubs are the @WorkflowInterface types converted code
 	// builds workflow stubs of (jago_temporal.go).
 	TemporalStubs []TemporalStub
+	// TemporalActivities are the converted activity methods, run by Go
+	// workers started after the context is ready (jago_temporal.go).
+	TemporalActivities []TemporalActivity
 }
 
 // AdvisedMethod is one method Spring proxies.
@@ -769,6 +772,13 @@ func jagoRun(args []string) (status int) {
 	if err != nil {
 		return jagoRefuse("%v", err)
 	}
+	// The starter's WorkerFactoryStarter starts the workers once the
+	// context is ready; they stop before the beans are closed.
+	stopTemporal, err := jagoStartTemporal(k, env)
+	if err != nil {
+		stopKafka()
+		return jagoRefuse("%v", err)
+	}
 	// The listener honours server.port and server.address (rt/web's
 	// ListenAddress rejects a port Boot's binder would).
 	addr, err := web.ListenAddress(env.Get)
@@ -793,8 +803,12 @@ func jagoRun(args []string) (status int) {
 	// Java service forwards as the client sent them.
 	if err := srv.Serve(web.Listen(ln)); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		fmt.Fprintln(os.Stderr, "jago:", err)
+		stopTemporal()
 		stopKafka()
 		return 1
+	}
+	if err := stopTemporal(); err != nil {
+		fmt.Fprintln(os.Stderr, "jago:", err)
 	}
 	if err := stopKafka(); err != nil {
 		fmt.Fprintln(os.Stderr, "jago:", err)
@@ -2188,11 +2202,19 @@ import "fmt"
 
 // jagoProbe answers jago hybrid's questions about this binary and
 // reports whether it did; it never starts the service.
-// --jago.kafka-listeners prints the converted @KafkaListener methods.
+// --jago.kafka-listeners prints the converted @KafkaListener methods;
+// --jago.temporal-activities the @ActivityImpl bean classes whose
+// activities this binary's workers run.
 func jagoProbe(args []string) bool {
 	if len(args) == 1 && args[0] == "--jago.kafka-listeners" {
 		for _, m := range jagoKafkaListenerMethods {
 			fmt.Println(m)
+		}
+		return true
+	}
+	if len(args) == 1 && args[0] == "--jago.temporal-activities" {
+		for _, c := range jagoTemporalActivityBeans {
+			fmt.Println(c)
 		}
 		return true
 	}

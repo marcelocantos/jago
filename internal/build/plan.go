@@ -9,13 +9,16 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	"maps"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/closure"
 	"github.com/marcelocantos/jago/internal/decisions"
+	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -168,7 +171,27 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 	st.Resolver.Identity, st.Resolver.ContextPaths, st.Resolver.Provisional = st.identity, st.contextPaths, st.provisional
 	plan := &Plan{Application: m.Name, Transpiler: version, Identity: st.identity}
 	asked := map[string]bool{}
-	for _, op := range st.Analysis.Ix.Operations() {
+	ops := st.Analysis.Ix.Operations()
+	temporal := st.Analysis.Ix.TemporalOperations()
+	copied := false
+	for _, op := range temporal {
+		if op.Kind == "activity" && len(op.Temporal.TaskQueues) == 0 && later[op.Name] == nil {
+			why := "the activity's task queue is not decided"
+			for _, g := range op.Temporal.Unresolved {
+				if g.Fact == spring.TemporalTaskQueue {
+					why += ": " + g.Reason
+				}
+			}
+			if !copied {
+				later, copied = maps.Clone(later), true
+				if later == nil {
+					later = map[string]*LaterBlocker{}
+				}
+			}
+			later[op.Name] = &LaterBlocker{Stage: "plan", What: why, Count: 1}
+		}
+	}
+	for _, op := range append(ops, temporal...) {
 		res := st.Analysis.Analyze(op)
 		fingerprint := opFingerprint(res.Fingerprint, st.App.Resources)
 		po := PlannedOp{Name: op.Name, Class: op.Class, Method: op.Method, Fingerprint: fingerprint, Blockers: len(res.Blockers), result: res}
@@ -249,8 +272,47 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 		}
 		plan.Operations = append(plan.Operations, po)
 	}
+	temporalQueues(plan, temporal)
 	st.Plan = plan
 	st.finishPlan()
+}
+
+// temporalQueues applies the starter's unit of registration to the plan
+// (🎯T40), as jago try does: a task queue's worker moves to Go only
+// whole, so an activity in the Go lane goes to the Java lane, named,
+// while any other type registered on one of its queues stays on Java.
+func temporalQueues(plan *Plan, temporal []spring.Operation) {
+	queues := map[string][]string{}
+	for _, op := range temporal {
+		queues[op.Name] = op.Temporal.TaskQueues
+	}
+	lane := map[string]*PlannedOp{}
+	for i := range plan.Operations {
+		lane[plan.Operations[i].Name] = &plan.Operations[i]
+	}
+	for changed := true; changed; {
+		changed = false
+		for _, op := range temporal {
+			po := lane[op.Name]
+			if op.Kind != "activity" || po == nil || po.Lane != "go" {
+				continue
+			}
+			for _, other := range temporal {
+				o := lane[other.Name]
+				if other.Name == op.Name || o == nil || o.Lane == "go" {
+					continue
+				}
+				for _, q := range queues[op.Name] {
+					if slices.Contains(queues[other.Name], q) && po.Lane == "go" {
+						po.Lane = "java"
+						po.Reason = fmt.Sprintf("task queue %s: %s stays on Java, and a queue's worker moves to Go only whole", q, other.Name)
+						po.FirstBlocker = po.Reason
+						changed = true
+					}
+				}
+			}
+		}
+	}
 }
 
 // opOffered says why an operation question offers keep-on-java alone

@@ -14,7 +14,7 @@ import (
 )
 
 // The three histories were recorded by internal/build's
-// TestGeneratedTemporalClientMatchesJVM on 18 Dec 2026, between 13:04:30
+// TestGeneratedTemporalClientMatchesJVM (now ...ServiceMatchesJVM) on 18 Dec 2026, between 13:04:30
 // and 13:05:10 UTC; that is each run's window here.
 var (
 	recordedFrom = time.Date(2026, 12, 18, 13, 4, 30, 0, time.UTC)

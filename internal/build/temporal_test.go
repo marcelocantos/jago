@@ -15,26 +15,34 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/cut"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
 )
 
-// TestGeneratedTemporalClientMatchesJVM is 🎯T38's end-to-end proof, and
-// the converter side of 🎯T42's replay: jago build converts GET /start of
-// rt/temporal's fixture service as a client operation (the workflow and
-// activity stay on Java), and the generated binary, serving GET /start on
-// a fresh Temporal dev server with the fixture's own JVM service as the
-// worker, answers with the JVM's body and leaves the history the JVM
-// leaves when it serves GET /start itself. Two JVM runs decide the noise.
+// TestGeneratedTemporalServiceMatchesJVM is 🎯T38's and 🎯T40's
+// end-to-end proof, and the converter side of 🎯T42's replay: jago build
+// converts GET /start of rt/temporal's fixture service as a client
+// operation and the PublicGreeting activity, alone on its task queue, as
+// a Go worker (the workflow stays on Java). Deployed as jago hybrid
+// deploys it, on a fresh Temporal dev server, the generated binary
+// serves GET /start and runs the activity, and the JVM service, cut by
+// internal/cut's TemporalCut, runs the workflow and registers the
+// activity bean on no task queue. The body and the history are the
+// JVM's own, two JVM runs deciding the noise, and the history shows the
+// binary's process ran the activity. A seeded run without the cut, so
+// that both processes serve the activity's queue, must fail those
+// checks.
 // It needs a JDK 21 and Docker; JAGO_TEMPORAL_E2E=1 opts in
 // (`cv -d temporal-test` sets it), because it builds the fixture, boots
 // the witness and compiles the output.
-func TestGeneratedTemporalClientMatchesJVM(t *testing.T) {
+func TestGeneratedTemporalServiceMatchesJVM(t *testing.T) {
 	if os.Getenv("JAGO_TEMPORAL_E2E") == "" {
 		t.Skip("set JAGO_TEMPORAL_E2E=1 (cv -d temporal-test)")
 	}
@@ -105,20 +113,20 @@ facts: %s
 		}
 		return m
 	}
-	// The workflow and the activity do not close (the worker side is not
-	// modelled, 🎯T39 and 🎯T40): they are questions, kept on Java.
+	// The workflow does not close (workflows are not modelled, 🎯T39):
+	// it is a question, kept on Java. The activity converts (🎯T40).
 	_, err = Build(manifest("schema: 1\ndecisions: []\n"), &Options{Version: "test", NoCheck: true})
 	var qe *QuestionsError
 	var keep []string
 	if errors.As(err, &qe) {
 		var unexpected []string
 		for _, q := range qe.Questions {
-			if !strings.Contains(q.ID, "temporal ") {
+			if !strings.Contains(q.ID, "temporal workflow ") {
 				obs, _ := json.Marshal(q.Observed)
 				unexpected = append(unexpected, q.ID+": "+string(obs))
 				continue
 			}
-			keep = append(keep, fmt.Sprintf("  - id: %q\n    kind: keep-on-java\n    fingerprint: %s\n    by: temporal_test\n    reason: the Temporal worker side is not modelled yet\n", q.ID, q.Fingerprint))
+			keep = append(keep, fmt.Sprintf("  - id: %q\n    kind: keep-on-java\n    fingerprint: %s\n    by: temporal_test\n    reason: Temporal workflows are not modelled yet\n", q.ID, q.Fingerprint))
 		}
 		if len(unexpected) > 0 {
 			t.Fatalf("questions beyond the worker side's:\n%s", strings.Join(unexpected, "\n"))
@@ -137,28 +145,21 @@ facts: %s
 		t.Fatal(err)
 	}
 	stub, err := os.ReadFile(filepath.Join(res.Dir, "app", "jago_temporal.go"))
-	if err != nil || !strings.Contains(string(stub), `"PublicFlow"`) {
-		t.Fatalf("no workflow stub for PublicFlow in the output: %v\n%s", err, stub)
+	if err != nil || !strings.Contains(string(stub), `"PublicFlow"`) || !strings.Contains(string(stub), `RegisterActivity("PublicGreeting"`) {
+		t.Fatalf("no workflow stub for PublicFlow or activity worker for PublicGreeting in the output: %v\n%s", err, stub)
 	}
 
-	// Three cases, each on its own fresh server, in parallel: the JVM
-	// serving GET /start twice (reference and control), and the generated
-	// binary serving it with the JVM service as the worker.
-	type outcome struct {
-		body    string
-		history temporaltest.Run
-		logs    string
-		err     error
-	}
+	// Each case on its own fresh server, in parallel: the JVM alone twice
+	// (reference and control), the hybrid e2eDeployment, and the seeded one.
 	runs := []struct {
 		name string
-		goes bool
-	}{{"JVM reference", false}, {"JVM control", false}, {"generated Go", true}}
-	out := make([]outcome, len(runs))
+		mode e2eDeployment
+	}{{"JVM reference", e2eJVM}, {"JVM control", e2eJVM}, {"hybrid", e2eHybrid}, {"hybrid without the cut (seeded)", e2eHybridUncut}}
+	out := make([]e2eOutcome, len(runs))
 	var wg sync.WaitGroup
 	for i, r := range runs {
 		wg.Go(func() {
-			out[i].body, out[i].history, out[i].logs, out[i].err = startCase(home, jar, res.Binary, r.goes)
+			out[i] = startCase(home, jar, res.Binary, r.mode, filepath.Join(dir, fmt.Sprintf("case%d", i)))
 		})
 	}
 	wg.Wait()
@@ -167,34 +168,95 @@ facts: %s
 			t.Fatalf("%s: %v\n%s", r.name, out[i].err, out[i].logs)
 		}
 	}
-	if out[0].body != "hello e2e" || out[2].body != out[0].body {
-		t.Fatalf("GET /start bodies: JVM %q, generated Go %q\n%s", out[0].body, out[2].body, out[2].logs)
-	}
 	if os.Getenv("JAGO_TEMPORAL_E2E_KEEP") != "" {
 		for i, r := range runs {
 			data, _ := json.MarshalIndent(out[i].history.Events, "", " ")
 			os.WriteFile(filepath.Join(dir, strings.ReplaceAll(r.name, " ", "-")+".history.json"), data, 0o644)
 		}
 	}
-	cmp := temporaltest.Compare(out[0].history, out[1].history, out[2].history)
+	ref, hybrid := out[0], out[2]
+	if ref.body != "hello e2e" || hybrid.body != ref.body {
+		t.Fatalf("GET /start bodies: JVM %q, hybrid %q\n%s", ref.body, hybrid.body, hybrid.logs)
+	}
+	cmp := temporaltest.Compare(out[0].history, out[1].history, hybrid.history)
 	for _, d := range cmp.Diffs {
 		t.Error(d)
 	}
-	t.Logf("GET /start from the generated binary: body %q; history %d events, %d fields compared exactly, %d noise", out[2].body, cmp.Events, cmp.Compared, len(cmp.Noise))
+	// The positive control: the JVM alone shows the starter registering
+	// the activity, so the log check below is not blind.
+	if !slices.ContainsFunc(ranOnGo(ref), func(f string) bool { return strings.Contains(f, "registered it") }) {
+		t.Errorf("JVM reference: the log does not show the starter registering the activity (%q), so the hybrid check would be blind", starterRegisters)
+	}
+	if f := ranOnGo(hybrid); len(f) != 0 {
+		t.Errorf("hybrid: the binary's worker did not run the activity alone:\n%s\n%s", strings.Join(f, "\n"), hybrid.logs)
+	}
+	if f := ranOnGo(out[3]); len(f) == 0 {
+		t.Errorf("seed: without the cut both processes serve the activity's queue, and nothing noticed")
+	} else {
+		t.Logf("seed without the cut caught: %s", f[0])
+	}
+	t.Logf("hybrid GET /start: body %q; history %d events, %d fields compared exactly, %d noise", hybrid.body, cmp.Events, cmp.Compared, len(cmp.Noise))
+}
+
+// e2eDeployment is how a case runs the fixture service.
+type e2eDeployment int
+
+const (
+	// e2eJVM: the JVM service serves GET /start and runs everything.
+	e2eJVM e2eDeployment = iota
+	// e2eHybrid: the binary serves GET /start and runs the activity;
+	// the JVM, started with internal/cut's arguments for what the
+	// binary's probe reports, runs the workflow.
+	e2eHybrid
+	// e2eHybridUncut is e2eHybrid with the JVM started whole: the seed.
+	e2eHybridUncut
+)
+
+type e2eOutcome struct {
+	body           string
+	history        temporaltest.Run
+	logs           string
+	goPid, javaPid int
+	err            error
+}
+
+// starterRegisters is the line the starter logs as it registers an
+// auto-discovered activity bean on a worker (WorkersTemplate, 1.38.0).
+const starterRegisters = "Registering auto-discovered activity bean"
+
+// ranOnGo lists why a case's activity did not run on the binary's worker
+// alone: the JVM's starter registered the activity bean, or the
+// activity's task was taken by a process other than the binary.
+func ranOnGo(o e2eOutcome) []string {
+	var why []string
+	if strings.Contains(o.logs, "java: ") && strings.Contains(o.logs, starterRegisters) {
+		why = append(why, "the JVM's starter registered it ("+starterRegisters+")")
+	}
+	for _, ev := range o.history.Events {
+		attrs, ok := ev["activityTaskStartedEventAttributes"].(map[string]any)
+		if !ok {
+			continue
+		}
+		id, _ := attrs["identity"].(string)
+		if pid, _, _ := strings.Cut(id, "@"); o.goPid == 0 || pid != fmt.Sprint(o.goPid) {
+			why = append(why, fmt.Sprintf("the activity task was started by %s, not the binary (pid %d)", id, o.goPid))
+		}
+	}
+	return why
 }
 
 const e2eWorkflowID = "e2e-flow"
 
-// startCase runs one case on a fresh dev server: the fixture's JVM
-// service (the worker, and the server of GET /start unless goes), and,
-// when goes, the generated binary serving GET /start. It returns the
-// body, the history of the workflow GET /start started, and the logs.
-func startCase(home, jar, bin string, goes bool) (string, temporaltest.Run, string, error) {
+// startCase runs one case on a fresh dev server, deployed as mode says.
+// It returns GET /start's body, the history of the workflow it started,
+// both processes' logs and pids. work is the case's own directory.
+func startCase(home, jar, bin string, mode e2eDeployment, work string) (o e2eOutcome) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	srv, err := temporaltest.Start(ctx)
 	if err != nil {
-		return "", temporaltest.Run{}, "", err
+		o.err = err
+		return o
 	}
 	defer srv.Stop()
 	var logs strings.Builder
@@ -242,32 +304,50 @@ func startCase(home, jar, bin string, goes bool) (string, temporaltest.Run, stri
 			<-done
 		}
 	}
-	java := exec.CommandContext(ctx, filepath.Join(home, "bin", "java"), "-jar", jar)
+	defer func() { o.logs = logs.String() }()
+	// jago hybrid.s start of the Java service (cmd/jago/hybrid.go): what
+	// the binary.s probe reports is cut.
+	launch := []string{"-jar", jar}
+	if mode == e2eHybrid {
+		var err error
+		if launch, err = cut.Launch(bin, jar, work); err != nil {
+			o.err = err
+			return o
+		}
+	}
+	java := exec.CommandContext(ctx, filepath.Join(home, "bin", "java"), launch...)
 	port, err := run("java", java)
 	defer stop(java)
 	if err != nil {
-		return "", temporaltest.Run{}, logs.String(), err
+		o.err = err
+		return o
 	}
-	if goes {
+	o.javaPid = java.Process.Pid
+	if mode != e2eJVM {
 		g := exec.CommandContext(ctx, bin)
 		g.Dir = os.TempDir()
 		port, err = run("go", g)
 		defer stop(g)
 		if err != nil {
-			return "", temporaltest.Run{}, logs.String(), err
+			o.err = err
+			return o
 		}
+		o.goPid = g.Process.Pid
 	}
 	resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d/start?id=%s&value=e2e", port, e2eWorkflowID))
 	if err != nil {
-		return "", temporaltest.Run{}, logs.String(), err
+		o.err = err
+		return o
 	}
 	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	if resp.StatusCode != 200 {
-		return "", temporaltest.Run{}, logs.String(), fmt.Errorf("GET /start: %d %s", resp.StatusCode, body)
+		o.err = fmt.Errorf("GET /start: %d %s", resp.StatusCode, body)
+		return o
 	}
-	history, err := srv.History(ctx, "default", e2eWorkflowID)
-	return string(body), history, logs.String(), err
+	o.body = string(body)
+	o.history, o.err = srv.History(ctx, "default", e2eWorkflowID)
+	return o
 }
 
 func pickPort() (int, error) {

@@ -97,13 +97,20 @@ re-records voided risk-free decisions with their new fingerprints.
 `${JAGO_INPUTS}` paths name. The manifest's `classpath_file` lists
 absolute paths of jars and class directories that are there; a relative,
 missing or unreadable entry, or a wildcard, stops the build. Annotation
-processors go in `classpath_file`. `javac_args` takes processor options
-(`-Akey=value`; a path value must be absolute and exist) and flags that
-bring in no input; anything else, such as `-processorpath`,
-`-sourcepath`, `@file` or `JDK_JAVAC_OPTIONS`, is refused by name. A
-reference configuration may read configuration files only under its
-`dir`. An input that changes while the build runs stops it, named: run
-it again once nothing is writing the inputs. The build
+processors go in `classpath_file`. javac searches the class path for
+classes only, in the order the identity records (a jar's manifest
+`Class-Path` entries right after the jar), and never compiles a `.java`
+it finds there. `javac_args` takes flags that bring in no input and the
+processor options jago knows (MapStruct's, and Spring Boot's
+`additionalMetadataLocations`, whose paths must be absolute and exist);
+anything else, such as `-processorpath`, `-sourcepath`, `@file` or
+another processor's option, is refused by name, as are
+`JDK_JAVAC_OPTIONS`, `JAVA_TOOL_OPTIONS` and `_JAVA_OPTIONS`. No
+class-path entry or option path may overlap the output or work
+directory. A reference configuration may read configuration files only
+under its `dir` and outside those two. An input that changes while the
+build runs stops it, named: run it again once nothing is writing the
+inputs. The build
 identity covers the running `jago` binary, so evidence recorded with one
 build of `jago` does not carry to another built from other sources.
 

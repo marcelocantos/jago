@@ -107,6 +107,9 @@ func TestIdentityInputsAreUnchangedThroughConversion(t *testing.T) {
 		{"the application jar is replaced", "app.jar", func(t *testing.T, dir string) { put(t, filepath.Join(dir, "app.jar"), zipped(t, "x", "y")) }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			// Each case has a project of its own, and most of its time
+			// is javac.
+			t.Parallel()
 			m, dir := tinyProject(t)
 			if err := os.Symlink(filepath.Join(dir, "lib", "dep.jar"), filepath.Join(dir, "lib", "linked.jar")); err != nil {
 				t.Fatal(err)
@@ -153,13 +156,16 @@ func TestIdentityRefusesUnknownJavacInputs(t *testing.T) {
 			}
 		})
 	}
-	t.Run("JDK_JAVAC_OPTIONS", func(t *testing.T) {
-		t.Setenv("JDK_JAVAC_OPTIONS", "-proc:none")
-		m, _ := identityProject(t)
-		if _, err := Identity(m, "test", &decisions.File{}); err == nil || !strings.Contains(err.Error(), "JDK_JAVAC_OPTIONS") {
-			t.Fatalf("got %v", err)
-		}
-	})
+	// The variables javac and its JVM read by themselves.
+	for _, name := range []string{"JDK_JAVAC_OPTIONS", "JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS"} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv(name, "-Dshop=1")
+			m, _ := identityProject(t)
+			if _, err := Identity(m, "test", &decisions.File{}); err == nil || !strings.Contains(err.Error(), name) {
+				t.Fatalf("got %v", err)
+			}
+		})
+	}
 	t.Run("ordinary options", func(t *testing.T) {
 		m, _ := identityProject(t)
 		m.JavacArgs = []string{"-parameters", "-g", "--enable-preview", "-Xlint:all", "-Amapstruct.defaultComponentModel=spring", "-Xmaxerrs", "20"}
@@ -171,9 +177,10 @@ func TestIdentityRefusesUnknownJavacInputs(t *testing.T) {
 // manifest listing them move the identity (🎯T25 review).
 func TestIdentityHashesFilesJavacReads(t *testing.T) {
 	m, dir := identityProject(t)
-	option := filepath.Join(dir, "option.txt")
+	options := filepath.Join(t.TempDir(), "metadata")
+	option := filepath.Join(options, "META-INF", "additional-spring-configuration-metadata.json")
 	put(t, option, "one")
-	m.JavacArgs = []string{"-Ashop.template=" + option}
+	m.JavacArgs = []string{"-Aorg.springframework.boot.configurationprocessor.additionalMetadataLocations=" + options}
 	front := filepath.Join(dir, "lib", "front.jar")
 	put(t, front, zipped(t, "META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\nClass-Path: hidden.jar absent.ja\r\n r\r\n\r\n"))
 	put(t, filepath.Join(dir, "lib", "hidden.jar"), zipped(t, "a", "one"))

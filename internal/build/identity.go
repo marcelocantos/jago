@@ -34,7 +34,7 @@ import (
 // does not change it; any other change to an input does. The module
 // path and binary name are part of it. Each compile class-path entry
 // contributes its file name and its content hash, not its path, which
-// is a machine's.
+// is a machine's, in the order javac searches them.
 //
 // An input that cannot be read is an error: a placeholder in its place
 // would give two different builds one identity.
@@ -65,20 +65,17 @@ func (in *inputs) identity(version string, dec *decisions.File) (string, error) 
 	for _, e := range in.classpath {
 		fmt.Fprintf(h, "classpath %s %s\n", filepath.Base(e.path), e.sum)
 	}
-	for _, e := range in.named {
-		fmt.Fprintf(h, "classpath-named %s %s\n", filepath.Base(e.path), e.sum)
-	}
 	for _, mod := range m.Modules {
 		fmt.Fprintf(h, "module %s\n", mod)
 	}
 	for _, d := range m.Describe {
 		fmt.Fprintf(h, "describe %s\n", d)
 	}
-	for _, t := range in.sources {
+	for i, t := range in.sources {
 		fmt.Fprintf(h, "source %s\n", t.sum)
-	}
-	for _, c := range in.configs {
-		fmt.Fprintf(h, "lombok.config %d %s\n", c.up, c.sum)
+		for _, c := range t.configs {
+			fmt.Fprintf(h, "lombok.config %d %d %s\n", i, c.up, c.sum)
+		}
 	}
 	fmt.Fprintf(h, "release %q javac %q\n", m.Release, in.javacArgs)
 	for i, rc := range m.ReferenceConfigs {

@@ -5,8 +5,10 @@ package frontend
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -18,6 +20,36 @@ var (
 	javacPrefixes = []string{"-g:", "-Xlint:"}
 	javacOperands = map[string]bool{"-processor": true, "-encoding": true, "-source": true, "-target": true, "--release": true, "-Xmaxerrs": true, "-Xmaxwarns": true, "--add-exports": true, "--add-reads": true, "--add-modules": true}
 )
+
+// processorOptions are the annotation-processor options jago passes on,
+// and for each whether its value names files the processor reads. It is a
+// table, never a guess from the value: an option that is not here is
+// refused by name.
+var processorOptions = map[string]optionKind{
+	// MapStruct 1.6 (@SupportedOptions of its MappingProcessor).
+	"mapstruct.suppressGeneratorTimestamp":          scalarOption,
+	"mapstruct.suppressGeneratorVersionInfoComment": scalarOption,
+	"mapstruct.unmappedTargetPolicy":                scalarOption,
+	"mapstruct.unmappedSourcePolicy":                scalarOption,
+	"mapstruct.defaultComponentModel":               scalarOption,
+	"mapstruct.defaultInjectionStrategy":            scalarOption,
+	"mapstruct.disableBuilders":                     scalarOption,
+	"mapstruct.verbose":                             scalarOption,
+	"mapstruct.nullValueIterableMappingStrategy":    scalarOption,
+	"mapstruct.nullValueMapMappingStrategy":         scalarOption,
+	// Spring Boot's configuration processor: comma-separated directories.
+	"org.springframework.boot.configurationprocessor.additionalMetadataLocations": pathsOption,
+}
+
+type optionKind int
+
+const (
+	scalarOption optionKind = iota // the value names no file
+	pathsOption                    // comma-separated files or directories
+)
+
+// javaVariables are read by javac, or by the JVM it runs on, by itself.
+var javaVariables = []string{"JDK_JAVAC_OPTIONS", "JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS"}
 
 // OptionFile is a file or directory a javac argument names, which the
 // processors it is given to can read.
@@ -34,12 +66,14 @@ type OptionFile struct {
 // (processor, module, source and boot paths, argument files, further
 // sources, launcher options), and one the build identity does not hash
 // would let two builds share an identity, so what is not known here is
-// refused by name. A processor option (-Akey=value) whose value is a
-// path must name it absolutely and it must exist, so that it can be
-// hashed. JDK_JAVAC_OPTIONS, which javac reads by itself, is refused too.
+// refused by name. A processor option is one of processorOptions, and a
+// path it names is absolute and exists, so that it can be hashed. The
+// javaVariables are refused too.
 func CheckJavacArgs(args []string) ([]OptionFile, error) {
-	if v := os.Getenv("JDK_JAVAC_OPTIONS"); strings.TrimSpace(v) != "" {
-		return nil, fmt.Errorf("JDK_JAVAC_OPTIONS is set (%q): javac adds it to every compile and the build identity does not cover it; unset it and put the options the application needs in javac_args", v)
+	for _, name := range javaVariables {
+		if v := os.Getenv(name); strings.TrimSpace(v) != "" {
+			return nil, fmt.Errorf("%s is set (%q): javac or its JVM reads it on every compile and the build identity does not cover it; unset it and put the options the application needs in javac_args", name, v)
+		}
 	}
 	var files []OptionFile
 	for i := 0; i < len(args); i++ {
@@ -52,22 +86,22 @@ func CheckJavacArgs(args []string) ([]OptionFile, error) {
 			}
 			i++
 		case strings.HasPrefix(a, "-A") && len(a) > 2:
-			key, value, ok := strings.Cut(a, "=")
-			if !ok {
+			key, value, ok := strings.Cut(a[2:], "=")
+			kind, known := processorOptions[key]
+			if !known {
+				return nil, fmt.Errorf("javac_args: %s: jago does not know whether the processor option %s names files, so the build identity cannot cover what a processor would read; it passes on %s", a, key, strings.Join(slices.Sorted(maps.Keys(processorOptions)), ", "))
+			}
+			if kind == scalarOption {
 				continue
 			}
-			// A bare word is a value unless a file of that name is
-			// there for a processor to open.
-			if !strings.ContainsAny(value, `/\`) && value != "." && value != ".." {
-				if st, err := os.Stat(value); err != nil || !st.Mode().IsRegular() {
-					continue
-				}
+			if !ok {
+				return nil, fmt.Errorf("javac_args: %s names no path", a)
 			}
-			for _, p := range filepath.SplitList(value) {
+			for _, p := range strings.Split(value, ",") {
 				if _, err := os.Stat(p); !filepath.IsAbs(p) || err != nil {
 					return nil, fmt.Errorf("javac_args: %s: %q is not the absolute path of a file or directory that is there, so the build identity cannot hash what a processor would read from it", a, p)
 				}
-				files = append(files, OptionFile{Arg: i, Option: key + "=", Path: p})
+				files = append(files, OptionFile{Arg: i, Option: "-A" + key + "=", Path: p})
 			}
 		default:
 			hint := ""

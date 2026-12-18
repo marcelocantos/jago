@@ -220,6 +220,10 @@ func Start(cfg *ConsumerConfig, l *Listener) (*Container, error) {
 		kgo.ConsumeResetOffset(reset),
 		kgo.DisableAutoCommit(),
 		kgo.BlockRebalanceOnPoll(),
+		// kafka-clients' default partition.assignment.strategy, in its
+		// order: a group of Java and Go members agrees on range, as a
+		// Java-only group does (sourced: ConsumerConfig, 3.9.2).
+		kgo.Balancers(kgo.RangeBalancer(), kgo.CooperativeStickyBalancer()),
 	}
 	if cfg.ClientID != "" {
 		opts = append(opts, kgo.ClientID(cfg.ClientID))

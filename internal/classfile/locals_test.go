@@ -329,6 +329,7 @@ func TestParameterClassEndsWithAStoreToItsSlot(t *testing.T) {
 		aload2            = 0x2c
 		lconst0, lstore1  = 0x09, 0x40
 		iconst1, istore2  = 0x04, 0x3d
+		gotoOp            = 0xa7
 	)
 	cases := []struct {
 		name string
@@ -342,6 +343,16 @@ func TestParameterClassEndsWithAStoreToItsSlot(t *testing.T) {
 		{"covered by a long stored in the slot before", func(sink int) []byte {
 			return []byte{lconst0, lstore1, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
 		}, ""},
+		// After a join only the prescan of stores knows the slot changed.
+		{"overwritten before a join", func(sink int) []byte {
+			return []byte{iconst1, istore2, gotoOp, 0, 3, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
+		}, ""},
+		{"covered by a long before a join", func(sink int) []byte {
+			return []byte{lconst0, lstore1, gotoOp, 0, 3, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
+		}, ""},
+		{"held across a join", func(sink int) []byte {
+			return []byte{gotoOp, 0, 3, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
+		}, "java/util/Date"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

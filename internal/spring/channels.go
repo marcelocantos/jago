@@ -7,6 +7,7 @@ import (
 	"path"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
@@ -352,33 +353,64 @@ func (c *registrationChannels) routingProperties() []string {
 			gaps = append(gaps, name+": duplicate packaged configuration resource")
 		}
 	}
-	var mounts []contextMount
 	for name, data := range c.ix.App.Resources {
-		gaps = append(gaps, c.checkRoutingProperties(name, name, data, &mounts)...)
+		gaps = append(gaps, c.checkRoutingProperties(name, name, data)...)
 	}
 	for name, files := range c.ix.App.LibMeta {
 		for _, f := range files {
-			gaps = append(gaps, c.checkRoutingProperties(name, f.Jar+"!"+name, f.Data, &mounts)...)
+			gaps = append(gaps, c.checkRoutingProperties(name, f.Jar+"!"+name, f.Data)...)
 		}
 	}
-	if len(mounts) != 0 {
-		switch {
-		case len(mounts) > 1:
-			gaps = append(gaps, servletContextPath+": multiple packaged configuration documents set the context path")
-		case len(c.external) != 0:
-			gaps = append(gaps, mounts[0].source+": "+servletContextPath+" may be overridden by a configuration import")
-		case c.ix.App.Classes["org/springframework/web/servlet/DispatcherServlet"] == nil:
-			gaps = append(gaps, mounts[0].source+": "+servletContextPath+" requires a Spring MVC servlet application")
-		default:
-			c.contextPath = mounts[0].prefix
+	return append(gaps, c.routingReference()...)
+}
+
+// routeProperties are Spring properties that move or replace the
+// application's routes. Like every Spring property they can be set
+// outside the jar, so each is read from the reference configuration
+// (reference.go), whether or not the jar sets it.
+var routeProperties = []string{
+	"spring.mvc.servlet.path", "spring.webflux.base-path", "server.context-path",
+	"spring.data.rest.base-path", "spring.jersey.application-path",
+	"spring.main.sources", "spring.main.web-application-type",
+}
+
+// routingReference decides the route prefix and refuses the properties
+// that change registration, against the reference configuration. With
+// none given nothing is decided: the properties are recorded on the
+// Index and the report states the gap once for the run.
+func (c *registrationChannels) routingReference() []string {
+	if problem := c.ix.ReferenceProblem(); problem != "" {
+		return []string{problem}
+	}
+	var gaps []string
+	for _, key := range routeProperties {
+		if d := c.ix.Property(key); d.Decided && d.Set {
+			gaps = append(gaps, key+" is set in the reference configuration and changes route registration")
+		} else if !d.Decided && c.ix.Reference != nil {
+			gaps = append(gaps, d.Why)
+		}
+	}
+	switch d := c.ix.Property(servletContextPath); {
+	case !d.Decided:
+		if c.ix.Reference != nil {
+			gaps = append(gaps, d.Why)
+		}
+	case !d.Set || d.Value == "":
+	case len(c.external) != 0:
+		gaps = append(gaps, servletContextPath+": the application imports further configuration (spring.config.import), which a packaged-jar assessment does not claim to have followed")
+	case c.ix.App.Classes["org/springframework/web/servlet/DispatcherServlet"] == nil:
+		gaps = append(gaps, servletContextPath+" requires a Spring MVC servlet application")
+	default:
+		if prefix, literal := literalContextPath(d.Value); literal {
+			c.contextPath = prefix
+		} else {
+			gaps = append(gaps, servletContextPath+": "+strconv.Quote(d.Value)+" is not a literal path")
 		}
 	}
 	return gaps
 }
 
-type contextMount struct{ source, prefix string }
-
-func (c *registrationChannels) checkRoutingProperties(name, label string, data []byte, mounts *[]contextMount) []string {
+func (c *registrationChannels) checkRoutingProperties(name, label string, data []byte) []string {
 	if !appjar.IsBootConfiguration(name) {
 		return nil
 	}
@@ -387,26 +419,13 @@ func (c *registrationChannels) checkRoutingProperties(name, label string, data [
 		return []string{label + ": " + err.Error()}
 	}
 	var gaps []string
-	base := "application" + path.Ext(name)
-	primary := label == name && (name == base || name == "config/"+base)
 	for _, doc := range docs {
-		conditional := slices.ContainsFunc(doc, func(p config.PackagedProperty) bool {
-			key := routingPropertyKey(p.Key)
-			return strings.HasPrefix(key, "springconfigactivate") || key == "springprofiles"
-		})
 		for _, p := range doc {
 			switch routingPropertyKey(p.Key) {
 			case "springconfigimport":
 				c.external = append(c.external, label+": "+p.Key+" can supply additional configuration outside this assessment")
-			case "serverservletcontextpath":
-				prefix, literal := literalContextPath(p.Value)
-				if primary && !conditional && p.Key == servletContextPath && literal && p.IsString {
-					*mounts = append(*mounts, contextMount{label, prefix})
-				} else {
-					gaps = append(gaps, label+": "+p.Key+" is not an unconditional literal in the application's base configuration")
-				}
-			case "springmvcservletpath", "springwebfluxbasepath",
-				"servercontextpath", "springdatarestbasepath", "springjerseyapplicationpath",
+			case "servercontextpath", "springmvcservletpath", "springwebfluxbasepath",
+				"springdatarestbasepath", "springjerseyapplicationpath",
 				"springconfigname", "springconfiglocation", "springconfigadditionallocation",
 				"springmainsources", "springmainwebapplicationtype":
 				gaps = append(gaps, label+": "+p.Key+" changes route registration or its configuration")

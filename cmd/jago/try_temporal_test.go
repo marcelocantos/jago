@@ -205,7 +205,14 @@ func TestTryTemporalFactsAreDecidedAgainstTheReferenceConfiguration(t *testing.T
 				ref = &copied
 			}
 			jar := fixture.jar(t, "example.App", temporalSources("", tc.queue, !tc.plain), resources, libs)
-			rep, _ := assess(tryOptions{Path: jar, Reference: ref})
+			rep, _ := assess(tryOptions{Path: jar, Reference: ref, NoReference: ref == nil})
+			if tc.ref == nil {
+				// One run-level statement, not one per declaration.
+				gaps := configurationGaps(rep)
+				if len(gaps) != 1 || !strings.Contains(gaps[0].Reason, "2 Temporal declarations depend on spring.temporal.namespace") {
+					t.Errorf("want one run-level gap naming the Temporal properties, got %v", gaps)
+				}
+			}
 			for name, want := range map[string]temporalWant{"temporal workflow PublicFlow": tc.wf, "temporal activity PublicGreeting": tc.act} {
 				var got *spring.TemporalFacts
 				for _, op := range rep.Operations {

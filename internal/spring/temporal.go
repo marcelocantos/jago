@@ -57,7 +57,8 @@ type TemporalGap struct {
 // are decided when they are literal and left named when they are not.
 func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 	var out []AssessedOperation
-	settings := ix.temporalSettings()
+	var settings temporalSettings
+	var settled bool
 	seen := map[[3]string]bool{}
 	for name, entry := range ix.App.Classes {
 		class := entry.Class
@@ -68,6 +69,9 @@ func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 		activity := hasDirectAnnotation(class, temporalActivityImpl)
 		if !workflow && !activity {
 			continue
+		}
+		if !settled {
+			settings, settled = ix.temporalSettings(), true
 		}
 		facts := ix.temporalFacts(name, class, settings, scan)
 		implementations := map[string]bool{}

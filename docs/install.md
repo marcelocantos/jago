@@ -24,9 +24,22 @@ use Desktop, Documents, Dropbox, or an iCloud folder.
 mkdir -p "$HOME/Library/Application Support/jago/reports"
 jago try \
   -o "$HOME/Library/Application Support/jago/reports/work.json" \
+  --config-dir /path/to/the/directory/the-app/starts/in \
+  --config-arg --spring.profiles.active=prod \
+  --config-env SPRING_APPLICATION_JSON='{"server":{"servlet":{"context-path":"/api"}}}' \
   /path/to/the-app.jar \
   > "$HOME/Library/Application Support/jago/reports/work.txt"
 ```
+
+The three `--config-*` flags give jago the configuration the
+application starts with: its working directory, its command-line
+arguments and its environment variables. Use the ones the real
+deployment uses. A Spring property such as the context path or a
+Temporal namespace can be replaced from any of them, so jago decides
+such a property only against that configuration. Without them, the
+report says once how many operations wait on which properties and
+leaves them unconfirmed. `--config-dir` with an empty directory means
+"no other files". jago never reads its own environment.
 
 The text is the readable report. The JSON is the stable contract
 (`version` 1). Both files stay in that directory. jago does not send
@@ -92,7 +105,7 @@ totals match the reference:
   set -e
   reports=$(mktemp -d)
   trap 'rm -r "$reports"' EXIT
-  ./jago try /path/to/spring-petclinic.jar > "$reports/actual"
+  ./jago try --config-dir "$(mktemp -d)" /path/to/spring-petclinic.jar > "$reports/actual"
   sed '/^input:/d; /^revision:/d; /^tool:/d' petclinic.txt > "$reports/reference"
   sed '/^input:/d; /^revision:/d; /^tool:/d' "$reports/actual" > "$reports/normalized"
   diff -u "$reports/reference" "$reports/normalized"

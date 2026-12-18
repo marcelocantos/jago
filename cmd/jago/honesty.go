@@ -50,6 +50,7 @@ const (
 	stageOwnership = "ownership"
 	stageClosure   = "closure"
 	stageBuild     = "build"
+	stageConfig    = "configuration"
 )
 
 // readGaps are class files and method bodies the sweep could not read.
@@ -347,4 +348,58 @@ func finishReport(rep *tryReport, e assessmentEvidence, operations []operationEv
 	rep.Status = "complete"
 	rep.Diagnostic = ""
 	return nil
+}
+
+// outsideConfigurationGap is the one run-level statement that some
+// operations depend on Spring properties that outside configuration can
+// override, and that no reference configuration was given. Each such
+// operation stays unconfirmed; the properties are not repeated on every
+// operation, whose own detail (Temporal facts) already names what it lacks.
+func outsideConfigurationGap(properties []string, operations []operationView) (*Gap, []outsideProperty) {
+	var http, temporal int
+	for _, op := range operations {
+		switch {
+		case op.Temporal != nil:
+			temporal++
+		case op.Kind == "http":
+			http++
+		}
+	}
+	var detail []outsideProperty
+	var routes, workers []string
+	for _, p := range properties {
+		if strings.HasPrefix(p, "spring.temporal.") {
+			if temporal != 0 {
+				workers = append(workers, p)
+				detail = append(detail, outsideProperty{Name: p, Operations: temporal})
+			}
+		} else if http != 0 {
+			routes = append(routes, p)
+			detail = append(detail, outsideProperty{Name: p, Operations: http})
+		}
+	}
+	if len(detail) == 0 {
+		return nil, nil
+	}
+	var parts []string
+	total := 0
+	if len(routes) != 0 {
+		parts = append(parts, fmt.Sprintf("%s depend on %s", counted(http, "HTTP operation"), strings.Join(routes, ", ")))
+		total += http
+	}
+	if len(workers) != 0 {
+		parts = append(parts, fmt.Sprintf("%s depend on %s", counted(temporal, "Temporal declaration"), strings.Join(workers, ", ")))
+		total += temporal
+	}
+	return &Gap{Stage: stageConfig, Reason: fmt.Sprintf(
+		"%s depend on Spring properties that the environment, command-line arguments, SPRING_APPLICATION_JSON, system properties and files outside the jar can override, and no reference configuration was given: %s. They stay unconfirmed. "+
+			"Give the configuration the application starts with: --config-arg ARG (repeatable), --config-env KEY=VALUE (repeatable), --config-dir DIR (an empty directory means no other files).",
+		counted(total, "operation"), strings.Join(parts, "; "))}, detail
+}
+
+func counted(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return fmt.Sprintf("%d %ss", n, noun)
 }

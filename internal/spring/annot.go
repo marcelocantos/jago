@@ -34,6 +34,7 @@ type Index struct {
 	referenceWhy    string
 	packaged        *config.Environment // packaged configuration alone, for quoting
 	packagedLoaded  bool
+	outside         map[string]bool // properties asked for with no reference given
 }
 
 // Imports collects every class an @Import on the declared annotations

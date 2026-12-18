@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/spring"
 )
 
 func TestTryRESTConfigurationAgainstJVM(t *testing.T) {
@@ -31,6 +33,7 @@ func checkPackagedContextPath(t *testing.T, fixture springFixture) {
 	for _, tc := range []struct {
 		name, context, profile string
 		resources              map[string][]byte
+		args, env              []string // what the JVM is started with: also the reference configuration
 		refusal                bool
 	}{
 		{
@@ -42,14 +45,14 @@ func checkPackagedContextPath(t *testing.T, fixture springFixture) {
 			resources: map[string][]byte{"BOOT-INF/classes/application.yaml": []byte("server:\n  servlet:\n    context-path: /v2\n")},
 		},
 		{
-			name: "ProfileFile", context: "/override", profile: "test", refusal: true,
+			name: "ProfileFile", context: "/override", profile: "test",
 			resources: map[string][]byte{
 				"BOOT-INF/classes/application.properties":      []byte("server.servlet.context-path=/v2\n"),
 				"BOOT-INF/classes/application-test.properties": []byte("server.servlet.context-path=/override\n"),
 			},
 		},
 		{
-			name: "ProfileDocument", context: "/override", profile: "test", refusal: true,
+			name: "ProfileDocument", context: "/override", profile: "test",
 			resources: map[string][]byte{"BOOT-INF/classes/application.yml": []byte(
 				"server.servlet.context-path: /v2\n---\nspring.config.activate.on-profile: test\nserver.servlet.context-path: /override\n")},
 		},
@@ -59,9 +62,27 @@ func checkPackagedContextPath(t *testing.T, fixture springFixture) {
 				"server.servlet.context-path=/v2\nspring.config.import=optional:file:./outside.properties\n")},
 		},
 		{
-			name: "Placeholder", context: "/v2", refusal: true,
+			name: "Placeholder", context: "/v2",
 			resources: map[string][]byte{"BOOT-INF/classes/application.properties": []byte(
 				"server.servlet.context-path=${public.prefix:/v2}\n")},
+		},
+		{
+			// A packaged value that outside configuration replaces.
+			name: "EnvironmentReplacesPackaged", context: "/env", env: []string{"SERVER_SERVLET_CONTEXT_PATH=/env"},
+			resources: map[string][]byte{"BOOT-INF/classes/application.properties": []byte("server.servlet.context-path=/v2\n")},
+		},
+		{
+			// No packaged value, and outside configuration sets one.
+			name: "EnvironmentSetsAbsent", context: "/env", env: []string{"SERVER_SERVLET_CONTEXT_PATH=/env"},
+			resources: map[string][]byte{"BOOT-INF/classes/application.properties": []byte("greeting=hello\n")},
+		},
+		{
+			name: "CommandLineSetsAbsent", context: "/cli", args: []string{"--server.servlet.context-path=/cli"},
+			resources: map[string][]byte{"BOOT-INF/classes/application.properties": []byte("greeting=hello\n")},
+		},
+		{
+			name: "ApplicationJSONSetsAbsent", context: "/json", env: []string{`SPRING_APPLICATION_JSON={"server":{"servlet":{"context-path":"/json"}}}`},
+			resources: map[string][]byte{"BOOT-INF/classes/application.properties": []byte("greeting=hello\n")},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -77,8 +98,14 @@ func checkPackagedContextPath(t *testing.T, fixture springFixture) {
         var response = http.send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
         System.out.println("HTTP " + path + " " + response.statusCode() + (response.statusCode() == 200 ? " " + response.body() : ""));
       }`, 1)
+			reference := &spring.ReferenceConfig{Args: []string{"--server.port=0"}, Environ: tc.env}
 			if tc.profile != "" {
 				main = strings.Replace(main, `"--server.port=0",`, `"--server.port=0", "--spring.profiles.active=`+tc.profile+`",`, 1)
+				reference.Args = append(reference.Args, "--spring.profiles.active="+tc.profile)
+			}
+			for _, arg := range tc.args {
+				main = strings.Replace(main, `"--server.port=0",`, `"--server.port=0", "`+arg+`",`, 1)
+				reference.Args = append(reference.Args, arg)
 			}
 			jar := fixture.jar(t, "example.App", map[string]string{
 				"example/App.java": "package example;\n" +
@@ -90,14 +117,14 @@ import org.springframework.web.bind.annotation.*;
   @GetMapping("/") public String root() { return "root"; }
 }`,
 			}, tc.resources, nil)
-			jvm, jerr := fixture.boot(t, jar, "example.App", nil)
+			jvm, jerr := fixture.bootEnv(t, jar, "example.App", nil, tc.env)
 			if jerr != nil || !strings.Contains(jvm, "BOUND=127.0.0.1\n") || !strings.Contains(jvm, "CONTEXT="+tc.context+"\n") ||
 				!strings.Contains(jvm, "HTTP /local 404\n") ||
 				!strings.Contains(jvm, "HTTP "+tc.context+"/local 200 local\n") ||
 				!strings.Contains(jvm, "HTTP "+tc.context+"/ 200 root\n") {
 				t.Fatalf("JVM: %v\n%s", jerr, jvm)
 			}
-			rep, err := assess(tryOptions{Path: jar})
+			rep, err := assess(tryOptions{Path: jar, Reference: reference})
 			if tc.refusal {
 				checkUnconfirmed(t, rep, err, "context-path")
 				return

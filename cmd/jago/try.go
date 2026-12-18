@@ -96,6 +96,8 @@ type tryOptions struct {
 	// Reference is the configuration a Spring property is decided
 	// against. Nil means none was given and no property is decided.
 	Reference *spring.ReferenceConfig
+	// NoReference keeps a test from being given testReference.
+	NoReference bool
 }
 
 // tryReport is version 1 of the assessment.
@@ -125,6 +127,15 @@ type tryReport struct {
 	// ReferenceConfiguration says a reference configuration was given.
 	// It counts the arguments and variables and never echoes them.
 	ReferenceConfiguration *referenceView `json:"reference_configuration,omitempty"`
+	// OutsideConfiguration lists the Spring properties that outside
+	// configuration can override, which were asked for with no
+	// reference configuration, and how many operations depend on each.
+	OutsideConfiguration []outsideProperty `json:"outside_configuration,omitempty"`
+}
+
+type outsideProperty struct {
+	Name       string `json:"name"`
+	Operations int    `json:"operations"`
 }
 
 type referenceView struct {
@@ -236,6 +247,11 @@ func newReport(path, kind string) *tryReport {
 // assess reads one executable jar, or, with Build, builds a checkout
 // first. The default path does not start a process and does not use
 // the network.
+// testReference stands in for a reference configuration when a test
+// leaves tryOptions.Reference nil. It is nil in the program, so a run
+// without --config-* flags decides no Spring property.
+var testReference *spring.ReferenceConfig
+
 // listFlag collects a repeated string flag.
 type listFlag []string
 
@@ -243,6 +259,9 @@ func (l *listFlag) String() string     { return strings.Join(*l, " ") }
 func (l *listFlag) Set(v string) error { *l = append(*l, v); return nil }
 
 func assess(opt tryOptions) (*tryReport, error) {
+	if opt.Reference == nil && !opt.NoReference {
+		opt.Reference = testReference
+	}
 	kind, err := classify(opt.Path)
 	if err != nil {
 		rep := newReport(opt.Path, "")
@@ -399,6 +418,10 @@ func fillReport(rep *tryReport, source jarSource, ref *spring.ReferenceConfig) e
 			registration: checked.Registration,
 		})
 		rep.Operations = append(rep.Operations, view)
+	}
+	if gap, detail := outsideConfigurationGap(ix.OutsideProperties(), rep.Operations); gap != nil {
+		gaps = append(gaps, *gap)
+		rep.OutsideConfiguration = detail
 	}
 	for _, u := range scheduleUnknowns(app, sw.ScheduledMethods) {
 		rep.Unknowns = append(rep.Unknowns, u)

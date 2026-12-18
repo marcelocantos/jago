@@ -6,6 +6,7 @@ package spring
 import (
 	"fmt"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"testing/fstest"
@@ -51,6 +52,12 @@ type PropertyDecision struct {
 // are read with PropertyList.
 func (ix *Index) Property(key string) PropertyDecision {
 	env, why := ix.referenceEnvironment()
+	if ix.Reference == nil {
+		if ix.outside == nil {
+			ix.outside = map[string]bool{}
+		}
+		ix.outside[key] = true
+	}
 	if env == nil {
 		return PropertyDecision{Why: ix.undecided(key, why)}
 	}
@@ -156,4 +163,26 @@ func (ix *Index) loadReference(ref *ReferenceConfig) (*config.Environment, strin
 		return nil, fmt.Sprintf("the reference configuration did not load: %v", err)
 	}
 	return env, ""
+}
+
+// OutsideProperties lists, sorted, the Spring properties a decision
+// asked for while no reference configuration was given. Each is
+// undecided; the report states them once for the run.
+func (ix *Index) OutsideProperties() []string {
+	var out []string
+	for key := range ix.outside {
+		out = append(out, key)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// ReferenceProblem says why a reference configuration that was given
+// could not be used. It is empty when none was given or it loaded.
+func (ix *Index) ReferenceProblem() string {
+	if ix.Reference == nil {
+		return ""
+	}
+	_, why := ix.referenceEnvironment()
+	return why
 }

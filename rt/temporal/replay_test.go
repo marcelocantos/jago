@@ -130,7 +130,11 @@ func TestMatchesActivities(t *testing.T) {
 		{"a 1s start-to-close against 1h", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.StartToCloseTimeout = time.Hour }), func(a *historypb.ActivityTaskScheduledEventAttributes) {
 			a.StartToCloseTimeout = durationpb.New(time.Second)
 		}, "with start_to_close_timeout"},
-		{"a schedule-to-close timeout", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.ScheduleToCloseTimeout = time.Minute }), nil, "with schedule_to_close_timeout"},
+		// Only the schedule-to-close timeout differs: 1m replayed (which
+		// the server also makes the schedule-to-start), 2m recorded.
+		{"a schedule-to-close timeout", activity("Greet", "a", func(o *workflow.ActivityOptions) { o.ScheduleToCloseTimeout = time.Minute }), func(a *historypb.ActivityTaskScheduledEventAttributes) {
+			a.ScheduleToCloseTimeout, a.ScheduleToStartTimeout = durationpb.New(2*time.Minute), durationpb.New(time.Minute)
+		}, "with schedule_to_close_timeout"},
 		{"a heartbeat timeout", activity("Greet", "a", func(o *workflow.ActivityOptions) {
 			o.ScheduleToCloseTimeout, o.HeartbeatTimeout = time.Minute, time.Second
 		}), func(a *historypb.ActivityTaskScheduledEventAttributes) {

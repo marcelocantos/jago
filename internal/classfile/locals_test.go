@@ -160,6 +160,7 @@ class F {
 type classBuilder struct {
 	pool  [][]byte
 	index map[string]int
+	desc  string // m's descriptor; "" is ()V
 }
 
 func (b *classBuilder) add(key string, entry []byte) int {
@@ -186,10 +187,15 @@ func (b *classBuilder) method(owner, name, desc string) int {
 	return b.add("m"+owner+name+desc, append(append([]byte{10}, u2b(b.class(owner))...), u2b(b.nameAndType(name, desc))...))
 }
 
-// build makes class C with one static method m()V whose code is given.
+// build makes class C with one static method m()V (or b.desc) whose
+// code is given.
 func (b *classBuilder) build(code []byte) []byte {
+	mdesc := b.desc
+	if mdesc == "" {
+		mdesc = "()V"
+	}
 	this, super := b.class("C"), b.class("java/lang/Object")
-	name, desc, codeAttr := b.utf8("m"), b.utf8("()V"), b.utf8("Code")
+	name, desc, codeAttr := b.utf8("m"), b.utf8(mdesc), b.utf8("Code")
 	out := []byte{0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 61}
 	out = append(out, u2b(len(b.pool)+1)...)
 	for _, e := range b.pool {
@@ -311,5 +317,50 @@ func TestArgTypes(t *testing.T) {
 		if len(r.ArgTypes) != 1 || r.ArgTypes[0] != want {
 			t.Errorf("%s: ArgTypes = %q, want %q", method, r.ArgTypes, want)
 		}
+	}
+}
+
+// A parameter's class is known only while its slot holds it: a store to
+// the slot, or a long or double stored in the slot before (which spans
+// it), ends that, though javac never emits either.
+func TestParameterClassEndsWithAStoreToItsSlot(t *testing.T) {
+	const (
+		invokestatic, ret = 0xb8, 0xb1
+		aload2            = 0x2c
+		lconst0, lstore1  = 0x09, 0x40
+		iconst1, istore2  = 0x04, 0x3d
+	)
+	cases := []struct {
+		name string
+		code func(sink int) []byte
+		want string
+	}{
+		{"held", func(sink int) []byte { return []byte{aload2, invokestatic, byte(sink >> 8), byte(sink), ret} }, "java/util/Date"},
+		{"overwritten by an int", func(sink int) []byte {
+			return []byte{iconst1, istore2, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
+		}, ""},
+		{"covered by a long stored in the slot before", func(sink int) []byte {
+			return []byte{lconst0, lstore1, aload2, invokestatic, byte(sink >> 8), byte(sink), ret}
+		}, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			// m(JLjava/util/Date;)V: the long takes slots 0 and 1, the Date 2.
+			b := &classBuilder{index: map[string]int{}, desc: "(JLjava/util/Date;)V"}
+			sink := b.method("C", "sink", "(Ljava/lang/Object;)V")
+			c, err := Parse(b.build(tc.code(sink)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			code := c.Methods[0].Code
+			if code.Err != nil {
+				t.Fatal(code.Err)
+			}
+			for _, r := range code.Refs {
+				if r.IsInvoke() && (len(r.ArgTypes) != 1 || r.ArgTypes[0] != tc.want) {
+					t.Errorf("ArgTypes = %q, want %q", r.ArgTypes, tc.want)
+				}
+			}
+		})
 	}
 }

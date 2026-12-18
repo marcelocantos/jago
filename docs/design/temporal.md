@@ -95,9 +95,23 @@ The Go SDK matches a command to its event by type, and an activity by
 id and type alone (`isCommandMatchEvent`, v1.53.0), so a workflow that
 scheduled an activity with another input, or completed with another
 result, would replay cleanly. `rt/temporal.Replay` records what the
-workflow did through interceptors and compares it with the history:
-each scheduled activity in order (its type, its task queue when set,
-and its input payloads, data and encoding), then the outcome: the
+workflow did through interceptors and compares it with the history.
+Each scheduled activity, in order: the
+`ScheduleActivityTaskCommandAttributes` the SDK sends are rebuilt from
+the activity options and header in force at the call, the task queue
+defaulting to the workflow's own (from `WorkflowExecutionStarted`),
+then normalised as the server normalises a command before recording it
+(timeouts deduced and capped by the run timeout, as the SDK's test
+environment copies from the server; the retry policy's defaults: 1s,
+coefficient 2, a maximum interval of 100 initial intervals), and every
+field is compared with the event's. The fields not compared are named
+with why (`rt/temporal/replay_activity.go`): the eager-execution request
+(not recorded), the event's completed-task id (bookkeeping), the
+activity id (the replayer's own match) and the input (compared by data
+and encoding); `TestActivityFieldsAccounted` fails on a field a new API
+version adds to either message. The live comparisons replay the JVM's
+histories with every field equal, which checks the normalisation
+against the server. Then the outcome: the
 result payload byte for byte, or the failure at each cause depth
 (the kind of failure info and every field of it, the detail payloads
 by data and encoding, the message and source; not the stack trace).
@@ -111,7 +125,8 @@ the JVM's own histories through it; `TestWorkflowFromGoMatchesJVM`
 seeds another result, another failure, another activity input (the
 namespace passed to an activity) and a branch on the workflow id, each
 caught; `TestSameFailure` and `TestMatchesActivities` hold each field
-of the comparison.
+of the comparison (an activity on the workflow's queue against one
+recorded on `payments`, a 1s start-to-close against 1h).
 
 ## 3. Interfaces, annotations and type names
 
@@ -270,7 +285,9 @@ variable. In the runtime, every function that reads one calls
 `java.ProcessDefault`, naming what it reads. `internal/rtgraph` holds
 that to a closed set: it type-checks the runtime from source and
 classifies every package outside it as pure, as a list of named pure
-objects (`time.Duration`'s methods, `os.Exit`, `runtime.Gosched`), or
+objects (`time.Duration`'s methods, `os.Exit`, `runtime.Gosched`;
+`context` but its timeouts and deadlines, `sync` but `Pool`, `reflect`
+but addresses and reflective calls, `weak` but a pointer's value), or
 as reading the host; a package it does not classify is an error, so a
 new import is classified before it is used. A package variable counts
 by its initialiser (`var home = os.Getenv("HOME")` reads the host),
@@ -282,7 +299,10 @@ calls to every implementation in the workflow packages (`rt/java`,
 `rt/log`, `rt/temporal`, `rt/json`), and stops at the mark and at the
 sinks (`rt/log.Logger.Log`: logging writes, it decides nothing); every
 host read it finds must be marked or listed with why
-(`rt/log.GetLogger`'s registry, `rt/java.goroutineID`), and every
+(`rt/log.GetLogger`'s registry, `rt/java.goroutineID`; `Same`,
+`ArraysDeepToString`, `monitorOf` and `collectionsReverseOrder`, which
+use an address or a weak pointer only as a key or for identity; `As`
+and `storeElem`, which call a generated `As_<Interface>` view), and every
 function it reaches must be in the workflow packages. From the source,
 `packs` derives `workflow: forbidden` for each model member whose Go
 reaches the mark through static calls only (`packs/process_defaults.txt`,
@@ -315,10 +335,14 @@ to the `StringConcatFactory` site with its static type; current javac
 (and 17u since JDK-8273914) converts it first through
 `String.valueOf(Object)`. The closure checks each converted operand as
 if its `toString` were called, on the class the bytecode shows: an
-allocation's or a constant's, or the bound a cast, a field or a call
-declares (`classfile.Ref.ArgTypes`, tracked through locals in a
-straight-line run). `value + new Date(0L)` and `value + dateField` are
-refused as `Date.toString`; `value + new Box()` as `Object.toString`
+allocation's or a constant's (exact), or the bound a parameter, a cast,
+a field, a call or an array's component declares
+(`classfile.Ref.ArgTypes`, tracked through locals in a straight-line
+run; a parameter's wherever its slot is never stored to, a join
+included; a cast's replaces any bound but an exact class, since javac
+casts down to what the use needs). `value + new Date(0L)` and `value + dateField` are
+refused as `Date.toString`, as are `"" + d` for a `Date d` parameter,
+`"" + a[0]` for a `Date[] a` and `"" + (Date) c`; `value + new Box()` as `Object.toString`
 (an identity). An erased generic result is declared `Object`, which
 bounds nothing, so `value + list.get(0)` converts at try time and is
 held at run time.

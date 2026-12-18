@@ -1,0 +1,5 @@
+# The model types and members the second format generator answers for.
+java/util/Formatter
+java/util/Formattable
+java/lang/String.format(
+java/lang/String.formatted(

@@ -55,7 +55,7 @@ func (st *fstate) putNumberFill(sp *fspec, neg bool, prefix string, body []byte,
 	pad := 0
 	if sp.width >= 0 && int(sp.width) > n {
 		pad = int(sp.width) - n
-		checkFormatSize(len(b), pad+fill)
+		checkFormatSize(len(b), n, pad+fill)
 	}
 	if pad > 0 && sp.flags&(ffLeft|ffZero) == 0 {
 		b = appendSpaces(b, pad)
@@ -335,7 +335,7 @@ func (x *decimal) digit(i int) byte {
 func (x *decimal) fixed(dst []byte, prec int, group, point bool) []byte {
 	var ip [48]byte
 	ints := ip[:0]
-	if x.e >= 0 {
+	if x.e >= 0 && !(len(x.d) == 1 && x.d[0] == '0') {
 		for i := 0; i <= x.e; i++ {
 			ints = append(ints, x.digit(i))
 		}
@@ -357,7 +357,7 @@ func (x *decimal) fixed(dst []byte, prec int, group, point bool) []byte {
 }
 
 // scientific writes d.ddd e±xx with prec digits after the point.
-func (x *decimal) scientific(dst []byte, prec int, point, upper bool) []byte {
+func (x *decimal) scientific(dst []byte, prec int, point, upper, short bool) []byte {
 	dst = append(dst, x.digit(0))
 	if prec > 0 || point {
 		dst = append(dst, '.')
@@ -377,7 +377,7 @@ func (x *decimal) scientific(dst []byte, prec int, point, upper bool) []byte {
 	} else {
 		dst = append(dst, '+')
 	}
-	if e < 10 {
+	if e < 10 && !short {
 		dst = append(dst, '0')
 	}
 	return strconv.AppendInt(dst, int64(e), 10)
@@ -392,7 +392,7 @@ const (
 )
 
 // layout formats x for conversion e, f or g into dst.
-func (sp *fspec) layout(dst []byte, x *decimal, zero int) []byte {
+func (sp *fspec) layout(dst []byte, x *decimal, zero int, big bool) []byte {
 	prec := 6
 	if sp.prec >= 0 {
 		prec = int(sp.prec)
@@ -402,7 +402,10 @@ func (sp *fspec) layout(dst []byte, x *decimal, zero int) []byte {
 	switch sp.conv {
 	case 'e':
 		x.round(prec + 1)
-		return x.scientific(dst, prec, point, sp.upper)
+		// A quirk of the JVM's BigDecimal: an exponent of 9 on a
+		// mantissa of ten digits with no scale (1234567891 as %.9e) is
+		// printed with one digit, e+9.
+		return x.scientific(dst, prec, point, sp.upper, big && x.e == 9 && len(x.d) == 10)
 	case 'f':
 		x.round(x.e + 1 + prec)
 		return x.fixed(dst, prec, group, point)
@@ -414,7 +417,7 @@ func (sp *fspec) layout(dst []byte, x *decimal, zero int) []byte {
 	if zero == zeroFixed || zero == zeroNone && x.e >= -4 && x.e < prec {
 		return x.fixed(dst, prec-1-x.e, group, false)
 	}
-	return x.scientific(dst, prec-1, false, sp.upper)
+	return x.scientific(dst, prec-1, false, sp.upper, false)
 }
 
 func (st *fstate) printDouble(sp *fspec, v float64) {
@@ -453,7 +456,7 @@ func (st *fstate) printDouble(sp *fspec, v float64) {
 	if v == 0 {
 		zero = zeroFixed
 	}
-	body := sp.layout(out[:0], &x, zero)
+	body := sp.layout(out[:0], &x, zero, false)
 	st.putNumber(sp, neg, "", body)
 }
 
@@ -549,6 +552,6 @@ func (st *fstate) printBigDecimal(sp *fspec, v *BigDecimal) {
 	}
 	x.e = len(x.d) - 1 - int(v.scale)
 	var out [64]byte
-	body := sp.layout(out[:0], &x, zero)
+	body := sp.layout(out[:0], &x, zero, true)
 	st.putNumber(sp, neg, "", body)
 }

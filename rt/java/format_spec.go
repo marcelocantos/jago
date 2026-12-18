@@ -208,11 +208,16 @@ func fmtParse(s string, specs []fspec) ([]fspec, string) {
 }
 
 // parse reads the specifier whose text starts at s[p] (after the '%') and
-// returns the position after it.
+// returns the position after it. The whole specifier is scanned first: one
+// that cannot be read to a conversion letter is an unknown conversion named
+// by its first character, and only then are the problems found on the way
+// (an index of zero or beyond an int, a repeated flag, a width or precision
+// beyond an int) thrown, in the order they were met.
 func (sp *fspec) parse(s string, p int) int {
 	start := p
 	n := len(s)
 	sp.width, sp.prec = -1, -1
+	var pending Throwable
 	malformed := func() Throwable {
 		if start >= n {
 			return unknownConversion("%")
@@ -226,11 +231,11 @@ func (sp *fspec) parse(s string, p int) int {
 	}
 	if j > p && j < n && s[j] == '$' {
 		v, _ := fmtDecimal(s, p)
-		if v == math.MinInt32 {
-			panic(newFormatError(illegalFormatArgumentIdxClass, "Format argument index: (not representable as int)"))
-		}
-		if v == 0 {
-			panic(newFormatError(illegalFormatArgumentIdxClass, "Illegal format argument index = 0"))
+		switch v {
+		case math.MinInt32:
+			pending = newFormatError(illegalFormatArgumentIdxClass, "Format argument index: (not representable as int)")
+		case 0:
+			pending = newFormatError(illegalFormatArgumentIdxClass, "Illegal format argument index = 0")
 		}
 		sp.idx = int32(v)
 		p = j + 1
@@ -241,8 +246,8 @@ func (sp *fspec) parse(s string, p int) int {
 		if bit == 0 {
 			break
 		}
-		if sp.flags&bit != 0 {
-			panic(newFormatError(duplicateFormatFlagsClass, "Flags = '"+string(rune(s[p]))+"'"))
+		if sp.flags&bit != 0 && pending == nil {
+			pending = newFormatError(duplicateFormatFlagsClass, "Flags = '"+string(rune(s[p]))+"'")
 		}
 		sp.flags |= bit
 		p++
@@ -255,8 +260,8 @@ func (sp *fspec) parse(s string, p int) int {
 		v, q := fmtDecimal(s, p)
 		sp.width = int32(v)
 		p = q
-		if sp.width < 0 {
-			panic(sp.badWidth())
+		if sp.width < 0 && pending == nil {
+			pending = sp.badWidth()
 		}
 	}
 	// Precision.
@@ -267,8 +272,8 @@ func (sp *fspec) parse(s string, p int) int {
 		v, q := fmtDecimal(s, p+1)
 		sp.prec = int32(v)
 		p = q
-		if sp.prec < 0 {
-			panic(sp.badPrecision())
+		if sp.prec < 0 && pending == nil {
+			pending = sp.badPrecision()
 		}
 	}
 	// Conversion.
@@ -277,13 +282,15 @@ func (sp *fspec) parse(s string, p int) int {
 	}
 	c := s[p]
 	p++
+	if pending != nil {
+		panic(pending)
+	}
 	if c == 't' || c == 'T' {
 		if p >= n || !isLetterOrPercent(s[p]) {
 			panic(unknownConversion(string(rune(c))))
 		}
 		sp.dt = unitAt(s, p)
-		_, k := decodeUnit(s[p:])
-		p += k
+		p++
 	}
 	switch c {
 	case 'b', 'h', 's', 'c', 'x', 'e', 'g', 'a', 't':
@@ -396,11 +403,6 @@ func (sp *fspec) checkFloat() {
 func (sp *fspec) checkDateTime() {
 	sp.noPrecision()
 	if !dateSuffixValid(sp.dt) {
-		c := "t"
-		if sp.upper {
-			c = "T"
-		}
-		_ = c
 		panic(unknownConversion("t" + fromUnits([]uint16{sp.dt})))
 	}
 	sp.onlyFlags(ffLeft)

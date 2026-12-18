@@ -106,6 +106,34 @@ func (ix *Index) TemporalStubCallRefusals(iface string, m *classfile.Member) []T
 	return out
 }
 
+// TemporalActivityRefusals is what rt/temporal does not model about an
+// activity operation (🎯T40): a parameter or result outside the payload
+// slice, named at the @ActivityInterface method.
+func (ix *Index) TemporalActivityRefusals(op Operation) []TemporalRefusal {
+	if op.Kind != "activity" {
+		return nil
+	}
+	iface := op.Class
+	for _, s := range ix.Supers(op.Class) {
+		if e := ix.App.Classes[s]; e != nil && e.Class.Access&classfile.AccInterface != 0 && ix.Find(e.Class.Annotations, temporalActivityInterface) != nil {
+			for _, m := range e.Class.Methods {
+				if m.Name+m.Descriptor == op.Method {
+					iface = s
+				}
+			}
+		}
+	}
+	name, desc, _ := strings.Cut(op.Method, "(")
+	params, ret := classfile.SplitDescriptor("(" + desc)
+	var out []TemporalRefusal
+	for _, t := range append(params, ret) {
+		if !slices.Contains(slice.PayloadTypes, t) {
+			out = append(out, TemporalRefusal{Name: fmt.Sprintf("Temporal payload of type %s in %s.%s (recorded: %s)", t, dotted(iface), name, slice.PayloadSummary), Class: iface, Member: op.Method})
+		}
+	}
+	return out
+}
+
 // TemporalWorkflowType is the workflow type name a stub of iface starts
 // for method m: @WorkflowMethod(name), or the interface's simple name,
 // as io.temporal.common.metadata.POJOWorkflowInterfaceMetadata decides

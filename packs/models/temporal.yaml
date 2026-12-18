@@ -42,6 +42,10 @@ types:
   # Read by the generator (the workflow type name) and never a value.
   io/temporal/workflow/WorkflowInterface: {all_members: true}
   io/temporal/workflow/WorkflowMethod: {all_members: true}
+  # The same for activities (🎯T40): the type name and the queue.
+  io/temporal/activity/ActivityInterface: {all_members: true}
+  io/temporal/activity/ActivityMethod: {all_members: true}
+  io/temporal/spring/boot/ActivityImpl: {all_members: true}
 
 beans:
   # RootNamespaceAutoConfiguration.client: the root namespace's client

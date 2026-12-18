@@ -5,6 +5,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -329,6 +330,11 @@ func finishReport(rep *tryReport, e assessmentEvidence, operations []operationEv
 		if !incomplete {
 			op.Verdict = operationVerdict(e, operations[i])
 		}
+	}
+	temporalQueues(rep)
+	rep.Totals.SharedBlockers = len(rep.Shared)
+	for i := range rep.Operations {
+		op := &rep.Operations[i]
 		op.Closes = op.Verdict == verdictConvertible
 		op.WouldConvert = op.Closes
 		switch op.Verdict {
@@ -349,6 +355,54 @@ func finishReport(rep *tryReport, e assessmentEvidence, operations []operationEv
 	rep.Status = "complete"
 	rep.Diagnostic = ""
 	return nil
+}
+
+// temporalQueues applies the starter's unit of registration to the
+// verdicts (🎯T40): a task queue's worker moves to Go only whole, so an
+// activity that would convert stays on Java, blocked and named, while
+// any other type registered on one of its queues does not convert. A
+// workflow never converts until 🎯T39 models the workflow side.
+func temporalQueues(rep *tryReport) {
+	for changed := true; changed; {
+		changed = false
+		for i := range rep.Operations {
+			op := &rep.Operations[i]
+			if op.Kind != "activity" || op.Verdict != verdictConvertible || op.Temporal == nil {
+				continue
+			}
+			for _, q := range op.Temporal.TaskQueues {
+				for j := range rep.Operations {
+					other := &rep.Operations[j]
+					if j == i || other.Temporal == nil || other.Verdict == verdictConvertible || !slices.Contains(other.Temporal.TaskQueues, q) {
+						continue
+					}
+					name := fmt.Sprintf("task queue %s: %s stays on Java, and a queue's worker moves to Go only whole", q, other.Name)
+					b := blockerView{Kind: "unmodelled-feature", Name: name, Framework: "temporal", Class: op.Class, Member: op.Method,
+						Plain: name + " (" + other.Name + " is " + other.Verdict + ")"}
+					op.Blockers = append(op.Blockers, b)
+					if op.First == nil {
+						first := b
+						op.First = &first
+					}
+					op.Verdict = verdictBlocked
+					changed = true
+					sharedBlocker(rep, b, op.Name)
+				}
+			}
+		}
+	}
+}
+
+// sharedBlocker counts a blocker added after the report's tally.
+func sharedBlocker(rep *tryReport, b blockerView, op string) {
+	for i := range rep.Shared {
+		if rep.Shared[i].Kind == b.Kind && rep.Shared[i].Name == b.Name {
+			rep.Shared[i].Operations++
+			rep.Shared[i].Names = append(rep.Shared[i].Names, op)
+			return
+		}
+	}
+	rep.Shared = append(rep.Shared, sharedView{Kind: b.Kind, Name: b.Name, Plain: b.Plain, Operations: 1, Names: []string{op}})
 }
 
 // outsideConfigurationGap is the one run-level statement that some

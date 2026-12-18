@@ -47,8 +47,11 @@ func TestTryTemporalInventoryAgainstJVM(t *testing.T) {
 			// starter's in-process service: connection.target=local and
 			// test-server.enabled=true are refused by name, as values of
 			// the constrained region the Go binary has no counterpart for.
+			// The activity shares its queue with the workflow, which
+			// stays on Java (🎯T39), so the queue's worker stays whole on
+			// Java and the activity is blocked, named (🎯T40).
 			verdict := verdictUnconfirmed
-			if kind == "http" {
+			if kind == "http" || kind == "activity" {
 				verdict = verdictBlocked
 			}
 			if op.Kind != kind || op.Verdict != verdict {

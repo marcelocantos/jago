@@ -460,6 +460,9 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	if w.temporalClient {
 		w.temporalBlockers()
 	}
+	for _, r := range a.Ix.TemporalActivityRefusals(op) {
+		w.block(Blocker{Kind: BlockFeature, Name: r.Name, Framework: "temporal", Where: sweep.Where{Class: r.Class, Member: r.Member}})
+	}
 	baseBlockers := len(w.blockers)
 	if op.Kind == "http" {
 		for _, n := range append([]string{op.Class}, a.Ix.Supers(op.Class)...) {

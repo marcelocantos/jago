@@ -367,9 +367,10 @@ func splitTreeBin(slot *hashNode, n int32) (lo, hi *hashNode) {
 	var lh, lt, hh, ht *hashNode
 	lc, hc := 0, 0
 	for e := t.first; e != nil; e = e.next {
-		p := &hashNode{hash: e.hash, key: e.key, value: e.value, tree: true}
+		p := newExtNode(e.hash, e.key, e.value)
+		p.tree = true
 		if e.hash&n == 0 {
-			if p.prev = lt; lt == nil {
+			if p.ext.prev = lt; lt == nil {
 				lh = p
 			} else {
 				lt.next = p
@@ -377,7 +378,7 @@ func splitTreeBin(slot *hashNode, n int32) (lo, hi *hashNode) {
 			lt = p
 			lc++
 		} else {
-			if p.prev = ht; ht == nil {
+			if p.ext.prev = ht; ht == nil {
 				hh = p
 			} else {
 				ht.next = p
@@ -439,7 +440,8 @@ func (m *ConcurrentHashMap) treeifyBin(tab []*hashNode, i int) {
 	}
 	var hd, tl *hashNode
 	for e := b; e != nil; e = e.next {
-		p := &hashNode{hash: e.hash, key: e.key, value: e.value, tree: true, prev: tl}
+		p := newExtNode(e.hash, e.key, e.value)
+		p.tree, p.ext.prev = true, tl
 		if tl == nil {
 			hd = p
 		} else {
@@ -457,7 +459,8 @@ func (t *cmapTree) put(h int32, k, v any) *hashNode {
 	p := t.root
 	for {
 		if p == nil {
-			n := &hashNode{hash: h, key: k, value: v, tree: true}
+			n := newExtNode(h, k, v)
+			n.tree = true
 			t.first, t.root = n, n
 			return nil
 		}
@@ -479,10 +482,10 @@ func (t *cmapTree) put(h int32, k, v any) *hashNode {
 			if dir == 0 {
 				if !searched {
 					searched = true
-					if q := treeFind(p.left, h, k, kc, kcKnown); q != nil {
+					if q := treeFind(p.ext.left, h, k, kc, kcKnown); q != nil {
 						return q
 					}
-					if q := treeFind(p.right, h, k, kc, kcKnown); q != nil {
+					if q := treeFind(p.ext.right, h, k, kc, kcKnown); q != nil {
 						return q
 					}
 				}
@@ -491,23 +494,24 @@ func (t *cmapTree) put(h int32, k, v any) *hashNode {
 		}
 		xp := p
 		if dir <= 0 {
-			p = p.left
+			p = p.ext.left
 		} else {
-			p = p.right
+			p = p.ext.right
 		}
 		if p != nil {
 			continue
 		}
 		f := t.first
-		x := &hashNode{hash: h, key: k, value: v, tree: true, next: f, parent: xp}
+		x := newExtNode(h, k, v)
+		x.tree, x.next, x.ext.parent = true, f, xp
 		t.first = x
 		if f != nil {
-			f.prev = x
+			f.ext.prev = x
 		}
 		if dir <= 0 {
-			xp.left = x
+			xp.ext.left = x
 		} else {
-			xp.right = x
+			xp.ext.right = x
 		}
 		t.root = balanceInsertion(t.root, x)
 		return nil
@@ -518,20 +522,20 @@ func (t *cmapTree) put(h int32, k, v any) *hashNode {
 // as it was, when what is left is too thin to be a tree: the caller then
 // replaces the bin by its chain.
 func (t *cmapTree) remove(p *hashNode) bool {
-	succ, pred := p.next, p.prev
+	succ, pred := p.next, p.ext.prev
 	if pred == nil {
 		t.first = succ
 	} else {
 		pred.next = succ
 	}
 	if succ != nil {
-		succ.prev = pred
+		succ.ext.prev = pred
 	}
 	if t.first == nil {
 		t.root = nil
 		return true
 	}
-	if r := t.root; r == nil || r.right == nil || r.left == nil || r.left.left == nil {
+	if r := t.root; r == nil || r.ext.right == nil || r.ext.left == nil || r.ext.left.ext.left == nil {
 		return true
 	}
 	t.root = deleteFromTree(t.root, p)

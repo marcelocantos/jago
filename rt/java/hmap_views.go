@@ -107,9 +107,9 @@ func (it *hashIterator) Next() any {
 	it.current = e
 	switch {
 	case m.linked && it.back:
-		it.next = e.before
+		it.next = e.ext.before
 	case m.linked:
-		it.next = e.after
+		it.next = e.ext.after
 	case e.next != nil:
 		it.next = e.next
 	default:
@@ -242,7 +242,7 @@ func (v *mapView) ForEach(f Consumer) {
 	pick := pickerOf(v.kind)
 	mc := b.modCount
 	if b.linked {
-		for e := b.head; e != nil; e = e.after {
+		for e := b.head; e != nil; e = e.ext.after {
 			f(pick(e))
 		}
 	} else {

@@ -144,11 +144,9 @@ func (m *ConcurrentHashMap) iterator(kind int) *cmapIterator {
 
 func (it *cmapIterator) Class_() *Class { return cmapIteratorClasses[kindIndex(it.kind)] }
 
-func (it *cmapIterator) HasNext() bool {
-	it.m.mu.RLock()
-	defer it.m.mu.RUnlock()
-	return it.w.next != nil
-}
+// HasNext needs no lock: the position is the iterator's own, and only its
+// own advance changes it.
+func (it *cmapIterator) HasNext() bool { return it.w.next != nil }
 
 func (it *cmapIterator) Next() any {
 	m := it.m

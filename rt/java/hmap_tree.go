@@ -84,8 +84,8 @@ func tieBreakOrder(a, b any) int32 {
 
 // treeRoot is the root of the tree n belongs to.
 func treeRoot(n *hashNode) *hashNode {
-	for n.parent != nil {
-		n = n.parent
+	for n.ext.parent != nil {
+		n = n.ext.parent
 	}
 	return n
 }
@@ -95,18 +95,18 @@ func treeFind(p *hashNode, h int32, k any, kc *Class, kcKnown bool) *hashNode {
 	for p != nil {
 		switch {
 		case p.hash > h:
-			p = p.left
+			p = p.ext.left
 			continue
 		case p.hash < h:
-			p = p.right
+			p = p.ext.right
 			continue
 		case keysMatch(k, p.key):
 			return p
-		case p.left == nil:
-			p = p.right
+		case p.ext.left == nil:
+			p = p.ext.right
 			continue
-		case p.right == nil:
-			p = p.left
+		case p.ext.right == nil:
+			p = p.ext.left
 			continue
 		}
 		if !kcKnown {
@@ -115,17 +115,17 @@ func treeFind(p *hashNode, h int32, k any, kc *Class, kcKnown bool) *hashNode {
 		if kc != nil {
 			if d := compareSameClass(kc, k, p.key); d != 0 {
 				if d < 0 {
-					p = p.left
+					p = p.ext.left
 				} else {
-					p = p.right
+					p = p.ext.right
 				}
 				continue
 			}
 		}
-		if q := treeFind(p.right, h, k, kc, kcKnown); q != nil {
+		if q := treeFind(p.ext.right, h, k, kc, kcKnown); q != nil {
 			return q
 		}
-		p = p.left
+		p = p.ext.left
 	}
 	return nil
 }
@@ -146,34 +146,40 @@ func moveRootToFront(tab []*hashNode, root *hashNode) {
 		return
 	}
 	tab[i] = root
-	if p := root.prev; p != nil {
+	if p := root.ext.prev; p != nil {
 		p.next = root.next
 	}
 	if n := root.next; n != nil {
-		n.prev = root.prev
+		n.ext.prev = root.ext.prev
 	}
 	if first != nil {
-		first.prev = root
+		first.ext.prev = root
 	}
 	root.next = first
-	root.prev = nil
+	root.ext.prev = nil
 }
 
 // replaceNode makes the node that takes the place of p, as a tree node
 // or a chain node; in a linked map it takes p's place in the order too.
 func (m *hashMapBase) replaceNode(p *hashNode, tree bool) *hashNode {
-	q := &hashNode{hash: p.hash, key: p.key, value: p.value, tree: tree, linked: p.linked}
+	var q *hashNode
+	if tree || m.linked {
+		q = newExtNode(p.hash, p.key, p.value)
+	} else {
+		q = &hashNode{hash: p.hash, key: p.key, value: p.value}
+	}
+	q.tree, q.linked = tree, p.linked
 	if m.linked {
-		q.before, q.after = p.before, p.after
-		if q.before == nil {
+		q.ext.before, q.ext.after = p.ext.before, p.ext.after
+		if q.ext.before == nil {
 			m.head = q
 		} else {
-			q.before.after = q
+			q.ext.before.ext.after = q
 		}
-		if q.after == nil {
+		if q.ext.after == nil {
 			m.tail = q
 		} else {
-			q.after.before = q
+			q.ext.after.ext.before = q
 		}
 	}
 	return q
@@ -206,7 +212,7 @@ func (m *hashMapBase) treeifyBin(h int32) {
 	var hd, tl *hashNode
 	for e := tab[i]; e != nil; e = e.next {
 		q := m.replaceNode(e, true)
-		q.prev = tl
+		q.ext.prev = tl
 		if tl == nil {
 			hd = q
 		} else {
@@ -234,9 +240,9 @@ func treeFromChain(hd *hashNode) *hashNode {
 	var root *hashNode
 	for x := hd; x != nil; {
 		next := x.next
-		x.left, x.right = nil, nil
+		x.ext.left, x.ext.right = nil, nil
 		if root == nil {
-			x.parent, x.red = nil, false
+			x.ext.parent, x.red = nil, false
 			root = x
 			x = next
 			continue
@@ -263,16 +269,16 @@ func treeFromChain(hd *hashNode) *hashNode {
 			}
 			xp := p
 			if dir <= 0 {
-				p = p.left
+				p = p.ext.left
 			} else {
-				p = p.right
+				p = p.ext.right
 			}
 			if p == nil {
-				x.parent = xp
+				x.ext.parent = xp
 				if dir <= 0 {
-					xp.left = x
+					xp.ext.left = x
 				} else {
-					xp.right = x
+					xp.ext.right = x
 				}
 				root = balanceInsertion(root, x)
 				break
@@ -308,10 +314,10 @@ func (m *hashMapBase) putTreeVal(first *hashNode, h int32, k, v any) *hashNode {
 			if dir == 0 {
 				if !searched {
 					searched = true
-					if q := treeFind(p.left, h, k, kc, kcKnown); q != nil {
+					if q := treeFind(p.ext.left, h, k, kc, kcKnown); q != nil {
 						return q
 					}
-					if q := treeFind(p.right, h, k, kc, kcKnown); q != nil {
+					if q := treeFind(p.ext.right, h, k, kc, kcKnown); q != nil {
 						return q
 					}
 				}
@@ -320,27 +326,27 @@ func (m *hashMapBase) putTreeVal(first *hashNode, h int32, k, v any) *hashNode {
 		}
 		xp := p
 		if dir <= 0 {
-			p = p.left
+			p = p.ext.left
 		} else {
-			p = p.right
+			p = p.ext.right
 		}
 		if p != nil {
 			continue
 		}
-		x := m.newNode(h, k, v)
+		x := m.newNodeIn(h, k, v, true)
 		x.tree = true
 		xpn := xp.next
 		xp.next = x
 		x.next = xpn
-		x.prev = xp
+		x.ext.prev = xp
 		if xpn != nil {
-			xpn.prev = x
+			xpn.ext.prev = x
 		}
-		x.parent = xp
+		x.ext.parent = xp
 		if dir <= 0 {
-			xp.left = x
+			xp.ext.left = x
 		} else {
-			xp.right = x
+			xp.ext.right = x
 		}
 		moveRootToFront(m.table, balanceInsertion(root, x))
 		return nil
@@ -353,7 +359,7 @@ func (m *hashMapBase) putTreeVal(first *hashNode, h int32, k, v any) *hashNode {
 func (m *hashMapBase) removeTreeNode(p *hashNode, i int, movable bool) {
 	tab := m.table
 	first := tab[i]
-	succ, pred := p.next, p.prev
+	succ, pred := p.next, p.ext.prev
 	if pred == nil {
 		first = succ
 		tab[i] = succ
@@ -361,13 +367,13 @@ func (m *hashMapBase) removeTreeNode(p *hashNode, i int, movable bool) {
 		pred.next = succ
 	}
 	if succ != nil {
-		succ.prev = pred
+		succ.ext.prev = pred
 	}
 	if first == nil {
 		return
 	}
 	root := treeRoot(first)
-	if movable && (root.right == nil || root.left == nil || root.left.left == nil) {
+	if movable && (root.ext.right == nil || root.ext.left == nil || root.ext.left.ext.left == nil) {
 		tab[i] = m.untreeify(first)
 		return
 	}
@@ -386,7 +392,7 @@ func (m *hashMapBase) splitTree(newTab []*hashNode, first *hashNode, j, oldCap i
 		next := e.next
 		e.next = nil
 		if int(e.hash)&oldCap == 0 {
-			e.prev = loTail
+			e.ext.prev = loTail
 			if loTail == nil {
 				loHead = e
 			} else {
@@ -395,7 +401,7 @@ func (m *hashMapBase) splitTree(newTab []*hashNode, first *hashNode, j, oldCap i
 			loTail = e
 			lo++
 		} else {
-			e.prev = hiTail
+			e.ext.prev = hiTail
 			if hiTail == nil {
 				hiHead = e
 			} else {
@@ -426,42 +432,42 @@ func (m *hashMapBase) splitTree(newTab []*hashNode, first *hashNode, j, oldCap i
 // ---- the red-black tree (CLRS) --------------------------------------
 
 func rotateLeft(root, p *hashNode) *hashNode {
-	r := p.right
-	p.right = r.left
-	if r.left != nil {
-		r.left.parent = p
+	r := p.ext.right
+	p.ext.right = r.ext.left
+	if r.ext.left != nil {
+		r.ext.left.ext.parent = p
 	}
-	r.parent = p.parent
+	r.ext.parent = p.ext.parent
 	switch {
-	case p.parent == nil:
+	case p.ext.parent == nil:
 		root = r
-	case p.parent.left == p:
-		p.parent.left = r
+	case p.ext.parent.ext.left == p:
+		p.ext.parent.ext.left = r
 	default:
-		p.parent.right = r
+		p.ext.parent.ext.right = r
 	}
-	r.left = p
-	p.parent = r
+	r.ext.left = p
+	p.ext.parent = r
 	return root
 }
 
 func rotateRight(root, p *hashNode) *hashNode {
-	l := p.left
-	p.left = l.right
-	if l.right != nil {
-		l.right.parent = p
+	l := p.ext.left
+	p.ext.left = l.ext.right
+	if l.ext.right != nil {
+		l.ext.right.ext.parent = p
 	}
-	l.parent = p.parent
+	l.ext.parent = p.ext.parent
 	switch {
-	case p.parent == nil:
+	case p.ext.parent == nil:
 		root = l
-	case p.parent.right == p:
-		p.parent.right = l
+	case p.ext.parent.ext.right == p:
+		p.ext.parent.ext.right = l
 	default:
-		p.parent.left = l
+		p.ext.parent.ext.left = l
 	}
-	l.right = p
-	p.parent = l
+	l.ext.right = p
+	p.ext.parent = l
 	return root
 }
 
@@ -471,34 +477,34 @@ func isRed(n *hashNode) bool { return n != nil && n.red }
 // was linked in; it returns the root.
 func balanceInsertion(root, x *hashNode) *hashNode {
 	x.red = true
-	for x != root && x.parent.red {
-		xp := x.parent
-		xpp := xp.parent
-		if xp == xpp.left {
-			if u := xpp.right; isRed(u) {
+	for x != root && x.ext.parent.red {
+		xp := x.ext.parent
+		xpp := xp.ext.parent
+		if xp == xpp.ext.left {
+			if u := xpp.ext.right; isRed(u) {
 				xp.red, u.red, xpp.red = false, false, true
 				x = xpp
 				continue
 			}
-			if x == xp.right {
+			if x == xp.ext.right {
 				x = xp
 				root = rotateLeft(root, x)
-				xp = x.parent
-				xpp = xp.parent
+				xp = x.ext.parent
+				xpp = xp.ext.parent
 			}
 			xp.red, xpp.red = false, true
 			root = rotateRight(root, xpp)
 		} else {
-			if u := xpp.left; isRed(u) {
+			if u := xpp.ext.left; isRed(u) {
 				xp.red, u.red, xpp.red = false, false, true
 				x = xpp
 				continue
 			}
-			if x == xp.left {
+			if x == xp.ext.left {
 				x = xp
 				root = rotateRight(root, x)
-				xp = x.parent
-				xpp = xp.parent
+				xp = x.ext.parent
+				xpp = xp.ext.parent
 			}
 			xp.red, xpp.red = false, true
 			root = rotateLeft(root, xpp)
@@ -511,15 +517,15 @@ func balanceInsertion(root, x *hashNode) *hashNode {
 // transplant puts subtree v (possibly nil) where u was.
 func transplant(root, u, v *hashNode) *hashNode {
 	switch {
-	case u.parent == nil:
+	case u.ext.parent == nil:
 		root = v
-	case u == u.parent.left:
-		u.parent.left = v
+	case u == u.ext.parent.ext.left:
+		u.ext.parent.ext.left = v
 	default:
-		u.parent.right = v
+		u.ext.parent.ext.right = v
 	}
 	if v != nil {
-		v.parent = u.parent
+		v.ext.parent = u.ext.parent
 	}
 	return root
 }
@@ -530,30 +536,30 @@ func deleteFromTree(root, z *hashNode) *hashNode {
 	var x, xParent *hashNode
 	removedRed := z.red
 	switch {
-	case z.left == nil:
-		x, xParent = z.right, z.parent
-		root = transplant(root, z, z.right)
-	case z.right == nil:
-		x, xParent = z.left, z.parent
-		root = transplant(root, z, z.left)
+	case z.ext.left == nil:
+		x, xParent = z.ext.right, z.ext.parent
+		root = transplant(root, z, z.ext.right)
+	case z.ext.right == nil:
+		x, xParent = z.ext.left, z.ext.parent
+		root = transplant(root, z, z.ext.left)
 	default:
-		y := z.right
-		for y.left != nil {
-			y = y.left
+		y := z.ext.right
+		for y.ext.left != nil {
+			y = y.ext.left
 		}
 		removedRed = y.red
-		x = y.right
-		if y.parent == z {
+		x = y.ext.right
+		if y.ext.parent == z {
 			xParent = y
 		} else {
-			xParent = y.parent
-			root = transplant(root, y, y.right)
-			y.right = z.right
-			y.right.parent = y
+			xParent = y.ext.parent
+			root = transplant(root, y, y.ext.right)
+			y.ext.right = z.ext.right
+			y.ext.right.ext.parent = y
 		}
 		root = transplant(root, z, y)
-		y.left = z.left
-		y.left.parent = y
+		y.ext.left = z.ext.left
+		y.ext.left.ext.parent = y
 		y.red = z.red
 	}
 	if !removedRed {
@@ -569,48 +575,48 @@ func balanceDeletion(root, x, xp *hashNode) *hashNode {
 		if xp == nil {
 			break
 		}
-		if x == xp.left {
-			w := xp.right
+		if x == xp.ext.left {
+			w := xp.ext.right
 			if isRed(w) {
 				w.red, xp.red = false, true
 				root = rotateLeft(root, xp)
-				w = xp.right
+				w = xp.ext.right
 			}
-			if !isRed(w.left) && !isRed(w.right) {
+			if !isRed(w.ext.left) && !isRed(w.ext.right) {
 				w.red = true
-				x, xp = xp, xp.parent
+				x, xp = xp, xp.ext.parent
 				continue
 			}
-			if !isRed(w.right) {
-				w.left.red, w.red = false, true
+			if !isRed(w.ext.right) {
+				w.ext.left.red, w.red = false, true
 				root = rotateRight(root, w)
-				w = xp.right
+				w = xp.ext.right
 			}
 			w.red, xp.red = xp.red, false
-			if w.right != nil {
-				w.right.red = false
+			if w.ext.right != nil {
+				w.ext.right.red = false
 			}
 			root = rotateLeft(root, xp)
 		} else {
-			w := xp.left
+			w := xp.ext.left
 			if isRed(w) {
 				w.red, xp.red = false, true
 				root = rotateRight(root, xp)
-				w = xp.left
+				w = xp.ext.left
 			}
-			if !isRed(w.left) && !isRed(w.right) {
+			if !isRed(w.ext.left) && !isRed(w.ext.right) {
 				w.red = true
-				x, xp = xp, xp.parent
+				x, xp = xp, xp.ext.parent
 				continue
 			}
-			if !isRed(w.left) {
-				w.right.red, w.red = false, true
+			if !isRed(w.ext.left) {
+				w.ext.right.red, w.red = false, true
 				root = rotateLeft(root, w)
-				w = xp.left
+				w = xp.ext.left
 			}
 			w.red, xp.red = xp.red, false
-			if w.left != nil {
-				w.left.red = false
+			if w.ext.left != nil {
+				w.ext.left.red = false
 			}
 			root = rotateRight(root, xp)
 		}

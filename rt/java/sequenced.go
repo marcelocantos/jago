@@ -26,46 +26,46 @@ func (m *hashMapBase) afterNodeAccess(e *hashNode) {
 	}
 	switch {
 	case (m.putMode == putLast || m.putMode == putNorm && m.accessOrder) && m.tail != e:
-		b, a := e.before, e.after
-		e.after = nil
+		b, a := e.ext.before, e.ext.after
+		e.ext.after = nil
 		if b == nil {
 			m.head = a
 		} else {
-			b.after = a
+			b.ext.after = a
 		}
 		last := m.tail
 		if a != nil {
-			a.before = b
+			a.ext.before = b
 		} else {
 			last = b
 		}
 		if last == nil {
 			m.head = e
 		} else {
-			e.before = last
-			last.after = e
+			e.ext.before = last
+			last.ext.after = e
 		}
 		m.tail = e
 		m.modCount++
 	case m.putMode == putFirst && m.head != e:
-		b, a := e.before, e.after
-		e.before = nil
+		b, a := e.ext.before, e.ext.after
+		e.ext.before = nil
 		if a == nil {
 			m.tail = b
 		} else {
-			a.before = b
+			a.ext.before = b
 		}
 		first := m.head
 		if b != nil {
-			b.after = a
+			b.ext.after = a
 		} else {
 			first = a
 		}
 		if first == nil {
 			m.tail = e
 		} else {
-			e.after = first
-			first.before = e
+			e.ext.after = first
+			first.ext.before = e
 		}
 		m.head = e
 		m.modCount++
@@ -304,7 +304,7 @@ func (r *reverseMap) ToString() string  { return mapToString(r) }
 func (r *reverseMap) ForEach(f BiConsumer) {
 	needFn(f == nil)
 	mc := r.modCount
-	for n := r.tail; n != nil; n = n.before {
+	for n := r.tail; n != nil; n = n.ext.before {
 		f(n.key, n.value)
 	}
 	if r.modCount != mc {
@@ -315,7 +315,7 @@ func (r *reverseMap) ReplaceAll(f BiFunction) {
 	needFn(f == nil)
 	r.writable()
 	mc := r.modCount
-	for n := r.tail; n != nil; n = n.before {
+	for n := r.tail; n != nil; n = n.ext.before {
 		n.value = f(n.key, n.value)
 	}
 	if r.modCount != mc {

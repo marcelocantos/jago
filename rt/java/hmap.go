@@ -74,17 +74,36 @@ const (
 // hashNode is an entry of a hashed map: a chain node, a linked-map entry
 // or (tree set) a tree-bin node.
 type hashNode struct {
-	hash       int32
-	key, value any
-	next       *hashNode
-	// before and after are the insertion (or access) order of a linked map.
-	before, after *hashNode
-	linked        bool
-	// tree marks a node of a tree bin, which also has a parent, children,
-	// the node before it in the bin's chain and a colour.
-	tree                      bool
-	red                       bool
-	parent, left, right, prev *hashNode
+	hash int32
+	// linked marks a node of a linked map; tree one of a tree bin, which
+	// also has a colour.
+	linked, tree, red bool
+	key, value        any
+	next              *hashNode
+	// ext holds the links a plain node of a plain map does not need: the
+	// insertion (or access) order of a linked map, and the tree and chain
+	// links of a tree bin. A node that has them is allocated together with
+	// them (newExtNode).
+	ext *nodeLinks
+}
+
+// nodeLinks are the links of a node of a linked map or a tree bin: before
+// and after in a linked map's order; parent, left, right and prev (the node
+// before it in the bin's chain) in a tree bin.
+type nodeLinks struct {
+	before, after, parent, left, right, prev *hashNode
+}
+
+type extNodeAlloc struct {
+	hashNode
+	nodeLinks
+}
+
+// newExtNode is a node with room for its links, in one allocation.
+func newExtNode(h int32, key, value any) *hashNode {
+	a := &extNodeAlloc{hashNode: hashNode{hash: h, key: key, value: value}}
+	a.ext = &a.nodeLinks
+	return &a.hashNode
 }
 
 func (n *hashNode) Class_() *Class {
@@ -349,7 +368,7 @@ func (m *hashMapBase) first() *hashNode {
 
 func (m *hashMapBase) following(e *hashNode) *hashNode {
 	if m.linked {
-		return e.after
+		return e.ext.after
 	}
 	if e.next != nil {
 		return e.next
@@ -453,23 +472,33 @@ func (m *hashMapBase) resize() {
 // newNode makes the node of a key put into the map, and links it into
 // the insertion order of a linked map.
 func (m *hashMapBase) newNode(h int32, key, value any) *hashNode {
-	n := &hashNode{hash: h, key: key, value: value}
+	return m.newNodeIn(h, key, value, false)
+}
+
+// newNodeIn is newNode, for a node of a tree bin when tree is set.
+func (m *hashMapBase) newNodeIn(h int32, key, value any, tree bool) *hashNode {
+	var n *hashNode
+	if m.linked || tree {
+		n = newExtNode(h, key, value)
+	} else {
+		n = &hashNode{hash: h, key: key, value: value}
+	}
 	if m.linked {
 		n.linked = true
 		if m.putMode == putFirst {
-			n.after = m.head
+			n.ext.after = m.head
 			if m.head == nil {
 				m.tail = n
 			} else {
-				m.head.before = n
+				m.head.ext.before = n
 			}
 			m.head = n
 		} else {
-			n.before = m.tail
+			n.ext.before = m.tail
 			if m.tail == nil {
 				m.head = n
 			} else {
-				m.tail.after = n
+				m.tail.ext.after = n
 			}
 			m.tail = n
 		}
@@ -635,17 +664,17 @@ func (m *hashMapBase) unlink(e *hashNode) {
 	if !m.linked {
 		return
 	}
-	b, a := e.before, e.after
-	e.before, e.after = nil, nil
+	b, a := e.ext.before, e.ext.after
+	e.ext.before, e.ext.after = nil, nil
 	if b == nil {
 		m.head = a
 	} else {
-		b.after = a
+		b.ext.after = a
 	}
 	if a == nil {
 		m.tail = b
 	} else {
-		a.before = b
+		a.ext.before = b
 	}
 }
 
@@ -854,7 +883,7 @@ func (m *hashMapBase) ForEach(f BiConsumer) {
 	}
 	mc := m.modCount
 	if m.linked {
-		for e := m.head; e != nil; e = e.after {
+		for e := m.head; e != nil; e = e.ext.after {
 			f(e.key, e.value)
 		}
 	} else {
@@ -877,7 +906,7 @@ func (m *hashMapBase) ReplaceAll(f BiFunction) {
 	}
 	mc := m.modCount
 	if m.linked {
-		for e := m.head; e != nil; e = e.after {
+		for e := m.head; e != nil; e = e.ext.after {
 			e.value = f(e.key, e.value)
 		}
 	} else {

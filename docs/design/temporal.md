@@ -114,10 +114,18 @@ guess.
 `${spring.temporal.test-server.enabled:false} ||
 '${spring.temporal.connection.target:}'.length() > 0` holds
 (`@ConditionalOnExpression`). jago evaluates such expressions in Go
-when they are boolean combinations of placeholders read as booleans or
-by `.length()` (rt/wiring/expression.go, held to Boot 4.0.2's
-`OnExpressionCondition` on 31 recorded cases); any other expression
-stays opaque, a build question as before. So the client bean is
+in Boot's order: every `${…}` in the whole text is substituted first
+(leniently, as `Environment.resolvePlaceholders` does), and only then
+is the result parsed, as a strict subset of SpEL with SpEL's
+precedence (`or`, `and`, one relational operator, unary `!`/`not`/`-`,
+literals, `.length()`). A placeholder on the side `||` or `&&` would
+skip still has to substitute into valid SpEL, as on the JVM, and `!`
+binds tighter than `>`. The template must parse with placeholders
+standing for values, or it stays opaque, a build question as before; a
+substituted text outside the subset is an error at start, never a
+guess (rt/wiring/expression.go, held to Boot 4.0.2's
+`OnExpressionCondition` on 71 recorded cases, a property value that is
+itself SpEL among them). So the client bean is
 registered exactly when the JVM registers it, and `jago try` refuses a
 configuration with no target (`slice.NoTarget`): the operation would
 fail on the JVM too.

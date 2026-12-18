@@ -29,3 +29,43 @@ length-ne	'${x:}'.length() != 3	x=abc
 length-le	'${x:}'.length() <= 2	x=abc
 length-utf16	'${x:}'.length() == 2	x=😀
 length-default	'${x:abc}'.length() == 3	-
+or-skipped-missing	${a:false} || ${missing}	a=true
+and-skipped-missing	${a:true} && ${missing}	a=false
+or-skipped-quote	${a:false} || '${b:}'.length() > 0	a=true;b=x'y
+and-skipped-quote	${a:true} && '${b:}'.length() > 0	a=false;b=x'y
+not-length	!'${x:}'.length() > 0	x=abc
+not-length-parens	!('${x:}'.length() > 0)	x=abc
+value-is-spel	${x}	x=1 > 0
+value-is-spel-or	${x}	x=true or false
+value-is-spel-and-keyword	${x}	x=TRUE AND false
+value-is-spel-not-keyword	${x}	x=not false
+refused-value-is-type-ref	${x}	x=T(java.lang.Boolean).TRUE
+string-eq	'${x:}' == 'abc'	x=abc
+string-ne	'${x:}' != 'abc'	x=abc
+string-eq-escaped	'${x:}' == 'it''s'	x=it''s
+double-quoted	"${x:}".length() > 2	x=abc
+string-gt	'${x:}' > 'a'	x=b
+null-or	${x} || true	x=null
+null-eq	${x} == null	x=null
+int-result	'${x:}'.length()	x=abc
+string-result	'${x:}'	x=abc
+eq-bool	${x} == true	x=true
+refused-method	'${x:}'.isEmpty()	x=abc
+unary-minus	'${x:}'.length() > -1	x=
+string-gt-utf16	'${x:}' > 'ｱ'	x=😀
+bool-gt	${x} > false	x=true
+null-lt	${x} < 1	x=null
+mixed-gt	'${x:}' > 1	x=a
+mixed-eq	'${x:}' == 1	x=1
+string-as-bool	'${x:}' && true	x=yes
+string-as-bool-off	!'${x:}'	x=OFF
+string-as-bool-trim	'${x:}' and true	x= on 
+string-as-bool-empty	'${x:}' || true	x=
+string-as-bool-bad	'${x:}' || true	x=maybe
+int-as-bool	${x:1} || false	-
+refused-decrement	'${x:}'.length() > --1	x=a
+double-minus	'${x:}'.length() > - -1	x=a
+relational-chain	1 < 2 < 3	-
+wrapped	#{${x:false} or true}	-
+leading-space-wrapped	 #{true}	-
+empty-key	${} || true	-

@@ -104,3 +104,54 @@ func TestTryWithoutReferenceStatesOutsideConfigurationOnce(t *testing.T) {
 		}
 	})
 }
+
+// System properties replace a Spring property as the environment does.
+// A -D option in a JAVA option variable is honoured, one jago cannot
+// read word by word leaves every property undecided with the reason,
+// and the report states what it assumes about the java command line.
+func TestTryReferenceSystemProperties(t *testing.T) {
+	if err := runTry([]string{"--config-env", "A=B", "app.jar"}); err == nil || !strings.Contains(err.Error(), "--config-dir") {
+		t.Fatalf("--config-env without --config-dir must be refused, naming --config-dir; got %v", err)
+	}
+	fixture := newSpringFixture(t)
+	jar := fixture.jar(t, "example.App", map[string]string{
+		"example/App.java": "package example;\n@org.springframework.boot.autoconfigure.SpringBootApplication public class App {" + bootDumpMain + "}",
+		"example/Api.java": "package example;\nimport org.springframework.web.bind.annotation.*;\n@RestController public class Api { @GetMapping(\"/local\") public String get() { return \"local\"; } }",
+	}, map[string][]byte{"BOOT-INF/classes/application.properties": []byte("server.servlet.context-path=/v2\n")}, nil)
+	for _, tc := range []struct {
+		name string
+		ref  spring.ReferenceConfig
+		want string // the route, or "" for undecided
+	}{
+		{"packaged", spring.ReferenceConfig{}, "/v2/local"},
+		{"command line -D", spring.ReferenceConfig{SystemProperties: []string{"server.servlet.context-path=/v3"}}, "/v3/local"},
+		{"JAVA_TOOL_OPTIONS", spring.ReferenceConfig{Environ: []string{"JAVA_TOOL_OPTIONS=-Xmx1g -Dserver.servlet.context-path=/v4"}}, "/v4/local"},
+		{"_JAVA_OPTIONS wins", spring.ReferenceConfig{
+			Environ:          []string{"_JAVA_OPTIONS=-Dserver.servlet.context-path=/v5", "JDK_JAVA_OPTIONS=-Dserver.servlet.context-path=/v6"},
+			SystemProperties: []string{"server.servlet.context-path=/v7"},
+		}, "/v5/local"},
+		{"environment loses to -D", spring.ReferenceConfig{
+			Environ:          []string{"SERVER_SERVLET_CONTEXTPATH=/env"},
+			SystemProperties: []string{"server.servlet.context-path=/v8"},
+		}, "/v8/local"},
+		{"quoted", spring.ReferenceConfig{Environ: []string{`JAVA_TOOL_OPTIONS=-Dserver.servlet.context-path="/v9"`}}, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ref := tc.ref
+			rep, _ := assess(tryOptions{Path: jar, Reference: &ref})
+			text := renderTry(rep)
+			if !strings.Contains(text, "assumes the java command line sets no -D system property") {
+				t.Errorf("report does not state the -D assumption:\n%s", text)
+			}
+			if tc.want == "" {
+				if rep.Status == "complete" || !strings.Contains(rep.Diagnostic, "JAVA_TOOL_OPTIONS") {
+					t.Fatalf("an unreadable JAVA_TOOL_OPTIONS must leave the route undecided and say why; status=%s\n%s", rep.Status, text)
+				}
+				return
+			}
+			if rep.Status != "complete" || len(rep.Operations) != 1 || !strings.Contains(rep.Operations[0].Name, tc.want) {
+				t.Fatalf("want %s decided, got status=%s\n%s", tc.want, rep.Status, text)
+			}
+		})
+	}
+}

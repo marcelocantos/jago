@@ -13,9 +13,10 @@ A Spring property (a Temporal namespace, a worker package) can be
 replaced by the environment, the command line, `SPRING_APPLICATION_JSON`
 or a file outside the jar, so a literal in the jar decides nothing by
 itself. `jago try` decides such a property only against a reference
-configuration you give it with `--config-arg`, `--config-env` and
-`--config-dir` (an empty directory means "no other files"); without one
-it names the property and quotes the packaged value.
+configuration you give it with `--config-dir` (required; an empty
+directory means "no other files"), `--config-arg`, `--config-env` and
+`--config-sysprop` (`java -D`); without one it names the property and
+quotes the packaged value.
 
 The assessment assumes Spring Boot's standard launcher and the
 framework providers it models. Anything registered or configured

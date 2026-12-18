@@ -4,7 +4,6 @@
 package spring
 
 import (
-	"path"
 	"slices"
 	"sort"
 	"strconv"
@@ -13,7 +12,6 @@ import (
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/packs"
-	"github.com/marcelocantos/jago/rt/config"
 )
 
 const (
@@ -348,10 +346,8 @@ var resilienceProviders = []string{
 
 func (c *registrationChannels) routingProperties() []string {
 	var gaps []string
-	for _, name := range c.ix.App.DuplicateConfiguration {
-		if appjar.IsBootConfiguration(name) {
-			gaps = append(gaps, name+": duplicate packaged configuration resource")
-		}
+	for _, name := range duplicatePackagedConfiguration(c.ix.App) {
+		gaps = append(gaps, name+": duplicate packaged configuration resource")
 	}
 	for name, data := range c.ix.App.Resources {
 		gaps = append(gaps, c.checkRoutingProperties(name, name, data)...)
@@ -411,25 +407,23 @@ func (c *registrationChannels) routingReference() []string {
 }
 
 func (c *registrationChannels) checkRoutingProperties(name, label string, data []byte) []string {
-	if !appjar.IsBootConfiguration(name) {
+	keys, ok, err := configurationKeys(name, data)
+	if !ok {
 		return nil
 	}
-	docs, err := config.PackagedPropertyDocuments(data, path.Ext(name) != ".properties")
 	if err != nil {
 		return []string{label + ": " + err.Error()}
 	}
 	var gaps []string
-	for _, doc := range docs {
-		for _, p := range doc {
-			switch routingPropertyKey(p.Key) {
-			case "springconfigimport":
-				c.external = append(c.external, label+": "+p.Key+" can supply additional configuration outside this assessment")
-			case "servercontextpath", "springmvcservletpath", "springwebfluxbasepath",
-				"springdatarestbasepath", "springjerseyapplicationpath",
-				"springconfigname", "springconfiglocation", "springconfigadditionallocation",
-				"springmainsources", "springmainwebapplicationtype":
-				gaps = append(gaps, label+": "+p.Key+" changes route registration or its configuration")
-			}
+	for _, key := range keys {
+		switch routingPropertyKey(key) {
+		case "springconfigimport":
+			c.external = append(c.external, label+": "+key+" can supply additional configuration outside this assessment")
+		case "servercontextpath", "springmvcservletpath", "springwebfluxbasepath",
+			"springdatarestbasepath", "springjerseyapplicationpath",
+			"springconfigname", "springconfiglocation", "springconfigadditionallocation",
+			"springmainsources", "springmainwebapplicationtype":
+			gaps = append(gaps, label+": "+key+" changes route registration or its configuration")
 		}
 	}
 	return gaps

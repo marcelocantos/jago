@@ -393,13 +393,16 @@ func outsideConfigurationGap(properties []string, operations []operationView) (*
 	}
 	return &Gap{Stage: stageConfig, Reason: fmt.Sprintf(
 		"%s depend on Spring properties that the environment, command-line arguments, SPRING_APPLICATION_JSON, system properties and files outside the jar can override, and no reference configuration was given: %s. They stay unconfirmed. "+
-			"Give the configuration the application starts with: --config-arg ARG (repeatable), --config-env KEY=VALUE (repeatable), --config-dir DIR (an empty directory means no other files).",
+			"Give the configuration the application starts with: --config-dir DIR (required; an empty directory means no other files), --config-arg ARG, --config-env KEY=VALUE and --config-sysprop KEY=VALUE for java -D (each repeatable).",
 		counted(total, "operation"), strings.Join(parts, "; "))}, detail
 }
 
 func counted(n int, noun string) string {
 	if n == 1 {
 		return "1 " + noun
+	}
+	if stem, ok := strings.CutSuffix(noun, "y"); ok {
+		return fmt.Sprintf("%d %sies", n, stem)
 	}
 	return fmt.Sprintf("%d %ss", n, noun)
 }

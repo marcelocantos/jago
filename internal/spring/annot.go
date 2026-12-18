@@ -15,7 +15,6 @@ import (
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/packs"
-	"github.com/marcelocantos/jago/rt/config"
 )
 
 // Index gives annotation lookups over a loaded application.
@@ -29,12 +28,7 @@ type Index struct {
 	// against; nil means none was given, so none is decided (reference.go).
 	Reference *ReferenceConfig
 
-	referenceLoaded bool
-	reference       *config.Environment
-	referenceWhy    string
-	packaged        *config.Environment // packaged configuration alone, for quoting
-	packagedLoaded  bool
-	outside         map[string]bool // properties asked for with no reference given
+	props propertyState // the one property reader's state (reference.go)
 }
 
 // Imports collects every class an @Import on the declared annotations

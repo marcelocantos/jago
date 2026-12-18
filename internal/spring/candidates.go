@@ -371,7 +371,7 @@ func (b *universeBuilder) importTarget(target, importer string, importerClass *c
 		p = b.ix.Participants.Imports[target]
 	}
 	if p == nil {
-		d.Why = "not modelled in packs/participants.yaml"
+		d.Why = "not modelled in packs/participants.yaml" // config:ok: a message
 		b.u.Dynamic = append(b.u.Dynamic, d)
 		return
 	}
@@ -1117,8 +1117,8 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 			// (javax.naming.InitialContext). The class path is fixed,
 			// and a JVM system property is not configuration the
 			// application is given (DECISIONS.md G27).
-			_, inApp := b.ix.App.Resources["jndi.properties"]
-			if !inApp && !b.ix.App.LibResources["jndi.properties"] {
+			_, inApp := b.ix.App.Resources["jndi.properties"]        // config:ok: JNDI provider presence (G27), not a Spring property
+			if !inApp && !b.ix.App.LibResources["jndi.properties"] { // config:ok
 				expanded = append(expanded, wiring.Guard{Kind: wiring.Folded, Value: false, Why: g.Why + ": no JNDI provider (no jndi.properties on the class path; JVM system properties are not part of the configuration)"})
 				continue
 			}

@@ -44,13 +44,15 @@ func runTry(args []string) error {
 	out := fs.String("o", "", "write the JSON report to this file (text still goes to standard output unless -json)")
 	asJSON := fs.Bool("json", false, "print the JSON report on standard output instead of the text")
 	build := fs.Bool("build", false, "opt in to building a source checkout with Maven or Gradle; this runs the project's build and may use the network. The default does neither")
-	var refArgs, refEnv listFlag
-	refDir := fs.String("config-dir", "", "reference configuration: the working directory the application starts in (./application.*, ./config/). Use an empty directory for \"none\"")
+	var refArgs, refEnv, refSys listFlag
+	refDir := fs.String("config-dir", "", "reference configuration: the working directory the application starts in (./application.*, ./config/); required with any other --config-* flag. Use an empty directory for \"none\"")
 	fs.Var(&refArgs, "config-arg", "reference configuration: a command-line argument the application starts with, such as --spring.profiles.active=prod (repeatable)")
-	fs.Var(&refEnv, "config-env", "reference configuration: an environment variable the application starts with, KEY=VALUE (repeatable)")
+	fs.Var(&refEnv, "config-env", "reference configuration: an environment variable the application starts with, KEY=VALUE (repeatable); -D options in JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS and _JAVA_OPTIONS count as system properties")
+	fs.Var(&refSys, "config-sysprop", "reference configuration: a system property the java command line sets, KEY=VALUE for java -DKEY=VALUE -jar (repeatable)")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [--build] [--config-dir DIR] [--config-arg ARG]... [--config-env K=V]... <app.jar | project directory>")
+		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [--build] [--config-dir DIR [--config-arg ARG]... [--config-env K=V]... [--config-sysprop K=V]...] <app.jar | project directory>")
 		fmt.Fprintln(fs.Output(), "A Spring property (such as a Temporal namespace) is decided only against the reference configuration; without one it is named, not decided.")
+		fmt.Fprintln(fs.Output(), "jago cannot see the java command line: with a reference configuration it assumes the only -D system properties are those given with --config-sysprop or in the JAVA option variables given with --config-env, and the report says so.")
 		fmt.Fprintln(fs.Output(), "The default reads one Spring Boot executable jar. It does not run the project and does not use the network.")
 		fs.PrintDefaults()
 	}
@@ -65,8 +67,12 @@ func runTry(args []string) error {
 		return fmt.Errorf("try: one jar or project directory is required")
 	}
 	opt := tryOptions{Path: fs.Arg(0), Build: *build}
-	if *refDir != "" || len(refArgs) != 0 || len(refEnv) != 0 {
-		opt.Reference = &spring.ReferenceConfig{Args: refArgs, Environ: refEnv, Dir: *refDir}
+	if *refDir != "" || len(refArgs) != 0 || len(refEnv) != 0 || len(refSys) != 0 {
+		if *refDir == "" {
+			fs.Usage()
+			return fmt.Errorf("try: --config-arg, --config-env and --config-sysprop also need --config-dir, the directory the application starts in, where Spring reads ./application.* and ./config/ (give an empty directory if it reads no files outside the jar)")
+		}
+		opt.Reference = &spring.ReferenceConfig{Args: refArgs, Environ: refEnv, SystemProperties: refSys, Dir: *refDir}
 	}
 	rep, err := assess(opt)
 	if rep == nil {
@@ -139,9 +145,19 @@ type outsideProperty struct {
 }
 
 type referenceView struct {
-	Args        int    `json:"args"`
-	Environment int    `json:"environment"`
-	Directory   string `json:"directory,omitempty"`
+	Args             int    `json:"args"`
+	Environment      int    `json:"environment"`
+	SystemProperties int    `json:"system_properties"`
+	Directory        string `json:"directory,omitempty"`
+	// Assumption is what the decisions take as given that jago cannot
+	// see: the java command line's -D options.
+	Assumption string `json:"assumption"`
+}
+
+// sysPropAssumption states what a reference configuration takes as
+// given about the java command line, which jago cannot see.
+func sysPropAssumption(n int) string {
+	return fmt.Sprintf("the java command line sets no -D system property beyond the %s given with --config-sysprop; -D options in JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS and _JAVA_OPTIONS are read from --config-env", counted(n, "property"))
 }
 
 type buildInfo struct {
@@ -315,7 +331,10 @@ func fillReport(rep *tryReport, source jarSource, ref *spring.ReferenceConfig) e
 	}
 	ix := &spring.Index{App: app, Reference: ref}
 	if ref != nil {
-		rep.ReferenceConfiguration = &referenceView{Args: len(ref.Args), Environment: len(ref.Environ), Directory: ref.Dir}
+		rep.ReferenceConfiguration = &referenceView{
+			Args: len(ref.Args), Environment: len(ref.Environ), SystemProperties: len(ref.SystemProperties),
+			Directory: ref.Dir, Assumption: sysPropAssumption(len(ref.SystemProperties)),
+		}
 	}
 	scan, scanProblems := ix.AssessScan(application.start)
 	evidence.scan = scan
@@ -937,6 +956,10 @@ func renderTry(rep *tryReport) string {
 	if rep.Build.Ran {
 		fmt.Fprintf(&b, "build command: %s\n", rep.Build.Command)
 		fmt.Fprintf(&b, "built jar: %s\n", rep.Build.Jar)
+	}
+	if r := rep.ReferenceConfiguration; r != nil {
+		fmt.Fprintf(&b, "reference configuration: %s, %s, %s, directory %s\n", counted(r.Args, "argument"), counted(r.Environment, "environment variable"), counted(r.SystemProperties, "system property"), r.Directory)
+		fmt.Fprintf(&b, "  assumes %s\n", r.Assumption)
 	}
 	if rep.Status != "complete" {
 		fmt.Fprintf(&b, "\nIncomplete analysis: this is not a service with zero operations.\n%s\n", rep.Diagnostic)

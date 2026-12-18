@@ -14,7 +14,6 @@ import (
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
-	"github.com/marcelocantos/jago/rt/config"
 )
 
 const annPropertySource = "org/springframework/context/annotation/PropertySource"
@@ -412,7 +411,7 @@ func (ix *Index) checkPropertySource(ann *classfile.Annotation) string {
 	for _, location := range names {
 		name, ok := strings.CutPrefix(location, "classpath:")
 		name = strings.TrimPrefix(name, "/")
-		if !ok || path.Ext(name) != ".properties" || path.Clean(name) != name ||
+		if !ok || path.Ext(name) != ".properties" || path.Clean(name) != name || // config:ok: @PropertySource name check; keys via packagedKeys
 			strings.HasPrefix(name, "../") || strings.ContainsAny(name, "$#{}*?\\:") {
 			return "uses an unsupported resource " + location
 		}
@@ -428,16 +427,14 @@ func (ix *Index) checkPropertySource(ann *classfile.Annotation) string {
 		if slices.Contains(ix.App.DuplicateConfiguration, name) {
 			return "resource has duplicate application entries: " + location
 		}
-		docs, err := config.PackagedPropertyDocuments(data, false)
+		keys, err := packagedKeys(data, false)
 		if err != nil {
 			return "cannot read " + location + ": " + err.Error()
 		}
-		for _, doc := range docs {
-			for _, p := range doc {
-				key := routingPropertyKey(p.Key)
-				if strings.HasPrefix(key, "spring") || strings.HasPrefix(key, "server") || strings.HasPrefix(key, "management") {
-					return location + " contains configuration that may change registration: " + p.Key
-				}
+		for _, p := range keys {
+			key := routingPropertyKey(p)
+			if strings.HasPrefix(key, "spring") || strings.HasPrefix(key, "server") || strings.HasPrefix(key, "management") {
+				return location + " contains configuration that may change registration: " + p
 			}
 		}
 	}

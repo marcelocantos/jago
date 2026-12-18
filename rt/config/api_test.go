@@ -151,3 +151,31 @@ func TestApplicationVersion(t *testing.T) {
 		t.Errorf("applicationInfo keys = %q", keys)
 	}
 }
+
+// A -D system property sits above the environment and the files and
+// below the command line, and replaces a JDK property of its name.
+func TestSystemPropertiesPrecedence(t *testing.T) {
+	files := map[string]string{"application.properties": "a=file\nb=file\nc=file\n"}
+	env := loadMap(t, files, &Args{
+		Environ:          []string{"A=env", "B=env"},
+		Args:             []string{"--a=arg"},
+		SystemProperties: map[string]string{"a": "sys", "b": "sys", "user.dir": "/given"},
+	})
+	for key, want := range map[string]string{"a": "arg", "b": "sys", "c": "file", "user.dir": "/given"} {
+		if v, _, err := env.Lookup(key); err != nil || v != want {
+			t.Errorf("%s = %q, %v; want %q", key, v, err, want)
+		}
+	}
+}
+
+// BindList takes the whole list from the first source that has any of it.
+func TestBindListFirstSource(t *testing.T) {
+	files := map[string]string{"application.yml": "p:\n  - a\n  - b\n"}
+	env := loadMap(t, files, &Args{Environ: []string{"P_0_=x"}})
+	if list, ok, err := env.BindList("p"); err != nil || !ok || len(list) != 1 || list[0] != "x" {
+		t.Fatalf("BindList(p) = %v, %v, %v; want [x]", list, ok, err)
+	}
+	if list, ok, err := env.BindList("q"); err != nil || ok || list != nil {
+		t.Fatalf("BindList(q) = %v, %v, %v; want unset", list, ok, err)
+	}
+}

@@ -6,6 +6,7 @@ package spring
 import (
 	"fmt"
 	"os"
+	"path"
 	"sort"
 	"strconv"
 	"strings"
@@ -16,17 +17,34 @@ import (
 )
 
 // ReferenceConfig is the configuration a Spring property is decided
-// against: the command-line arguments, the process environment and the
-// working directory (./application.*, ./config/) the application would
-// start with. The assessment never reads its own process environment or
-// directory. Nothing is decided from a reference that was not given.
+// against: the command-line arguments, the process environment, the
+// JVM's system properties and the working directory (./application.*,
+// ./config/) the application would start with. The assessment never
+// reads its own process environment or directory. Nothing is decided
+// from a reference that was not given.
 type ReferenceConfig struct {
 	Args    []string // command-line arguments, as passed to main
 	Environ []string // KEY=VALUE, including SPRING_APPLICATION_JSON
-	Dir     string   // working directory; "" is an empty directory
+	// SystemProperties are KEY=VALUE, as given with java -DKEY=VALUE
+	// on the java command line. -D options in JAVA_TOOL_OPTIONS,
+	// JDK_JAVA_OPTIONS and _JAVA_OPTIONS in Environ are read too.
+	SystemProperties []string
+	Dir              string // working directory; "" is an empty directory
 }
 
-// The one rule for a Spring property. A property such as
+// propertyState is the one property reader's memory on an Index.
+type propertyState struct {
+	referenceLoaded bool
+	reference       *config.Environment
+	referenceWhy    string
+	packaged        *config.Environment // packaged configuration alone, for quoting
+	packagedLoaded  bool
+	outside         map[string]bool // properties asked for with no reference given
+}
+
+// The one rule for a Spring property. This file is the only code in
+// internal/spring and cmd/jago that reads packaged configuration
+// (TestOnePropertyReader holds it to that). A property such as
 // spring.temporal.namespace can be replaced by the process environment
 // (with relaxed names), command-line arguments, SPRING_APPLICATION_JSON,
 // system properties, and files outside the jar, and none of those is in
@@ -51,15 +69,9 @@ type PropertyDecision struct {
 // Property decides one Spring property. Lists given as key[0], key[1]
 // are read with PropertyList.
 func (ix *Index) Property(key string) PropertyDecision {
-	env, why := ix.referenceEnvironment()
-	if ix.Reference == nil {
-		if ix.outside == nil {
-			ix.outside = map[string]bool{}
-		}
-		ix.outside[key] = true
-	}
+	env, d := ix.decider(key)
 	if env == nil {
-		return PropertyDecision{Why: ix.undecided(key, why)}
+		return d
 	}
 	value, ok, err := env.Lookup(key)
 	if err != nil {
@@ -68,38 +80,64 @@ func (ix *Index) Property(key string) PropertyDecision {
 	return PropertyDecision{Decided: true, Set: ok, Value: value}
 }
 
-// PropertyList decides a comma-separated or indexed list property. Set
-// is true when the list has any entry.
+// PropertyList decides a list property as Spring's binder binds a
+// List<String>: the first property source that has it, as one
+// comma-separated value or as key[0], key[1], ..., supplies the whole
+// list. Set is true when the list has any entry; Value joins it.
 func (ix *Index) PropertyList(key string) (PropertyDecision, []string) {
-	d := ix.Property(key)
-	if !d.Decided {
+	env, d := ix.decider(key)
+	if env == nil {
 		return d, nil
 	}
-	var out []string
-	if d.Set {
-		for _, part := range strings.Split(d.Value, ",") {
-			if part = strings.TrimSpace(part); part != "" {
-				out = append(out, part)
-			}
-		}
+	list, _, err := env.BindList(key)
+	if err != nil {
+		return PropertyDecision{Why: key + " in the reference configuration: " + err.Error()}, nil
 	}
-	for i := 0; ; i++ {
-		item := ix.Property(key + "[" + strconv.Itoa(i) + "]")
-		if !item.Decided {
-			return item, nil
-		}
-		if !item.Set {
-			break
-		}
-		if d.Set {
-			return PropertyDecision{Why: key + " is set both as a list and by index"}, nil
-		}
-		if v := strings.TrimSpace(item.Value); v != "" {
+	var out []string
+	for _, v := range list {
+		if v = strings.TrimSpace(v); v != "" {
 			out = append(out, v)
 		}
 	}
-	d.Set = len(out) != 0
-	return d, out
+	return PropertyDecision{Decided: true, Set: len(out) != 0, Value: strings.Join(out, ",")}, out
+}
+
+// PropertyKeys decides which keys the reference configuration sets
+// under prefix, as the binder sees them (every source, relaxed names):
+// sorted, each spelled prefix.rest. A prefix that a map cannot bind is
+// not decided.
+func (ix *Index) PropertyKeys(prefix string) (PropertyDecision, []string) {
+	env, d := ix.decider(prefix)
+	if env == nil {
+		return d, nil
+	}
+	bound, err := env.Bind(prefix)
+	if err != nil {
+		return PropertyDecision{Why: prefix + " in the reference configuration: " + err.Error()}, nil
+	}
+	keys := make([]string, 0, len(bound))
+	for k := range bound {
+		keys = append(keys, prefix+"."+k)
+	}
+	sort.Strings(keys)
+	return PropertyDecision{Decided: true, Set: len(keys) != 0}, keys
+}
+
+// decider returns the reference environment a decision reads, or, with
+// none, the undecided answer. Asking with no reference given records
+// the key for the run's configuration gap.
+func (ix *Index) decider(key string) (*config.Environment, PropertyDecision) {
+	env, why := ix.referenceEnvironment()
+	if ix.Reference == nil {
+		if ix.props.outside == nil {
+			ix.props.outside = map[string]bool{}
+		}
+		ix.props.outside[key] = true
+	}
+	if env == nil {
+		return nil, PropertyDecision{Why: ix.undecided(key, why)}
+	}
+	return env, PropertyDecision{}
 }
 
 // undecided says why a property has no decision, quoting the packaged
@@ -109,11 +147,11 @@ func (ix *Index) undecided(key, why string) string {
 		return key + ": " + why
 	}
 	msg := key + " is a Spring property: the process environment, command-line arguments, SPRING_APPLICATION_JSON, system properties and files outside the jar can replace it, and no reference configuration was given"
-	if !ix.packagedLoaded {
-		ix.packagedLoaded = true
-		ix.packaged, _ = ix.loadReference(&ReferenceConfig{})
+	if !ix.props.packagedLoaded {
+		ix.props.packagedLoaded = true
+		ix.props.packaged, _ = ix.loadReference(&ReferenceConfig{})
 	}
-	if env := ix.packaged; env != nil {
+	if env := ix.props.packaged; env != nil {
 		if v, ok, err := env.Lookup(key); err == nil && ok {
 			return msg + " (packaged value: " + strconv.Quote(v) + ")"
 		}
@@ -128,11 +166,11 @@ func (ix *Index) referenceEnvironment() (*config.Environment, string) {
 	if ix.Reference == nil {
 		return nil, ""
 	}
-	if !ix.referenceLoaded {
-		ix.referenceLoaded = true
-		ix.reference, ix.referenceWhy = ix.loadReference(ix.Reference)
+	if !ix.props.referenceLoaded {
+		ix.props.referenceLoaded = true
+		ix.props.reference, ix.props.referenceWhy = ix.loadReference(ix.Reference)
 	}
-	return ix.reference, ix.referenceWhy
+	return ix.props.reference, ix.props.referenceWhy
 }
 
 // loadReference runs rt/config.Load over the packaged resources and the
@@ -142,6 +180,10 @@ func (ix *Index) loadReference(ref *ReferenceConfig) (*config.Environment, strin
 		if appjar.IsBootConfiguration(name) {
 			return nil, "a dependency jar packages configuration (" + name + ") that this assessment did not read"
 		}
+	}
+	sysprops, why := systemProperties(ref)
+	if why != "" {
+		return nil, why
 	}
 	files := fstest.MapFS{}
 	for name, data := range ix.App.Resources {
@@ -158,6 +200,7 @@ func (ix *Index) loadReference(ref *ReferenceConfig) (*config.Environment, strin
 	}
 	env, err := config.Load(&config.Args{
 		Dir: dir, Classpath: files, Environ: ref.Environ, Args: ref.Args,
+		SystemProperties: sysprops,
 	})
 	if err != nil {
 		return nil, fmt.Sprintf("the reference configuration did not load: %v", err)
@@ -170,7 +213,7 @@ func (ix *Index) loadReference(ref *ReferenceConfig) (*config.Environment, strin
 // undecided; the report states them once for the run.
 func (ix *Index) OutsideProperties() []string {
 	var out []string
-	for key := range ix.outside {
+	for key := range ix.props.outside {
 		out = append(out, key)
 	}
 	sort.Strings(out)
@@ -185,4 +228,97 @@ func (ix *Index) ReferenceProblem() string {
 	}
 	_, why := ix.referenceEnvironment()
 	return why
+}
+
+// javaOptionVariables are the environment variables the JVM and the
+// java launcher read options from, in the order their -D options are
+// applied: a later one replaces an earlier one, and the java command
+// line sits between JDK_JAVA_OPTIONS and _JAVA_OPTIONS.
+var javaOptionVariables = []string{"JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "", "_JAVA_OPTIONS"}
+
+// systemProperties gathers the -D system properties the JVM would have.
+// An option variable this cannot read word by word (quotes, escapes, an
+// @argfile or a VM options file) makes every property undecided, with
+// the reason, rather than ignoring what it might set.
+func systemProperties(ref *ReferenceConfig) (map[string]string, string) {
+	env := map[string]string{}
+	for _, kv := range ref.Environ {
+		if k, v, ok := strings.Cut(kv, "="); ok {
+			env[k] = v
+		}
+	}
+	out := map[string]string{}
+	for _, name := range javaOptionVariables {
+		if name == "" {
+			for _, kv := range ref.SystemProperties {
+				k, v, _ := strings.Cut(kv, "=")
+				if k == "" {
+					return nil, fmt.Sprintf("system property %q has no name", kv)
+				}
+				out[k] = v
+			}
+			continue
+		}
+		value, ok := env[name]
+		if !ok {
+			continue
+		}
+		if strings.ContainsAny(value, "\"'\\") {
+			return nil, name + " quotes or escapes its options, which this assessment does not read; give its -D options with --config-sysprop instead"
+		}
+		for _, word := range strings.Fields(value) {
+			switch {
+			case strings.HasPrefix(word, "@"),
+				strings.HasPrefix(word, "-XX:VMOptionsFile="),
+				strings.HasPrefix(word, "-XX:Flags="):
+				return nil, name + " reads options from a file (" + word + ") that this assessment does not read"
+			case strings.HasPrefix(word, "-D"):
+				k, v, _ := strings.Cut(word[2:], "=")
+				if k == "" {
+					return nil, name + " has a -D option with no name"
+				}
+				out[k] = v
+			}
+		}
+	}
+	return out, ""
+}
+
+// duplicatePackagedConfiguration lists the Boot configuration files the
+// application archive holds more than once.
+func duplicatePackagedConfiguration(app *appjar.App) []string {
+	var out []string
+	for _, name := range app.DuplicateConfiguration {
+		if appjar.IsBootConfiguration(name) {
+			out = append(out, name)
+		}
+	}
+	return out
+}
+
+// packagedKeys lists the keys a packaged configuration file sets, in
+// order, and never their values: a packaged value is not what runs, so
+// a key found here can only refuse, never credit. yaml selects YAML.
+func packagedKeys(data []byte, yaml bool) ([]string, error) {
+	docs, err := config.PackagedPropertyDocuments(data, yaml)
+	if err != nil {
+		return nil, err
+	}
+	var keys []string
+	for _, doc := range docs {
+		for _, p := range doc {
+			keys = append(keys, p.Key)
+		}
+	}
+	return keys, nil
+}
+
+// configurationKeys is packagedKeys for a resource named as Boot names
+// its configuration files; ok is false for any other resource.
+func configurationKeys(name string, data []byte) (keys []string, ok bool, err error) {
+	if !appjar.IsBootConfiguration(name) {
+		return nil, false, nil
+	}
+	keys, err = packagedKeys(data, path.Ext(name) != ".properties")
+	return keys, true, err
 }

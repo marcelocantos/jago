@@ -27,14 +27,20 @@ jago try \
   --config-dir /path/to/the/directory/the-app/starts/in \
   --config-arg --spring.profiles.active=prod \
   --config-env SPRING_APPLICATION_JSON='{"server":{"servlet":{"context-path":"/api"}}}' \
+  --config-sysprop spring.temporal.namespace=prod \
   /path/to/the-app.jar \
   > "$HOME/Library/Application Support/jago/reports/work.txt"
 ```
 
-The three `--config-*` flags give jago the configuration the
-application starts with: its working directory, its command-line
-arguments and its environment variables. Use the ones the real
-deployment uses. A Spring property such as the context path or a
+The `--config-*` flags give jago the configuration the application
+starts with: its working directory, its command-line arguments, its
+environment variables and the `-D` system properties on its `java`
+command line. Use the ones the real deployment uses. `--config-dir` is
+required whenever another `--config-*` flag is given. jago cannot see
+the `java` command line, so the report states its assumption: the
+only `-D` options are those given with `--config-sysprop` and those in
+`JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS` or `_JAVA_OPTIONS` given with
+`--config-env`. A Spring property such as the context path or a
 Temporal namespace can be replaced from any of them, so jago decides
 such a property only against that configuration. Without them, the
 report says once how many operations wait on which properties and

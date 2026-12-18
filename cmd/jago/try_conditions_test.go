@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/spring"
 )
 
@@ -540,5 +541,31 @@ func TestTryConditionsAgainstReferenceAgainstJVM(t *testing.T) {
 				t.Fatalf("with no reference the registration is not decided: err=%v status=%s\n%s", err, rep.Status, renderTry(rep))
 			}
 		})
+	}
+}
+
+// A reference configuration that does not load decides no condition:
+// the class stays unknown and names why, never active by default.
+func TestTryConditionWithFailedReferenceStaysUnknown(t *testing.T) {
+	fixture := newSpringFixture(t)
+	jar := fixture.jar(t, "example.App", map[string]string{
+		"example/App.java":    condApp,
+		"example/Always.java": condAlways,
+		"example/Gated.java":  condGated(`@ConditionalOnProperty("fixture.on")`),
+	}, map[string][]byte{"BOOT-INF/classes/application.properties": []byte("fixture.on=true\n")}, nil)
+	app, err := appjar.Load(jar, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ix := &spring.Index{App: app, Reference: &spring.ReferenceConfig{Environ: []string{`JAVA_TOOL_OPTIONS=-Dfixture.on="false"`}}}
+	c := ix.ClassCondition("example/Gated")
+	if c.Outcome != spring.ConditionUnknown || !strings.Contains(c.Why, "fixture.on") || !strings.Contains(c.Why, "JAVA_TOOL_OPTIONS") {
+		t.Fatalf("want unknown naming fixture.on and the reference failure, got %+v", c)
+	}
+	rep, _ := assess(tryOptions{Path: jar, Reference: ix.Reference})
+	for _, op := range rep.Operations {
+		if op.Name == "GET /gated" && op.Verdict == verdictConvertible {
+			t.Fatalf("GET /gated credited under a reference that did not load:\n%s", renderTry(rep))
+		}
 	}
 }

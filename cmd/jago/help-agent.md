@@ -27,6 +27,16 @@ with the Maven and Gradle commands that produce the executable jar,
 and is not reported as zero operations. `--build` opts in to running
 that build. The report's `version` is 1; add fields, do not rename them.
 
+A Spring property (a context path, a Temporal namespace, a worker
+list) is decided only against the configuration the application
+starts with: `--config-dir DIR` (required with any other `--config-*`
+flag; an empty directory means no files outside the jar),
+`--config-arg ARG`, `--config-env KEY=VALUE` and `--config-sysprop
+KEY=VALUE` (for `java -D`), each repeatable. Without them a run with
+routes reports `incomplete`: one configuration gap names the
+properties and how many operations wait on each. jago cannot see the
+`java` command line; the report states that it assumes no other `-D`.
+
 `jago sweep <app.jar>` lists every point where code can enter or be
 chosen by name: JVM dynamic primitives in kept code, references from
 kept code into replaced frameworks (each resolved by a pack or open),

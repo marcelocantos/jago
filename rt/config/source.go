@@ -629,10 +629,20 @@ var jvmSystemProperties = []string{
 	"user.timezone", "user.variant",
 }
 
-func systemPropertiesSource() *source {
+// systemPropertiesSource is the JVM's system properties: the JDK's own,
+// whose values a Go binary refuses, and those given with -D, which are
+// ordinary values and replace a JDK property of the same name.
+func systemPropertiesSource(given map[string]string) *source {
 	vals := map[string]pval{}
+	names := append([]string{}, jvmSystemProperties...)
 	for _, n := range jvmSystemProperties {
 		vals[n] = pval{jvm: n}
 	}
-	return &source{name: "systemProperties", kind: kindJVM, names: jvmSystemProperties, vals: vals}
+	for _, n := range sortedKeys(given) {
+		if _, jdk := vals[n]; !jdk {
+			names = append(names, n)
+		}
+		vals[n] = str(given[n])
+	}
+	return &source{name: "systemProperties", kind: kindJVM, names: names, vals: vals}
 }

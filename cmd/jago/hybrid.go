@@ -17,6 +17,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/marcelocantos/jago/internal/cut"
 )
 
 func init() {
@@ -41,6 +43,7 @@ func runHybrid(args []string) error {
 	fs.Usage = func() {
 		fmt.Fprintln(fs.Output(), "Usage: jago hybrid -go BIN -jar APP.jar [-java JAVA] [-jvm-arg ARG]... [-ready PATH] -- [Spring arguments ...]")
 		fmt.Fprintln(fs.Output(), "Both processes get the Spring arguments and this environment; the Java service's --server.port is replaced by a free port.")
+		fmt.Fprintln(fs.Output(), "Kafka listeners the binary converted get no container in the Java service (docs/design/kafka.md, Hybrid deployment).")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -66,9 +69,25 @@ func runHybrid(args []string) error {
 	if err != nil {
 		return err
 	}
+	// The Kafka listeners the binary runs get no container in the Java
+	// service (internal/cut): otherwise both join the listener's group
+	// and each sees only the partitions it is assigned.
+	listeners, err := cut.Listeners(*goBin)
+	if err != nil {
+		return fmt.Errorf("hybrid: %w", err)
+	}
+	work, err := os.MkdirTemp("", "jago-hybrid-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(work)
+	launch, err := cut.JavaArgs(*jar, work, listeners)
+	if err != nil {
+		return fmt.Errorf("hybrid: %w", err)
+	}
 	var javaArgs []string
 	javaArgs = append(javaArgs, jvmArgs...)
-	javaArgs = append(javaArgs, "-jar", *jar)
+	javaArgs = append(javaArgs, launch...)
 	contextPath := ""
 	for _, a := range spring {
 		if strings.HasPrefix(a, "--server.port=") {
@@ -162,6 +181,7 @@ func runHybrid(args []string) error {
 		if err := statuses[first]; err != nil {
 			var ee *exec.ExitError
 			if errors.As(err, &ee) {
+				os.RemoveAll(work) // os.Exit skips the deferred removal
 				os.Exit(ee.ExitCode())
 			}
 			return err

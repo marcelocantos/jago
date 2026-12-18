@@ -11,6 +11,7 @@ package spring
 import (
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
@@ -24,6 +25,16 @@ type Index struct {
 	// (packs/participants.yaml); nil reads none of them: every import
 	// selector and registrar is then recorded as unfollowed.
 	Participants *packs.Participants
+	// Reference is the configuration Spring properties are decided
+	// against; nil means none was given, so none is decided (reference.go).
+	Reference *ReferenceConfig
+
+	props propertyState // the one property reader's state (reference.go)
+
+	telemetry *TelemetryFacts // telemetry.go
+
+	conditionFactsOnce  sync.Once
+	conditionFactsValue *conditionFacts // conditions.go
 }
 
 // Imports collects every class an @Import on the declared annotations

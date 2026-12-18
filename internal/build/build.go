@@ -19,8 +19,10 @@ import (
 	"strings"
 	"testing/fstest"
 
+	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/closure"
+	"github.com/marcelocantos/jago/internal/cut"
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/gen"
@@ -203,6 +205,10 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		}
 	}
 	_, hasSecurity := st.App.Classes[gen.TypeSecurityFilterChain]
+	hasTelemetry, err := telemetryOf(st.App)
+	if err != nil {
+		return nil, fmt.Errorf("stage 5: %w", err)
+	}
 	securityVersion := jarVersion(st.App.Jars, "spring-security-core-")
 	bootVersion := jarVersion(st.App.Jars, "spring-boot-")
 	bootLine := ""
@@ -508,7 +514,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	}
 
 	// Stage 5: generate.
-	emit, err := st.emitArgs(&emitInputs{refs: a.refs, wplan: wplan, tres: tres, region: region, single: singlePoint, asserted: asserted, constrained: constrained, advised: advisedByKey, ops: opNames, bootLine: bootLine, securityVersion: securityVersion, hasSecurity: hasSecurity, opt: a.opt, inactive: inactive, converted: converted, work: a.work})
+	emit, err := st.emitArgs(&emitInputs{refs: a.refs, wplan: wplan, tres: tres, region: region, single: singlePoint, asserted: asserted, constrained: constrained, advised: advisedByKey, ops: opNames, bootLine: bootLine, securityVersion: securityVersion, hasSecurity: hasSecurity, hasTelemetry: hasTelemetry, opt: a.opt, inactive: inactive, converted: converted, work: a.work})
 	if err != nil {
 		var replanErr *opReplan
 		if errors.As(err, &replanErr) {
@@ -537,7 +543,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	// Stage 6: check.
 	if !a.opt.NoCheck {
 		bin := filepath.Join(a.out, "bin", m.Name)
-		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", bin, ".")
+		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-tags", cut.ProbeTag, "-o", bin, ".")
 		cmd.Dir = a.out
 		cmd.Env = reproducibleEnv()
 		if data, err := cmd.CombinedOutput(); err != nil {
@@ -1043,9 +1049,17 @@ func frontEnd(st *State, work string) (*model.Model, error) {
 // runtimePacks lists the runtime packages the output imports.
 func runtimePacks(e *gen.EmitArgs) []string {
 	set := map[string]bool{"java": true, "config": true, "log": true, "web": true, "web/webjava": true, "json": true, "json/witness": true, "wiring": true}
+	if len(e.KafkaListeners) > 0 {
+		set["kafka"], set["kafka/slice"] = true, true
+	}
 	for _, path := range e.Model.Imports {
 		p := strings.TrimPrefix(path, "rt/")
 		set[p] = true
+	}
+	if e.Telemetry {
+		// Kept out of webjava so a service without the starter does
+		// not carry the OpenTelemetry SDK.
+		set["telemetry"], set["web/webotel"] = true, true
 	}
 	var out []string
 	for p := range set {
@@ -1138,3 +1152,18 @@ func loadJSONDump(raw json.RawMessage, work string) (*jsonwitness.Dump, error) {
 
 var _ = bytes.Equal
 var _ = security.UseVersion
+
+// telemetryOf says whether the class path has the OpenTelemetry starter's
+// WebMvc6 provider and filter, so the generated service traces its
+// requests (rt/telemetry). It refuses by name a starter the model was not
+// held to, as jago try does (spring.TelemetryUnmodeled).
+func telemetryOf(app *appjar.App) (bool, error) {
+	provider := app.Classes[spring.TelemetryProviderClass]
+	if provider == nil {
+		return false, nil
+	}
+	if why := spring.TelemetryUnmodeled(app, spring.TelemetryProviderClass, provider.Origin); why != "" {
+		return false, errors.New(why)
+	}
+	return true, nil
+}

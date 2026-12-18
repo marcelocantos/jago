@@ -1,0 +1,15 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# spring-kafka's listener annotations, onto rt/kafka
+# (docs/design/kafka.md). An annotation is never a value in translated
+# code; what @KafkaListener asks of the container is judged attribute by
+# attribute against rt/kafka/slice, the one statement of what rt/kafka
+# models, so listing the annotation here never admits an attribute or a
+# parameter shape the runtime does not reproduce: those are
+# unmodelled-feature blockers named by internal/spring/kafka.go.
+pack: spring-kafka
+types:
+  org/springframework/kafka/annotation/KafkaListener: {all_members: true}
+  org/springframework/kafka/annotation/EnableKafka: {all_members: true}
+  org/springframework/messaging/handler/annotation/Payload: {all_members: true}

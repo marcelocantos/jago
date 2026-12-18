@@ -383,4 +383,28 @@ class Gate extends TypeExcludeFilter {
 		rep, err := assess(tryOptions{Path: jar})
 		checkUnconfirmed(t, rep, err, "example/Gate")
 	})
+	// The bean method returns Object, so only the allocation, which the
+	// class-file reader follows through the local variable, says what it
+	// provides. (Spring itself refuses a bare TypeExcludeFilter, which has
+	// no hashCode, so there is no JVM boot to compare: the test pins what
+	// the analysis reads.)
+	t.Run("application_type_exclude_through_a_local_is_named", func(t *testing.T) {
+		t.Parallel()
+		jar := fixture.jar(t, "example.App", map[string]string{
+			"example/App.java": moduleWitness("/visible", ""),
+			"example/Api.java": fmt.Sprintf(moduleFixtureAPI, "example", "/visible", "visible"),
+			"example/Config.java": `package example;
+import org.springframework.boot.context.TypeExcludeFilter;
+import org.springframework.context.annotation.*;
+@Configuration public class Config {
+  @Bean Object appFilter() {
+    TypeExcludeFilter filter = new TypeExcludeFilter();
+    System.out.println("REGISTERED=app-filter");
+    return filter;
+  }
+}`,
+		}, nil, nil)
+		rep, err := assess(tryOptions{Path: jar})
+		checkUnconfirmed(t, rep, err, "example/Config.appFilter: @Bean provides a TypeExcludeFilter")
+	})
 }

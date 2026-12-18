@@ -101,14 +101,21 @@ func Response(c *web.Ctx) security.HttpServletResponse {
 func Hook(filters ...security.Filter) web.FilterHook {
 	regs := make([]Registered, len(filters))
 	for i, f := range filters {
-		regs[i] = Registered{Filter: f, Registration: &Registration{
-			DispatcherTypes: []string{web.DispatchRequest, web.DispatchError, "FORWARD", "INCLUDE", "ASYNC"}}}
+		regs[i] = EveryDispatch(f)
 	}
 	hook, err := HookRegistered(regs...)
 	if err != nil {
 		panic(err) // unreachable: no registration to refuse
 	}
 	return hook
+}
+
+// EveryDispatch registers a filter for every dispatcher type, at order 0:
+// what Boot registers springSecurityFilterChain for (REQUEST, ERROR and
+// ASYNC), the types Hook has always run its filters for.
+func EveryDispatch(f security.Filter) Registered {
+	return Registered{Filter: f, Registration: &Registration{
+		DispatcherTypes: []string{web.DispatchRequest, web.DispatchError, "FORWARD", "INCLUDE", "ASYNC"}}}
 }
 
 // ---- what model templates need of rt/java

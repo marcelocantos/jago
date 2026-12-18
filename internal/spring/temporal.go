@@ -4,6 +4,8 @@
 package spring
 
 import (
+	"fmt"
+	"path"
 	"sort"
 	"strings"
 	"unicode"
@@ -20,11 +22,43 @@ const (
 	temporalActivityMethod    = "io/temporal/activity/ActivityMethod"
 )
 
+// Names of the facts a Temporal declaration depends on.
+const (
+	TemporalNamespace     = "namespace"
+	TemporalTaskQueue     = "task queue"
+	TemporalWorkerPackage = "worker package"
+)
+
+// TemporalFacts are what the bytecode and packaged properties decide
+// about where a @WorkflowImpl or @ActivityImpl class is registered. A
+// fact that is a placeholder, computed or absent is not decided: it is
+// in Unresolved, with the reason, and its value is empty.
+type TemporalFacts struct {
+	Namespace  string   `json:"namespace,omitempty"`
+	TaskQueues []string `json:"task_queues,omitempty"`
+	Packages   []string `json:"worker_packages,omitempty"`
+	// RegistersActivityBeans is set on an activity decided to be
+	// registered: a Spring bean the scan owns, with activity bean
+	// registration on.
+	RegistersActivityBeans bool `json:"registers_activity_beans,omitempty"`
+	// Unresolved lists the undecided facts in a fixed order.
+	Unresolved []TemporalGap `json:"unresolved,omitempty"`
+}
+
+// TemporalGap names one fact the packaged inputs do not decide.
+type TemporalGap struct {
+	Fact   string `json:"fact"`
+	Reason string `json:"reason"`
+}
+
 // temporalCandidates inventories the starter's annotation declarations.
-// A worker's packages, namespace, task queue and registration are not
-// established by these declarations, so none issues a receipt.
-func (ix *Index) temporalCandidates() []AssessedOperation {
+// A worker's registration is not established by these declarations, so
+// none issues a receipt. The namespace, task queue and worker package
+// are decided when they are literal and left named when they are not.
+func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 	var out []AssessedOperation
+	var settings temporalSettings
+	var settled bool
 	seen := map[[3]string]bool{}
 	for name, entry := range ix.App.Classes {
 		class := entry.Class
@@ -36,6 +70,10 @@ func (ix *Index) temporalCandidates() []AssessedOperation {
 		if !workflow && !activity {
 			continue
 		}
+		if !settled {
+			settings, settled = ix.temporalSettings(), true
+		}
+		facts := ix.temporalFacts(name, class, settings, scan)
 		implementations := map[string]bool{}
 		for _, method := range ix.declaredAndInherited(name) {
 			if method.Access&classfile.AccPublic != 0 && method.Access&(classfile.AccAbstract|classfile.AccStatic) == 0 {
@@ -83,7 +121,7 @@ func (ix *Index) temporalCandidates() []AssessedOperation {
 				if !seen[key] {
 					seen[key] = true
 					out = append(out, AssessedOperation{Operation: Operation{
-						Name: label, Kind: kind, Class: name, Method: signature,
+						Name: label, Kind: kind, Class: name, Method: signature, Temporal: facts,
 					}})
 				}
 			}
@@ -100,4 +138,165 @@ func (ix *Index) temporalCandidates() []AssessedOperation {
 		return a.Method < b.Method
 	})
 	return out
+}
+
+// Temporal starter 1.38 property names (WorkersAutoDiscoveryProperties).
+const (
+	temporalNamespaceProp = "spring.temporal.namespace"
+	temporalDiscovery     = "spring.temporal.workers-auto-discovery."
+)
+
+// temporalSettings is what the reference configuration decides for the
+// whole application about worker auto-discovery, or why it does not.
+type temporalSettings struct {
+	namespace, namespaceWhy string
+	// workflowPackages is the effective list: packages and
+	// workflow-packages. packagesWhy says why it is not decided.
+	workflowPackages []string
+	packagesWhy      string
+	// activityBeans is the starter's isRegisterActivityBeans switch.
+	activityBeans    bool
+	activityBeansWhy string
+}
+
+func (ix *Index) temporalSettings() temporalSettings {
+	var cfg temporalSettings
+
+	ns := ix.Property(temporalNamespaceProp)
+	switch {
+	case !ns.Decided:
+		cfg.namespaceWhy = ns.Why
+	case !ns.Set || ns.Value == "":
+		cfg.namespaceWhy = temporalNamespaceProp + " is not set in the reference configuration"
+	default:
+		cfg.namespace = ns.Value
+	}
+
+	// The properties object refuses packages beside any of these, so a
+	// boot with both would not start: nothing is decided from it.
+	d, packages := ix.PropertyList(temporalDiscovery + "packages")
+	wd, workflowPackages := ix.PropertyList(temporalDiscovery + "workflow-packages")
+	var siblings []PropertyDecision
+	for _, name := range []string{"enabled", "register-activity-beans", "register-nexus-service-beans"} {
+		siblings = append(siblings, ix.Property(temporalDiscovery+name))
+	}
+	switch {
+	case !d.Decided:
+		cfg.packagesWhy, cfg.activityBeansWhy = d.Why, d.Why
+	case !wd.Decided:
+		cfg.packagesWhy, cfg.activityBeansWhy = wd.Why, wd.Why
+	default:
+		for _, s := range siblings {
+			if !s.Decided {
+				cfg.packagesWhy, cfg.activityBeansWhy = s.Why, s.Why
+			}
+		}
+	}
+	if cfg.packagesWhy != "" {
+		return cfg
+	}
+	enabled, registerActivities, registerNexus := siblings[0], siblings[1], siblings[2]
+	if len(packages) != 0 && (enabled.Set || wd.Set || registerActivities.Set || registerNexus.Set) {
+		why := temporalDiscovery + "packages is set beside enabled, workflow-packages, register-activity-beans or register-nexus-service-beans, which the starter refuses"
+		cfg.packagesWhy, cfg.activityBeansWhy = why, why
+		return cfg
+	}
+	cfg.workflowPackages = append(append([]string{}, packages...), workflowPackages...)
+	if len(cfg.workflowPackages) == 0 {
+		cfg.packagesWhy = "no workflow package is set in the reference configuration (packages, workflow-packages)"
+	}
+	// isRegisterActivityBeans: the explicit switch, else enabled=true
+	// or any deprecated packages entry.
+	switch {
+	case registerActivities.Set:
+		cfg.activityBeans = strings.EqualFold(strings.TrimSpace(registerActivities.Value), "true")
+	default:
+		cfg.activityBeans = strings.EqualFold(strings.TrimSpace(enabled.Value), "true") && enabled.Set || len(packages) != 0
+	}
+	if !cfg.activityBeans {
+		cfg.activityBeansWhy = "activity bean registration is off: none of register-activity-beans, enabled or packages turns it on"
+	}
+	return cfg
+}
+
+// temporalFacts decides the task queue from the class's own annotations
+// and the namespace and registration from the reference configuration.
+// A workflow is registered when its class is under an effective
+// workflow package; an activity when it is a Spring bean the scan owns
+// and activity bean registration is on, whatever its package.
+func (ix *Index) temporalFacts(name string, class *classfile.Class, cfg temporalSettings, scan ScanAttestation) *TemporalFacts {
+	facts := &TemporalFacts{}
+	gaps := map[string]string{}
+	workflow := hasDirectAnnotation(class, temporalWorkflowImpl)
+	activity := hasDirectAnnotation(class, temporalActivityImpl)
+
+	var queues []string
+	var named bool
+	for _, typ := range []string{temporalWorkflowImpl, temporalActivityImpl} {
+		if !hasDirectAnnotation(class, typ) {
+			continue
+		}
+		if ann := ix.Find(class.Annotations, typ); ann != nil {
+			queues = append(queues, ann.Attrs.Strings("taskQueues")...)
+			named = named || len(ann.Attrs.Strings("workers")) != 0
+		}
+	}
+	// The queue is a constant in the class file, so no property can
+	// replace it. A placeholder is resolved against the environment.
+	switch {
+	case named:
+		gaps[TemporalTaskQueue] = "registered through named workers, whose queues are configuration"
+	case len(queues) == 0:
+		gaps[TemporalTaskQueue] = "no taskQueues value, so it is not registered by task queue"
+	default:
+		for _, q := range queues {
+			if q == "" || strings.Contains(q, "${") || strings.Contains(q, "#{") {
+				gaps[TemporalTaskQueue] = fmt.Sprintf("taskQueues value %q is empty or a placeholder", q)
+				break
+			}
+		}
+		if gaps[TemporalTaskQueue] == "" {
+			facts.TaskQueues = queues
+		}
+	}
+
+	if cfg.namespaceWhy != "" {
+		gaps[TemporalNamespace] = cfg.namespaceWhy
+	} else {
+		facts.Namespace = cfg.namespace
+	}
+
+	pkg := strings.ReplaceAll(path.Dir(class.Name), "/", ".")
+	switch {
+	case workflow && cfg.packagesWhy != "":
+		gaps[TemporalWorkerPackage] = cfg.packagesWhy
+	case workflow && !coveredByPackage(pkg, cfg.workflowPackages):
+		gaps[TemporalWorkerPackage] = fmt.Sprintf("%s is not under the workflow packages %s", pkg, strings.Join(cfg.workflowPackages, ", "))
+	case activity && cfg.activityBeansWhy != "":
+		gaps[TemporalWorkerPackage] = cfg.activityBeansWhy
+	case activity && !(scan.Registers(ix.App, name) && !ix.Has(ix.ClassAnnotations(name), annConditional)):
+		gaps[TemporalWorkerPackage] = "not an unconditional Spring bean the component scan owns, and only beans are auto-registered as activities"
+	}
+	if gaps[TemporalWorkerPackage] == "" {
+		if workflow {
+			facts.Packages = cfg.workflowPackages
+		}
+		facts.RegistersActivityBeans = activity && !workflow
+	}
+
+	for _, fact := range []string{TemporalNamespace, TemporalTaskQueue, TemporalWorkerPackage} {
+		if why := gaps[fact]; why != "" {
+			facts.Unresolved = append(facts.Unresolved, TemporalGap{Fact: fact, Reason: why})
+		}
+	}
+	return facts
+}
+
+func coveredByPackage(pkg string, roots []string) bool {
+	for _, root := range roots {
+		if pkg == root || strings.HasPrefix(pkg, root+".") {
+			return true
+		}
+	}
+	return false
 }

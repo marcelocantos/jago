@@ -5,6 +5,7 @@ package build
 
 import (
 	"fmt"
+	"github.com/marcelocantos/jago/internal/classfile"
 	"sort"
 	"strings"
 
@@ -316,6 +317,16 @@ func processorReach(ix *spring.Index, proc *packs.Processor) string {
 			}
 		}
 		for _, m := range e.Class.Methods {
+			if len(proc.UnlessAppBeanType) > 0 && ix.Has(m.Annotations, spring.AnnBean) {
+				_, ret := classfile.SplitDescriptor(m.Descriptor)
+				if len(ret) > 2 && ret[0] == 'L' {
+					for _, t := range proc.UnlessAppBeanType {
+						if ix.IsA(ret[1:len(ret)-1], t) {
+							return fmt.Sprintf("%s.%s is a bean of type %s", strings.ReplaceAll(n, "/", "."), m.Name, strings.ReplaceAll(t, "/", "."))
+						}
+					}
+				}
+			}
 			for key, want := range proc.UnlessAppMethodAnnotated {
 				i := strings.LastIndexByte(key, '.')
 				ann, attr := key[:i], key[i+1:]

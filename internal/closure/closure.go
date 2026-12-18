@@ -117,6 +117,11 @@ type Analysis struct {
 	// refuses a configuration that would register them. Nil means
 	// every bean may be registered.
 	Inactive map[string]bool
+	// Config, when set, is the index that carries the reference
+	// configuration; operation checks that read Spring properties (the
+	// Kafka listener slice) decide against it. Nil means Ix, which has
+	// none, so such keys stay constrained at startup.
+	Config *spring.Index
 }
 
 // SetInactive records the bean sources that the supported region never
@@ -132,6 +137,7 @@ type root struct {
 	class  string
 	method *classfile.Member // nil: the class declaration only
 	advice *spring.Merged
+	filter *spring.FilterRegistration // the registration the root's filter has
 }
 
 // New prepares the analysis of an application.
@@ -325,8 +331,9 @@ func (a *Analysis) findCrossCutting() {
 			if !a.Ix.Has(m.Annotations, spring.AnnBean) || a.Inactive[n] || a.Inactive[n+"#"+m.Name] {
 				continue
 			}
-			if spring.DirectFilterRegistration(m) {
-				a.crossHTTP = append(a.crossHTTP, root{class: n, method: m})
+			if reg, wrapper, refusal := spring.DecideFilterRegistration(a.Ix, n, m); wrapper && refusal == "" {
+				// The filter runs for the requests its registration selects.
+				a.crossHTTP = append(a.crossHTTP, root{class: n, method: m, filter: reg})
 				continue
 			}
 			_, ret := classfile.SplitDescriptor(m.Descriptor)
@@ -413,6 +420,9 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 			w.unresolved = append(w.unresolved, note)
 		}
 		for _, r := range a.crossHTTP {
+			if r.filter != nil && !r.filter.MayRun(op.Path) {
+				continue
+			}
 			if r.advice != nil {
 				applies, uncertain := a.Ix.AdviceMatches(r.advice, op.Class)
 				if !applies {
@@ -441,6 +451,9 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 		}
 		w.drain()
 		w.unresolved = append(w.unresolved, "Interceptor registration target is unresolved")
+	}
+	if spring.IsKafkaOperation(op) {
+		w.kafkaBlockers(op)
 	}
 	baseBlockers := len(w.blockers)
 	if op.Kind == "http" {

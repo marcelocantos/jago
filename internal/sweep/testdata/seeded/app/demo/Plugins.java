@@ -19,6 +19,27 @@ public class Plugins {
         return Class.forName("java.util.ArrayList");
     }
 
+    // The name is held in a local variable on the way: still a constant.
+    public Class<?> heldInLocal() throws Exception {
+        String name = "java.util.ArrayList";
+        return Class.forName(name);
+    }
+
+    // The receiver is a class constant held in a local variable.
+    public java.lang.reflect.Field[] fieldsOfLocal() {
+        Class<?> type = java.util.ArrayList.class;
+        return type.getDeclaredFields();
+    }
+
+    // A local that a branch may have changed: not a constant.
+    public Class<?> heldAcrossBranch(boolean b) throws Exception {
+        String name = "java.util.ArrayList";
+        if (b) {
+            name = "java.util.LinkedList";
+        }
+        return Class.forName(name);
+    }
+
     // The same call on either side of a join: not a constant.
     public Class<?> either(boolean b) throws Exception {
         return Class.forName(b ? "java.util.ArrayList" : "java.util.LinkedList");

@@ -44,8 +44,15 @@ func runTry(args []string) error {
 	out := fs.String("o", "", "write the JSON report to this file (text still goes to standard output unless -json)")
 	asJSON := fs.Bool("json", false, "print the JSON report on standard output instead of the text")
 	build := fs.Bool("build", false, "opt in to building a source checkout with Maven or Gradle; this runs the project's build and may use the network. The default does neither")
+	var refArgs, refEnv, refSys listFlag
+	refDir := fs.String("config-dir", "", "reference configuration: the working directory the application starts in (./application.*, ./config/); required with any other --config-* flag. Use an empty directory for \"none\"")
+	fs.Var(&refArgs, "config-arg", "reference configuration: a command-line argument the application starts with, such as --spring.profiles.active=prod (repeatable)")
+	fs.Var(&refEnv, "config-env", "reference configuration: an environment variable the application starts with, KEY=VALUE (repeatable); -D options in JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS and _JAVA_OPTIONS count as system properties")
+	fs.Var(&refSys, "config-sysprop", "reference configuration: a system property the java command line sets, KEY=VALUE for java -DKEY=VALUE -jar (repeatable)")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [--build] <app.jar | project directory>")
+		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [--build] [--config-dir DIR [--config-arg ARG]... [--config-env K=V]... [--config-sysprop K=V]...] <app.jar | project directory>")
+		fmt.Fprintln(fs.Output(), "A Spring property (such as a Temporal namespace) is decided only against the reference configuration; without one it is named, not decided.")
+		fmt.Fprintln(fs.Output(), "jago cannot see the java command line: with a reference configuration it assumes the only -D system properties are those given with --config-sysprop or in the JAVA option variables given with --config-env, and the report says so.")
 		fmt.Fprintln(fs.Output(), "The default reads one Spring Boot executable jar. It does not run the project and does not use the network.")
 		fs.PrintDefaults()
 	}
@@ -59,7 +66,22 @@ func runTry(args []string) error {
 		fs.Usage()
 		return fmt.Errorf("try: one jar or project directory is required")
 	}
-	rep, err := assess(tryOptions{Path: fs.Arg(0), Build: *build})
+	opt := tryOptions{Path: fs.Arg(0), Build: *build}
+	// A --config-dir given empty is a mistake to name, alone or not: it
+	// never means "no reference configuration".
+	dirGiven := false
+	fs.Visit(func(f *flag.Flag) { dirGiven = dirGiven || f.Name == "config-dir" })
+	if dirGiven || len(refArgs) != 0 || len(refEnv) != 0 || len(refSys) != 0 {
+		if *refDir == "" {
+			fs.Usage()
+			if dirGiven {
+				return fmt.Errorf("try: --config-dir is empty: give the directory the application starts in, where Spring reads ./application.* and ./config/ (an empty directory if it reads no files outside the jar)")
+			}
+			return fmt.Errorf("try: --config-arg, --config-env and --config-sysprop also need --config-dir, the directory the application starts in, where Spring reads ./application.* and ./config/ (give an empty directory if it reads no files outside the jar)")
+		}
+		opt.Reference = &spring.ReferenceConfig{Args: refArgs, Environ: refEnv, SystemProperties: refSys, Dir: *refDir}
+	}
+	rep, err := assess(opt)
 	if rep == nil {
 		return err
 	}
@@ -84,6 +106,11 @@ func runTry(args []string) error {
 type tryOptions struct {
 	Path  string
 	Build bool
+	// Reference is the configuration a Spring property is decided
+	// against. Nil means none was given and no property is decided.
+	Reference *spring.ReferenceConfig
+	// NoReference keeps a test from being given testReference.
+	NoReference bool
 }
 
 // tryReport is version 1 of the assessment.
@@ -110,6 +137,34 @@ type tryReport struct {
 	ExternalConfiguration   []string        `json:"external_configuration,omitempty"`
 	PackagedPropertySources []string        `json:"packaged_property_sources,omitempty"`
 	Analyses                []string        `json:"analyses"`
+	// ReferenceConfiguration says a reference configuration was given.
+	// It counts the arguments and variables and never echoes them.
+	ReferenceConfiguration *referenceView `json:"reference_configuration,omitempty"`
+	// OutsideConfiguration lists the Spring properties that outside
+	// configuration can override, which were asked for with no
+	// reference configuration, and how many operations depend on each.
+	OutsideConfiguration []outsideProperty `json:"outside_configuration,omitempty"`
+}
+
+type outsideProperty struct {
+	Name       string `json:"name"`
+	Operations int    `json:"operations"`
+}
+
+type referenceView struct {
+	Args             int    `json:"args"`
+	Environment      int    `json:"environment"`
+	SystemProperties int    `json:"system_properties"`
+	Directory        string `json:"directory,omitempty"`
+	// Assumption is what the decisions take as given that jago cannot
+	// see: the java command line's -D options.
+	Assumption string `json:"assumption"`
+}
+
+// sysPropAssumption states what a reference configuration takes as
+// given about the java command line, which jago cannot see.
+func sysPropAssumption(n int) string {
+	return fmt.Sprintf("the java command line sets no -D system property beyond the %s given with --config-sysprop; -D options in JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS and _JAVA_OPTIONS are read from --config-env", counted(n, "property"))
 }
 
 type buildInfo struct {
@@ -143,6 +198,9 @@ type operationView struct {
 	ScopeNotes                 []string      `json:"scope_notes,omitempty"`
 	ControllerCallbackBlockers []blockerView `json:"controller_callback_blockers,omitempty"`
 	Blockers                   []blockerView `json:"blockers"`
+	// Temporal is the namespace, task queue and worker registration
+	// decided for a workflow or activity declaration.
+	Temporal *spring.TemporalFacts `json:"temporal,omitempty"`
 }
 
 type blockerView struct {
@@ -212,7 +270,21 @@ func newReport(path, kind string) *tryReport {
 // assess reads one executable jar, or, with Build, builds a checkout
 // first. The default path does not start a process and does not use
 // the network.
+// testReference stands in for a reference configuration when a test
+// leaves tryOptions.Reference nil. It is nil in the program, so a run
+// without --config-* flags decides no Spring property.
+var testReference *spring.ReferenceConfig
+
+// listFlag collects a repeated string flag.
+type listFlag []string
+
+func (l *listFlag) String() string     { return strings.Join(*l, " ") }
+func (l *listFlag) Set(v string) error { *l = append(*l, v); return nil }
+
 func assess(opt tryOptions) (*tryReport, error) {
+	if opt.Reference == nil && !opt.NoReference {
+		opt.Reference = testReference
+	}
 	kind, err := classify(opt.Path)
 	if err != nil {
 		rep := newReport(opt.Path, "")
@@ -223,7 +295,7 @@ func assess(opt tryOptions) (*tryReport, error) {
 	}
 	if kind != kindExecutable {
 		if opt.Build && (kind == kindSource || kind == kindDirectory) {
-			return assessBuild(opt.Path)
+			return assessBuild(opt.Path, opt.Reference)
 		}
 		rep := newReport(opt.Path, kind)
 		rep.Status = "incomplete"
@@ -237,15 +309,15 @@ func assess(opt tryOptions) (*tryReport, error) {
 	if opt.Build {
 		rep := newReport(opt.Path, kind)
 		rep.Build.Note = "Input is already an executable jar. --build was not run."
-		err := fillReport(rep, jarSource{direct: opt.Path})
+		err := fillReport(rep, jarSource{direct: opt.Path}, opt.Reference)
 		return rep, err
 	}
 	rep := newReport(opt.Path, kindExecutable)
-	err = fillReport(rep, jarSource{direct: opt.Path})
+	err = fillReport(rep, jarSource{direct: opt.Path}, opt.Reference)
 	return rep, err
 }
 
-func fillReport(rep *tryReport, source jarSource) error {
+func fillReport(rep *tryReport, source jarSource, ref *spring.ReferenceConfig) error {
 	app, origin, err := source.load()
 	evidence := assessmentEvidence{source: origin}
 	if err != nil {
@@ -264,7 +336,13 @@ func fillReport(rep *tryReport, source jarSource) error {
 		rep.Analyses = []string{}
 		return finishReport(rep, evidence, nil, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
 	}
-	ix := &spring.Index{App: app}
+	ix := &spring.Index{App: app, Reference: ref}
+	if ref != nil {
+		rep.ReferenceConfiguration = &referenceView{
+			Args: len(ref.Args), Environment: len(ref.Environ), SystemProperties: len(ref.SystemProperties),
+			Directory: ref.Dir, Assumption: sysPropAssumption(len(ref.SystemProperties)),
+		}
+	}
 	scan, scanProblems := ix.AssessScan(application.start)
 	evidence.scan = scan
 	rep.PackagedPropertySources = scan.PropertySources()
@@ -274,6 +352,7 @@ func fillReport(rep *tryReport, source jarSource) error {
 		app.AdoptClasses(func(name string) bool { return scan.Covers(app, name) })
 	}
 	an := closure.NewWithScan(app, cat, model, scan)
+	an.Config = ix
 	sw := an.Sweep()
 	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
 	evidence.sweep = sw.BodyAttestation()
@@ -301,7 +380,7 @@ func fillReport(rep *tryReport, source jarSource) error {
 		view := operationView{
 			Name: channels.OperationName(op), Kind: op.Kind, Class: op.Class, Method: op.Method,
 			Line: methodLine(app, op.Class, op.Method), Claim: "static",
-			Blockers: []blockerView{}, ScopeNotes: res.ScopeNotes,
+			Blockers: []blockerView{}, ScopeNotes: res.ScopeNotes, Temporal: op.Temporal,
 		}
 		for _, problem := range res.Unreadable() {
 			gaps = append(gaps, Gap{Stage: stageClosure, Subject: view.Name, Reason: problem})
@@ -314,7 +393,14 @@ func fillReport(rep *tryReport, source jarSource) error {
 			})
 			rep.UnknownsChecked.ConfigurationDependent++
 		}
-		if u, ok := placeholderUnknown(op); ok {
+		// A registered Kafka listener's topic and group placeholders are
+		// resolved by the binary at startup, as Spring resolves them;
+		// they change no code, so they are a scope note, not an unknown
+		// (docs/design/kafka.md section 5).
+		kafkaRegistered := spring.IsKafkaOperation(op) && checked.Registration.Covers(app, op)
+		if _, ok := placeholderUnknown(op); ok && kafkaRegistered {
+			view.ScopeNotes = append(view.ScopeNotes, "Topics and group come from properties the binary resolves at startup, as Spring does.")
+		} else if u, ok := placeholderUnknown(op); ok {
 			view.ConfigurationDependent = true
 			u.Name = view.Name
 			rep.Unknowns = append(rep.Unknowns, u)
@@ -322,18 +408,20 @@ func fillReport(rep *tryReport, source jarSource) error {
 		}
 		switch op.Kind {
 		case "listener":
+			if kafkaRegistered {
+				break
+			}
 			rep.Unknowns = append(rep.Unknowns, unknownView{
 				Kind: "dynamic", Name: op.Name, Class: op.Class,
 				Detail: "A message or endpoint listener found from annotations. Whether it is registered depends on configuration. No boot was run.",
 			})
 			rep.UnknownsChecked.Dynamic++
 		case "workflow", "activity":
-			view.ConfigurationDependent = true
-			rep.Unknowns = append(rep.Unknowns, unknownView{
-				Kind: "configuration-dependent", Name: op.Name, Class: op.Class,
-				Detail: "Temporal starter declaration. Active namespace, task queue and worker registration need runtime evidence.",
-			})
-			rep.UnknownsChecked.ConfigurationDependent++
+			if u, ok := temporalUnknown(op); ok {
+				view.ConfigurationDependent = true
+				rep.Unknowns = append(rep.Unknowns, u)
+				rep.UnknownsChecked.ConfigurationDependent++
+			}
 		}
 		blockers := res.Blockers
 		// Keep the known primary blockers in their existing order. A
@@ -367,6 +455,11 @@ func fillReport(rep *tryReport, source jarSource) error {
 			registration: checked.Registration,
 		})
 		rep.Operations = append(rep.Operations, view)
+	}
+	gap, detail := outsideConfigurationGap(ix.OutsideProperties(), ix.OutsideConditions(), rep.Operations)
+	if gap = withEntryNote(gap, outsideEntryNote(ix.OutsideEntries())); gap != nil {
+		gaps = append(gaps, *gap)
+		rep.OutsideConfiguration = detail
 	}
 	for _, u := range scheduleUnknowns(app, sw.ScheduledMethods) {
 		rep.Unknowns = append(rep.Unknowns, u)
@@ -509,10 +602,18 @@ const (
 	annProfile     = "org/springframework/context/annotation/Profile"
 )
 
+// conditionWhy names what leaves an operation's registration to a boot. A
+// class-level condition the wiring table decides true is not named. One it
+// cannot decide is named with its annotation, its attributes and its
+// condition class, never as the bare word @Conditional. A class-level
+// condition decided false drops the operation in the scan; it appears here
+// only when the scan is not attested and jago keeps the operation.
 func conditionWhy(ix *spring.Index, app *appjar.App, op spring.Operation) string {
 	var parts []string
-	if why := annotWhy(ix, ix.ClassAnnotations(op.Class)); why != "" {
-		parts = append(parts, "class "+why)
+	// A property condition left undecided for want of a reference
+	// configuration is stated once for the run, not here.
+	if c := ix.ClassCondition(op.Class); c.Outcome != spring.ConditionActive && c.Why != "" {
+		parts = append(parts, "class "+c.Why)
 	}
 	anns := op.HandlerAnnotations()
 	if op.Kind != "http" {
@@ -520,25 +621,15 @@ func conditionWhy(ix *spring.Index, app *appjar.App, op spring.Operation) string
 			anns = ix.MethodAnnotations(op.Class, m)
 		}
 	}
-	if why := annotWhy(ix, anns); why != "" {
+	if why := ix.ConditionText(anns); why != "" {
 		parts = append(parts, "method "+why)
 	}
 	return strings.Join(parts, "; ")
 }
 
-func annotWhy(ix *spring.Index, anns []*classfile.Annotation) string {
-	if m := ix.Find(anns, annProfile); m != nil {
-		return "@Profile " + strings.Join(m.Attrs.Strings("value"), ",")
-	}
-	if ix.Has(anns, annConditional) {
-		return "@Conditional"
-	}
-	return ""
-}
-
 const minBuildFree = 2 << 30
 
-func assessBuild(dir string) (*tryReport, error) {
+func assessBuild(dir string, ref *spring.ReferenceConfig) (*tryReport, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		rep := newReport(dir, kindSource)
@@ -599,7 +690,7 @@ func assessBuild(dir string) (*tryReport, error) {
 	}
 	rep.Input = rep.Build.Jar
 	rep.Kind = kindExecutable
-	err = fillReport(rep, jarSource{built: built})
+	err = fillReport(rep, jarSource{built: built}, ref)
 	return rep, err
 }
 
@@ -882,6 +973,10 @@ func renderTry(rep *tryReport) string {
 	if rep.Build.Ran {
 		fmt.Fprintf(&b, "build command: %s\n", rep.Build.Command)
 		fmt.Fprintf(&b, "built jar: %s\n", rep.Build.Jar)
+	}
+	if r := rep.ReferenceConfiguration; r != nil {
+		fmt.Fprintf(&b, "reference configuration: %s, %s, %s, directory %s\n", counted(r.Args, "argument"), counted(r.Environment, "environment variable"), counted(r.SystemProperties, "system property"), r.Directory)
+		fmt.Fprintf(&b, "  assumes %s\n", r.Assumption)
 	}
 	if rep.Status != "complete" {
 		fmt.Fprintf(&b, "\nIncomplete analysis: this is not a service with zero operations.\n%s\n", rep.Diagnostic)

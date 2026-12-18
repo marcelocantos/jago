@@ -330,6 +330,12 @@ func sourceSets(present map[string]bool) []string {
 }
 
 // explode unpacks a Boot jar and returns its Start-Class.
+// Explode unpacks a Spring Boot jar into dir and returns its start
+// class, for running the application from BOOT-INF/classes and
+// BOOT-INF/lib with other classes beside it (the witness; the hybrid
+// cut, internal/cut).
+func Explode(jar, dir string) (string, error) { return explode(jar, dir) }
+
 func explode(jar, dir string) (string, error) {
 	zr, err := zip.OpenReader(jar)
 	if err != nil {

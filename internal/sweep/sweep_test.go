@@ -81,11 +81,18 @@ func zipDir(t *testing.T, w *zip.Writer, dir, prefix string) {
 // seededJar builds a Boot-layout jar from testdata/seeded.
 func seededJar(t *testing.T) string {
 	t.Helper()
+	return jarOf(t, "testdata/seeded/app")
+}
+
+// jarOf builds a Boot-layout jar from the application sources in
+// appDir, compiled against testdata/seeded/stubs.
+func jarOf(t *testing.T, appDir string) string {
+	t.Helper()
 	tmp := t.TempDir()
 	stubs := filepath.Join(tmp, "stubs")
 	app := filepath.Join(tmp, "app")
 	compile(t, "testdata/seeded/stubs", stubs, "")
-	compile(t, "testdata/seeded/app", app, stubs)
+	compile(t, appDir, app, stubs)
 
 	var lib bytes.Buffer
 	lw := zip.NewWriter(&lib)
@@ -161,6 +168,9 @@ func TestSeededSitesAreReported(t *testing.T) {
 	check("load(Ljava/lang/String;)Ljava/lang/Object; java/lang/Class.getDeclaredConstructor", StatusOpen, "")
 	check("load(Ljava/lang/String;)Ljava/lang/Object; java/lang/reflect/Constructor.newInstance", StatusOpen, "")
 	check("fixed()Ljava/lang/Class; java/lang/Class.forName", StatusStatic, "java.util.ArrayList")
+	check("heldInLocal()Ljava/lang/Class; java/lang/Class.forName", StatusStatic, "java.util.ArrayList")
+	check("fieldsOfLocal()[Ljava/lang/reflect/Field; java/lang/Class.getDeclaredFields", StatusStatic, "java/util/ArrayList")
+	check("heldAcrossBranch(Z)Ljava/lang/Class; java/lang/Class.forName", StatusOpen, "")
 	check("either(Z)Ljava/lang/Class; java/lang/Class.forName", StatusOpen, "")
 	// Found by the T4 review (docs/reviews/T4-review.md).
 	check("withLoader(Ljava/lang/ClassLoader;)Ljava/lang/Class; java/lang/Class.forName", StatusOpen, "")
@@ -233,5 +243,42 @@ func TestTwoRunsAreByteIdentical(t *testing.T) {
 	b, _ := json.Marshal(run(t, jar, model))
 	if !bytes.Equal(a, b) {
 		t.Error("two runs on the same jar differ")
+	}
+}
+
+// An argument that can name code resolves a modelled member only when it
+// is a constant at every site. A constant held in a local variable is
+// one; a local a branch may have changed is not.
+func TestDynamicArgumentHeldInALocal(t *testing.T) {
+	model := &packs.Model{
+		Types: map[string]packs.ModelType{
+			"org/springframework/util/Assert": {Members: map[string]packs.ModelMember{"notNull": {Dynamic: []int{1}}}},
+		},
+		Pack: map[string]string{"org/springframework/util/Assert": "test"},
+	}
+	status := func(body string) string {
+		t.Helper()
+		src := t.TempDir()
+		writeSources(t, src, map[string]string{"demo/Held.java": `package demo;
+import org.springframework.util.Assert;
+public class Held {
+  public void check(Object x, boolean b) {
+    ` + body + `
+  }
+}`})
+		rep := run(t, jarOf(t, src), model)
+		for _, m := range rep.SeamMembers {
+			if strings.HasSuffix(m.Member, ".notNull") || strings.Contains(m.Member, "Assert") && strings.Contains(m.Member, "notNull") {
+				return m.Status
+			}
+		}
+		t.Fatalf("Assert.notNull is not in the report: %+v", rep.SeamMembers)
+		return ""
+	}
+	if got := status(`String m = "x"; Assert.notNull(x, m);`); got != StatusPack {
+		t.Errorf("a constant held in a local: status %q, want %q", got, StatusPack)
+	}
+	if got := status(`String m = "x"; if (b) m = "y"; Assert.notNull(x, m);`); got != StatusOpen {
+		t.Errorf("a local a branch may have changed: status %q, want %q", got, StatusOpen)
 	}
 }

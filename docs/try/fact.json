@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "tool": "jago 0.1.0-dev 2857fe9c4d9326ebec475d709e30643840cf377b",
-  "revision": "2857fe9c4d9326ebec475d709e30643840cf377b",
+  "tool": "jago 0.7.0 48b923afc439183aaa29278e44cf68411dc35090",
+  "revision": "48b923afc439183aaa29278e44cf68411dc35090",
   "input": "/Volumes/Storage/worktrees/jago-fact-record.dpzKTpv4/fact-api/build/libs/fact-api.jar",
   "kind": "executable-jar",
   "status": "complete",
@@ -24,6 +24,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -275,6 +276,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -518,6 +520,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -778,6 +781,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -1030,6 +1034,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -1273,6 +1278,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -1587,6 +1593,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -1830,6 +1837,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -2073,6 +2081,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -2333,6 +2342,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -2618,6 +2628,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
@@ -2836,6 +2847,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -3070,6 +3082,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -3304,6 +3317,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -3546,6 +3560,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -3797,6 +3812,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -4031,6 +4047,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -4273,6 +4290,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -4507,6 +4525,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -4749,6 +4768,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -4983,6 +5003,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -5217,6 +5238,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -5451,6 +5473,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -5685,6 +5708,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -5928,6 +5952,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -6162,6 +6187,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -6404,6 +6430,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -6637,6 +6664,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -6911,6 +6939,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -7144,6 +7173,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -7386,6 +7416,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -7626,6 +7657,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -7868,6 +7900,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -8110,6 +8143,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -8343,6 +8377,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -8576,6 +8611,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -8818,6 +8854,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -9043,6 +9080,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -9285,6 +9323,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -9525,6 +9564,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -9758,6 +9798,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -9992,6 +10033,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -10235,6 +10277,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -10476,6 +10519,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -10710,6 +10754,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -10952,6 +10997,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -11186,6 +11232,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -11437,6 +11484,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/cloud/openfeign/FeignClient",
@@ -11694,6 +11742,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -11961,6 +12010,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -12228,6 +12278,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/cloud/openfeign/FeignClient",
@@ -12477,6 +12528,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/cloud/openfeign/FeignClient",
@@ -12803,6 +12855,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/cloud/openfeign/FeignClient",
@@ -13052,6 +13105,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/cloud/openfeign/FeignClient",
@@ -13378,6 +13432,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/cloud/openfeign/FeignClient",
@@ -13643,6 +13698,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -13910,6 +13966,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -14177,6 +14234,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "jvm-primitive",
         "name": "java/lang/Class.forName",
@@ -14892,6 +14950,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -15157,6 +15216,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/cloud/openfeign/FeignClient",
@@ -15470,6 +15530,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/cloud/openfeign/FeignClient",
@@ -15799,6 +15860,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/cloud/openfeign/FeignClient",
@@ -16104,6 +16166,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -16355,6 +16418,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -16606,6 +16670,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -16857,6 +16922,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -17108,6 +17174,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -17360,6 +17427,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -17603,6 +17671,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -17855,6 +17924,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -18098,6 +18168,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -18412,6 +18483,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -18655,6 +18727,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -18907,6 +18980,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -19192,6 +19266,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -19444,6 +19519,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -19687,6 +19763,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -19939,6 +20016,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -20199,6 +20277,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -20459,6 +20538,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -20806,6 +20886,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -21066,6 +21147,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -21326,6 +21408,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -21593,6 +21676,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -21853,6 +21937,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -22113,6 +22198,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -22434,6 +22520,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -22746,6 +22833,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -23006,6 +23094,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -23266,6 +23355,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -23526,6 +23616,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -23849,6 +23940,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -24092,6 +24184,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -24335,6 +24428,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -24610,6 +24704,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -24870,6 +24965,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -25161,6 +25257,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -25454,6 +25551,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -29095,12 +29193,23 @@
     "operations": 98,
     "would_convert": 0,
     "would_not_convert": 98,
+    "unconfirmed": 0,
     "shared_blockers": 53,
     "unknowns": 0
   },
+  "external_configuration": [
+    "application.yaml: spring.config.import can supply additional configuration outside this assessment"
+  ],
   "analyses": [
     "ops",
     "closure",
     "sweep"
-  ]
+  ],
+  "reference_configuration": {
+    "args": 0,
+    "environment": 0,
+    "system_properties": 0,
+    "directory": "/var/folders/fn/8ffdcmbd13lfwzsm2h93xrx00000gn/T/tmp.04fIepxn5n",
+    "assumption": "the java command line sets no -D system property beyond the 0 properties given with --config-sysprop; -D options in JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS and _JAVA_OPTIONS are read from --config-env"
+  }
 }

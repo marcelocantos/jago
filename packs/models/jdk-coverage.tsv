@@ -123,6 +123,7 @@ java/lang/Class.isPrimitive()Z	case	case class_literals skip
 java/lang/Class.isRecord()Z	case	case class_literals skip
 java/lang/Class.toString()Ljava/lang/String;	case	case member_evidence skip
 java/lang/ClassCastException.<init>()V	case	case model_probe_reviewer skip
+java/lang/ClassCastException.<init>(Ljava/lang/String;)V	case	case exceptions_more skip
 java/lang/CloneNotSupportedException.<init>()V	case	case exception_noarg skip
 java/lang/Comparable.compareTo(Ljava/lang/Object;)I	case	case adv_generics_erasure skip
 java/lang/Double.<init>(D)V	gen	gen numbers seed 1 skip

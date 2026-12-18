@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "tool": "jago 0.1.0-dev 2857fe9c4d9326ebec475d709e30643840cf377b",
-  "revision": "2857fe9c4d9326ebec475d709e30643840cf377b",
+  "tool": "jago 0.7.0 48b923afc439183aaa29278e44cf68411dc35090",
+  "revision": "48b923afc439183aaa29278e44cf68411dc35090",
   "input": "/Volumes/Storage/worktrees/jago-census/spring-petclinic/src/target/spring-petclinic-4.0.0-SNAPSHOT.jar",
   "kind": "executable-jar",
   "status": "complete",
@@ -24,6 +24,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
@@ -146,6 +147,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
@@ -268,6 +270,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -275,6 +278,16 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "findOwner(Ljava/lang/Integer;)Lorg/springframework/samples/petclinic/owner/Owner;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.OwnerController.findOwner: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -457,6 +470,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -464,6 +478,16 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "findOwner(Ljava/lang/Integer;)Lorg/springframework/samples/petclinic/owner/Owner;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.OwnerController.findOwner: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -595,6 +619,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -602,6 +627,16 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "findOwner(Ljava/lang/Integer;)Lorg/springframework/samples/petclinic/owner/Owner;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.OwnerController.findOwner: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -733,6 +768,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -740,6 +776,16 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "findOwner(Ljava/lang/Integer;)Lorg/springframework/samples/petclinic/owner/Owner;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.OwnerController.findOwner: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -879,6 +925,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -886,6 +933,16 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "findOwner(Ljava/lang/Integer;)Lorg/springframework/samples/petclinic/owner/Owner;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.OwnerController.findOwner: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -1017,6 +1074,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -1024,6 +1082,56 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "populatePetTypes()Ljava/util/Collection;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.PetController.populatePetTypes: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "initOwnerBinder(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.PetController.initOwnerBinder: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "initOwnerBinder(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.PetController.initOwnerBinder: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/validation/Validator",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetValidator",
+          "plain": "framework-type org.springframework.validation.Validator at org.springframework.samples.petclinic.owner.PetValidator: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/validation/Errors",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetValidator",
+          "member": "validate(Ljava/lang/Object;Lorg/springframework/validation/Errors;)V",
+          "plain": "framework-type org.springframework.validation.Errors at org.springframework.samples.petclinic.owner.PetValidator.validate: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/util/StringUtils",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetValidator",
+          "member": "validate(Ljava/lang/Object;Lorg/springframework/validation/Errors;)V",
+          "line": 43,
+          "plain": "framework-type org.springframework.util.StringUtils at org.springframework.samples.petclinic.owner.PetValidator.validate:43: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -1147,6 +1255,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -1154,6 +1263,56 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "populatePetTypes()Ljava/util/Collection;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.PetController.populatePetTypes: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "initOwnerBinder(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.PetController.initOwnerBinder: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "initOwnerBinder(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.PetController.initOwnerBinder: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/validation/Validator",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetValidator",
+          "plain": "framework-type org.springframework.validation.Validator at org.springframework.samples.petclinic.owner.PetValidator: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/validation/Errors",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetValidator",
+          "member": "validate(Ljava/lang/Object;Lorg/springframework/validation/Errors;)V",
+          "plain": "framework-type org.springframework.validation.Errors at org.springframework.samples.petclinic.owner.PetValidator.validate: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/util/StringUtils",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetValidator",
+          "member": "validate(Ljava/lang/Object;Lorg/springframework/validation/Errors;)V",
+          "line": 43,
+          "plain": "framework-type org.springframework.util.StringUtils at org.springframework.samples.petclinic.owner.PetValidator.validate:43: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -1269,6 +1428,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -1276,6 +1436,16 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/VisitController",
+          "member": "loadPetWithVisit(IILjava/util/Map;)Lorg/springframework/samples/petclinic/owner/Visit;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.VisitController.loadPetWithVisit: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -1407,6 +1577,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/repository/Repository",
@@ -1559,6 +1730,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/repository/Repository",
@@ -1738,6 +1910,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -1745,6 +1918,16 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "findOwner(Ljava/lang/Integer;)Lorg/springframework/samples/petclinic/owner/Owner;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.OwnerController.findOwner: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -1893,6 +2076,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -1900,6 +2084,16 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "findOwner(Ljava/lang/Integer;)Lorg/springframework/samples/petclinic/owner/Owner;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.OwnerController.findOwner: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -2057,6 +2251,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -2064,6 +2259,47 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "populatePetTypes()Ljava/util/Collection;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.PetController.populatePetTypes: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "initOwnerBinder(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.PetController.initOwnerBinder: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "initOwnerBinder(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.PetController.initOwnerBinder: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/validation/Validator",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetValidator",
+          "plain": "framework-type org.springframework.validation.Validator at org.springframework.samples.petclinic.owner.PetValidator: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/validation/Errors",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetValidator",
+          "member": "validate(Ljava/lang/Object;Lorg/springframework/validation/Errors;)V",
+          "plain": "framework-type org.springframework.validation.Errors at org.springframework.samples.petclinic.owner.PetValidator.validate: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -2214,6 +2450,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -2221,6 +2458,47 @@
         "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
         "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
       },
+      "controller_callback_blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "populatePetTypes()Ljava/util/Collection;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.PetController.populatePetTypes: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "initOwnerBinder(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.PetController.initOwnerBinder: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "initOwnerBinder(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.PetController.initOwnerBinder: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/validation/Validator",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetValidator",
+          "plain": "framework-type org.springframework.validation.Validator at org.springframework.samples.petclinic.owner.PetValidator: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/validation/Errors",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetValidator",
+          "member": "validate(Ljava/lang/Object;Lorg/springframework/validation/Errors;)V",
+          "plain": "framework-type org.springframework.validation.Errors at org.springframework.samples.petclinic.owner.PetValidator.validate: not yet supported"
+        }
+      ],
       "blockers": [
         {
           "kind": "framework-type",
@@ -2380,6 +2658,7 @@
       "closes": false,
       "would_convert": false,
       "claim": "static",
+      "verdict": "would_not_convert",
       "first_blocker": {
         "kind": "framework-type",
         "name": "org/springframework/data/jpa/repository/JpaRepository",
@@ -3058,6 +3337,7 @@
     "operations": 17,
     "would_convert": 0,
     "would_not_convert": 17,
+    "unconfirmed": 0,
     "shared_blockers": 27,
     "unknowns": 0
   },
@@ -3065,5 +3345,12 @@
     "ops",
     "closure",
     "sweep"
-  ]
+  ],
+  "reference_configuration": {
+    "args": 0,
+    "environment": 0,
+    "system_properties": 0,
+    "directory": "/var/folders/fn/8ffdcmbd13lfwzsm2h93xrx00000gn/T/tmp.04fIepxn5n",
+    "assumption": "the java command line sets no -D system property beyond the 0 properties given with --config-sysprop; -D options in JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS and _JAVA_OPTIONS are read from --config-env"
+  }
 }

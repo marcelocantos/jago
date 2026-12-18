@@ -14,7 +14,6 @@ import (
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
-	"github.com/marcelocantos/jago/rt/config"
 )
 
 const annPropertySource = "org/springframework/context/annotation/PropertySource"
@@ -23,7 +22,16 @@ const annPropertySource = "org/springframework/context/annotation/PropertySource
 // imports. These reach application participants without assuming that a
 // library's file name identifies who wrote it.
 func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string) {
-	a := ScanAttestation{app: ix.App, classes: map[string]bool{}, beans: map[string]bool{}, explicit: map[string]bool{start: true}}
+	a := ScanAttestation{app: ix.App, classes: map[string]bool{}, beans: map[string]bool{}, inactive: map[string]bool{}, explicit: map[string]bool{start: true}}
+	conditions := map[string]ClassCondition{}
+	condition := func(name string) ClassCondition {
+		c, ok := conditions[name]
+		if !ok {
+			c = ix.ClassCondition(name)
+			conditions[name] = c
+		}
+		return c
+	}
 	jars := map[string]bool{}
 	for _, name := range ix.App.Jars {
 		if jars[name] {
@@ -42,6 +50,12 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 	imports := map[string][]string{}
 	addBean := func(name string) {
 		a.classes[name] = true
+		// A class whose conditions the wiring table decides false is not
+		// registered, whatever finds it (a scan or an import).
+		if condition(name).Outcome == ConditionInactive {
+			a.inactive[name] = true
+			return
+		}
 		if !a.beans[name] {
 			a.beans[name] = true
 			todo = append(todo, name)
@@ -119,8 +133,14 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 				}
 				kind := ann.TypeName()
 				if owner == name && (kind == annScan || kind == annImport || kind == annPropertySource) {
-					if ix.Has(ix.ClassAnnotations(name), annConditional) || !independentClass(e.Class) {
-						problems = append(problems, name+": conditional or dependent registration via @"+path.Base(kind))
+					// A condition the wiring table answers true lets the
+					// registration through; one it cannot answer is named.
+					if cc := condition(name); cc.Outcome != ConditionActive || !independentClass(e.Class) {
+						reason := name + ": conditional or dependent registration via @" + path.Base(kind)
+						if cc.Why != "" {
+							reason += " (" + cc.Why + ")"
+						}
+						problems = append(problems, reason)
 						continue
 					}
 					switch kind {
@@ -150,10 +170,10 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 							addBean(target)
 						}
 					case annPropertySource:
-						if reason := ix.checkPropertySource(ann); reason != "" {
+						if present, reason := ix.checkPropertySource(ann); reason != "" {
 							problems = append(problems, name+": @PropertySource "+reason)
 						} else {
-							a.propertySources = append(a.propertySources, directAttrs(ann).Attrs.Strings("value")...)
+							a.propertySources = append(a.propertySources, present...)
 						}
 					}
 					continue
@@ -201,7 +221,7 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 				}
 			}
 		}
-		if !scanned[name] {
+		if !scanned[name] || a.inactive[name] {
 			continue
 		}
 		bean, ok := ix.scanBeanName(name)
@@ -398,48 +418,59 @@ func (ix *Index) literalScanPackages(owner string, ann *classfile.Annotation) ([
 	return packages, true
 }
 
-func (ix *Index) checkPropertySource(ann *classfile.Annotation) string {
+// checkPropertySource returns the packaged resources the declaration reads,
+// or the reason it is unsupported. With ignoreResourceNotFound, a location
+// that no class-path entry holds adds no properties and is not read; a
+// present one is read, and an ambiguous one is still a gap.
+func (ix *Index) checkPropertySource(ann *classfile.Annotation) ([]string, string) {
 	attrs := directAttrs(ann).Attrs
 	for key := range attrs {
-		if key != "value" {
-			return "uses unsupported attribute " + key
+		if key != "value" && key != "ignoreResourceNotFound" {
+			return nil, "uses unsupported attribute " + key
 		}
 	}
+	_, flagged := attrs["ignoreResourceNotFound"]
+	if _, isBool := attrs["ignoreResourceNotFound"].(bool); flagged && !isBool {
+		return nil, "uses an ignoreResourceNotFound that is not a literal"
+	}
+	ignoreMissing := attrs.Bool("ignoreResourceNotFound")
 	names := attrs.Strings("value")
 	if len(names) == 0 {
-		return "must name a fixed packaged .properties resource"
+		return nil, "must name a fixed packaged .properties resource"
 	}
+	var present []string
 	for _, location := range names {
 		name, ok := strings.CutPrefix(location, "classpath:")
 		name = strings.TrimPrefix(name, "/")
-		if !ok || path.Ext(name) != ".properties" || path.Clean(name) != name ||
+		if !ok || path.Ext(name) != ".properties" || path.Clean(name) != name || // config:ok: @PropertySource name check; keys via packagedKeys
 			strings.HasPrefix(name, "../") || strings.ContainsAny(name, "$#{}*?\\:") {
-			return "uses an unsupported resource " + location
+			return nil, "uses an unsupported resource " + location
 		}
-		data, appFile := ix.App.Resources[name]
-		libraries := ix.App.LibMeta[name]
+		data, appFile := resourceData(ix.App, name)
+		libraries := libMetaFiles(ix.App, name)
 		switch {
 		case appFile && len(libraries) == 0:
 		case !appFile && len(libraries) == 1:
 			data = libraries[0].Data
+		case ignoreMissing && !appFile && len(libraries) == 0 && !hasResource(ix.App, name):
+			continue // Spring skips it: no properties are added
 		default:
-			return "resource is missing or ambiguous: " + location
+			return nil, "resource is missing or ambiguous: " + location
 		}
-		if slices.Contains(ix.App.DuplicateConfiguration, name) {
-			return "resource has duplicate application entries: " + location
+		if duplicatedResource(ix.App, name) {
+			return nil, "resource has duplicate application entries: " + location
 		}
-		docs, err := config.PackagedPropertyDocuments(data, false)
+		keys, err := packagedKeys(data, false)
 		if err != nil {
-			return "cannot read " + location + ": " + err.Error()
+			return nil, "cannot read " + location + ": " + err.Error()
 		}
-		for _, doc := range docs {
-			for _, p := range doc {
-				key := routingPropertyKey(p.Key)
-				if strings.HasPrefix(key, "spring") || strings.HasPrefix(key, "server") || strings.HasPrefix(key, "management") {
-					return location + " contains configuration that may change registration: " + p.Key
-				}
+		for _, p := range keys {
+			key := routingPropertyKey(p)
+			if strings.HasPrefix(key, "spring") || strings.HasPrefix(key, "server") || strings.HasPrefix(key, "management") {
+				return nil, location + " contains configuration that may change registration: " + p
 			}
 		}
+		present = append(present, location)
 	}
-	return ""
+	return present, ""
 }

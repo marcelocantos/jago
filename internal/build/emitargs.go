@@ -45,6 +45,7 @@ type emitInputs struct {
 	bootLine        string
 	securityVersion string
 	hasSecurity     bool
+	hasTelemetry    bool
 	opt             *Options
 	inactive        map[string]bool
 	converted       []*closure.Result
@@ -225,7 +226,7 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 		Module: m.GoModule, Name: m.Name, Version: st.Plan.Transpiler, Boot: in.bootLine, Security: in.securityVersion,
 		Provisional: in.opt.Provisional, Ix: ix, Model: st.Model, Translation: in.tres, Wiring: in.wplan, Single: in.single,
 		Asserted: in.asserted, Constrained: in.constrained, Handlers: map[string]string{}, ExceptionHandlers: map[string]string{},
-		SecurityChains: in.hasSecurity, Resources: map[string][]byte{}, ResponseStatus: map[string][2]string{},
+		SecurityChains: in.hasSecurity, Telemetry: in.hasTelemetry, Resources: map[string][]byte{}, ResponseStatus: map[string][2]string{},
 		JSONBeans: map[string]*gen.JSONBean{}, ValidationProps: map[string][]string{},
 	}
 	if in.hasSecurity && in.securityVersion == "" {
@@ -330,8 +331,29 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 			}
 		}
 	}
+	// Converted Kafka listeners (docs/design/kafka.md section 3), in
+	// operation order, which numbers the containers without an id.
+	unnamed := 0
 	for _, opName := range in.ops {
 		op := convertedOp[opName].Operation
+		if !spring.IsKafkaOperation(op) {
+			continue
+		}
+		spec, err := ix.KafkaListenerSpec(op, unnamed)
+		if err != nil {
+			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "generate", What: err.Error(), Count: 1}}
+		}
+		if !spec.ExplicitID {
+			unnamed++
+		}
+		a.KafkaListeners = append(a.KafkaListeners, gen.KafkaListener{Key: op.Class + "." + op.Method, ID: spec.ID,
+			ExplicitID: spec.ExplicitID, IDIsGroup: spec.IDIsGroup, GroupID: spec.GroupID, Topics: spec.Topics})
+	}
+	for _, opName := range in.ops {
+		op := convertedOp[opName].Operation
+		if spring.IsKafkaOperation(op) {
+			continue
+		}
 		if op.Kind == "http" && !routeFor[opName] {
 			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "witness", What: "the witness's MVC dump has no mapping for this handler under the reference configurations", Count: 1}}
 		}

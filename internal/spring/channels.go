@@ -4,7 +4,7 @@
 package spring
 
 import (
-	"path"
+	"fmt"
 	"slices"
 	"sort"
 	"strings"
@@ -12,7 +12,6 @@ import (
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/packs"
-	"github.com/marcelocantos/jago/rt/config"
 )
 
 const (
@@ -72,6 +71,16 @@ type registrationChannels struct {
 	dynamic     []DynamicRegistration
 	external    []string
 	contextPath string
+	// errorMapped is, by class, mapsErrorPath when the class maps the
+	// error path, or why a mapping of it could not be resolved.
+	errorMapped map[string]string
+	// factoriesRead caches factoriesAutoConfigurationRead.
+	factoriesRead *bool
+	// telemetryDecided and telemetryWhy are telemetryModeled's: the
+	// OpenTelemetry settings are judged once per run, and each reason the
+	// provider was refused is named in place of it.
+	telemetryDecided bool
+	telemetryWhy     []string
 }
 
 // AssessChannels applies the closed registration rule: every channel
@@ -153,16 +162,15 @@ func defaultBootMain(start string, m *classfile.Member) bool {
 // provider from that library. Artifact filenames alone grant no proof.
 func (c *registrationChannels) classpathMetadata() []string {
 	var gaps []string
-	for name, data := range c.ix.App.Resources {
-		if !registrationResource(name) || strings.TrimSpace(string(data)) == "" {
-			continue
+	eachResource(c.ix.App, func(name string, data []byte) {
+		if registrationResource(name) && strings.TrimSpace(string(data)) != "" {
+			gaps = append(gaps, name+": application registration metadata needs Spring evidence")
 		}
-		gaps = append(gaps, name+": application registration metadata needs Spring evidence")
-	}
+	})
 	war := strings.HasSuffix(c.launcher, ".WarLauncher")
-	for name, files := range c.ix.App.LibMeta {
+	eachLibMeta(c.ix.App, func(name string, files []appjar.LibFile) {
 		if !registrationResource(name) || strings.HasSuffix(name, ".xml") && !war {
-			continue
+			return
 		}
 		for _, file := range files {
 			if strings.TrimSpace(string(file.Data)) == "" {
@@ -180,12 +188,21 @@ func (c *registrationChannels) classpathMetadata() []string {
 				if name == springFactories || strings.HasSuffix(name, ".imports") {
 					class = c.springProviderClass(class)
 				}
+				if !c.registers(name, registration.key, class) {
+					continue
+				}
 				if !c.modeledProvider(class, file.Jar) {
+					if telemetryProvider(class) {
+						for _, why := range c.telemetryWhy {
+							gaps = append(gaps, file.Jar+"!"+name+": "+why)
+						}
+						continue
+					}
 					gaps = append(gaps, file.Jar+"!"+name+": unsupported provider "+registration.provider+c.providerRefusal(class, file.Jar))
 				}
 			}
 		}
-	}
+	})
 	return gaps
 }
 
@@ -260,6 +277,90 @@ func metadataProviders(name string, data []byte) []metadataRegistration {
 	return registrations
 }
 
+// registers reports whether Spring registers the provider at all. A
+// provider Spring never loads can neither change a route nor supply a
+// bean, so it is not judged. Two things decide that from the archive
+// alone: Spring Boot 3 and later read auto-configurations only from the
+// AutoConfiguration.imports files, so spring.factories'
+// EnableAutoConfiguration key registers nothing when the packaged
+// AutoConfigurationImportSelector never asks for it; and Spring applies
+// a configuration's class-level conditions before registering anything
+// from it, so one the fold table decides false is skipped. Everything
+// else (a condition that needs a boot, a property with no reference
+// configuration) leaves the provider to be judged.
+func (c *registrationChannels) registers(resource, key, class string) bool {
+	if resource == springFactories && key == enableAutoConfiguration && !c.factoriesAutoConfigurationRead() {
+		return false
+	}
+	return !conditionGatedRegistration(resource, key) || !c.ix.InactiveByOwnCondition(class)
+}
+
+const enableAutoConfiguration = "org.springframework.boot.autoconfigure.EnableAutoConfiguration"
+
+// factoriesAutoConfigurationRead reports whether the packaged Spring Boot
+// reads auto-configurations from spring.factories. Boot 2 does it in
+// AutoConfigurationImportSelector through
+// SpringFactoriesLoader.loadFactoryNames; Boot 3 and later dropped it.
+// Any doubt (no selector, several definitions, unreadable code) is a
+// yes.
+func (c *registrationChannels) factoriesAutoConfigurationRead() bool {
+	if c.factoriesRead != nil {
+		return *c.factoriesRead
+	}
+	read := true
+	const selector = "org/springframework/boot/autoconfigure/AutoConfigurationImportSelector"
+	if e := c.ix.App.Classes[selector]; e != nil && e.Class != nil && c.ix.App.ClassIssue(selector) == "" {
+		read = false
+		loads := func(r classfile.MemberRef) bool {
+			return r.Owner == "org/springframework/core/io/support/SpringFactoriesLoader" && r.Name == "loadFactoryNames"
+		}
+		for _, m := range e.Class.Methods {
+			if m.Code == nil {
+				continue
+			}
+			if m.Code.Err != nil {
+				read = true
+			}
+			for _, ref := range m.Code.Refs {
+				if loads(ref.Member) {
+					read = true
+				}
+				if h, ok := ref.Const.(classfile.MethodHandle); ok && loads(h.Ref) {
+					read = true
+				}
+			}
+		}
+		for _, b := range e.Class.Bootstrap {
+			for _, arg := range b.Args {
+				if h, ok := arg.(classfile.MethodHandle); ok && loads(h.Ref) {
+					read = true
+				}
+			}
+		}
+	}
+	c.factoriesRead = &read
+	return read
+}
+
+// conditionGatedRegistration reports whether Spring processes the
+// providers registered under this metadata key as configuration classes,
+// applying their class-level conditions before registering anything:
+// auto-configurations and management-context configurations. Other
+// spring.factories keys (listeners, initializers, environment post
+// processors) are instantiated directly, and conditions on them mean
+// nothing.
+func conditionGatedRegistration(resource, key string) bool {
+	switch {
+	case resource == springFactories:
+		return key == enableAutoConfiguration
+	case strings.HasSuffix(resource, ".imports"):
+		base := resource[strings.LastIndexByte(resource, '/')+1:]
+		return base == "org.springframework.boot.autoconfigure.AutoConfiguration.imports" ||
+			strings.HasSuffix(base, ".ManagementContextConfiguration.imports")
+	}
+	return false
+}
+
 func nonRegistrationFactory(key string) bool {
 	switch key {
 	case "org.springframework.beans.factory.generator.BeanRegistrationContributionProvider",
@@ -279,6 +380,9 @@ func (c *registrationChannels) modeledProvider(class, jar string) bool {
 	entry := c.ix.App.Classes[class]
 	if entry == nil || entry.Origin == appjar.OriginApp {
 		return false
+	}
+	if telemetryProvider(class) && entry.Origin == jar {
+		return c.telemetryModeled(class, jar)
 	}
 	family := c.cat.FrameworkOf(class)
 	if entry.Origin == jar {
@@ -309,7 +413,7 @@ func (c *registrationChannels) modeledProvider(class, jar string) bool {
 	// A telemetry or similar library that decorates clients, data
 	// sources and meters is admitted per provider, when its code is
 	// proven to leave the application's routes alone.
-	return entry.Origin == jar && c.cat.IsRouteChecked(family) && c.routeEffect(class, jar) == ""
+	return entry.Origin == jar && c.cat.IsRouteChecked(family) && c.routeEffect(class, jar) == "" && c.entryProperty(family) == ""
 }
 
 // providerRefusal says why a route-checked provider was refused.
@@ -320,6 +424,9 @@ func (c *registrationChannels) providerRefusal(class, jar string) string {
 	}
 	if effect := c.routeEffect(class, jar); effect != "" {
 		return " (reaches " + strings.ReplaceAll(effect, "/", ".") + ", which can change the application's routes)"
+	}
+	if key := c.entryProperty(c.cat.FrameworkOf(class)); key != "" {
+		return " (" + key + " registers entry points by name that no operation accounts for)"
 	}
 	return ""
 }
@@ -347,70 +454,75 @@ var resilienceProviders = []string{
 
 func (c *registrationChannels) routingProperties() []string {
 	var gaps []string
-	for _, name := range c.ix.App.DuplicateConfiguration {
-		if appjar.IsBootConfiguration(name) {
-			gaps = append(gaps, name+": duplicate packaged configuration resource")
+	for _, name := range duplicatePackagedConfiguration(c.ix.App) {
+		gaps = append(gaps, name+": duplicate packaged configuration resource")
+	}
+	c.ix.eachPackagedConfiguration(func(label string, keys []string, err error) {
+		gaps = append(gaps, c.checkRoutingProperties(label, keys, err)...)
+	})
+	return append(gaps, c.routingReference()...)
+}
+
+// routeProperties are Spring properties that move or replace the
+// application's routes. Like every Spring property they can be set
+// outside the jar, so each is read from the reference configuration
+// (reference.go), whether or not the jar sets it.
+var routeProperties = []string{
+	"spring.mvc.servlet.path", "spring.webflux.base-path", "server.context-path",
+	"spring.data.rest.base-path", "spring.jersey.application-path",
+	"spring.main.sources", "spring.main.web-application-type",
+}
+
+// routingReference decides the route prefix and refuses the properties
+// that change registration, against the reference configuration. With
+// none given nothing is decided: the properties are recorded on the
+// Index and the report states the gap once for the run.
+func (c *registrationChannels) routingReference() []string {
+	if problem := c.ix.ReferenceProblem(); problem != "" {
+		return []string{problem}
+	}
+	var gaps []string
+	for _, key := range routeProperties {
+		if d := c.ix.Property(key); d.Decided && d.Set {
+			gaps = append(gaps, key+" is set in the reference configuration and changes route registration")
+		} else if !d.Decided && c.ix.Reference != nil {
+			gaps = append(gaps, d.Why)
 		}
 	}
-	var mounts []contextMount
-	for name, data := range c.ix.App.Resources {
-		gaps = append(gaps, c.checkRoutingProperties(name, name, data, &mounts)...)
-	}
-	for name, files := range c.ix.App.LibMeta {
-		for _, f := range files {
-			gaps = append(gaps, c.checkRoutingProperties(name, f.Jar+"!"+name, f.Data, &mounts)...)
+	switch d := c.ix.Property(servletContextPath); {
+	case !d.Decided:
+		if c.ix.Reference != nil {
+			gaps = append(gaps, d.Why)
 		}
-	}
-	if len(mounts) != 0 {
-		switch {
-		case len(mounts) > 1:
-			gaps = append(gaps, servletContextPath+": multiple packaged configuration documents set the context path")
-		case len(c.external) != 0:
-			gaps = append(gaps, mounts[0].source+": "+servletContextPath+" may be overridden by a configuration import")
-		case c.ix.App.Classes["org/springframework/web/servlet/DispatcherServlet"] == nil:
-			gaps = append(gaps, mounts[0].source+": "+servletContextPath+" requires a Spring MVC servlet application")
-		default:
-			c.contextPath = mounts[0].prefix
+	case !d.Set || d.Value == "":
+	case len(c.external) != 0:
+		gaps = append(gaps, servletContextPath+": the application imports further configuration (spring.config.import), which a packaged-jar assessment does not claim to have followed")
+	case c.ix.App.Classes["org/springframework/web/servlet/DispatcherServlet"] == nil:
+		gaps = append(gaps, servletContextPath+" requires a Spring MVC servlet application")
+	default:
+		if prefix, literal := literalContextPath(d.Value); literal {
+			c.contextPath = prefix
+		} else {
+			gaps = append(gaps, servletContextPath+" is not a literal path")
 		}
 	}
 	return gaps
 }
 
-type contextMount struct{ source, prefix string }
-
-func (c *registrationChannels) checkRoutingProperties(name, label string, data []byte, mounts *[]contextMount) []string {
-	if !appjar.IsBootConfiguration(name) {
-		return nil
-	}
-	docs, err := config.PackagedPropertyDocuments(data, path.Ext(name) != ".properties")
+func (c *registrationChannels) checkRoutingProperties(label string, keys []string, err error) []string {
 	if err != nil {
 		return []string{label + ": " + err.Error()}
 	}
 	var gaps []string
-	base := "application" + path.Ext(name)
-	primary := label == name && (name == base || name == "config/"+base)
-	for _, doc := range docs {
-		conditional := slices.ContainsFunc(doc, func(p config.PackagedProperty) bool {
-			key := routingPropertyKey(p.Key)
-			return strings.HasPrefix(key, "springconfigactivate") || key == "springprofiles"
-		})
-		for _, p := range doc {
-			switch routingPropertyKey(p.Key) {
-			case "springconfigimport":
-				c.external = append(c.external, label+": "+p.Key+" can supply additional configuration outside this assessment")
-			case "serverservletcontextpath":
-				prefix, literal := literalContextPath(p.Value)
-				if primary && !conditional && p.Key == servletContextPath && literal && p.IsString {
-					*mounts = append(*mounts, contextMount{label, prefix})
-				} else {
-					gaps = append(gaps, label+": "+p.Key+" is not an unconditional literal in the application's base configuration")
-				}
-			case "springmvcservletpath", "springwebfluxbasepath",
-				"servercontextpath", "springdatarestbasepath", "springjerseyapplicationpath",
-				"springconfigname", "springconfiglocation", "springconfigadditionallocation",
-				"springmainsources", "springmainwebapplicationtype":
-				gaps = append(gaps, label+": "+p.Key+" changes route registration or its configuration")
-			}
+	for _, key := range keys {
+		switch routingPropertyKey(key) {
+		case "springconfigimport":
+			c.external = append(c.external, label+": "+key+" can supply additional configuration outside this assessment")
+		case "servercontextpath", "springmvcservletpath", "springwebfluxbasepath",
+			"springdatarestbasepath", "springjerseyapplicationpath",
+			"springconfigname", "springconfiglocation", "springconfigadditionallocation",
+			"springmainsources", "springmainwebapplicationtype":
+			gaps = append(gaps, label+": "+key+" changes route registration or its configuration")
 		}
 	}
 	return gaps
@@ -572,6 +684,7 @@ func (c *registrationChannels) beanRegistrations() []string {
 		}
 	}
 	seen := map[[2]string]bool{}
+	var decided []*FilterRegistration
 	add := func(class, name, reason string) {
 		id := [2]string{class, name}
 		if seen[id] {
@@ -600,6 +713,9 @@ func (c *registrationChannels) beanRegistrations() []string {
 			if typ := webContracts[name]; typ != "" {
 				add(name, name, "component uses unmodeled Spring web contract "+typ)
 			}
+			if why := c.errorControllerGap(name); why != "" {
+				add(name, name, "component "+why)
+			}
 			for _, hook := range registrationHooks {
 				if ix.IsA(name, hook) {
 					add(name, name, "component implements "+hook)
@@ -611,13 +727,26 @@ func (c *registrationChannels) beanRegistrations() []string {
 			if ix.Has(m.Annotations, AnnBean) {
 				_, desc := classfile.SplitDescriptor(m.Descriptor)
 				products := classfile.DescriptorClasses(desc)
-				filter := DirectFilterRegistration(m)
+				reg, wrapper, refusal := DecideFilterRegistration(ix, name, m)
+				filter := wrapper && refusal == ""
+				if reg != nil {
+					decided = append(decided, reg)
+				}
 				for _, product := range products {
 					if filter && filterRegistrationType(product) {
 						continue
 					}
+					if refusal != "" && filterRegistrationType(product) {
+						// Named for what the model cannot decide, and not only
+						// for the type.
+						add(name, member, "@Bean "+refusal)
+						continue
+					}
 					if kind := c.handlerType(product); kind != "" {
 						add(name, member, "@Bean returns "+product+" ("+kind+")")
+					}
+					if why := c.errorControllerProduct(m, product); why != "" {
+						add(name, member, "@Bean "+why)
 					}
 					if typ := c.unsupportedWebBeanType(product); typ != "" {
 						add(name, member, "@Bean returns unmodeled Spring web contract "+typ)
@@ -664,6 +793,7 @@ func (c *registrationChannels) beanRegistrations() []string {
 							}
 							if typ := c.unsupportedWebBeanType(ref.Class); typ != "" &&
 								!(filter && filterRegistrationType(ref.Class)) &&
+								!(refusal != "" && filterRegistrationType(ref.Class)) &&
 								slices.ContainsFunc(products, func(p string) bool { return ix.IsA(ref.Class, p) }) {
 								add(name, member, "@Bean constructs product with unmodeled Spring web contract "+typ)
 							}
@@ -695,7 +825,128 @@ func (c *registrationChannels) beanRegistrations() []string {
 			}
 		}
 	}
+	// Filters of equal order run in bean registration order, which the
+	// model does not decide.
+	for i, a := range decided {
+		for _, b := range decided[i+1:] {
+			if a.EffectiveOrder() == b.EffectiveOrder() {
+				for _, r := range []*FilterRegistration{a, b} {
+					other := b
+					if r == b {
+						other = a
+					}
+					add(r.Class, r.Class+"."+r.Method, fmt.Sprintf("@Bean FilterRegistrationBean has the same order (%d) as %s.%s: the order between them is the beans' registration order, which the model does not decide",
+						r.EffectiveOrder(), other.Class, other.Method))
+				}
+			}
+		}
+	}
 	return gaps
+}
+
+var errorControllerTypes = []string{
+	"org/springframework/boot/web/servlet/error/ErrorController",
+	"org/springframework/boot/webmvc/error/ErrorController",
+}
+
+func errorController(ix *Index, class string) bool {
+	return slices.ContainsFunc(errorControllerTypes, func(t string) bool { return ix.IsA(class, t) })
+}
+
+// errorControllerGap explains why the error dispatch of an application
+// that registers this class is not decided ("" when it is). An
+// ErrorController replaces Boot's BasicErrorController (which rt/web
+// models), so what a failing request answers is whatever the
+// application's controller maps at the error path, server.error.path
+// (default /error), decided like every Spring property against the
+// reference configuration; one that maps none leaves the dispatch with
+// no handler, which is nothing the model records. A class that extends
+// BasicErrorController is refused as an unmodeled web contract.
+func (c *registrationChannels) errorControllerGap(class string) string {
+	e := c.ix.App.Classes[class]
+	if e == nil || e.Class.Access&(classfile.AccInterface|classfile.AccAbstract) != 0 || !errorController(c.ix, class) {
+		return ""
+	}
+	d := c.ix.Property(errorPathProperty)
+	if !d.Decided {
+		why := "implements ErrorController, and the error path it must map (" + errorPathProperty + ") is not decided"
+		if c.ix.Reference != nil {
+			why += ": " + d.Why
+		}
+		return why
+	}
+	errorPath := "/error"
+	if d.Set && d.Value != "" {
+		errorPath = d.Value
+	}
+	// A mapping written with placeholders, as BasicErrorController's own
+	// ${server.error.path:${error.path:/error}}, is resolved against the
+	// reference configuration the way Spring resolves it, and counts only
+	// where it lands on the error path.
+	if c.errorMapped == nil {
+		c.errorMapped = map[string]string{}
+		for _, op := range c.ix.Operations() {
+			if op.Kind != "http" {
+				continue
+			}
+			path, why := c.resolvedMapping(op.Path)
+			switch {
+			case why != "":
+				if c.errorMapped[op.Class] == "" {
+					c.errorMapped[op.Class] = why
+				}
+			case path == errorPath:
+				c.errorMapped[op.Class] = mapsErrorPath
+			}
+		}
+	}
+	switch why := c.errorMapped[class]; why {
+	case mapsErrorPath:
+		return ""
+	case "":
+		return "implements ErrorController and maps no " + errorPath + " handler (the error path): what a failing request answers is not modeled"
+	default:
+		return "implements ErrorController, and whether it maps the error path " + errorPath + " is not decided: " + why
+	}
+}
+
+// mapsErrorPath marks, in errorMapped, a class that maps the error path.
+const mapsErrorPath = "\x00maps"
+
+// resolvedMapping is a request mapping's path with its placeholders
+// resolved, as Spring resolves them before registering it. The operation
+// scan writes "${...}" with a leading slash, which Spring adds only when
+// the resolved path has none.
+func (c *registrationChannels) resolvedMapping(path string) (string, string) {
+	if !strings.Contains(path, "${") {
+		return path, ""
+	}
+	d := c.ix.ResolvePlaceholders(strings.TrimPrefix(path, "/"))
+	if !d.Decided {
+		return "", d.Why
+	}
+	if !strings.HasPrefix(d.Value, "/") {
+		return "/" + d.Value, ""
+	}
+	return d.Value, ""
+}
+
+const errorPathProperty = "server.error.path"
+
+// errorControllerProduct is errorControllerGap for a bean method's
+// product: the allocated class when the method shows it, otherwise the
+// declared type, which names nothing the model can check.
+func (c *registrationChannels) errorControllerProduct(m *classfile.Member, product string) string {
+	if !errorController(c.ix, product) || c.unsupportedWebBeanType(product) != "" {
+		return ""
+	}
+	if m.Code != nil && m.Code.Err == nil && m.Code.ReturnAllocation != "" && c.ix.App.Classes[m.Code.ReturnAllocation] != nil {
+		return c.errorControllerGap(m.Code.ReturnAllocation)
+	}
+	if e := c.ix.App.Classes[product]; e != nil && e.Class.Access&(classfile.AccInterface|classfile.AccAbstract) == 0 {
+		return c.errorControllerGap(product)
+	}
+	return "returns " + product + ", whose error mapping the method does not show"
 }
 
 func filterRegistrationType(name string) bool {
@@ -703,47 +954,9 @@ func filterRegistrationType(name string) bool {
 		name == "org/springframework/boot/web/server/servlet/FilterRegistrationBean"
 }
 
-// DirectFilterRegistration recognises the Boot wrapper with a directly
-// allocated filter and no wrapper mutators. Its filter belongs to the
-// request closure independently of injection at application call sites.
-func DirectFilterRegistration(m *classfile.Member) bool {
-	if m.Code == nil || m.Code.Err != nil || !filterRegistrationType(m.Code.ReturnAllocation) {
-		return false
-	}
-	_, ret := classfile.SplitDescriptor(m.Descriptor)
-	if ret != "L"+m.Code.ReturnAllocation+";" {
-		return false
-	}
-	constructors := 0
-	var filterClass string
-	for _, ref := range m.Code.Refs {
-		if ref.Member.Owner != m.Code.ReturnAllocation {
-			continue
-		}
-		if ref.Member.Name != "<init>" || !strings.HasPrefix(ref.Member.Descriptor, "(Ljakarta/servlet/Filter;") ||
-			len(ref.Args) == 0 {
-			return false
-		}
-		filter, ok := ref.Args[0].(classfile.NewObject)
-		if !ok {
-			return false
-		}
-		filterClass = filter.Class
-		constructors++
-	}
-	if constructors != 1 {
-		return false
-	}
-	for _, ref := range m.Code.Refs {
-		if ref.Op == classfile.OpPutstatic || ref.Op == classfile.OpPutfield {
-			return false
-		}
-		if ref.IsInvoke() && (ref.Member.Name != "<init>" ||
-			(ref.Member.Owner != m.Code.ReturnAllocation && ref.Member.Owner != filterClass)) {
-			return false
-		}
-	}
-	return true
+func abstractFilterRegistrationType(name string) bool {
+	return name == "org/springframework/boot/web/servlet/AbstractFilterRegistrationBean" ||
+		name == "org/springframework/boot/web/server/servlet/AbstractFilterRegistrationBean"
 }
 
 // Only these extension methods have assessment rules that preserve the

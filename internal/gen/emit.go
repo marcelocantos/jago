@@ -75,6 +75,11 @@ type EmitArgs struct {
 	// its class path: the filter chain proxy is built from the
 	// SecurityFilterChain beans and installed in the web pack's hook.
 	SecurityChains bool
+	// Telemetry is set when the OpenTelemetry Spring Boot starter's WebMvc6
+	// provider is on the class path: the binary reads its otel.*
+	// properties, builds the SDK and registers rt/telemetry's server-span
+	// filter ahead of the security chain (rt/telemetry/README.md).
+	Telemetry bool
 	// SpringChains are the filters of each chain of the application's
 	// FilterChainProxy as the witness recorded them, in its order: the
 	// emitted proxy is held to them at startup (rt/security S32).
@@ -111,6 +116,9 @@ type EmitArgs struct {
 	// names the keys whose values would register it and the values the
 	// region allows.
 	InactiveWhy map[string]string
+	// KafkaListeners are the converted @KafkaListener methods, started
+	// after the context is ready (jago_kafka.go).
+	KafkaListeners []KafkaListener
 }
 
 // AdvisedMethod is one method Spring proxies.
@@ -240,6 +248,13 @@ func Emit(a *EmitArgs, out *Output) error {
 		"jago_routes.go":  e.routes(),
 		"jago_json.go":    e.json(),
 		"jago_beans.go":   e.beanDescriptors(),
+		"jago_kafka.go":   e.kafka(),
+		// The probes jago hybrid runs, compiled in only under the build
+		// tag jago build sets; jago hybrid reads the tag from the
+		// binary's build information before it runs a probe
+		// (internal/cut), so no binary without them is started by one.
+		"jago_probe.go":     probeOn,
+		"jago_probe_off.go": probeOff,
 	}
 	if len(e.errs) > 0 {
 		sort.Strings(e.errs)
@@ -501,6 +516,9 @@ func (e *emitter) main() string {
 	if a.Security != "" {
 		b.WriteString("\t\"" + a.Module + "/rt/security\"\n")
 	}
+	if a.Telemetry {
+		b.WriteString("\t\"" + a.Module + "/rt/telemetry\"\n\t\"" + a.Module + "/rt/web/webotel\"\n")
+	}
 	b.WriteString(")\n\n")
 	fmt.Fprintf(&b, `// The application's packaged resources (rt/config reads
 // application.properties and its siblings from them).
@@ -535,6 +553,9 @@ func jagoRefuse(format string, args ...any) int {
 }
 
 func jagoRun(args []string) (status int) {
+	if jagoProbe(args) {
+		return 0
+	}
 	printBeans := false
 	var springArgs []string
 	for _, arg := range args {
@@ -548,6 +569,9 @@ func jagoRun(args []string) (status int) {
 		}
 		springArgs = append(springArgs, arg)
 	}
+	// A service is stopped, not run to exit: System.out is written
+	// through at once, as the JVM's is.
+	java.StandardOutImmediate()
 	res, err := fs.Sub(jagoResources, "jago_resources")
 	if err != nil {
 		return jagoRefuse("%%v", err)
@@ -655,7 +679,45 @@ func jagoRun(args []string) (status int) {
 	}
 	wcfg.ResponseStatus = jagoResponseStatus
 `)
-	if a.SecurityChains {
+	switch {
+	case a.Telemetry:
+		// The starter's filter is registered at HIGHEST_PRECEDENCE+1, so
+		// it runs outside the security chain whatever order they are
+		// given here. A property rt/telemetry does not model refuses the
+		// start, naming it.
+		b.WriteString(`	telemetrySettings, err := telemetry.FromSource(telemetry.Source{Get: env.Get, Sub: env.Sub})
+	if err != nil {
+		return jagoRefuse("%v", err)
+	}
+	otel, err := telemetry.Open(telemetrySettings, telemetry.Options{})
+	if err != nil {
+		return jagoRefuse("%v", err)
+	}
+	defer func() {
+		c, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = otel.Shutdown(c)
+	}()
+	var filters []webjava.Registered
+	if reg, ok := webotel.Telemetry(otel); ok {
+		filters = append(filters, reg)
+	}
+`)
+		if a.SecurityChains {
+			b.WriteString(`	proxy, err := jagoSecurityProxy(k)
+	if err != nil {
+		return jagoRefuse("%v", err)
+	}
+	filters = append(filters, webjava.EveryDispatch(proxy))
+`)
+		}
+		b.WriteString(`	if len(filters) != 0 {
+		if wcfg.Filter, err = webjava.HookRegistered(filters...); err != nil {
+			return jagoRefuse("%v", err)
+		}
+	}
+`)
+	case a.SecurityChains:
 		b.WriteString(`	proxy, err := jagoSecurityProxy(k)
 	if err != nil {
 		return jagoRefuse("%v", err)
@@ -667,14 +729,22 @@ func jagoRun(args []string) (status int) {
 	if err != nil {
 		return jagoRefuse("%v", err)
 	}
-	// The application's message converters, each marked modelled or not
+`)
+	if len(a.MVC) > 0 {
+		// With no MVC dump no HTTP operation converts (emitArgs maps
+		// each to a route of the dump), so no request reaches a
+		// converter here: a listener-only binary (rt/kafka) proxies
+		// every request to Java.
+		b.WriteString(`	// The application's message converters, each marked modelled or not
 	// (the witness records them; the build refuses facts that do not): a
 	// request to a converted operation that an unmodelled one may read or
 	// write goes through the proxy to Java (rt/web W42, W46).
 	if wcfg.Converters, err = mvc.ConverterPlan(); err != nil {
 		return jagoRefuse("%v", err)
 	}
-	w := &jagoWeb{jdk: webjava.JDK(), types: types, methods: jagoMethods(k), handlers: jagoHandlers(k)}
+`)
+	}
+	b.WriteString(`	w := &jagoWeb{jdk: webjava.JDK(), types: types, methods: jagoMethods(k), handlers: jagoHandlers(k)}
 	w.valArgs = &web.ValidatorArgs{JDK: w.jdk, Getter: jagoGetter, Custom: func(string) web.CustomValidator { return nil }}
 	if w.validators, err = web.BuildValidators(val, w.valArgs); err != nil {
 		return jagoRefuse("%v", err)
@@ -687,6 +757,12 @@ func jagoRun(args []string) (status int) {
 		return jagoRefuse("%v", err)
 	}
 	if err := w.register(app, mvc); err != nil {
+		return jagoRefuse("%v", err)
+	}
+	// Listener containers start once the context is ready and stop
+	// before the beans are closed, as Spring's lifecycle orders them.
+	stopKafka, err := jagoStartKafka(k, env)
+	if err != nil {
 		return jagoRefuse("%v", err)
 	}
 	// The listener honours server.port and server.address (rt/web's
@@ -713,7 +789,11 @@ func jagoRun(args []string) (status int) {
 	// Java service forwards as the client sent them.
 	if err := srv.Serve(web.Listen(ln)); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		fmt.Fprintln(os.Stderr, "jago:", err)
+		stopKafka()
 		return 1
+	}
+	if err := stopKafka(); err != nil {
+		fmt.Fprintln(os.Stderr, "jago:", err)
 	}
 	jagoClose(k)
 	return 0
@@ -2093,3 +2173,36 @@ func beanIn(goType, v string) string {
 	}
 	return asType(goType, v)
 }
+
+const probeOn = `// Code generated by jago; DO NOT EDIT.
+
+//go:build jago_probe_1
+
+package app
+
+import "fmt"
+
+// jagoProbe answers jago hybrid's questions about this binary and
+// reports whether it did; it never starts the service.
+// --jago.kafka-listeners prints the converted @KafkaListener methods.
+func jagoProbe(args []string) bool {
+	if len(args) == 1 && args[0] == "--jago.kafka-listeners" {
+		for _, m := range jagoKafkaListenerMethods {
+			fmt.Println(m)
+		}
+		return true
+	}
+	return false
+}
+`
+
+const probeOff = `// Code generated by jago; DO NOT EDIT.
+
+//go:build !jago_probe_1
+
+package app
+
+// jagoProbe answers nothing: built without jago build's tag, this binary
+// has no probes, and jago hybrid refuses it rather than run it.
+func jagoProbe([]string) bool { return false }
+`

@@ -6,7 +6,9 @@ OpenTelemetry fixture creates a local span with all exporters disabled
 and loads a separate logging auto-configuration jar. Both use the
 PetClinic Boot 4 fixture and listen only on IPv4 loopback.
 
-Resolve the POMs with Maven's `dependency:build-classpath` goal. Write
+`make starter-classpaths` resolves both into the scratch root, and
+`make test` (so the gate) passes them in and fails, rather than skips,
+when one is missing. By hand, resolve the POMs with Maven's `dependency:build-classpath` goal. Write
 each classpath file outside the checkout using
 `-Dmdep.outputFile=/absolute/path/to/classpath.txt`. Pass the Temporal
 file as `JAGO_TEMPORAL_FIXTURE_CLASSPATH` and the OpenTelemetry file as

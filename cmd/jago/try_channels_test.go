@@ -157,6 +157,12 @@ func (fixture springFixture) jar(t *testing.T, start string, sources map[string]
 
 func (fixture springFixture) boot(t *testing.T, jar string, mainClass string, extraCP []string) (string, error) {
 	t.Helper()
+	return fixture.bootEnv(t, jar, mainClass, extraCP, nil)
+}
+
+// bootEnv starts the application with extra environment variables.
+func (fixture springFixture) bootEnv(t *testing.T, jar string, mainClass string, extraCP, env []string) (string, error) {
+	t.Helper()
 	cp, _ := fixture.classpath()
 	dir := t.TempDir()
 	r, err := zip.OpenReader(jar)
@@ -187,6 +193,7 @@ func (fixture springFixture) boot(t *testing.T, jar string, mainClass string, ex
 	libCP = append(libCP, fixture.witness)
 	cmd := exec.Command("java", "-Dserver.address=127.0.0.1", "-cp", strings.Join(libCP, string(os.PathListSeparator)), "AssessmentWitness", mainClass)
 	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), env...)
 	out, err := cmd.CombinedOutput()
 	return string(out), err
 }

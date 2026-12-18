@@ -24,9 +24,28 @@ use Desktop, Documents, Dropbox, or an iCloud folder.
 mkdir -p "$HOME/Library/Application Support/jago/reports"
 jago try \
   -o "$HOME/Library/Application Support/jago/reports/work.json" \
+  --config-dir /path/to/the/directory/the-app/starts/in \
+  --config-arg --spring.profiles.active=prod \
+  --config-env SPRING_APPLICATION_JSON='{"server":{"servlet":{"context-path":"/api"}}}' \
+  --config-sysprop spring.temporal.namespace=prod \
   /path/to/the-app.jar \
   > "$HOME/Library/Application Support/jago/reports/work.txt"
 ```
+
+The `--config-*` flags give jago the configuration the application
+starts with: its working directory, its command-line arguments, its
+environment variables and the `-D` system properties on its `java`
+command line. Use the ones the real deployment uses. `--config-dir` is
+required whenever another `--config-*` flag is given. jago cannot see
+the `java` command line, so the report states its assumption: the
+only `-D` options are those given with `--config-sysprop` and those in
+`JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS` or `_JAVA_OPTIONS` given with
+`--config-env`. A Spring property such as the context path or a
+Temporal namespace can be replaced from any of them, so jago decides
+such a property only against that configuration. Without them, the
+report says once how many operations wait on which properties and
+leaves them unconfirmed. `--config-dir` with an empty directory means
+"no other files". jago never reads its own environment.
 
 The text is the readable report. The JSON is the stable contract
 (`version` 1). Both files stay in that directory. jago does not send
@@ -83,8 +102,10 @@ esac
 
 `docs/try/petclinic.txt` and `docs/try/fact.txt` (and the JSON beside
 them) are the reports for the Spring PetClinic jar and the HMCTS FACT
-jar. The `input` line is the path you passed, and `revision` is the
-commit you built. The operation lines, the blocker lines, and the
+jar, run with an empty `--config-dir`. The `input` line is the path you
+passed, `revision` is the commit you built, and the `reference
+configuration` line names your temporary directory; the recipe drops
+all three. The operation lines, the blocker lines, and the
 totals match the reference:
 
 ```sh
@@ -92,9 +113,9 @@ totals match the reference:
   set -e
   reports=$(mktemp -d)
   trap 'rm -r "$reports"' EXIT
-  ./jago try /path/to/spring-petclinic.jar > "$reports/actual"
-  sed '/^input:/d; /^revision:/d; /^tool:/d' petclinic.txt > "$reports/reference"
-  sed '/^input:/d; /^revision:/d; /^tool:/d' "$reports/actual" > "$reports/normalized"
+  ./jago try --config-dir "$(mktemp -d)" /path/to/spring-petclinic.jar > "$reports/actual"
+  sed '/^input:/d; /^revision:/d; /^tool:/d; /^reference configuration:/d' petclinic.txt > "$reports/reference"
+  sed '/^input:/d; /^revision:/d; /^tool:/d; /^reference configuration:/d' "$reports/actual" > "$reports/normalized"
   diff -u "$reports/reference" "$reports/normalized"
 )
 ```

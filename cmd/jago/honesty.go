@@ -5,6 +5,7 @@ package main
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
@@ -50,6 +51,7 @@ const (
 	stageOwnership = "ownership"
 	stageClosure   = "closure"
 	stageBuild     = "build"
+	stageConfig    = "configuration"
 )
 
 // readGaps are class files and method bodies the sweep could not read.
@@ -205,6 +207,25 @@ func placeholderUnknown(op spring.Operation) (unknownView, bool) {
 	}, true
 }
 
+// temporalUnknown is the runtime-evidence unknown for a Temporal
+// declaration. It is absent when the namespace, task queue and worker
+// package are all literal, and otherwise names each one that is not.
+func temporalUnknown(op spring.Operation) (unknownView, bool) {
+	detail := "Temporal starter declaration. Active namespace, task queue and worker registration need runtime evidence."
+	if f := op.Temporal; f != nil {
+		if len(f.Unresolved) == 0 {
+			return unknownView{}, false
+		}
+		var parts []string
+		for _, gap := range f.Unresolved {
+			parts = append(parts, gap.Fact+" ("+gap.Reason+")")
+		}
+		detail = "Temporal starter declaration. Unresolved: " + strings.Join(parts, "; ") +
+			". Where this declaration is registered needs runtime evidence."
+	}
+	return unknownView{Kind: "configuration-dependent", Name: op.Name, Class: op.Class, Detail: detail}, true
+}
+
 const (
 	verdictConvertible = "would_convert"
 	verdictBlocked     = "would_not_convert"
@@ -328,4 +349,133 @@ func finishReport(rep *tryReport, e assessmentEvidence, operations []operationEv
 	rep.Status = "complete"
 	rep.Diagnostic = ""
 	return nil
+}
+
+// outsideConfigurationGap is the one run-level statement that some
+// operations depend on Spring properties that outside configuration can
+// override, and that no reference configuration was given. Each such
+// operation stays unconfirmed; the properties are not repeated on every
+// operation, whose own detail (Temporal facts) already names what it lacks.
+func outsideConfigurationGap(properties []string, conditions map[string][]string, operations []operationView) (*Gap, []outsideProperty) {
+	var http, temporal int
+	for _, op := range operations {
+		switch {
+		case op.Temporal != nil:
+			temporal++
+		case op.Kind == "http":
+			http++
+		}
+	}
+	var detail []outsideProperty
+	var routes, workers []string
+	for _, p := range properties {
+		if strings.HasPrefix(p, "spring.temporal.") {
+			if temporal != 0 {
+				workers = append(workers, p)
+				detail = append(detail, outsideProperty{Name: p, Operations: temporal})
+			}
+		} else if http != 0 {
+			routes = append(routes, p)
+			detail = append(detail, outsideProperty{Name: p, Operations: http})
+		}
+	}
+	// Class-level conditions that read a property: an operation depends on
+	// the properties its class (or the class it is nested in) asked for.
+	dependent := func(op operationView, classes []string) bool {
+		for _, class := range classes {
+			if op.Class == class || strings.HasPrefix(op.Class, class+"$") {
+				return true
+			}
+		}
+		return false
+	}
+	var guarded []string
+	for p := range conditions {
+		guarded = append(guarded, p)
+	}
+	sort.Strings(guarded)
+	classes := map[string]bool{}
+	for _, p := range guarded {
+		n := 0
+		for _, op := range operations {
+			if dependent(op, conditions[p]) {
+				n++
+			}
+		}
+		for _, c := range conditions[p] {
+			classes[c] = true
+		}
+		detail = append(detail, outsideProperty{Name: p, Operations: n})
+	}
+	if len(detail) == 0 {
+		return nil, nil
+	}
+	var parts []string
+	depends := 0
+	for _, op := range operations {
+		on := op.Temporal != nil && len(workers) != 0 || op.Temporal == nil && op.Kind == "http" && len(routes) != 0
+		for _, p := range guarded {
+			on = on || dependent(op, conditions[p])
+		}
+		if on {
+			depends++
+		}
+	}
+	if len(routes) != 0 {
+		parts = append(parts, fmt.Sprintf("%s depend on %s", counted(http, "HTTP operation"), strings.Join(routes, ", ")))
+	}
+	if len(workers) != 0 {
+		parts = append(parts, fmt.Sprintf("%s depend on %s", counted(temporal, "Temporal declaration"), strings.Join(workers, ", ")))
+	}
+	if len(guarded) != 0 {
+		parts = append(parts, fmt.Sprintf("%s have conditions on %s", counted(len(classes), "class"), strings.Join(guarded, ", ")))
+	}
+	return &Gap{Stage: stageConfig, Reason: fmt.Sprintf(
+		"%s depend on Spring properties that the environment, command-line arguments, SPRING_APPLICATION_JSON, system properties and files outside the jar can override, and no reference configuration was given: %s. They stay unconfirmed. "+
+			"Give the configuration the application starts with: --config-dir DIR (required; an empty directory means no other files), --config-arg ARG, --config-env KEY=VALUE and --config-sysprop KEY=VALUE for java -D (each repeatable).",
+		counted(depends, "operation"), strings.Join(parts, "; "))}, detail
+}
+
+// outsideEntryNote names, for the run's one configuration gap, the
+// properties that can register a family's entry points by name
+// (spring.temporal.workers) when no reference configuration was given.
+// Such an entry point runs application code no operation accounts for,
+// so the note does not depend on the operations the run found.
+func outsideEntryNote(entries map[string]string) string {
+	if len(entries) == 0 {
+		return ""
+	}
+	var names []string
+	for prefix, family := range entries {
+		names = append(names, prefix+" ("+family+")")
+	}
+	sort.Strings(names)
+	return "Entry points registered by name through " + strings.Join(names, ", ") +
+		" run application code no operation accounts for, and the environment, command-line arguments, SPRING_APPLICATION_JSON, system properties and files outside the jar can set them."
+}
+
+// withEntryNote adds the entry-point note to the run's one
+// configuration gap, making that gap when there is none.
+func withEntryNote(gap *Gap, note string) *Gap {
+	switch {
+	case note == "":
+		return gap
+	case gap == nil:
+		return &Gap{Stage: stageConfig, Reason: note + " No reference configuration was given. " + configurationFlags}
+	}
+	gap.Reason += " " + note
+	return gap
+}
+
+// configurationFlags says how to give the reference configuration.
+const configurationFlags = "Give the configuration the application starts with: --config-dir DIR (required; an empty directory means no other files), --config-arg ARG, --config-env KEY=VALUE and --config-sysprop KEY=VALUE for java -D (each repeatable)."
+
+func counted(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	if stem, ok := strings.CutSuffix(noun, "y"); ok {
+		return fmt.Sprintf("%d %sies", n, stem)
+	}
+	return fmt.Sprintf("%d %ss", n, noun)
 }

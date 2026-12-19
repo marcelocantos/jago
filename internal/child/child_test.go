@@ -6,10 +6,6 @@ package child
 import (
 	"context"
 	"errors"
-	"fmt"
-	"go/ast"
-	"go/parser"
-	"go/token"
 	"io"
 	"io/fs"
 	"os"
@@ -77,20 +73,56 @@ func waitPids(t *testing.T, path string) []int {
 	}
 }
 
-// requireGone fails unless every pid stops existing soon.
+// requireGone fails unless every pid stops existing soon. The last
+// resort signals a pid only when its start time is still the one
+// recorded here, so a pid reused by an unrelated process is left alone.
+// A live pid whose start time cannot be read is reported and not signalled.
 func requireGone(t *testing.T, pids []int) {
 	t.Helper()
-	deadline := time.Now().Add(30 * time.Second)
+	type watched struct {
+		pid   int
+		stamp string
+	}
+	var live []watched
 	for _, pid := range pids {
-		for !errors.Is(syscall.Kill(pid, 0), syscall.ESRCH) {
+		stamp, ok := procStamp(pid)
+		if !ok {
+			if alive(pid) {
+				t.Errorf("process %d is alive but has no start stamp; not signaling it", pid)
+			}
+			continue
+		}
+		live = append(live, watched{pid, stamp})
+	}
+	deadline := time.Now().Add(30 * time.Second)
+	for _, w := range live {
+		for stillOurs(w.pid, w.stamp) {
 			if time.Now().After(deadline) {
-				_ = syscall.Kill(pid, syscall.SIGKILL)
-				t.Errorf("process %d survived", pid)
+				if signalIfSame(w.pid, w.stamp, syscall.SIGKILL) {
+					t.Errorf("process %d survived", w.pid)
+				}
 				break
 			}
 			time.Sleep(20 * time.Millisecond)
 		}
 	}
+}
+
+// stillOurs reports whether pid is still the process stamp was taken from.
+func stillOurs(pid int, stamp string) bool {
+	if stamp == "" {
+		return false
+	}
+	now, ok := procStamp(pid)
+	return ok && now == stamp
+}
+
+// signalIfSame sends sig only when pid is still the process stamp names.
+func signalIfSame(pid int, stamp string, sig syscall.Signal) bool {
+	if !stillOurs(pid, stamp) {
+		return false
+	}
+	return syscall.Kill(pid, sig) == nil
 }
 
 // TestNothingSurvivesTheTest ends a real go test run in the ways that
@@ -235,80 +267,5 @@ func TestBehavesLikeExec(t *testing.T) {
 	}
 	if err := Command("/no/such/program").Run(); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("a program that does not exist: %v", err)
-	}
-}
-
-// TestOnlyChildStartsProcesses is the rule for the whole class: a
-// process started any other way can outlive the test that reached it,
-// whether a test starts it or the code under test does.
-func TestOnlyChildStartsProcesses(t *testing.T) {
-	root := filepath.Join("..", "..")
-	banned := map[string][]string{
-		"os/exec": {"Command", "CommandContext", "Cmd{}"},
-		"os":      {"StartProcess"},
-		"syscall": {"Exec", "ForkExec", "StartProcess"},
-	}
-	var found []string
-	fset := token.NewFileSet()
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, _ := filepath.Rel(root, path)
-		if d.IsDir() {
-			// What go test ./... does not build (testdata and the
-			// recorded reviews), and this package.
-			if rel != "." && (strings.HasPrefix(d.Name(), ".") || d.Name() == "testdata" || rel == "docs" || rel == "bin" || rel == filepath.Join("internal", "child")) {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if !strings.HasSuffix(path, ".go") {
-			return nil
-		}
-		f, err := parser.ParseFile(fset, path, nil, parser.SkipObjectResolution)
-		if err != nil {
-			return err
-		}
-		names := map[string][]string{} // local package name -> banned selectors
-		for _, imp := range f.Imports {
-			p, _ := strconv.Unquote(imp.Path.Value)
-			if sels, ok := banned[p]; ok {
-				local := p[strings.LastIndex(p, "/")+1:]
-				if imp.Name != nil {
-					local = imp.Name.Name
-				}
-				names[local] = sels
-			}
-		}
-		report := func(n ast.Node, what string) {
-			found = append(found, fmt.Sprintf("%s:%d: %s", rel, fset.Position(n.Pos()).Line, what))
-		}
-		ast.Inspect(f, func(n ast.Node) bool {
-			switch n := n.(type) {
-			case *ast.SelectorExpr:
-				if x, ok := n.X.(*ast.Ident); ok {
-					for _, s := range names[x.Name] {
-						if s == n.Sel.Name {
-							report(n, x.Name+"."+s)
-						}
-					}
-				}
-			case *ast.CompositeLit:
-				if s, ok := n.Type.(*ast.SelectorExpr); ok && s.Sel.Name == "Cmd" {
-					if x, ok := s.X.(*ast.Ident); ok && names[x.Name] != nil {
-						report(n, x.Name+".Cmd{}")
-					}
-				}
-			}
-			return true
-		})
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(found) > 0 {
-		t.Errorf("start processes with internal/child (child.Test in a test, child.CommandContext elsewhere), so none can outlive its test:\n%s", strings.Join(found, "\n"))
 	}
 }

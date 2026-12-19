@@ -1148,9 +1148,10 @@ targets:
     achieved: 2026-12-19
   T42:
     name: The oracle records and compares a Temporal history channel, and GET /start replays green against the JVM with its history
-    status: converging
+    status: achieved
     value: 0.0
     cost: 0.0
+    attestation: 'Commit 6c2026d8 on jago/temporal-oracle, rebased onto local master b5a4beaf. Gate cv 6167 passed and names that commit (gate-tree e95933e2). oracle-temporal cv 6168 passed in 95s: GET /start replayed on the generated binary behind jago hybrid, both task queues cut to Go, HTTP and history compared with the JVM. Live seeds caught on the workflow channel and named the event and field: activity id, worker identity, retry maximumAttempts, start-to-close timeout, ApplicationError type, failure message, and start-request task queue kind STICKY. Removing rt/temporal/client.go''s javaTaskQueue rewrite is not a history difference: a probe on server 1.33.0 recorded TASK_QUEUE_KIND_NORMAL whether the start request sent NORMAL or left the kind unset. Late workflow starts: TestLateWorkflowStartIsRecorded records a workflow started 800ms after the response; TestTemporalCaseWithNoWorkflowFails reports "no workflow recorded"; TestWorkflowStartedOnStopFails names an execution that appears after the final read. Those three ran in gate cv 6167 (oracle/internal/runner 31.5s). Activity-id counters are compared exactly (TestJavaActivityIDCounters). Message non-retryable and details remain unit-level in TestWorkflowSeedsAreNamed. The gate still skips TestOracleTemporalReplay unless JAGO_TEMPORAL_E2E=1; enabling it would add about 95s.'
     acceptance:
     - The oracle starts a Temporal server per case bound to 127.0.0.1 on a port chosen at run time and gives stands ${TEMPORAL_TARGET} and ${TEMPORAL_NAMESPACE}.
     - After each step it reads every execution started in the case with GetWorkflowExecutionHistory and records, per execution, the event type sequence and the behavioural attributes listed in docs/design/oracle.md, payload bytes included. Settle watches the case's executions, histories are read once more before the service stops, and an execution that appears after that final read fails the case. A Temporal case that records none reports "no workflow recorded".
@@ -1163,12 +1164,15 @@ targets:
       Restored from git revision 15be5205b31a0c94c5ac78881a5b1e9c860ba24d on 2026-12-19: Temporal client branch: T37-T42 from jago/ledger-integration (15be5205), as T43/T44 were restored
 
       Reopened 2026-12-19: Claude review found late workflow starts unread, activity ids matched by form only, and bullet 4 evidence that is unit-level rather than a live task-queue-kind seed. Rebased onto local master b5a4beaf; the earlier achieved mark was dropped because it did not match bullet 4.
+
+      Achieved 2026-12-19: Commit 6c2026d8 on jago/temporal-oracle, rebased onto local master b5a4beaf. Gate cv 6167 passed and names that commit (gate-tree e95933e2). oracle-temporal cv 6168 passed in 95s: GET /start replayed on the generated binary behind jago hybrid, both task queues cut to Go, HTTP and history compared with the JVM. Live seeds caught on the workflow channel and named the event and field: activity id, worker identity, retry maximumAttempts, start-to-close timeout, ApplicationError type, failure message, and start-request task queue kind STICKY. Removing rt/temporal/client.go's javaTaskQueue rewrite is not a history difference: a probe on server 1.33.0 recorded TASK_QUEUE_KIND_NORMAL whether the start request sent NORMAL or left the kind unset. Late workflow starts: TestLateWorkflowStartIsRecorded records a workflow started 800ms after the response; TestTemporalCaseWithNoWorkflowFails reports "no workflow recorded"; TestWorkflowStartedOnStopFails names an execution that appears after the final read. Those three ran in gate cv 6167 (oracle/internal/runner 31.5s). Activity-id counters are compared exactly (TestJavaActivityIDCounters). Message non-retryable and details remain unit-level in TestWorkflowSeedsAreNamed. The gate still skips TestOracleTemporalReplay unless JAGO_TEMPORAL_E2E=1; enabling it would add about 95s.
     depends_on:
     - T38
     tags:
     - temporal
     origin: Overseer brief 2026-12-18 (Temporal runtime)
     discovered: 2026-12-18
+    achieved: 2026-12-19
   T43:
     name: A provider is judged only when Spring registers it
     status: achieved

@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -19,6 +18,7 @@ import (
 	"time"
 
 	"github.com/marcelocantos/jago/internal/cut"
+	"github.com/marcelocantos/jago/internal/gradletest"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/rt/kafka/kafkatest"
 )
@@ -44,11 +44,9 @@ func TestGeneratedKafkaListenerMatchesJVM(t *testing.T) {
 	}
 	t.Cleanup(func() { os.RemoveAll(dir) })
 	src, _ := filepath.Abs(filepath.Join("..", "..", "rt", "kafka", "testdata", "listener"))
-	gradle := exec.Command("gradle", "-q", "--offline", "--no-daemon", "-p", src, "bootJar", "printClasspath",
-		"-PfixtureBuildDir="+filepath.Join(dir, "build"), "--project-cache-dir", filepath.Join(dir, "gradle-project"))
-	gradle.Env = append(os.Environ(), "JAVA_HOME="+home)
-	if out, err := gradle.CombinedOutput(); err != nil {
-		t.Fatalf("gradle: %v\n%s", err, out)
+	if _, err := gradletest.Run(home, "-q", "-p", src, "bootJar", "printClasspath",
+		"-PfixtureBuildDir="+filepath.Join(dir, "build"), "--project-cache-dir", filepath.Join(dir, "gradle-project")); err != nil {
+		t.Fatal(err)
 	}
 	jar := filepath.Join(dir, "build", "libs", "listener.jar")
 	os.Setenv("JAGO_JAVA_HOME", home)

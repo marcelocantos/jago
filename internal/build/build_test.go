@@ -24,6 +24,7 @@ import (
 
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/internal/gen"
+	"github.com/marcelocantos/jago/internal/gradletest"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/rt/config"
@@ -91,15 +92,13 @@ func seedApp(t *testing.T) {
 			seed.dir = dir
 			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
 			gradle := func(variant, out string) error {
-				args := []string{"-q", "--no-daemon", "-p", src, "bootJar", "printClasspath", "-PseedBuildDir=" + out,
-					"--project-cache-dir", filepath.Join(dir, "gradle-project-"+variant), "-g", filepath.Join(dir, "gradle-home")}
+				args := []string{"-q", "-p", src, "bootJar", "printClasspath", "-PseedBuildDir=" + out,
+					"--project-cache-dir", filepath.Join(dir, "gradle-project-"+variant)}
 				if variant != "" {
 					args = append(args, "-Pvariant="+variant)
 				}
-				cmd := exec.Command("gradle", args...)
-				cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
-				if data, err := cmd.CombinedOutput(); err != nil {
-					return fmt.Errorf("gradle %s: %v\n%s", variant, err, data)
+				if _, err := gradletest.Run(home, args...); err != nil {
+					return fmt.Errorf("gradle %s: %v", variant, err)
 				}
 				return nil
 			}
@@ -648,11 +647,9 @@ func registrarApp(t *testing.T) {
 			}
 			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
 			out := filepath.Join(seed.dir, "build-registrar")
-			cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant=registrar",
-				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-registrar"), "-g", filepath.Join(seed.dir, "gradle-home"))
-			cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
-			if data, err := cmd.CombinedOutput(); err != nil {
-				return fmt.Errorf("gradle registrar: %v\n%s", err, data)
+			if _, err := gradletest.Run(home, "-q", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant=registrar",
+				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-registrar")); err != nil {
+				return fmt.Errorf("gradle registrar: %v", err)
 			}
 			registrarSeed.jar = filepath.Join(out, "libs", "seedapp-1.0.jar")
 			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: registrarSeed.jar, WorkDir: filepath.Join(seed.dir, "witness-registrar"), AppArgs: []string{testServerAddress, "--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
@@ -931,11 +928,9 @@ func (v *seedVariant) build(t *testing.T, variant string) {
 			}
 			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
 			out := filepath.Join(seed.dir, "build-"+variant)
-			cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant="+variant,
-				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-"+variant), "-g", filepath.Join(seed.dir, "gradle-home"))
-			cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
-			if data, err := cmd.CombinedOutput(); err != nil {
-				return fmt.Errorf("gradle %s: %v\n%s", variant, err, data)
+			if _, err := gradletest.Run(home, "-q", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant="+variant,
+				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-"+variant)); err != nil {
+				return fmt.Errorf("gradle %s: %v", variant, err)
 			}
 			v.jar = filepath.Join(out, "libs", "seedapp-1.0.jar")
 			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: v.jar, WorkDir: filepath.Join(seed.dir, "witness-"+variant), AppArgs: []string{testServerAddress, "--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})

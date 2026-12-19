@@ -8,13 +8,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/gradletest"
 	"github.com/marcelocantos/jago/internal/witness"
 )
 
@@ -39,11 +39,9 @@ func multiModule(t *testing.T) {
 			}
 			src, _ := filepath.Abs(filepath.Join("testdata", "multimodule"))
 			out := filepath.Join(seed.dir, "multimodule")
-			cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, ":app:bootJar", ":app:printClasspath", "-PseedBuildDir="+out,
-				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-mm"), "-g", filepath.Join(seed.dir, "gradle-home"))
-			cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
-			if data, err := cmd.CombinedOutput(); err != nil {
-				return fmt.Errorf("gradle multimodule: %v\n%s", err, data)
+			if _, err := gradletest.Run(home, "-q", "-p", src, ":app:bootJar", ":app:printClasspath", "-PseedBuildDir="+out,
+				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-mm")); err != nil {
+				return fmt.Errorf("gradle multimodule: %v", err)
 			}
 			mm.jar = filepath.Join(out, "app", "libs", "app-1.0.jar")
 			mm.cp = filepath.Join(out, "app", "classpath.txt")

@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/marcelocantos/jago/internal/cut"
+	"github.com/marcelocantos/jago/internal/gradletest"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
 )
@@ -60,11 +61,9 @@ func TestGeneratedTemporalServiceMatchesJVM(t *testing.T) {
 		t.Cleanup(func() { os.RemoveAll(dir) })
 	}
 	src, _ := filepath.Abs(filepath.Join("..", "..", "rt", "temporal", "testdata", "service"))
-	gradle := exec.Command("gradle", "-q", "--offline", "--no-daemon", "-p", src, "bootJar", "printClasspath",
-		"-PfixtureBuildDir="+filepath.Join(dir, "build"), "--project-cache-dir", filepath.Join(dir, "gradle-project"))
-	gradle.Env = append(os.Environ(), "JAVA_HOME="+home)
-	if out, err := gradle.CombinedOutput(); err != nil {
-		t.Fatalf("gradle: %v\n%s", err, out)
+	if _, err := gradletest.Run(home, "-q", "-p", src, "bootJar", "printClasspath",
+		"-PfixtureBuildDir="+filepath.Join(dir, "build"), "--project-cache-dir", filepath.Join(dir, "gradle-project")); err != nil {
+		t.Fatal(err)
 	}
 	jar := filepath.Join(dir, "build", "libs", "service.jar")
 	os.Setenv("JAGO_JAVA_HOME", home)

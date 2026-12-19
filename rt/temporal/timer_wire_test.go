@@ -5,6 +5,8 @@ package temporal
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -14,7 +16,11 @@ import (
 	historypb "go.temporal.io/api/history/v1"
 	"go.temporal.io/api/workflowservice/v1"
 	"google.golang.org/grpc"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+
+	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/web/webjava"
 )
 
 // The run id and counter 0 are the activity id in
@@ -39,7 +45,7 @@ func TestTimerCommandsUseTheJavaCounter(t *testing.T) {
 	t.Run("activity then timer", func(t *testing.T) {
 		r := &timerRun{originalRunID: timerFixtureRun, goToJava: map[string]string{}}
 		timer := startTimer("11")
-		r.rewriteCommands([]*commandpb.Command{scheduleActivity("keep"), timer})
+		rewrite(t, r, []*commandpb.Command{scheduleActivity("keep"), timer})
 		if got := timer.GetStartTimerCommandAttributes().GetTimerId(); got != timerUUID1 {
 			t.Fatalf("timer id %s, want counter 1 %s", got, timerUUID1)
 		}
@@ -51,7 +57,7 @@ func TestTimerCommandsUseTheJavaCounter(t *testing.T) {
 		r := &timerRun{originalRunID: timerFixtureRun, goToJava: map[string]string{}}
 		timer := startTimer("5")
 		activity := scheduleActivity("keep")
-		r.rewriteCommands([]*commandpb.Command{timer, activity})
+		rewrite(t, r, []*commandpb.Command{timer, activity})
 		if got := timer.GetStartTimerCommandAttributes().GetTimerId(); got != timerUUID0 {
 			t.Fatalf("timer id %s, want counter 0 %s", got, timerUUID0)
 		}
@@ -90,7 +96,7 @@ func TestTimerHistoryTranslatesMatchingIDs(t *testing.T) {
 func TestTimerRewriteThenFoldCountsOnce(t *testing.T) {
 	r := &timerRun{originalRunID: timerFixtureRun, applied: 4, goToJava: map[string]string{}}
 	timer := startTimer("5")
-	r.rewriteCommands([]*commandpb.Command{timer})
+	rewrite(t, r, []*commandpb.Command{timer})
 	// The completion's next task carries the new events only, not the
 	// workflow's start, so the fold must not reset and must not count
 	// the command a second time.
@@ -102,7 +108,7 @@ func TestTimerRewriteThenFoldCountsOnce(t *testing.T) {
 		t.Fatalf("next = %d after rewrite and fold, want 1", r.next)
 	}
 	next := startTimer("11")
-	r.rewriteCommands([]*commandpb.Command{next})
+	rewrite(t, r, []*commandpb.Command{next})
 	if got := next.GetStartTimerCommandAttributes().GetTimerId(); got != timerUUID1 {
 		t.Fatalf("second timer %s, want counter 1 %s", got, timerUUID1)
 	}
@@ -114,7 +120,7 @@ func TestTimerActivityAdvancesTheCounter(t *testing.T) {
 		t.Fatal(err)
 	}
 	timer := startTimer("11")
-	r.rewriteCommands([]*commandpb.Command{timer})
+	rewrite(t, r, []*commandpb.Command{timer})
 	if got := timer.GetStartTimerCommandAttributes().GetTimerId(); got != timerUUID1 {
 		t.Fatalf("timer after an activity is %s, want %s", got, timerUUID1)
 	}
@@ -123,14 +129,19 @@ func TestTimerActivityAdvancesTheCounter(t *testing.T) {
 func TestTimerFullHistoryDoesNotDoubleCount(t *testing.T) {
 	r := &timerRun{originalRunID: timerFixtureRun, goToJava: map[string]string{}}
 	r.goToJava["99"] = timerUUID1 // an in-flight command the history does not have yet
-	events := []*historypb.HistoryEvent{
-		executionStarted(timerFixtureRun),
-		timerStarted(5, timerUUID0),
+	// Each fold is a fresh server history. The first rewrites the Java
+	// id to the Go event id in place; folding that slice again would
+	// present a Go-form id, which a live task must reject.
+	events := func() []*historypb.HistoryEvent {
+		return []*historypb.HistoryEvent{
+			executionStarted(timerFixtureRun),
+			timerStarted(5, timerUUID0),
+		}
 	}
-	if err := r.fold(events); err != nil {
+	if err := r.fold(events()); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.fold(events); err != nil {
+	if err := r.fold(events()); err != nil {
 		t.Fatal(err)
 	}
 	if r.next != 1 {
@@ -276,6 +287,156 @@ func TestTimerRawHistoryTranslates(t *testing.T) {
 	if w.byRun["run-raw"].next != 1 {
 		t.Fatalf("second raw history next = %d, want 1", w.byRun["run-raw"].next)
 	}
+}
+
+func rewrite(t *testing.T, r *timerRun, cmds []*commandpb.Command) {
+	t.Helper()
+	if err := r.rewriteCommands(cmds); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestJavaRequestsRejectsAStartTimerWithNoRun(t *testing.T) {
+	invoked := false
+	invoker := func(context.Context, string, any, any, *grpc.ClientConn, ...grpc.CallOption) error {
+		invoked = true
+		return nil
+	}
+	timer := startTimer("5")
+	unknown := &workflowservice.RespondWorkflowTaskCompletedRequest{
+		TaskToken: []byte("timer-unknown-token"),
+		Commands:  []*commandpb.Command{timer},
+	}
+	err := javaRequests(context.Background(), "/Respond", unknown, &workflowservice.RespondWorkflowTaskCompletedResponse{}, nil, invoker)
+	if err == nil || !strings.Contains(err.Error(), "no run") {
+		t.Fatalf("unknown token: %v, want the missing run named", err)
+	}
+	if invoked {
+		t.Fatal("the task was sent with a timer whose run is unknown")
+	}
+	if got := timer.GetStartTimerCommandAttributes().GetTimerId(); got != "5" {
+		t.Fatalf("timer id rewritten to %s", got)
+	}
+
+	// An activity completion with no run still goes out: it carries no
+	// timer id to get wrong.
+	invoked = false
+	activity := &workflowservice.RespondWorkflowTaskCompletedRequest{
+		TaskToken: []byte("timer-unknown-token"),
+		Commands:  []*commandpb.Command{scheduleActivity("keep")},
+	}
+	if err := javaRequests(context.Background(), "/Respond", activity, &workflowservice.RespondWorkflowTaskCompletedResponse{}, nil, invoker); err != nil {
+		t.Fatal(err)
+	}
+	if !invoked {
+		t.Fatal("an activity completion with no run was refused")
+	}
+
+	// A run that was polled but never learnt its original run id cannot
+	// derive a Java timer id either.
+	const runID = "timer-no-original-run"
+	const token = "timer-no-original-token"
+	t.Cleanup(func() {
+		timerIDs.mu.Lock()
+		delete(timerIDs.byRun, runID)
+		delete(timerIDs.byToken, token)
+		timerIDs.mu.Unlock()
+	})
+	poll := &workflowservice.PollWorkflowTaskQueueResponse{
+		TaskToken:         []byte(token),
+		WorkflowExecution: &commonpb.WorkflowExecution{RunId: runID},
+		History:           &historypb.History{},
+	}
+	invoked = false
+	if err := javaRequests(context.Background(), "/Poll", &workflowservice.PollWorkflowTaskQueueRequest{}, poll, nil, invoker); err != nil {
+		t.Fatal(err)
+	}
+	bare := startTimer("5")
+	completed := &workflowservice.RespondWorkflowTaskCompletedRequest{
+		TaskToken: []byte(token),
+		Commands:  []*commandpb.Command{bare},
+	}
+	invoked = false
+	err = javaRequests(context.Background(), "/Respond", completed, &workflowservice.RespondWorkflowTaskCompletedResponse{}, nil, invoker)
+	if err == nil || !strings.Contains(err.Error(), "original execution run id") {
+		t.Fatalf("empty original run id: %v", err)
+	}
+	if invoked {
+		t.Fatal("the task was sent with a timer and no original run id")
+	}
+	if got := bare.GetStartTimerCommandAttributes().GetTimerId(); got != "5" {
+		t.Fatalf("timer id rewritten to %s", got)
+	}
+	timerIDs.mu.Lock()
+	if _, ok := timerIDs.byRun[runID]; !ok {
+		timerIDs.mu.Unlock()
+		t.Fatal("a failed rewrite evicted the run")
+	}
+	timerIDs.mu.Unlock()
+}
+
+func TestReplayRejectsGoFormTimerID(t *testing.T) {
+	h := &historypb.History{Events: []*historypb.HistoryEvent{
+		executionStarted(timerFixtureRun),
+		timerStarted(5, "5"),
+	}}
+	data, err := protojson.Marshal(h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := filepath.Join(t.TempDir(), "history.json")
+	if err := os.WriteFile(f, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	err = Replay(webjava.JDK(), map[string]any{"PublicFlow": flow(flowBody)}, []History{{File: f}})
+	if err == nil || !strings.Contains(err.Error(), `"5"`) || !strings.Contains(err.Error(), timerUUID0) {
+		t.Fatalf("replay error %v, want the Go-form id and %s", err, timerUUID0)
+	}
+}
+
+func TestTimerRunEvictedWhenTheWorkflowCloses(t *testing.T) {
+	w := &timerWire{byRun: map[string]*timerRun{}, byToken: map[string]*timerRun{}}
+	const runID = "timer-close-run"
+	const token = "timer-close-token"
+	w.notePoll(&workflowservice.PollWorkflowTaskQueueResponse{
+		TaskToken:         []byte(token),
+		WorkflowExecution: &commonpb.WorkflowExecution{RunId: runID},
+		History:           &historypb.History{Events: []*historypb.HistoryEvent{executionStarted(timerFixtureRun)}},
+	})
+	timer := startTimer("5")
+	req := &workflowservice.RespondWorkflowTaskCompletedRequest{
+		TaskToken: []byte(token),
+		Commands: []*commandpb.Command{timer, {
+			Attributes: &commandpb.Command_CompleteWorkflowExecutionCommandAttributes{
+				CompleteWorkflowExecutionCommandAttributes: &commandpb.CompleteWorkflowExecutionCommandAttributes{},
+			},
+		}},
+	}
+	if err := w.outgoing(req); err != nil {
+		t.Fatal(err)
+	}
+	if got := timer.GetStartTimerCommandAttributes().GetTimerId(); got != timerUUID0 {
+		t.Fatalf("timer id %s, want %s", got, timerUUID0)
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if _, ok := w.byRun[runID]; ok {
+		t.Fatal("the run is still registered after the workflow completed")
+	}
+	if _, ok := w.byToken[token]; ok {
+		t.Fatal("the task token is still registered after the workflow completed")
+	}
+}
+
+func TestJavaDurationOverflow(t *testing.T) {
+	defer func() {
+		p := recover()
+		s, _ := p.(string)
+		if !strings.Contains(s, "time.Duration") {
+			t.Fatalf("panic %v, want time.Duration named", p)
+		}
+	}()
+	javaDuration(java.DurationOfSeconds(1 << 34))
 }
 
 func executionStarted(runID string) *historypb.HistoryEvent {

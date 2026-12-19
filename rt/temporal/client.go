@@ -220,7 +220,9 @@ func javaRequests(ctx context.Context, method string, req, reply any, cc *grpc.C
 			r.WorkerVersion = &commonpb.WorkerVersionStamp{}
 		}
 	}
-	timerIDs.outgoing(req)
+	if err := timerIDs.outgoing(req); err != nil {
+		return err
+	}
 	if err := invoker(ctx, method, req, reply, cc, opts...); err != nil {
 		return err
 	}

@@ -80,6 +80,7 @@ func TestNoiseFields(t *testing.T) {
 		"timerStartedEventAttributes.timerId uuid3",
 		"timerFiredEventAttributes.timerId uuid3",
 		"timerCanceledEventAttributes.timerId uuid3",
+		"timerCanceledEventAttributes.identity pid@host",
 	}
 	var got []string
 	for _, f := range NoiseFields {

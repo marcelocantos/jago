@@ -18,6 +18,7 @@ import (
 	"time"
 
 	failurepb "go.temporal.io/api/failure/v1"
+	"go.temporal.io/sdk/client"
 	"go.temporal.io/sdk/converter"
 	"go.temporal.io/sdk/workflow"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -105,8 +106,27 @@ func flowBody(th *java.Thread, value string) string {
 	if value == "sleep0" {
 		Sleep(th, java.DurationOfSeconds(0))
 	}
+	if value == "sleep-sleep" {
+		Sleep(th, java.DurationOfMillis(1))
+		Sleep(th, java.DurationOfMillis(1))
+		return "slept-twice"
+	}
+	if value == "two-timers" {
+		a := NewTimer(th, java.DurationOfMillis(1))
+		b := NewTimer(th, java.DurationOfMillis(2))
+		a.Get(th)
+		b.Get(th)
+		return "two-timers"
+	}
+	if value == "timer-act-timer" {
+		Sleep(th, java.DurationOfMillis(1))
+	}
+	if value == "cancel" {
+		Sleep(th, java.DurationOfHours(1))
+		return "cancelled"
+	}
 	greeted := flowGreet(th, value)
-	if value == "then-sleep" {
+	if value == "then-sleep" || value == "timer-act-timer" {
 		Sleep(th, java.DurationOfMillis(1))
 	}
 	return greeted
@@ -140,7 +160,7 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 	// Timers are a second wave. The first already starts one server per
 	// run; another fifteen at the same time would pile onto that.
 	core := []string{"sample", "fail:boom", "failcause:boom", "failnull", "info", "time"}
-	timers := []string{"sleep", "timer", "sleep-then", "then-sleep", "sleep0"}
+	timers := []string{"sleep", "timer", "sleep-then", "then-sleep", "sleep0", "sleep-sleep", "timer-act-timer", "two-timers"}
 	inputs := append(append([]string{}, core...), timers...)
 	// FlowImpl's replay-aware logger writes here: once per Go execution,
 	// never while the replayer replays.
@@ -307,16 +327,18 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 	// A timer id that is not the Java SDK's fails both replayers, and
 	// the error names the id that was stored. Rewriting by position
 	// would let this succeed.
-	sleep := indexOf(inputs, "sleep")
-	if err := replay("seeded timer id", plantTimerIDs(t, base[sleep][0].history), flowBody); err == nil || !strings.Contains(err.Error(), "seeded-timer-id") {
-		t.Errorf("seed: a JVM history with a changed timer id: replay error %v, want the stored id named", err)
-	} else {
-		t.Logf("seeded timer id caught by the Go replayer: %.240s", err)
-	}
-	if out, err := replayOnJVM(t, cp, plantTimerIDs(t, base[sleep][2].history)); err == nil || !strings.Contains(out, "seeded-timer-id") {
-		t.Errorf("seed: a Go history with a changed timer id: JVM replay %v\n%s, want the stored id named", err, out)
-	} else {
-		t.Logf("seeded timer id caught by the JVM replayer: %.240s", out)
+	for _, in := range []string{"sleep", "timer", "sleep-then", "then-sleep", "sleep-sleep", "timer-act-timer", "two-timers"} {
+		idx := indexOf(inputs, in)
+		if err := replay("seeded timer id", plantTimerIDs(t, base[idx][0].history), flowBody); err == nil || !strings.Contains(err.Error(), "seeded-timer-id") {
+			t.Errorf("seed: a JVM %s history with a changed timer id: replay error %v, want the stored id named", in, err)
+		} else {
+			t.Logf("seeded timer id on %s caught by the Go replayer: %.240s", in, err)
+		}
+		if out, err := replayOnJVM(t, cp, plantTimerIDs(t, base[idx][2].history)); err == nil || !strings.Contains(out, "seeded-timer-id") {
+			t.Errorf("seed: a Go %s history with a changed timer id: JVM replay %v\n%s, want the stored id named", in, err, out)
+		} else {
+			t.Logf("seeded timer id on %s caught by the JVM replayer: %.240s", in, out)
+		}
 	}
 	// The Go SDK matches a scheduled activity by id and type alone; an
 	// activity input computed from the namespace the history file does
@@ -636,4 +658,137 @@ func (m mutateAll) ErrorToFailure(err error) *failurepb.Failure {
 	f := m.FailureConverter.ErrorToFailure(err)
 	m.change(f)
 	return f
+}
+
+// TestCancelSleepMatchesJVM cancels a workflow blocked in
+// Workflow.sleep. The Java SDK completes that promise with
+// CanceledFailure and, because the client asked, cancels the execution
+// with an empty command, in the same task that cancels the timer. Two
+// JVM runs decide the noise; the Go run is the candidate. Each run has
+// its own server: a dev server's task ids count from a fixed start, and
+// a second run on the same server would move them.
+func TestCancelSleepMatchesJVM(t *testing.T) {
+	cp := fixtureClasspath(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Minute)
+	defer cancel()
+	const id = "cancel-sleep"
+	jvm1 := cancelSleep(t, ctx, cp, id, false)
+	jvm2 := cancelSleep(t, ctx, cp, id, false)
+	got := cancelSleep(t, ctx, cp, id, true)
+	cmp := temporaltest.Compare(jvm1, jvm2, got)
+	for _, d := range cmp.Diffs {
+		t.Errorf("cancel: %s", d)
+	}
+	if len(cmp.Diffs) > 0 {
+		t.Logf("jvm: %s", eventTypes(jvm1))
+		t.Logf("go:  %s", eventTypes(got))
+	}
+	t.Logf("cancel: %d events, %d fields compared exactly, %d noise, %d set aside", cmp.Events, cmp.Compared, len(cmp.Noise), len(cmp.SetAside))
+	if err := replayFlow(t, jvm1, flowBody); err != nil {
+		t.Errorf("the Go workflow does not replay the JVM's cancelled history: %v", err)
+	}
+	out, err := replayOnJVM(t, cp, got)
+	if err != nil || !strings.Contains(out, "REPLAY ok") {
+		t.Errorf("the JVM does not replay the Go cancelled history: %v\n%s", err, out)
+	}
+	if err := replayFlow(t, plantTimerIDs(t, jvm1), flowBody); err == nil || !strings.Contains(err.Error(), "seeded-timer-id") {
+		t.Errorf("seed: a cancelled JVM history with a changed timer id: %v", err)
+	}
+	if out, err := replayOnJVM(t, cp, plantTimerIDs(t, got)); err == nil || !strings.Contains(out, "seeded-timer-id") {
+		t.Errorf("seed: a cancelled Go history with a changed timer id: %v\n%s", err, out)
+	}
+}
+
+func cancelSleep(t *testing.T, ctx context.Context, cp, id string, goes bool) temporaltest.Run {
+	t.Helper()
+	server, err := temporaltest.Start(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer server.Stop()
+	c, err := Dial(ctx, &ClientOptions{Target: server.Target, JDK: webjava.JDK()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	if goes {
+		w := c.NewWorker("fixture")
+		w.RegisterWorkflow("PublicFlow", flow(flowBody))
+		if err := w.Start(); err != nil {
+			t.Fatal(err)
+		}
+		defer w.Stop()
+	} else {
+		j, err := startJVM(cp, "workflow-worker", server.Target, activityQueue)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.stop()
+		if _, err := j.await("WORKER ready"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := c.SDK().ExecuteWorkflow(ctx, client.StartWorkflowOptions{ID: id, TaskQueue: "fixture"}, "PublicFlow", "cancel"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := waitForEvent(ctx, server, id, "EVENT_TYPE_TIMER_STARTED"); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.SDK().CancelWorkflow(ctx, id, ""); err != nil {
+		t.Fatal(err)
+	}
+	h, err := waitForEvent(ctx, server, id, "EVENT_TYPE_WORKFLOW_EXECUTION_CANCELED")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h
+}
+
+func waitForEvent(ctx context.Context, server *temporaltest.Server, id, want string) (temporaltest.Run, error) {
+	deadline := time.Now().Add(45 * time.Second)
+	var last temporaltest.Run
+	for {
+		h, err := server.History(ctx, "default", id)
+		if err != nil {
+			return h, err
+		}
+		last = h
+		for _, ev := range h.Events {
+			if ev["eventType"] == want {
+				return h, nil
+			}
+		}
+		if time.Now().After(deadline) || ctx.Err() != nil {
+			return last, fmt.Errorf("no %s in %s", want, eventTypes(last))
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+func eventTypes(h temporaltest.Run) string {
+	var b strings.Builder
+	for i, ev := range h.Events {
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		fmt.Fprintf(&b, "%v", ev["eventType"])
+	}
+	return b.String()
+}
+
+func replayFlow(t *testing.T, h temporaltest.Run, body func(th *java.Thread, value string) string) error {
+	t.Helper()
+	hist, err := h.Proto()
+	if err != nil {
+		return err
+	}
+	data, err := protojson.Marshal(hist)
+	if err != nil {
+		return err
+	}
+	f := filepath.Join(t.TempDir(), "history.json")
+	if err := os.WriteFile(f, data, 0o644); err != nil {
+		return err
+	}
+	return Replay(webjava.JDK(), map[string]any{"PublicFlow": flow(body)}, []History{{File: f}})
 }

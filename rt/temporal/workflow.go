@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"math"
 	"os"
 	"slices"
 	"strconv"
@@ -120,11 +121,23 @@ func Run[R any](ctx workflow.Context, body func(th *java.Thread) R) (r R, err er
 	defer java.BindWorkflow(th)()
 	defer func() {
 		if p := recover(); p != nil {
-			if t, ok := java.Caught(p).(temporalFailure); ok {
-				err = &JavaError{Throwable: t}
-				return
+			caught := java.Caught(p)
+			t, ok := caught.(temporalFailure)
+			if !ok {
+				panic(p)
 			}
-			panic(p)
+			je := &JavaError{Throwable: t}
+			// Java's cancelWorkflow sends an empty CancelWorkflowExecution.
+			// The Go SDK emits that command only when the workflow error
+			// unwraps to a CanceledError, and it copies that error's
+			// details onto the command, so the cause carries none.
+			// A CanceledFailure while the workflow was not cancelled
+			// fails the workflow, as Java does when isCancelRequested
+			// is false.
+			if _, isCancel := caught.(*CanceledFailure); isCancel && temporal.IsCanceledError(ctx.Err()) {
+				je.cause = temporal.NewCanceledError()
+			}
+			err = je
 		}
 	}()
 	return body(th), nil
@@ -350,7 +363,24 @@ func (o *replayOutcome) matches(h *historypb.History, dc converter.DataConverter
 			want, got = want.GetCause(), got.GetCause()
 		}
 		return nil
-	case enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_CANCELED, enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_TERMINATED,
+	case enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_CANCELED:
+		// A client cancellation returns an error that unwraps to
+		// CanceledError, which is what makes the SDK emit
+		// CancelWorkflowExecution. Java's command carries no details,
+		// and neither does this error.
+		if !o.done || o.err == nil {
+			return errors.New("the history cancels, and the replayed workflow did not")
+		}
+		var canceled *temporal.CanceledError
+		if !errors.As(o.err, &canceled) {
+			return fmt.Errorf("the history cancels, and the replayed workflow returned %v", o.err)
+		}
+		want := last.GetWorkflowExecutionCanceledEventAttributes().GetDetails().GetPayloads()
+		if canceled.HasDetails() || len(want) != 0 {
+			return fmt.Errorf("the history cancels with %d detail payloads, and the replayed cancellation carrying details is %v", len(want), canceled.HasDetails())
+		}
+		return nil
+	case enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_TERMINATED,
 		enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_TIMED_OUT, enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_CONTINUED_AS_NEW:
 		return fmt.Errorf("the history closes with %s; replay compares the outcome of a completed or failed execution only", last.GetEventType())
 	}
@@ -547,7 +577,19 @@ func javaDuration(d *java.Duration) time.Duration {
 	if d == nil {
 		panic(java.New0((*java.NullPointerException).Init0))
 	}
-	return time.Duration(d.GetSeconds())*time.Second + time.Duration(d.GetNano())
+	sec := d.GetSeconds()
+	// time.Duration counts nanoseconds in an int64. A second count past
+	// this overflows the multiplication (TestJavaDurationOverflow).
+	const maxSec = int64(math.MaxInt64 / int64(time.Second))
+	if sec > maxSec || sec < -maxSec {
+		panic(fmt.Sprintf("rt/temporal: duration of %d seconds does not fit in time.Duration", sec))
+	}
+	out := time.Duration(sec) * time.Second
+	nano := time.Duration(d.GetNano())
+	if nano > 0 && out > math.MaxInt64-nano || nano < 0 && out < math.MinInt64-nano {
+		panic(fmt.Sprintf("rt/temporal: duration of %d seconds does not fit in time.Duration", sec))
+	}
+	return out + nano
 }
 
 // ActivityStub is what Workflow.newActivityStub returns, under the

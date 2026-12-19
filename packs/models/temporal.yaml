@@ -81,7 +81,8 @@ types:
       "newTimer(Ljava/time/Duration;)Lio/temporal/workflow/Promise;": {go: "temporal.NewTimer($th, $0)", thread: true}
   # Promise is refused except get (internal/closure/workflow.go). The
   # Go type is the timer's promise: newTimer is the only modelled call
-  # that returns one.
+  # that returns one (TestOnlyNewTimerReturnsAPromise). The get
+  # exemption is that fact, not a general Promise allowance (🎯T41).
   io/temporal/workflow/Promise:
     go: "*temporal.TimerPromise"
     members:

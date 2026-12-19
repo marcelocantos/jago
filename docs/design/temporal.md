@@ -249,8 +249,12 @@ namespace, workflow id, run ids, type, task queue and attempt);
 calling thread at each call, so a logger made in a static initialiser
 works. `Workflow.sleep(Duration)`, `Workflow.sleep(long)` and
 `Workflow.newTimer(Duration)` (🎯T46), recorded the same way, including
-a timer before an activity, an activity before a timer, and a zero
-sleep. `Async` and `Promise` are 🎯T41's, except `Promise.get`, which
+a timer before an activity, an activity before a timer, a zero
+sleep, two sequential timers, a timer on either side of an activity,
+and two timers outstanding at once. A client cancellation during a
+sleep cancels the execution in the same task that cancels the timer,
+as the JVM's does. The server does not schedule another workflow task
+for `TimerCanceled` alone. `Async` and `Promise` are 🎯T41's, except `Promise.get`, which
 is the wait on a timer.
 
 **Timers.** Both sleep overloads and the one-argument `newTimer` run
@@ -287,6 +291,14 @@ execution, shared with timers. `rt/temporal`'s stub does the same, and
 history against that derivation. The set is every counter value up to
 the number of events, not the slot; a timer in the wrong slot still
 has the form, and replay is what rejects it.
+
+A timer or an activity that workflow code draws and then cancels
+before its command is sent does not consume a counter slot: the
+command never reaches the server, and the next id takes that slot.
+Sending the command anyway, or skipping one the other SDK sent,
+shifts every later id. Replay catches it. The stored id is not the
+UUID for the slot the history counted, and the replayer names the
+stored id.
 
 **The rule: provenance.** A value workflow code reads must come from
 the workflow's history: its arguments, its activities' results and

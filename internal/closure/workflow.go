@@ -261,9 +261,12 @@ var workflowTemporal = map[string]string{
 // workflowTemporalRefusal is why the profile names a Temporal workflow
 // member, or "".
 func workflowTemporalRefusal(owner, name string) string {
-	// newTimer returns Promise and sleep waits on it. Promise stays
-	// refused (🎯T41) except get, which is that wait. thenApply,
-	// isCompleted and the rest stay refused with the type.
+	// Promise.get is the wait on a timer. It is allowed because
+	// Workflow.newTimer(Duration) is the only modelled member whose
+	// descriptor returns Promise (TestOnlyNewTimerReturnsAPromise);
+	// nothing else hands workflow code a Promise to call get on.
+	// Promise stays refused (🎯T41): isCompleted and the rest, and get
+	// on any other owner, stay refused with the type.
 	if owner == "io/temporal/workflow/Promise" && name == "get" {
 		return ""
 	}

@@ -379,6 +379,7 @@ var NoiseFields = []NoiseField{
 	{"timerStartedEventAttributes.timerId", FormJavaActivityID, "the workflow's seeded random, the same counter as an activity id"},
 	{"timerFiredEventAttributes.timerId", FormJavaActivityID, "the started timer's id"},
 	{"timerCanceledEventAttributes.timerId", FormJavaActivityID, "the cancelled timer's id"},
+	{"timerCanceledEventAttributes.identity", FormIdentity, "the workflow worker's process, which sends CancelTimer"},
 }
 
 var noiseByPath = func() map[string]NoiseField {

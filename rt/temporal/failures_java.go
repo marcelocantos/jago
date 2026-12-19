@@ -99,6 +99,18 @@ func messagePrefix(m string) string {
 	return "message='" + m + "', "
 }
 
+// canceledByRequest is the failure Java's timer callback completes a
+// cancelled timer's promise with: CanceledFailure("Canceled by request")
+// (ReplayWorkflowContextImpl.handleTimerCallback, temporal-sdk 1.38.0).
+func canceledByRequest() java.Throwable {
+	return failureThrowable(&failurepb.Failure{
+		Message: "Canceled by request",
+		FailureInfo: &failurepb.Failure_CanceledFailureInfo{
+			CanceledFailureInfo: &failurepb.CanceledFailureInfo{},
+		},
+	})
+}
+
 // failureThrowable is the Java SDK's DefaultFailureConverter.
 // failureToException for the failures an activity's outcome can carry.
 // Any other kind is a failure this runtime does not model: it is a

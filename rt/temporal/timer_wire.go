@@ -80,19 +80,36 @@ func (w *timerWire) evict(run *timerRun) {
 
 // outgoing rewrites the timer ids of a completed workflow task's
 // commands. The run is the one the poll that carried this task token
-// was for.
-func (w *timerWire) outgoing(req any) {
+// was for. A StartTimer whose run is not known fails the task: sending
+// it would record the Go SDK's id. A completion with no StartTimer
+// (an activity, a cancellation of a timer already rewritten) stays
+// quiet, as it did when the run was known to have nothing to rewrite.
+func (w *timerWire) outgoing(req any) error {
 	completed, ok := req.(*workflowservice.RespondWorkflowTaskCompletedRequest)
 	if !ok || len(completed.GetCommands()) == 0 {
-		return
+		return nil
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	cmds := completed.GetCommands()
 	run := w.byToken[string(completed.GetTaskToken())]
 	if run == nil {
-		return
+		if commandsStartTimer(cmds) {
+			return fmt.Errorf("rt/temporal: StartTimer but the task token has no run")
+		}
+		return nil
 	}
-	run.rewriteCommands(completed.GetCommands())
+	if err := run.rewriteCommands(cmds); err != nil {
+		return err
+	}
+	// A workflow-closing command is the last use of this run. An
+	// in-flight task keeps the run: the next history still has to
+	// translate the ids this rewrite assigned. A failed rewrite keeps
+	// it too, so the task can be retried against the same mapping.
+	if commandsClose(cmds) {
+		w.evict(run)
+	}
+	return nil
 }
 
 // incoming translates timer ids in a history the SDK is about to match
@@ -216,10 +233,15 @@ func translateTimerIDs(h *historypb.History) error {
 
 // rewriteCommands assigns each StartTimer the Java id of its counter
 // slot and each CancelTimer the id its start was given. next is not
-// stored: the history that comes back counts the same commands.
-func (r *timerRun) rewriteCommands(cmds []*commandpb.Command) {
+// stored: the history that comes back counts the same commands. A
+// StartTimer with no original run id fails; without one the Java id
+// cannot be derived, and sending the command would record the Go id.
+func (r *timerRun) rewriteCommands(cmds []*commandpb.Command) error {
 	if r.originalRunID == "" {
-		return
+		if commandsStartTimer(cmds) {
+			return fmt.Errorf("rt/temporal: StartTimer but the run has no original execution run id")
+		}
+		return nil
 	}
 	if r.goToJava == nil {
 		r.goToJava = map[string]string{}
@@ -242,6 +264,28 @@ func (r *timerRun) rewriteCommands(cmds []*commandpb.Command) {
 			}
 		}
 	}
+	return nil
+}
+
+func commandsStartTimer(cmds []*commandpb.Command) bool {
+	for _, c := range cmds {
+		if c.GetStartTimerCommandAttributes() != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func commandsClose(cmds []*commandpb.Command) bool {
+	for _, c := range cmds {
+		if c.GetCompleteWorkflowExecutionCommandAttributes() != nil ||
+			c.GetFailWorkflowExecutionCommandAttributes() != nil ||
+			c.GetCancelWorkflowExecutionCommandAttributes() != nil ||
+			c.GetContinueAsNewWorkflowExecutionCommandAttributes() != nil {
+			return true
+		}
+	}
+	return false
 }
 
 // fold counts the activities and timers in events and translates timer
@@ -318,18 +362,16 @@ func (r *timerRun) timerStarted(e *historypb.HistoryEvent, a *historypb.TimerSta
 	}
 	n := r.next
 	r.next++
+	// A new timer is accepted only as the Java id. The Go form (the
+	// event id in decimal) is what a history this process already
+	// translated carries, and what a non-Java worker would have
+	// recorded; taking it here would let that history replay.
 	if r.originalRunID == "" {
-		if a.GetTimerId() == goID {
-			return nil
-		}
 		return fmt.Errorf("rt/temporal: timer id %q but the history has no original execution run id", a.GetTimerId())
 	}
 	want := javaTimerID(r.originalRunID, n)
 	r.goToJava[goID] = want
 	got := a.GetTimerId()
-	if got == goID {
-		return nil
-	}
 	if got != want {
 		return fmt.Errorf("rt/temporal: timer id %q is not the Java SDK's id %q (%s:%d)", got, want, r.originalRunID, n)
 	}

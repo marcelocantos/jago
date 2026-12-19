@@ -21,6 +21,40 @@ import (
 // operand class only the bytecode reader's ArgTypes knows. No local
 // javac emits the first shape, so its site is built here; jago try's
 // cases (cmd/jago) hold the second against compiled code.
+// TestOnlyNewTimerReturnsAPromise locks the exemption that lets
+// workflow code call Promise.get. The exemption is sound only while
+// newTimer is the only modelled member that returns a Promise: get on
+// any other value would be a Promise the closure still refuses.
+func TestOnlyNewTimerReturnsAPromise(t *testing.T) {
+	model, err := packs.LoadModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const (
+		promise = "Lio/temporal/workflow/Promise;"
+		want    = "io/temporal/workflow/Workflow.newTimer(Ljava/time/Duration;)Lio/temporal/workflow/Promise;"
+	)
+	var got []string
+	for name, typ := range model.Types {
+		for desc := range typ.Members {
+			i := strings.LastIndex(desc, ")")
+			if i < 0 || !strings.HasPrefix(desc[i+1:], promise) {
+				continue
+			}
+			got = append(got, name+"."+desc)
+		}
+	}
+	if len(got) != 1 || got[0] != want {
+		t.Fatalf("modelled members returning Promise: %v, want only %s", got, want)
+	}
+	if why := workflowTemporalRefusal("io/temporal/workflow/Promise", "get"); why != "" {
+		t.Fatalf("Promise.get refused: %s", why)
+	}
+	if why := workflowTemporalRefusal("io/temporal/workflow/Promise", "isCompleted"); why == "" {
+		t.Fatal("Promise.isCompleted is allowed")
+	}
+}
+
 func TestWorkflowConvertsOperandTypes(t *testing.T) {
 	catalog, err := packs.LoadCatalog()
 	if err != nil {

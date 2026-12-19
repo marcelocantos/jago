@@ -67,7 +67,15 @@ func Invoke[R any](ctx context.Context, w *Worker, body func(th *java.Thread) R)
 }
 
 // JavaError is a Java exception that left converted code: the failure
-// converter writes it as the Java SDK does.
-type JavaError struct{ Throwable java.Throwable }
+// converter writes it as the Java SDK does. cause is set when the Go
+// SDK must see a particular error underneath, a cancelled workflow:
+// the SDK cancels the execution only when the returned error unwraps
+// to a CanceledError. Activity failures leave it nil.
+type JavaError struct {
+	Throwable java.Throwable
+	cause     error
+}
 
 func (e *JavaError) Error() string { return e.Throwable.ToString() }
+
+func (e *JavaError) Unwrap() error { return e.cause }

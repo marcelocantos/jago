@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
 
 	"github.com/marcelocantos/jago/rt/java"
@@ -55,17 +56,30 @@ func NewTimer(th *java.Thread, d *java.Duration) *TimerPromise {
 	return p
 }
 
-// Get is Promise.get. A timer that fails (cancelled, or a duration the
-// server refuses) fails the workflow task by name rather than
-// completing with a value the history does not hold.
+// Get is Promise.get. A fired timer returns null. A cancelled timer
+// throws CanceledFailure("Canceled by request"), the failure the Java
+// SDK completes the promise with. Any other error fails the workflow
+// task by name: the history does not hold a value for it.
+//
+// Both SDKs complete that promise in the task that sends CancelTimer.
+// The Go SDK marks the future done inside RequestCancelTimer. Java's
+// TimerStateMachine calls notifyCancellation when the CancelTimer
+// command is sent, and a client cancellation then cancels the workflow
+// in that same task. Waiting for the server's TimerCanceled would not
+// match: the server does not schedule another workflow task for that
+// event alone.
 func (p *TimerPromise) Get(th *java.Thread) any {
 	if p.fut == nil {
 		return nil
 	}
-	if err := p.fut.Get(p.state.ctx, nil); err != nil {
-		panic(fmt.Sprintf("rt/temporal: timer: %v", err))
+	err := p.fut.Get(p.state.ctx, nil)
+	if err == nil {
+		return nil
 	}
-	return nil
+	if temporal.IsCanceledError(err) {
+		panic(canceledByRequest())
+	}
+	panic(fmt.Sprintf("rt/temporal: timer: %v", err))
 }
 
 // javaTimerID is one value of WorkflowStateMachines.randomUUID: the

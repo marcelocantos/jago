@@ -112,12 +112,31 @@ public class Recorder {
       if (value.equals("sleep0")) {
         Workflow.sleep(Duration.ZERO);
       }
+      if (value.equals("sleep-sleep")) {
+        Workflow.sleep(Duration.ofMillis(1));
+        Workflow.sleep(Duration.ofMillis(1));
+        return "slept-twice";
+      }
+      if (value.equals("two-timers")) {
+        var a = Workflow.newTimer(Duration.ofMillis(1));
+        var b = Workflow.newTimer(Duration.ofMillis(2));
+        a.get();
+        b.get();
+        return "two-timers";
+      }
+      if (value.equals("timer-act-timer")) {
+        Workflow.sleep(Duration.ofMillis(1));
+      }
+      if (value.equals("cancel")) {
+        Workflow.sleep(Duration.ofHours(1));
+        return "cancelled";
+      }
       ActivityOptions.Builder options = ActivityOptions.newBuilder().setStartToCloseTimeout(Duration.ofSeconds(5));
       if (activityQueue != null) {
         options.setTaskQueue(activityQueue).setRetryOptions(RetryOptions.newBuilder().setMaximumAttempts(1).build());
       }
       String greeted = Workflow.newActivityStub(Tasks.class, options.build()).greet(value);
-      if (value.equals("then-sleep")) {
+      if (value.equals("then-sleep") || value.equals("timer-act-timer")) {
         Workflow.sleep(Duration.ofMillis(1));
       }
       return greeted;

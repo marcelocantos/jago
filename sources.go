@@ -21,6 +21,6 @@ import "embed"
 //go:embed internal/*/*.go
 //go:embed internal/cut/java internal/frontend/java internal/gen/support
 //go:embed internal/witness/java internal/witness/jackson2 internal/witness/jackson3
-//go:embed internal/witness/mvc internal/witness/validation
+//go:embed internal/witness/mvc internal/witness/validation internal/witness/views
 //go:embed packs rt/embed.go
 var ConverterSources embed.FS

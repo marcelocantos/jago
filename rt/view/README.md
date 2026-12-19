@@ -122,6 +122,8 @@ Measured, against Spring PetClinic at corpus revision 1a87d298 (Boot
 - `TestParseMatchesThymeleaf`: the parser check, above.
 - `TestSeededFaultsDiffer`: a control and four seeded changes, each of
   which makes the page differ from the JVM's.
+- `TestSeededFaultsCaught`: the 24 source faults of this slice, each
+  applied to a copy of the package; the suite fails for every one.
 - `TestRefused`, `TestRefusedAtRender` and
   `TestPreprocessedValueIsText`: what the subset does not model is
   refused by template and line, and nothing is written.

@@ -485,14 +485,12 @@ func releaseGroups(kind string, names []string) (map[int][]string, []int) {
 	return groups, rels
 }
 
-// overlap lets a long test run beside the others. The tests share
-// nothing (each has its own module directory, javac output and binaries)
-// except the process environment, which exportCorpusAt changes when a
-// release above the base one has its own JDK (JAGO_JAVA25_HOME): with
-// that set they run one at a time, as they always did.
+// Each test needs a private module directory and a stable environment.
+// JAGO_KEEP reuses one directory, and exportCorpusAt changes the JDK
+// environment when JAGO_JAVA25_HOME is set. Serialize in either case.
 func overlap(t *testing.T) {
 	t.Helper()
-	if os.Getenv(java25EnvVar) == "" {
+	if os.Getenv(java25EnvVar) == "" && os.Getenv("JAGO_KEEP") == "" {
 		t.Parallel()
 	}
 }

@@ -10,19 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 )
-
-// inputBound is how long any single input may run before the test treats
-// it as hung. Everything here is at most about a megabyte; a linear
-// scanner needs milliseconds of CPU. The bound is wall time, so a loaded
-// machine stretches it: the sibling check in rt/config failed a 5s wall
-// budget under load (cv 6102). 60s still fails a hang.
-const inputBound = 60 * time.Second
-
-// generatedHang is how long the 6000 generated inputs may take together.
-// The previous 20s wall bound is the same class of load flake.
-const generatedHang = 2 * time.Minute
 
 var robustOptions = []Options{
 	{MaxAliasesForCollections: 1<<31 - 1, CodePointLimit: 1<<31 - 1}, // Boot
@@ -31,17 +19,16 @@ var robustOptions = []Options{
 }
 
 // composeChecked runs ComposeAll under every option set and checks what must
-// hold whatever the input: no internal failure, results shaped as documented,
-// and the time bound.
+// hold whatever the input: no internal failure, and results shaped as
+// documented. Work is bounded by the input size (about a megabyte in
+// the pathological cases), NestingDepthLimit, MaxAliasesForCollections
+// and CodePointLimit. A wall-clock bound is load-sensitive and does not
+// measure that work. A true hang fails the package test timeout.
 func composeChecked(t testing.TB, name string, data []byte) {
 	t.Helper()
 	for i := range robustOptions {
 		opts := robustOptions[i]
-		start := time.Now()
 		docs, err := ComposeAll(data, &opts)
-		if d := time.Since(start); d > inputBound {
-			t.Fatalf("%s (options %d, %d bytes): took %v", name, i, len(data), d)
-		}
 		if err != nil {
 			e, ok := err.(*Error)
 			if !ok {
@@ -113,8 +100,8 @@ func seedCorpus(f *testing.F) {
 	}
 }
 
-// FuzzComposeAll: no input may panic, overflow the stack or take unbounded
-// time. Run with: go test -fuzz FuzzComposeAll ./rt/config/internal/snakeyaml
+// FuzzComposeAll: no input may panic or overflow the stack.
+// Run with: go test -fuzz FuzzComposeAll ./rt/config/internal/snakeyaml
 func FuzzComposeAll(f *testing.F) {
 	seedCorpus(f)
 	f.Fuzz(func(t *testing.T, data []byte) {
@@ -213,7 +200,8 @@ func TestPathologicalInputs(t *testing.T) {
 
 // TestGeneratedInputs feeds a few thousand deterministic random byte strings
 // made of YAML-significant fragments (and the occasional stray byte) through
-// every option set; it must finish in seconds and never fail internally.
+// every option set; 6000 inputs is the work bound, and none may fail
+// internally.
 func TestGeneratedInputs(t *testing.T) {
 	fragments := []string{
 		"- ", "-", "? ", ": ", ":", ", ", "[", "]", "{", "}", "&a ", "*a", "!t ", "!!str ", "!", "|", ">", "|-", ">+2",
@@ -222,15 +210,11 @@ func TestGeneratedInputs(t *testing.T) {
 		"\u2028", "\u0085", "\ufeff", "\u00a0", "@", "`", "%", "\x01", "\xff", "\xe2\x82", "\xc0\x80",
 	}
 	r := rand.New(rand.NewSource(42))
-	start := time.Now()
 	for i := 0; i < 6000; i++ {
 		var sb strings.Builder
 		for n := 1 + r.Intn(40); n > 0; n-- {
 			sb.WriteString(fragments[r.Intn(len(fragments))])
 		}
 		composeChecked(t, fmt.Sprintf("generated-%d", i), []byte(sb.String()))
-	}
-	if d := time.Since(start); d > generatedHang {
-		t.Errorf("generated inputs took %v", d)
 	}
 }

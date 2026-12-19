@@ -9,70 +9,50 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
-	"time"
 )
 
-// inputHang is how long one input may run through Load and the reads
-// before the test treats it as hung. The work is CPU. A 5s wall bound
-// failed TestAdversarialInputs under load (cv 6102: "long placeholder
-// chain: took longer than 5s"); the same case has taken 14.8s wall when
-// probed under load (docs/reviews/rt-config-review-round3.md). CPU for
-// the whole TestAdversarialInputs is about 2.3s user+sys (measured
-// 19 Dec 2026 at load 80, wall 1.35s). 60s is that work with room for a
-// loaded machine; a hang still fails.
-const inputHang = 60 * time.Second
-
-// exercise loads the inputs and reads everything it can, failing the test
-// on a panic or when it takes longer than inputHang. Whatever the input,
-// Load answers or fails, and so does every read.
+// exercise loads the inputs and reads everything it can, failing the
+// test on a panic. Whatever the input, Load answers or fails, and so
+// does every read. Work is bounded by the input sizes in these tests,
+// by maxPlaceholderNesting (1000), and by the YAML composer's nesting,
+// alias and code-point limits. A wall-clock hang check failed under
+// load (cv 6102: "long placeholder chain: took longer than 5s") without
+// bounding any of that work. A true hang fails the package test timeout.
 func exercise(t *testing.T, what string, args *Args, files map[string]string, extra ...string) {
 	t.Helper()
-	done := make(chan string, 1)
-	go func() {
-		defer func() {
-			if r := recover(); r != nil {
-				done <- fmt.Sprintf("panicked: %v", r)
-			}
-		}()
-		fsys := fstest.MapFS{}
-		for n, c := range files {
-			fsys[n] = &fstest.MapFile{Data: []byte(c)}
+	defer func() {
+		if r := recover(); r != nil {
+			t.Errorf("%s: panicked: %v", what, r)
 		}
-		args.Classpath = fsys
-		if args.Dir == "" {
-			args.Dir = t.TempDir()
-		}
-		env, err := Load(args)
-		if err != nil {
-			done <- ""
-			return
-		}
-		// Every key, up to a bound: reading all of a chain of n placeholders
-		// is n² work in Boot too.
-		for i, k := range env.Keys() {
-			if i == 200 {
-				break
-			}
-			env.Lookup(k)
-			env.Bind(k)
-		}
-		env.Bind("")
-		for _, x := range extra {
-			env.Lookup(x)
-			env.Bind(x)
-			env.Accepts(x)
-		}
-		env.ActiveProfiles()
-		done <- ""
 	}()
-	select {
-	case msg := <-done:
-		if msg != "" {
-			t.Errorf("%s: %s", what, msg)
-		}
-	case <-time.After(inputHang):
-		t.Fatalf("%s: took longer than %v", what, inputHang)
+	fsys := fstest.MapFS{}
+	for n, c := range files {
+		fsys[n] = &fstest.MapFile{Data: []byte(c)}
 	}
+	args.Classpath = fsys
+	if args.Dir == "" {
+		args.Dir = t.TempDir()
+	}
+	env, err := Load(args)
+	if err != nil {
+		return
+	}
+	// Every key, up to a bound: reading all of a chain of n placeholders
+	// is n² work in Boot too.
+	for i, k := range env.Keys() {
+		if i == 200 {
+			break
+		}
+		env.Lookup(k)
+		env.Bind(k)
+	}
+	env.Bind("")
+	for _, x := range extra {
+		env.Lookup(x)
+		env.Bind(x)
+		env.Accepts(x)
+	}
+	env.ActiveProfiles()
 }
 
 // Generated inputs from the characters that carry meaning in each syntax.

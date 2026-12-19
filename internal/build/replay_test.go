@@ -16,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/rt/web"
 )
 
@@ -54,7 +55,7 @@ func TestSeedVerifiedReplay(t *testing.T) {
 	jagoBin := filepath.Join(work, "jago")
 	oracleBin := filepath.Join(work, "jago-oracle")
 	buildTool := func(out, pkg string) error {
-		cmd := exec.Command("go", "build", "-o", out, pkg)
+		cmd := child.Command("go", "build", "-o", out, pkg)
 		cmd.Dir = root
 		cmd.Env = append(os.Environ(), "GOWORK=off")
 		data, err := cmd.CombinedOutput()
@@ -184,7 +185,7 @@ stop:
 	}
 	mustWrite(t, filepath.Join(mutSrc, "go.mod"), []byte("module mutant\n\ngo 1.27.4\n"))
 	mustWrite(t, filepath.Join(mutSrc, "main.go"), []byte(mutantSource))
-	cmd := exec.Command("go", "build", "-o", mutant, ".")
+	cmd := child.Command("go", "build", "-o", mutant, ".")
 	cmd.Dir = mutSrc
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	if data, err := cmd.CombinedOutput(); err != nil {
@@ -241,7 +242,7 @@ stop:
 	}
 	accepted := make(chan ran, 1)
 	go func() {
-		cmd := exec.Command(oracleBin, "replay", "--suite", suitePath, "--stand", goStand, "--ref", ref, "--noise", noise, "--report", report2, "--recording", rec2, "--repeat=false")
+		cmd := child.Command(oracleBin, "replay", "--suite", suitePath, "--stand", goStand, "--ref", ref, "--noise", noise, "--report", report2, "--recording", rec2, "--repeat=false")
 		cmd.Env = append(os.Environ(), "GOWORK=off")
 		data, _ := cmd.CombinedOutput()
 		accepted <- ran{cmd.ProcessState.ExitCode(), string(data)}
@@ -435,7 +436,7 @@ func failOracle(t *testing.T, what string, code int, out string) {
 
 func runOracle(t *testing.T, bin string, args ...string) (int, string) {
 	t.Helper()
-	cmd := exec.Command(bin, args...)
+	cmd := child.Command(bin, args...)
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	var buf bytes.Buffer
 	cmd.Stdout = &buf

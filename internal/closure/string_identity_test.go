@@ -5,12 +5,12 @@ package closure
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/internal/sweep"
@@ -107,7 +107,7 @@ public class Walk {
 	if err := os.WriteFile(src, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(javac, "-proc:none", "-g:none", "-d", dir, src)
+	cmd := child.Command(javac, "-proc:none", "-g:none", "-d", dir, src)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}

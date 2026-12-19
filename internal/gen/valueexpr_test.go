@@ -5,12 +5,12 @@ package gen
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/packs"
@@ -113,7 +113,7 @@ func main() {
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("go", "run", "./"+dir)
+	cmd := child.Command("go", "run", "./"+dir)
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := cmd.CombinedOutput()
 	if err != nil {

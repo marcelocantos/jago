@@ -8,13 +8,13 @@ import (
 	"go/ast"
 	"go/parser"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/gen"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/internal/spring"
@@ -102,7 +102,7 @@ func placementIndex(t *testing.T) *spring.Index {
 	}
 	dir := t.TempDir()
 	src := filepath.Join("..", "..", "rt", "jdbc", "testdata", "t29record", "Placement.java")
-	cmd := exec.Command(javac, "-proc:none", "-d", dir, "-cp", strings.Join(jars, string(os.PathListSeparator)), src)
+	cmd := child.Command(javac, "-proc:none", "-d", dir, "-cp", strings.Join(jars, string(os.PathListSeparator)), src)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}

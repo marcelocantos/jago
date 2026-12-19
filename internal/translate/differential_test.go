@@ -6,6 +6,7 @@ package translate
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"fmt"
 	"io/fs"
 	"os"
@@ -19,6 +20,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/internal/model"
@@ -136,7 +138,7 @@ func fakePackJar(t testing.TB, work string) string {
 	})
 	classes := filepath.Join(work, "fakepack-classes")
 	argv := append([]string{"-g", "-parameters", "-nowarn", "-d", classes}, sources...)
-	if out, err := exec.Command(javac, argv...).CombinedOutput(); err != nil {
+	if out, err := child.Command(javac, argv...).CombinedOutput(); err != nil {
 		t.Fatalf("javac (fakepack): %v\n%s", err, out)
 	}
 	jar := filepath.Join(work, "fakepack.jar")
@@ -440,8 +442,8 @@ func emitCaseCover(t testing.TB, m *model.Model, pm *packs.Model, root, name str
 // records, so the runtime package, which every generated module carries a
 // copy of, compiles to the same cache entry on every run; without it each
 // run left about 1.6 GB of entries nothing could reuse.
-func goCmd(dir string, args ...string) *exec.Cmd {
-	cmd := exec.Command("go", args...)
+func goCmd(dir string, args ...string) *child.Cmd {
+	cmd := child.Command("go", args...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod -trimpath")
 	return cmd
@@ -602,10 +604,17 @@ func TestDifferential(t *testing.T) {
 			if data, err := os.ReadFile(filepath.Join("testdata", "cases", name, "expected.exit")); err == nil {
 				fmt.Sscan(string(data), &wantExit)
 			}
-			cmd := exec.Command(filepath.Join(bin, name))
+			// A case that translates wrongly can run for ever: fib with a
+			// broken map takes longer than anyone will wait.
+			ctx, cancel := context.WithTimeout(t.Context(), genSeedTimeout)
+			defer cancel()
+			cmd := child.CommandContext(ctx, filepath.Join(bin, name))
 			var stdout, stderr bytes.Buffer
 			cmd.Stdout, cmd.Stderr = &stdout, &stderr
 			runErr := cmd.Run()
+			if ctx.Err() != nil {
+				t.Fatalf("still running after %v (JAGO_GEN_TIMEOUT)\nstandard output:\n%s\nstderr:\n%s", genSeedTimeout, tail(stdout.String()), tail(stderr.String()))
+			}
 			exit := 0
 			if ee, ok := runErr.(*exec.ExitError); ok {
 				exit = ee.ExitCode()

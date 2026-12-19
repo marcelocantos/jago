@@ -460,7 +460,7 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 	}
 	// The port was reserved against other oracle runs, not against every
 	// process on the machine: check the answer comes from ours.
-	if owned, known, owners := deps.ListenerOwned(port, p.cmd.Process.Pid); known && !owned {
+	if owned, known, owners := deps.ListenerOwned(port, p.cmd.Pgid()); known && !owned {
 		return fmt.Errorf("port %d answers, but its listener (pid %v) is not the implementation's process", port, owners)
 	} else if !known {
 		r.rec.Notes = append(r.rec.Notes, "the listener of the HTTP port could not be checked (no lsof)")

@@ -6,11 +6,12 @@ package main
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 func TestAssessmentAttestationsAreBound(t *testing.T) {
@@ -60,7 +61,7 @@ func TestBuildEarlyFailuresHaveGaps(t *testing.T) {
 				}
 			} else {
 				old := execCommand
-				execCommand = func(string, ...string) *exec.Cmd { return exec.Command("/usr/bin/false") }
+				execCommand = func(string, ...string) *child.Cmd { return child.Command("/usr/bin/false") }
 				t.Cleanup(func() { execCommand = old })
 			}
 			rep, err := assess(tryOptions{Path: dir, Build: true})
@@ -81,7 +82,7 @@ func TestInstallGuideShellAndVersion(t *testing.T) {
 		t.Error("guide pins a superseded version")
 	}
 	for i, section := range strings.Split(string(doc), "```sh\n")[1:] {
-		cmd := exec.Command("/bin/sh", "-n")
+		cmd := child.Command("/bin/sh", "-n")
 		code, _, _ := strings.Cut(section, "```")
 		cmd.Stdin = strings.NewReader(code)
 		if out, err := cmd.CombinedOutput(); err != nil {

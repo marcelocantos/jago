@@ -4,11 +4,12 @@
 package java
 
 import (
-	"os/exec"
 	"regexp"
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // TestFdlibmHasNoFusedMultiplyAdd fails if the compiler fused a
@@ -21,7 +22,7 @@ func TestFdlibmHasNoFusedMultiplyAdd(t *testing.T) {
 	default:
 		t.Skip("the compiler does not fuse on " + runtime.GOARCH)
 	}
-	cmd := exec.Command("go", "build", "-a", "-gcflags=-S", ".")
+	cmd := child.Command("go", "build", "-a", "-gcflags=-S", ".")
 	out, _ := cmd.CombinedOutput()
 	re := regexp.MustCompile(`fdlibm\.go:(\d+)\)\s+(FMADD|FMSUB|FNMADD|FNMSUB|FMADDD|FMSUBD|FNMADDD|FNMSUBD|FMADDS|FMA\w*)\b`)
 	seen := map[string]bool{}

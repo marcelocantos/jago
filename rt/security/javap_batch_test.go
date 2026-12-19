@@ -11,12 +11,12 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 )
 
@@ -81,7 +81,7 @@ func (c *classFiles) fetchOne(names []string) {
 	for _, n := range names {
 		args = append(args, strings.ReplaceAll(n, "/", "."))
 	}
-	cmd := exec.Command(javap, args...)
+	cmd := child.Command(javap, args...)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	start := time.Now()
@@ -742,7 +742,7 @@ public class Outer<H extends java.util.List<String>> {
 }
 `)
 	out := filepath.Join(dir, "classes")
-	cmd := exec.Command(javac, "-g:none", "-d", out, "-sourcepath", src,
+	cmd := child.Command(javac, "-g:none", "-d", out, "-sourcepath", src,
 		filepath.Join(src, "demo", "Ping.java"),
 		filepath.Join(src, "demo", "Echo.java"),
 		filepath.Join(src, "demo", "Outer.java"),
@@ -787,8 +787,8 @@ public class Outer<H extends java.util.List<String>> {
 	hier := newClassFiles(t, cp)
 	hier.cacheRoot = filepath.Join(cache, "hier")
 	hier.load([]string{"demo/Base", "demo/Child"})
-	base, child := hier.get("demo/Base"), hier.get("demo/Child")
-	if base == nil || child == nil {
+	base, sub := hier.get("demo/Base"), hier.get("demo/Child")
+	if base == nil || sub == nil {
 		t.Fatal("Base or Child missing from a batch that named both")
 	}
 	has := func(ci *classInfo, name string) bool {
@@ -802,8 +802,8 @@ public class Outer<H extends java.util.List<String>> {
 	if !has(base, "fromBase") || has(base, "fromChild") {
 		t.Fatalf("Base members = %+v", base.members)
 	}
-	if !has(child, "fromChild") || has(child, "fromBase") {
-		t.Fatalf("Child members = %+v", child.members)
+	if !has(sub, "fromChild") || has(sub, "fromBase") {
+		t.Fatalf("Child members = %+v", sub.members)
 	}
 
 	// A private member must not appear: the parser's keep-set.
@@ -886,7 +886,7 @@ public class Ping {
     protected void poke() {}
 }
 `)
-	re := exec.Command(javac, "-d", out, "-sourcepath", src, filepath.Join(src, "demo", "Ping.java"))
+	re := child.Command(javac, "-d", out, "-sourcepath", src, filepath.Join(src, "demo", "Ping.java"))
 	if msg, err := re.CombinedOutput(); err != nil {
 		t.Fatalf("rejavac: %v\n%s", err, msg)
 	}

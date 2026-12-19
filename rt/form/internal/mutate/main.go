@@ -27,6 +27,8 @@ import (
 	"slices"
 	"strings"
 	"sync"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 type mutation struct {
@@ -221,7 +223,7 @@ func goTest(dir, pkg, test string, flags ...string) (string, error) {
 		parts[i] = "^" + regexp.QuoteMeta(p) + "$"
 	}
 	args := append([]string{"test", "-json", "-vet=off", "-count=1", "-run", strings.Join(parts, "/")}, flags...)
-	cmd := exec.Command("go", append(args, pkg)...)
+	cmd := child.Command("go", append(args, pkg)...)
 	cmd.Dir = dir
 	out, runErr := cmd.CombinedOutput()
 	var exit *exec.ExitError

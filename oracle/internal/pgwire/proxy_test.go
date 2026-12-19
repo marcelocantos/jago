@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/oracle/internal/deps"
 	"github.com/marcelocantos/jago/oracle/internal/pgcat"
 	"github.com/marcelocantos/jago/oracle/internal/pgwire"
@@ -274,7 +275,7 @@ func javaPath() string {
 	if p, err := exec.LookPath("java"); err == nil {
 		return p
 	}
-	if out, err := exec.Command("/usr/libexec/java_home", "-v", "21").Output(); err == nil {
+	if out, err := child.Command("/usr/libexec/java_home", "-v", "21").Output(); err == nil {
 		return filepath.Join(strings.TrimSpace(string(out)), "bin", "java")
 	}
 	return ""
@@ -301,7 +302,7 @@ func TestSameRecordFromPgjdbcAndPgx(t *testing.T) {
 		t.Fatal(err)
 	}
 	url := fmt.Sprintf("jdbc:postgresql://127.0.0.1:%d/via_jdbc", pj.Addr().Port)
-	cmd := exec.Command(java, "-cp", jars[0], "testdata/JdbcProbe.java", url, pgUser, pgPassword)
+	cmd := child.Command(java, "-cp", jars[0], "testdata/JdbcProbe.java", url, pgUser, pgPassword)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("pgjdbc probe: %v\n%s", err, out)
 	}

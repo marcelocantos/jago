@@ -4,6 +4,7 @@
 package build
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,11 +12,12 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 const testServerAddress = "--server.address=127.0.0.1"
@@ -73,14 +75,14 @@ func TestTwoLaneBinaryProxiesTheJavaLane(t *testing.T) {
 		t.Fatal(err)
 	}
 	javaPort, goPort := freePort(t), freePort(t)
-	java := exec.Command(filepath.Join(home, "bin", "java"), "-jar", seed.jar, testServerAddress, fmt.Sprintf("--server.port=%d", javaPort))
+	java := child.Test(t, filepath.Join(home, "bin", "java"), "-jar", seed.jar, testServerAddress, fmt.Sprintf("--server.port=%d", javaPort))
 	java.Dir = t.TempDir()
 	if err := java.Start(); err != nil {
 		t.Fatal(err)
 	}
-	defer java.Process.Kill()
+	defer java.Kill()
 	waitPort(t, javaPort, 3*time.Minute)
-	bin := exec.Command(res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", goPort), fmt.Sprintf("--jago.upstream.url=http://127.0.0.1:%d", javaPort))
+	bin := child.Test(t, res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", goPort), fmt.Sprintf("--jago.upstream.url=http://127.0.0.1:%d", javaPort))
 	bin.Dir = t.TempDir()
 	bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
 	stderr, err := os.Create(filepath.Join(bin.Dir, "server.log"))
@@ -92,7 +94,7 @@ func TestTwoLaneBinaryProxiesTheJavaLane(t *testing.T) {
 	if err := bin.Start(); err != nil {
 		t.Fatal(err)
 	}
-	defer bin.Process.Kill()
+	defer bin.Kill()
 	waitPort(t, goPort, time.Minute)
 	for _, path := range []string{"/greeting?name=lanes", "/env"} {
 		js, jb := get(t, javaPort, path)
@@ -123,18 +125,12 @@ func TestEmittedStartupSeesMapShapedKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(res.Binary, testServerAddress, "--server.port=0", "--spring.jackson.json.write.escape-non-ascii=true")
+	// A server that starts never exits: the deadline ends it.
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
+	defer cancel()
+	cmd := child.CommandContext(ctx, res.Binary, testServerAddress, "--server.port=0", "--spring.jackson.json.write.escape-non-ascii=true")
 	cmd.Dir = t.TempDir()
-	done := make(chan struct{})
-	go func() {
-		select {
-		case <-done:
-		case <-time.After(2 * time.Minute):
-			cmd.Process.Kill()
-		}
-	}()
 	out, err := cmd.CombinedOutput()
-	close(done)
 	if err == nil || !strings.Contains(string(out), "spring.jackson.json.write") {
 		t.Errorf("a map-shaped key the pack refuses started: %v\n%s", err, out)
 	}
@@ -209,13 +205,13 @@ func TestConverterInventoryIsRequiredAndChecked(t *testing.T) {
 			t.Fatalf("an unmodelled converter stopped the build: %v", err)
 		}
 		port := freePort(t)
-		bin := exec.Command(res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", port))
+		bin := child.Test(t, res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", port))
 		bin.Dir = t.TempDir()
 		bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
 		if err := bin.Start(); err != nil {
 			t.Fatal(err)
 		}
-		defer bin.Process.Kill()
+		defer bin.Kill()
 		waitPort(t, port, time.Minute)
 		req, _ := http.NewRequest("GET", fmt.Sprintf("http://127.0.0.1:%d/greeting?name=x", port), nil)
 		req.Header.Set("Accept", "application/xml")
@@ -284,14 +280,14 @@ func TestProblemDetailEntityFromAdvice(t *testing.T) {
 		t.Fatalf("GET /fail did not convert: %+v", res.State.Plan.Operations)
 	}
 	javaPort, goPort := freePort(t), freePort(t)
-	java := exec.Command(filepath.Join(home, "bin", "java"), "-jar", adviceSeed.jar, testServerAddress, fmt.Sprintf("--server.port=%d", javaPort))
+	java := child.Test(t, filepath.Join(home, "bin", "java"), "-jar", adviceSeed.jar, testServerAddress, fmt.Sprintf("--server.port=%d", javaPort))
 	java.Dir = t.TempDir()
 	if err := java.Start(); err != nil {
 		t.Fatal(err)
 	}
-	defer java.Process.Kill()
+	defer java.Kill()
 	waitPort(t, javaPort, 3*time.Minute)
-	bin := exec.Command(res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", goPort))
+	bin := child.Test(t, res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", goPort))
 	bin.Dir = t.TempDir()
 	bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
 	var stderr strings.Builder
@@ -299,7 +295,7 @@ func TestProblemDetailEntityFromAdvice(t *testing.T) {
 	if err := bin.Start(); err != nil {
 		t.Fatal(err)
 	}
-	defer bin.Process.Kill()
+	defer bin.Kill()
 	waitPort(t, goPort, time.Minute)
 	for _, path := range []string{"/fail", "/fail?why=other"} {
 		js, jb := get(t, javaPort, path)
@@ -378,13 +374,13 @@ func TestConverterFactKeysAreWhatTheWebPackReads(t *testing.T) {
 			}
 		}
 		port := freePort(t)
-		bin := exec.Command(res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", port))
+		bin := child.Test(t, res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", port))
 		bin.Dir = t.TempDir()
 		bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
 		if err := bin.Start(); err != nil {
 			t.Fatal(err)
 		}
-		defer bin.Process.Kill()
+		defer bin.Kill()
 		waitPort(t, port, time.Minute)
 		do := func(req *http.Request) int {
 			resp, err := http.DefaultClient.Do(req)
@@ -424,7 +420,7 @@ func TestListenAddressRefusesABadPort(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, port := range []string{"http", "70000"} {
-		cmd := exec.Command(res.Binary, testServerAddress, "--server.port="+port)
+		cmd := child.Command(res.Binary, testServerAddress, "--server.port="+port)
 		cmd.Dir = t.TempDir()
 		cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
 		out, err := cmd.CombinedOutput()

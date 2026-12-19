@@ -6,12 +6,12 @@ package translate
 import (
 	"bytes"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/packs"
 )
@@ -132,10 +132,10 @@ func runModelChecker(t *testing.T, home string, lines []string) []string {
 	if err := os.WriteFile(src, []byte(modelChecker), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := exec.Command(javac, "-nowarn", "-d", dir, src).CombinedOutput(); err != nil {
+	if out, err := child.Command(javac, "-nowarn", "-d", dir, src).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}
-	cmd := exec.Command(java, "-cp", dir, "ModelCheck")
+	cmd := child.Command(java, "-cp", dir, "ModelCheck")
 	cmd.Stdin = strings.NewReader(strings.Join(lines, "\n") + "\n")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr

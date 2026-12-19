@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // TestDatabaseWithoutSharingLeavesNoContainer: a process that never
@@ -37,12 +39,12 @@ func TestDatabaseWithoutSharingLeavesNoContainer(t *testing.T) {
 		t.Fatal("a process that did not call ShareServer started a shared container")
 	}
 	db.Close()
-	out, err := exec.Command("docker", "ps", "-a", "-q", "--no-trunc", "--filter", "id="+container).Output()
+	out, err := child.Command("docker", "ps", "-a", "-q", "--no-trunc", "--filter", "id="+container).Output()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if strings.TrimSpace(string(out)) != "" {
-		exec.Command("docker", "rm", "-f", "-v", container).Run()
+		child.Command("docker", "rm", "-f", "-v", container).Run()
 		t.Fatalf("container %s is still there after Close", container)
 	}
 }

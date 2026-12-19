@@ -21,11 +21,12 @@ import (
 	"go/types"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // Module is the module the runtime lives in.
@@ -175,7 +176,7 @@ func Load(root string, paths []string) (*Code, error) {
 	for _, p := range paths {
 		args = append(args, Module+"/"+p)
 	}
-	cmd := exec.Command("go", args...)
+	cmd := child.Command("go", args...)
 	cmd.Dir = root
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr

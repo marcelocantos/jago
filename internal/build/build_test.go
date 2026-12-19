@@ -14,7 +14,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -24,6 +23,7 @@ import (
 	"time"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/internal/gen"
 	"github.com/marcelocantos/jago/internal/gradletest"
@@ -50,7 +50,7 @@ var seed struct {
 }
 
 func scratchDir() string {
-	if out, err := exec.Command("scratch-root").Output(); err == nil {
+	if out, err := child.Command("scratch-root").Output(); err == nil {
 		if d := strings.TrimSpace(string(out)); d != "" {
 			return d
 		}
@@ -108,7 +108,7 @@ func java21() (string, error) {
 	if h := os.Getenv("JAGO_JAVA_HOME"); h != "" {
 		return h, nil
 	}
-	out, err := exec.Command("/usr/libexec/java_home", "-v", "21").Output()
+	out, err := child.Command("/usr/libexec/java_home", "-v", "21").Output()
 	if err != nil {
 		return "", fmt.Errorf("the seeded application needs a JDK 21 (set JAGO_JAVA_HOME): %v", err)
 	}
@@ -400,7 +400,7 @@ func TestT9ByteIdenticalBuilds(t *testing.T) {
 	// TMPDIR (the caches pinned where they are, as a fresh HOME would
 	// otherwise move them).
 	for _, k := range []string{"GOCACHE", "GOMODCACHE"} {
-		out, err := exec.Command("go", "env", k).Output()
+		out, err := child.Command("go", "env", k).Output()
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -873,7 +873,7 @@ func TestT9UnmodelledParticipantIsAQuestion(t *testing.T) {
 // beansOf runs a built binary's --jago.beans and parses it.
 func beansOf(t *testing.T, bin string, args ...string) ([]BeanRow, string) {
 	t.Helper()
-	cmd := exec.Command(bin, append(args, "--jago.beans")...)
+	cmd := child.Command(bin, append(args, "--jago.beans")...)
 	cmd.Dir = t.TempDir()
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
@@ -908,7 +908,7 @@ func TestT8WiringCheckOnTheBinary(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	id, err := exec.Command(res.Binary, "--jago.identity").Output()
+	id, err := child.Command(res.Binary, "--jago.identity").Output()
 	if err != nil || strings.TrimSpace(string(id)) != res.Identity {
 		t.Errorf("--jago.identity said %q, want %s (%v)", id, res.Identity, err)
 	}

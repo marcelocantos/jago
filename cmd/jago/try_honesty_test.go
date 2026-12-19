@@ -11,10 +11,11 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 func TestUnreadableHandlerIsNotConvertible(t *testing.T) {
@@ -566,7 +567,7 @@ func compileSources(t *testing.T, dest string, sources map[string]string) {
 		files = append(files, path)
 	}
 	args := append([]string{"--release", "17", "-cp", springClasspath(t), "-d", dest}, files...)
-	cmd := exec.Command("javac", args...)
+	cmd := child.Command("javac", args...)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
@@ -713,7 +714,7 @@ func bootSpring(t *testing.T, jar string) string {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("java", "-Dserver.address=127.0.0.1", "-cp", classes+string(os.PathListSeparator)+springClasspath(t), "example.App")
+	cmd := child.Command("java", "-Dserver.address=127.0.0.1", "-cp", classes+string(os.PathListSeparator)+springClasspath(t), "example.App")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	if err != nil && !strings.Contains(string(out), "MAP ") {
@@ -811,7 +812,7 @@ func plainClass(t *testing.T) []byte {
 	if err := os.WriteFile(src, []byte("package example; public class Plain {}"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("javac", "--release", "17", "-d", dir, src)
+	cmd := child.Command("javac", "--release", "17", "-d", dir, src)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("javac plain: %v\n%s", err, out)
 	}

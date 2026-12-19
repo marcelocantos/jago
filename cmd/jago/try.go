@@ -13,12 +13,15 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"sort"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/closure"
 	"github.com/marcelocantos/jago/internal/jparead"
@@ -34,7 +37,7 @@ const tryReportVersion = 1
 
 // execCommand is the process starter. The default path does not call
 // it. Tests replace it to prove that.
-var execCommand = exec.Command
+var execCommand = child.Command
 
 func init() {
 	commands["try"] = command{"assess a built Spring Boot jar offline (one report per project)", runTry}
@@ -643,6 +646,36 @@ func conditionWhy(ix *spring.Index, app *appjar.App, op spring.Operation) string
 
 const minBuildFree = 2 << 30
 
+// runInvokedBuild starts a user-invoked Maven or Gradle build and forwards
+// SIGINT and SIGTERM to it. The build is in its own process group, so a
+// Ctrl-C that reaches jago does not reach the build unless it is
+// forwarded. The build then has shutdownGrace to exit before it is killed.
+func runInvokedBuild(cmd *child.Cmd) error {
+	sigs := make(chan os.Signal, 2)
+	signal.Notify(sigs, os.Interrupt, syscall.SIGTERM)
+	defer signal.Stop(sigs)
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	select {
+	case err := <-done:
+		return err
+	case sig := <-sigs:
+		if s, ok := sig.(syscall.Signal); ok {
+			_ = cmd.Signal(s)
+		}
+		select {
+		case err := <-done:
+			return err
+		case <-time.After(shutdownGrace):
+			_ = cmd.Kill()
+			return <-done
+		}
+	}
+}
+
 func assessBuild(dir string, ref *spring.ReferenceConfig) (*tryReport, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
@@ -671,7 +704,7 @@ func assessBuild(dir string, ref *spring.ReferenceConfig) (*tryReport, error) {
 	var buf bytes.Buffer
 	cmd.Stdout = &buf
 	cmd.Stderr = &buf
-	runErr := cmd.Run()
+	runErr := runInvokedBuild(cmd)
 	rep.Build.Command = strings.Join(tool.argv, " ")
 	var started *exec.ExitError
 	if runErr != nil && !errors.As(runErr, &started) {

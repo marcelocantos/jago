@@ -21,10 +21,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"syscall"
 	"time"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // Home is the shared Gradle user home: $JAGO_GRADLE_HOME, else
@@ -98,7 +99,7 @@ func gradle(javaHome, home string, offline bool, args []string) ([]byte, error) 
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), gradleTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "gradle", append(a, args...)...)
+	cmd := child.CommandContext(ctx, "gradle", append(a, args...)...)
 	cmd.WaitDelay = 5 * time.Second
 	cmd.Env = os.Environ()
 	if javaHome != "" {

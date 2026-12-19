@@ -7,7 +7,6 @@ import (
 	"archive/zip"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -17,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/internal/model"
@@ -567,7 +567,7 @@ func javacErrors(t *testing.T, src string, cp []string, outDir string) map[strin
 		t.Fatal(err)
 	}
 	args := append([]string{"-J-XX:TieredStopAtLevel=1", "-proc:none", "-nowarn", "-Xmaxerrs", "10000", "-d", outDir, "-cp", strings.Join(cp, string(os.PathListSeparator))}, files...)
-	out, err := exec.Command(filepath.Join(home, "bin", "javac"), args...).CombinedOutput()
+	out, err := child.Command(filepath.Join(home, "bin", "javac"), args...).CombinedOutput()
 	if err == nil {
 		return nil
 	}

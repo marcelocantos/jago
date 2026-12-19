@@ -7,11 +7,11 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/closure"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/sweep"
@@ -367,7 +367,7 @@ func TestInstallGuideRequiresRevisionBeforeExecution(t *testing.T) {
 	if err := os.WriteFile(bin, []byte("#!/bin/sh\ntouch ran\necho jago 0.2.0 "+rev+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("sh", "-c", "shasum -a 256 jago > jago.sha256")
+	cmd := child.Command("sh", "-c", "shasum -a 256 jago > jago.sha256")
 	cmd.Dir = dir
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)
@@ -388,7 +388,7 @@ func TestInstallGuideRequiresRevisionBeforeExecution(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			cmd := exec.Command("sh", "-c", script)
+			cmd := child.Command("sh", "-c", script)
 			cmd.Dir = dir
 			out, err := cmd.CombinedOutput()
 			_, ran := os.Stat(filepath.Join(dir, "ran"))

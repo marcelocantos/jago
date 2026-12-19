@@ -25,6 +25,8 @@ import (
 
 	"github.com/twmb/franz-go/pkg/kadm"
 	"github.com/twmb/franz-go/pkg/kgo"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 const (
@@ -59,7 +61,7 @@ func Start(ctx context.Context) (*Broker, error) {
 			return nil, err
 		}
 		addr := "127.0.0.1:" + strconv.Itoa(port)
-		out, err := exec.CommandContext(ctx, "docker", "run", "-d", "--rm",
+		out, err := child.CommandContext(ctx, "docker", "run", "-d", "--rm",
 			"--label", Label, "--label", OwnerLabel+"="+strconv.Itoa(os.Getpid()),
 			"-p", fmt.Sprintf("%s:9092", addr), Image,
 			"redpanda", "start", "--mode", "dev-container", "--smp", "1", "--memory", "1G",
@@ -106,7 +108,7 @@ func (b *Broker) Close() {
 	if b.cl != nil {
 		b.cl.Close()
 	}
-	exec.Command("docker", "rm", "-f", "-v", b.ID).Run()
+	child.Command("docker", "rm", "-f", "-v", b.ID).Run()
 }
 
 // CreateTopic creates a topic with replication factor 1.
@@ -190,7 +192,7 @@ func freePort() (int, error) {
 
 // sweepStale removes containers this package started whose owner is gone.
 func sweepStale(ctx context.Context) {
-	out, err := exec.CommandContext(ctx, "docker", "ps", "-a", "--filter", "label="+Label,
+	out, err := child.CommandContext(ctx, "docker", "ps", "-a", "--filter", "label="+Label,
 		"--format", `{{.ID}} {{.Label "`+OwnerLabel+`"}}`).Output()
 	if err != nil {
 		return
@@ -206,7 +208,7 @@ func sweepStale(ctx context.Context) {
 		}
 	}
 	if len(dead) > 0 {
-		exec.CommandContext(ctx, "docker", append([]string{"rm", "-f", "-v"}, dead...)...).Run()
+		child.CommandContext(ctx, "docker", append([]string{"rm", "-f", "-v"}, dead...)...).Run()
 	}
 }
 

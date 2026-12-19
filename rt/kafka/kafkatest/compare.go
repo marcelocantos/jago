@@ -9,12 +9,13 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // The comparison rt/kafka's tests and the generator's end-to-end test
@@ -67,7 +68,7 @@ type Scenario struct {
 
 // Impl starts one implementation of the fixture against addr and
 // returns a process whose standard output carries EFFECT lines.
-type Impl func(ctx context.Context, addr string, args []string) (*exec.Cmd, io.ReadCloser, error)
+type Impl func(ctx context.Context, addr string, args []string) (*child.Cmd, io.ReadCloser, error)
 
 func JVM(jar string) Impl { return JVMLaunch([]string{"-jar", jar}) }
 
@@ -75,12 +76,12 @@ func JVM(jar string) Impl { return JVMLaunch([]string{"-jar", jar}) }
 // up to the application's own arguments: "-jar app.jar", or a class
 // path and main class as internal/cut builds them).
 func JVMLaunch(launch []string) Impl {
-	return func(ctx context.Context, addr string, args []string) (*exec.Cmd, io.ReadCloser, error) {
+	return func(ctx context.Context, addr string, args []string) (*child.Cmd, io.ReadCloser, error) {
 		java := "java"
 		if home := os.Getenv("JAVA_HOME"); home != "" {
 			java = filepath.Join(home, "bin", "java")
 		}
-		cmd := exec.CommandContext(ctx, java, append(append(append([]string{}, launch...),
+		cmd := child.CommandContext(ctx, java, append(append(append([]string{}, launch...),
 			"--spring.kafka.bootstrap-servers="+addr, "--server.port=0", "--server.address=127.0.0.1"), args...)...)
 		out, err := cmd.StdoutPipe()
 		if err != nil {
@@ -144,7 +145,7 @@ func RunSides(ctx context.Context, sc Scenario, sides map[string]Impl) (Mixed, m
 	logb := map[string]*strings.Builder{}
 	last := time.Now()
 	type proc struct {
-		cmd  *exec.Cmd
+		cmd  *child.Cmd
 		done chan struct{}
 	}
 	var procs []proc
@@ -156,7 +157,7 @@ func RunSides(ctx context.Context, sc Scenario, sides map[string]Impl) (Mixed, m
 			select {
 			case <-p.done:
 			case <-time.After(15 * time.Second):
-				p.cmd.Process.Kill()
+				p.cmd.Kill()
 				<-p.done
 			}
 			p.cmd.Wait()
@@ -272,8 +273,8 @@ func RunSides(ctx context.Context, sc Scenario, sides map[string]Impl) (Mixed, m
 // broker address, an ephemeral loopback HTTP port, then args. dir is its
 // working directory.
 func Binary(bin, dir string, args ...string) Impl {
-	return func(ctx context.Context, addr string, extra []string) (*exec.Cmd, io.ReadCloser, error) {
-		cmd := exec.CommandContext(ctx, bin, append(append([]string{
+	return func(ctx context.Context, addr string, extra []string) (*child.Cmd, io.ReadCloser, error) {
+		cmd := child.CommandContext(ctx, bin, append(append([]string{
 			"--spring.kafka.bootstrap-servers=" + addr, "--server.port=0", "--server.address=127.0.0.1"}, args...), extra...)...)
 		cmd.Dir = dir
 		out, err := cmd.StdoutPipe()

@@ -7,11 +7,12 @@ import (
 	"archive/zip"
 	"fmt"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 type springFixture struct {
@@ -51,7 +52,7 @@ func newSpringFixture(t *testing.T) springFixture {
 	if err := os.WriteFile(source, []byte(runner), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("javac", "--release", "17", "-d", witness, source)
+	cmd := child.Command("javac", "--release", "17", "-d", witness, source)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("compile JVM witness: %v\n%s", err, out)
 	}
@@ -75,7 +76,7 @@ func (fixture springFixture) compile(t *testing.T, dest string, sources map[stri
 		files = append(files, path)
 	}
 	args := append([]string{"--release", "17", "-cp", cp, "-d", dest}, files...)
-	cmd := exec.Command("javac", args...)
+	cmd := child.Command("javac", args...)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
@@ -191,7 +192,7 @@ func (fixture springFixture) bootEnv(t *testing.T, jar string, mainClass string,
 	libCP = append(libCP, extraCP...)
 	libCP = append(libCP, cp)
 	libCP = append(libCP, fixture.witness)
-	cmd := exec.Command("java", "-Dserver.address=127.0.0.1", "-cp", strings.Join(libCP, string(os.PathListSeparator)), "AssessmentWitness", mainClass)
+	cmd := child.Command("java", "-Dserver.address=127.0.0.1", "-cp", strings.Join(libCP, string(os.PathListSeparator)), "AssessmentWitness", mainClass)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), env...)
 	out, err := cmd.CombinedOutput()
@@ -623,7 +624,7 @@ public class App { public static void main(String[] args) { System.out.println("
 		os.WriteFile(filepath.Join(srcDir, "Api.java"), []byte(`package example;
 import org.springframework.web.bind.annotation.*;
 @RestController public class Api { @GetMapping("/mr-helper") public String get() { return acme.Helper.value(); } }`), 0o644)
-		cmd := exec.Command("javac", "--release", "17", "-cp", baseClasses+string(os.PathListSeparator)+cp, "-d", appClasses,
+		cmd := child.Command("javac", "--release", "17", "-cp", baseClasses+string(os.PathListSeparator)+cp, "-d", appClasses,
 			filepath.Join(srcDir, "App.java"), filepath.Join(srcDir, "Api.java"))
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("javac: %v\n%s", err, out)
@@ -696,7 +697,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 		os.WriteFile(filepath.Join(srcDir, "Api.java"), []byte(`package example;
 import org.springframework.web.bind.annotation.*;
 @RestController public class Api { @GetMapping("/dup-lib") public String get() { return acme.Helper.value(); } }`), 0o644)
-		cmd := exec.Command("javac", "--release", "17", "-cp", c1+string(os.PathListSeparator)+cp, "-d", appClasses,
+		cmd := child.Command("javac", "--release", "17", "-cp", c1+string(os.PathListSeparator)+cp, "-d", appClasses,
 			filepath.Join(srcDir, "App.java"), filepath.Join(srcDir, "Api.java"))
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("javac: %v\n%s", err, out)

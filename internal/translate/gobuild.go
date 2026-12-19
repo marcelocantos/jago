@@ -16,6 +16,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // CheckBuild compiles the emitted package and returns what the Go
@@ -89,7 +91,7 @@ func CheckBuild(args *Args, res *Result, moduleDir, workDir string) ([]Diagnosti
 			return nil, err
 		}
 	}
-	cmd := exec.Command("go", "build", "-gcflags=-e", "./"+pkg)
+	cmd := child.Command("go", "build", "-gcflags=-e", "./"+pkg)
 	cmd.Dir = root
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
 	out, err := cmd.CombinedOutput()

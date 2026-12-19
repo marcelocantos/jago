@@ -8,10 +8,10 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/build"
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 func init() {
@@ -52,7 +52,7 @@ func runWiringCheck(args []string) error {
 		return err
 	}
 	if *bin != "" {
-		out, err := exec.Command(*bin, "--jago.identity").Output()
+		out, err := child.Command(*bin, "--jago.identity").Output()
 		if err != nil {
 			return fmt.Errorf("wiringcheck: %s --jago.identity: %w", *bin, err)
 		}

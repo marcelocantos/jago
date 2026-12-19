@@ -13,12 +13,12 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 )
 
@@ -98,7 +98,7 @@ func RecordViews(ctx context.Context, args *ViewArgs) error {
 	// The JVM's default locale is where a language with no bundle of
 	// its own ends up: pinned, so that recordings do not depend on the
 	// machine.
-	cmd := exec.CommandContext(ctx, java, "-Duser.language=en", "-Duser.country=AU",
+	cmd := child.CommandContext(ctx, java, "-Duser.language=en", "-Duser.country=AU",
 		"-Djago.views.out="+out, "-Djago.views.packages="+startClass[:strings.LastIndexByte(startClass, '.')],
 		"-cp", cp+string(os.PathListSeparator)+classes, startClass,
 		fmt.Sprintf("--server.port=%d", port), "--server.address=127.0.0.1")
@@ -250,7 +250,7 @@ func buildViewRecorder(ctx context.Context, javac, dir, classpath string) error 
 	if err != nil {
 		return err
 	}
-	out, err := exec.CommandContext(ctx, javac, append([]string{"-nowarn", "--release", "17", "-cp", classpath, "-d", dir}, paths...)...).CombinedOutput()
+	out, err := child.CommandContext(ctx, javac, append([]string{"-nowarn", "--release", "17", "-cp", classpath, "-d", dir}, paths...)...).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("witness: compiling the view recorder: %w\n%s", err, out)
 	}

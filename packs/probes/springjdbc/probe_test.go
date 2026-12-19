@@ -28,7 +28,6 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -38,6 +37,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/model"
 	"github.com/marcelocantos/jago/internal/translate"
@@ -86,7 +86,7 @@ func bootVersion(t *testing.T, root string) string {
 // version, with a Gradle cache under the scratch root.
 func classpath(t *testing.T, root, boot string) []string {
 	t.Helper()
-	out, err := exec.Command("scratch-root").Output()
+	out, err := child.Command("scratch-root").Output()
 	if err != nil {
 		t.Fatalf("scratch-root: %v", err)
 	}
@@ -94,7 +94,7 @@ func classpath(t *testing.T, root, boot string) []string {
 	if err := os.MkdirAll(scratch, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("gradle", "-q", "--console=plain", "--no-daemon", "-p", filepath.Join(root, "rt", "jdbc", "testdata", "recorder"),
+	cmd := child.Command("gradle", "-q", "--console=plain", "--no-daemon", "-p", filepath.Join(root, "rt", "jdbc", "testdata", "recorder"),
 		"-PrecorderBuildDir="+filepath.Join(scratch, "probe-"+boot), "--project-cache-dir", filepath.Join(scratch, "gradle-cache-probe-"+boot),
 		"-PspringBootVersion="+boot, "probeClasspath")
 	cmd.Env = append(os.Environ(), "GRADLE_USER_HOME="+filepath.Join(scratch, "gradle-home"))
@@ -173,7 +173,7 @@ func javap(t *testing.T, cp []string, classes []string) map[string]*classInfo {
 	for _, c := range classes {
 		args = append(args, strings.ReplaceAll(c, "/", "."))
 	}
-	cmd := exec.Command("javap", args...)
+	cmd := child.Command("javap", args...)
 	// javap exits non-zero when one class is missing and still prints
 	// the others.
 	data, _ := cmd.Output()

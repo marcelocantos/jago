@@ -12,7 +12,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -20,6 +19,7 @@ import (
 	"testing/fstest"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/closure"
 	"github.com/marcelocantos/jago/internal/cut"
@@ -556,7 +556,7 @@ func checkOutput(result *Result, opt *Options) (*Result, error) {
 		if err != nil {
 			return nil, err
 		}
-		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-tags", cut.ProbeTags, "-o", bin, ".")
+		cmd := child.Command("go", "build", "-trimpath", "-buildvcs=false", "-tags", cut.ProbeTags, "-o", bin, ".")
 		cmd.Dir = result.Dir
 		cmd.Env = reproducibleEnv()
 		if data, err := cmd.CombinedOutput(); err != nil {

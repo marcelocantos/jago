@@ -9,13 +9,13 @@ import (
 	"io/fs"
 	"maps"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/packs"
@@ -109,7 +109,7 @@ func TestJAXBClosureFollowsTheRecordedMapper(t *testing.T) {
 				if extra != "" {
 					args = append(args, "-cp", extra)
 				}
-				cmd := exec.Command(javac, append(args, srcs...)...)
+				cmd := child.Command(javac, append(args, srcs...)...)
 				if o, err := cmd.CombinedOutput(); err != nil {
 					t.Fatalf("javac: %v\n%s", err, o)
 				}

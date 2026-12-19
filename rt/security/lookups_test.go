@@ -7,13 +7,13 @@ import (
 	"bufio"
 	"bytes"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/rt/security"
 	"github.com/marcelocantos/jago/rt/wiring"
@@ -133,7 +133,7 @@ func TestLookupScanIsCurrent(t *testing.T) {
 			}
 			sort.Strings(jars)
 			cp := filepath.Join(filepath.Dir(jars[0]), "*")
-			cmd := exec.Command(filepath.Join(home, "bin", "java"), append([]string{"-XX:TieredStopAtLevel=1", "-cp", cp, filepath.Join("testdata", "lookups", "LookupScan.java")}, jars...)...)
+			cmd := child.Command(filepath.Join(home, "bin", "java"), append([]string{"-XX:TieredStopAtLevel=1", "-cp", cp, filepath.Join("testdata", "lookups", "LookupScan.java")}, jars...)...)
 			var stderr bytes.Buffer
 			cmd.Stderr = &stderr
 			got, err := cmd.Output()

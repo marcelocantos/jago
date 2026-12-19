@@ -7,10 +7,10 @@ import (
 	"bufio"
 	"bytes"
 	"compress/gzip"
+	"context"
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/model"
 	"github.com/marcelocantos/jago/packs"
@@ -311,7 +312,11 @@ func TestGenerators(t *testing.T) {
 			}
 			for _, s := range genSeeds(t, fam) {
 				want := readTrace(t, filepath.Join(genTraceDir(fam), "trace-"+s.seed+".txt.gz"))
-				cmd := exec.Command(filepath.Join(bin, fam), s.seed, s.ops)
+				// SIGQUIT asks for the dump; a program too stuck to
+				// give one is killed.
+				ctx, cancel := context.WithTimeout(t.Context(), genSeedTimeout+30*time.Second)
+				defer cancel()
+				cmd := child.CommandContext(ctx, filepath.Join(bin, fam), s.seed, s.ops)
 				var stdout, stderr bytes.Buffer
 				cmd.Stdout, cmd.Stderr = &stdout, &stderr
 				// A translated program that runs far longer than the JVM did

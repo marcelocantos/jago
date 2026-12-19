@@ -38,6 +38,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/cut"
 )
 
@@ -309,7 +310,7 @@ func build(c *config, dir string, edit func(t *tree) error) (string, error) {
 		return "", err
 	}
 	// The tree's own bin/ and the Go build outputs are not part of the copy.
-	cp := exec.Command("rsync", "-a", "--exclude", "bin/", "--exclude", ".git/", c.tree+"/", dir+"/")
+	cp := child.Command("rsync", "-a", "--exclude", "bin/", "--exclude", ".git/", c.tree+"/", dir+"/")
 	if out, err := cp.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("copy: %v\n%s", err, out)
 	}
@@ -321,7 +322,7 @@ func build(c *config, dir string, edit func(t *tree) error) (string, error) {
 	bin := filepath.Join(dir, "bin", "petclinic")
 	// The tags jago build uses: jago hybrid does not run a binary built
 	// without the probe.
-	cmd := exec.Command("go", "build", "-tags", cut.ProbeTags, "-o", bin, ".")
+	cmd := child.Command("go", "build", "-tags", cut.ProbeTags, "-o", bin, ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := cmd.CombinedOutput(); err != nil {
@@ -344,7 +345,7 @@ func replay(c *config, bin, ref, noise, reportFile string, repeat bool) (*report
 	os.RemoveAll(reportFile)
 	os.RemoveAll(reportFile + ".recording")
 	os.RemoveAll(reportFile + ".recording.repeat")
-	cmd := exec.Command(absPath(c.oracle), args...)
+	cmd := child.Command(absPath(c.oracle), args...)
 	cmd.Env = append(os.Environ(), "PETCLINIC_GO="+bin)
 	logf, err := os.Create(reportFile + ".log")
 	if err != nil {

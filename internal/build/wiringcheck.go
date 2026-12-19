@@ -9,13 +9,13 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"regexp"
 	"sort"
 	"strings"
 	"testing/fstest"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/gen"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/witness"
@@ -307,7 +307,7 @@ func CheckWiring(a *CheckWiringArgs) ([]WiringCase, string, error) {
 	st := res.State
 	ix := st.Analysis.Ix
 	if a.Bin != "" {
-		out, err := exec.Command(a.Bin, "--jago.identity").Output()
+		out, err := child.Command(a.Bin, "--jago.identity").Output()
 		if err != nil {
 			return nil, "", fmt.Errorf("%s --jago.identity: %w", a.Bin, err)
 		}
@@ -396,7 +396,7 @@ func CheckWiring(a *CheckWiringArgs) ([]WiringCase, string, error) {
 		}
 		if a.Bin != "" {
 			c.Source = "binary --jago.beans"
-			cmd := exec.Command(a.Bin, append(append([]string{}, f.Args...), "--jago.beans")...)
+			cmd := child.Command(a.Bin, append(append([]string{}, f.Args...), "--jago.beans")...)
 			cmd.Env = environ
 			cmd.Dir = dir
 			var stderr strings.Builder

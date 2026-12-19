@@ -13,13 +13,13 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/cut"
 	"github.com/marcelocantos/jago/internal/gradletest"
 	"github.com/marcelocantos/jago/internal/witness"
@@ -212,7 +212,7 @@ facts: %s
 		if err := os.WriteFile(f, data, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		out, err := exec.Command(res.Binary, "--jago.temporal-replay", f).CombinedOutput()
+		out, err := child.Command(res.Binary, "--jago.temporal-replay", f).CombinedOutput()
 		return string(out), err
 	}
 	for i, r := range runs[:2] {
@@ -324,7 +324,7 @@ func startCase(home, jar, bin string, mode e2eDeployment, work string) (o e2eOut
 	defer srv.Stop()
 	var logs strings.Builder
 	var mu sync.Mutex
-	run := func(name string, cmd *exec.Cmd) (int, error) {
+	run := func(name string, cmd *child.Cmd) (int, error) {
 		port, err := pickPort()
 		if err != nil {
 			return 0, err
@@ -356,14 +356,14 @@ func startCase(home, jar, bin string, mode e2eDeployment, work string) (o e2eOut
 		}
 		return 0, fmt.Errorf("%s did not answer HTTP on port %d", name, port)
 	}
-	stop := func(cmd *exec.Cmd) {
+	stop := func(cmd *child.Cmd) {
 		cmd.Process.Signal(os.Interrupt)
 		done := make(chan struct{})
 		go func() { cmd.Wait(); close(done) }()
 		select {
 		case <-done:
 		case <-time.After(15 * time.Second):
-			cmd.Process.Kill()
+			cmd.Kill()
 			<-done
 		}
 	}
@@ -381,7 +381,7 @@ func startCase(home, jar, bin string, mode e2eDeployment, work string) (o e2eOut
 	// The host's zone and locale are pinned on both sides, as the other
 	// recorders pin them: a comparison must not vary with the machine.
 	launch = append([]string{"-Duser.timezone=UTC", "-Duser.language=en", "-Duser.country=US", "-Dfile.encoding=UTF-8"}, launch...)
-	java := exec.CommandContext(ctx, filepath.Join(home, "bin", "java"), launch...)
+	java := child.CommandContext(ctx, filepath.Join(home, "bin", "java"), launch...)
 	port, err := run("java", java)
 	defer stop(java)
 	if err != nil {
@@ -390,7 +390,7 @@ func startCase(home, jar, bin string, mode e2eDeployment, work string) (o e2eOut
 	}
 	o.javaPid = java.Process.Pid
 	if mode != e2eJVM {
-		g := exec.CommandContext(ctx, bin)
+		g := child.CommandContext(ctx, bin)
 		g.Dir = os.TempDir()
 		g.Env = append(os.Environ(), "JAGO_USER_TIMEZONE=UTC", "JAGO_USER_LANGUAGE=en", "JAGO_USER_COUNTRY=US")
 		port, err = run("go", g)

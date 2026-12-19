@@ -15,6 +15,7 @@ import (
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -26,7 +27,7 @@ func javacPath(t *testing.T) string {
 	if home := os.Getenv("JAVA_HOME"); home != "" {
 		return filepath.Join(home, "bin", "javac")
 	}
-	if out, err := exec.Command("/usr/libexec/java_home", "-v", "21").Output(); err == nil {
+	if out, err := child.Command("/usr/libexec/java_home", "-v", "21").Output(); err == nil {
 		return filepath.Join(strings.TrimSpace(string(out)), "bin", "javac")
 	}
 	p, err := exec.LookPath("javac")
@@ -62,7 +63,7 @@ func compileTree(t *testing.T, srcDir, outDir, classpath string) {
 	if classpath != "" {
 		args = append(args, "-cp", classpath)
 	}
-	if out, err := exec.Command(javacPath(t), append(args, srcs...)...).CombinedOutput(); err != nil {
+	if out, err := child.Command(javacPath(t), append(args, srcs...)...).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}
 }

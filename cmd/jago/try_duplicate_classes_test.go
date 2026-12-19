@@ -11,12 +11,12 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // publicASM returns a published org.ow2.asm:asm jar. They are the library
@@ -111,10 +111,10 @@ func loadedFrom(t *testing.T, class string, jars ...string) string {
 } }`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := exec.Command("javac", "-d", dir, src).CombinedOutput(); err != nil {
+	if out, err := child.Command("javac", "-d", dir, src).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}
-	out, err := exec.Command("java", "-cp", dir+string(os.PathListSeparator)+strings.Join(jars, string(os.PathListSeparator)), "Which", class).CombinedOutput()
+	out, err := child.Command("java", "-cp", dir+string(os.PathListSeparator)+strings.Join(jars, string(os.PathListSeparator)), "Which", class).CombinedOutput()
 	if err != nil {
 		t.Fatalf("java: %v\n%s", err, out)
 	}

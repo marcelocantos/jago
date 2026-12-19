@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -86,7 +87,7 @@ type covRun struct {
 // whether its output and exit status are the JVM's. It stops the program
 // at the first byte that leaves the JVM's output.
 func (r *covRun) run(cover, ref, mode string, limit time.Duration) (agrees bool, err error) {
-	cmd := exec.Command(r.bin, r.args...)
+	cmd := child.Command(r.bin, r.args...)
 	cmd.Env = append(os.Environ(), "JAGO_COVER_OUT="+cover, "JAGO_MUTATE="+ref, "JAGO_MUTATE_MODE="+mode)
 	out, err := cmd.StdoutPipe()
 	if err != nil {
@@ -96,7 +97,7 @@ func (r *covRun) run(cover, ref, mode string, limit time.Duration) (agrees bool,
 	if err := cmd.Start(); err != nil {
 		return false, err
 	}
-	timer := time.AfterFunc(limit, func() { _ = cmd.Process.Kill() })
+	timer := time.AfterFunc(limit, func() { _ = cmd.Kill() })
 	defer timer.Stop()
 	br := bufio.NewReaderSize(out, 1<<16)
 	pos := 0
@@ -107,7 +108,7 @@ func (r *covRun) run(cover, ref, mode string, limit time.Duration) (agrees bool,
 		if n > 0 {
 			if pos+n > len(r.want) || !bytes.Equal(buf[:n], r.want[pos:pos+n]) {
 				same = false
-				_ = cmd.Process.Kill()
+				_ = cmd.Kill()
 				break
 			}
 			pos += n

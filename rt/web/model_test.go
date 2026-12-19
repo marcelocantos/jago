@@ -7,13 +7,13 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/internal/model"
@@ -206,14 +206,14 @@ func missing(t *testing.T, cp []string, in []modelEntry) map[modelEntry]bool {
 	if err := os.WriteFile(src, []byte(checker), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := exec.Command(javac, "-d", dir, src).CombinedOutput(); err != nil {
+	if out, err := child.Command(javac, "-d", dir, src).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}
 	var stdin bytes.Buffer
 	for _, e := range in {
 		fmt.Fprintf(&stdin, "%s\t%s\n", e.class, e.member)
 	}
-	cmd := exec.Command(java, "-cp", strings.Join(append([]string{dir}, cp...), string(os.PathListSeparator)), "ModelCheck")
+	cmd := child.Command(java, "-cp", strings.Join(append([]string{dir}, cp...), string(os.PathListSeparator)), "ModelCheck")
 	cmd.Stdin = &stdin
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr

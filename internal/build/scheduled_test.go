@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/sweep"
 	"github.com/marcelocantos/jago/internal/witness"
 )
@@ -27,13 +27,13 @@ func TestLifecycleScheduledCLI(t *testing.T) {
 	fixture.build(t, "scheduled")
 	dir := t.TempDir()
 	cli := filepath.Join(dir, "jago")
-	if log, err := exec.Command("go", "build", "-o", cli, "../../cmd/jago").CombinedOutput(); err != nil {
+	if log, err := child.Command("go", "build", "-o", cli, "../../cmd/jago").CombinedOutput(); err != nil {
 		t.Fatalf("build jago: %v\n%s", err, log)
 	}
 	boot := func(profile string) string {
 		t.Helper()
 		facts := filepath.Join(dir, profile+".json")
-		cmd := exec.Command(cli, "witness", "-work", filepath.Join(dir, profile), "-config", profile,
+		cmd := child.Command(cli, "witness", "-work", filepath.Join(dir, profile), "-config", profile,
 			"-o", facts, fixture.jar, "--server.address=127.0.0.1", "--server.port=0", "--spring.profiles.active="+profile)
 		if log, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("witness %s: %v\n%s", profile, err, log)
@@ -44,7 +44,7 @@ func TestLifecycleScheduledCLI(t *testing.T) {
 	defaults := filepath.Join(fixture.facts, "default.json")
 	run := func() []byte {
 		t.Helper()
-		cmd := exec.Command(cli, "sweep", "-strict-scheduled", "-facts", jobs, "-facts", defaults, fixture.jar)
+		cmd := child.Command(cli, "sweep", "-strict-scheduled", "-facts", jobs, "-facts", defaults, fixture.jar)
 		cmd.Stderr = os.Stderr
 		data, err := cmd.Output()
 		if err != nil {
@@ -91,7 +91,7 @@ func TestLifecycleScheduledCLI(t *testing.T) {
 	// A registrar copies interval tasks. Both named delegates must
 	// survive every tracker. Neither application runnable names a method.
 	delegates := boot("delegate")
-	log, err := exec.Command(cli, "sweep", "-strict-scheduled", "-facts", delegates, fixture.jar).CombinedOutput()
+	log, err := child.Command(cli, "sweep", "-strict-scheduled", "-facts", delegates, fixture.jar).CombinedOutput()
 	if err != nil {
 		t.Fatalf("delegate sweep: %v: %.2000s", err, log)
 	}
@@ -118,7 +118,7 @@ func TestLifecycleScheduledCLI(t *testing.T) {
 	t.Logf("scheduled delegate JVM and CLI: %+v, registrations %+v", wantDelegate, registered)
 
 	out := filepath.Join(dir, "opaque-summary.json")
-	cmd := exec.Command(cli, "sweep", "-summary", "-strict-scheduled", "-o", out, "-facts", boot("opaque"), fixture.jar)
+	cmd := child.Command(cli, "sweep", "-summary", "-strict-scheduled", "-o", out, "-facts", boot("opaque"), fixture.jar)
 	if log, err := cmd.CombinedOutput(); err == nil || !strings.Contains(string(log), "scheduled opaque") {
 		t.Fatalf("expected strict refusal for application task holder, got %v: %s", err, log)
 	}

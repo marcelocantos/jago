@@ -5,10 +5,11 @@ package classfile
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // compileOne compiles one Java source with the JDK's javac and
@@ -18,7 +19,7 @@ func compileOne(t *testing.T, class, source string) *Class {
 	javac := "javac"
 	if home := os.Getenv("JAVA_HOME"); home != "" {
 		javac = filepath.Join(home, "bin", "javac")
-	} else if out, err := exec.Command("/usr/libexec/java_home", "-v", "21").Output(); err == nil {
+	} else if out, err := child.Command("/usr/libexec/java_home", "-v", "21").Output(); err == nil {
 		javac = filepath.Join(strings.TrimSpace(string(out)), "bin", "javac")
 	}
 	dir := t.TempDir()
@@ -26,7 +27,7 @@ func compileOne(t *testing.T, class, source string) *Class {
 	if err := os.WriteFile(src, []byte(source), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := exec.Command(javac, "-d", dir, "--release", "17", src).CombinedOutput(); err != nil {
+	if out, err := child.Command(javac, "-d", dir, "--release", "17", src).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}
 	data, err := os.ReadFile(filepath.Join(dir, class+".class"))

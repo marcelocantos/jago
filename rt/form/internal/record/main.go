@@ -20,11 +20,12 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // Recorded is one case's file.
@@ -107,7 +108,7 @@ func run(jar, out string, repeats int) error {
 	defer logFile.Close()
 	// The default locale is pinned: it decides the bundle a locale
 	// without one falls back to.
-	cmd := exec.Command("nice", java, "-Duser.language=en", "-Duser.country=AU", "-Xmx512m",
+	cmd := child.Command("nice", java, "-Duser.language=en", "-Duser.country=AU", "-Xmx512m",
 		"-cp", classes+string(os.PathListSeparator)+classpath,
 		"org.springframework.samples.petclinic.PetClinicApplication",
 		"--server.port="+fmt.Sprint(port), "--server.address=127.0.0.1",
@@ -120,7 +121,7 @@ func run(jar, out string, repeats int) error {
 	exited := make(chan error, 1)
 	go func() { exited <- cmd.Wait() }()
 	defer func() {
-		cmd.Process.Kill()
+		cmd.Kill()
 		<-exited
 		exited <- nil
 	}()
@@ -304,7 +305,7 @@ func writeJSON(path string, v any) error {
 }
 
 func command(name string, args ...string) error {
-	out, err := exec.Command(name, args...).CombinedOutput()
+	out, err := child.Command(name, args...).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("%s: %w\n%s", name, err, out)
 	}

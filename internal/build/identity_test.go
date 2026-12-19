@@ -8,7 +8,6 @@ import (
 	"io/fs"
 	"maps"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"runtime/debug"
@@ -17,6 +16,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/decisions"
 )
 
@@ -184,7 +184,7 @@ func TestIdentityRefusesUnreadableInputs(t *testing.T) {
 // package or go:embed outside jago.ConverterSources fails here.
 func TestConverterSourcesCoverTheBinary(t *testing.T) {
 	t.Parallel()
-	cmd := exec.Command("go", "list", "-deps", "-json=ImportPath,Dir,Module,GoFiles,CgoFiles,CFiles,HFiles,SFiles,SysoFiles,EmbedFiles,IgnoredGoFiles,IgnoredOtherFiles", "./cmd/jago")
+	cmd := child.Command("go", "list", "-deps", "-json=ImportPath,Dir,Module,GoFiles,CgoFiles,CFiles,HFiles,SFiles,SysoFiles,EmbedFiles,IgnoredGoFiles,IgnoredOtherFiles", "./cmd/jago")
 	cmd.Dir = "../.."
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := cmd.Output()

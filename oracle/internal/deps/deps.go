@@ -14,11 +14,12 @@ import (
 	"io"
 	"net"
 	"os"
-	"os/exec"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // Label marks every container the oracle starts.
@@ -35,7 +36,7 @@ const LabelPID = "jago-oracle.pid"
 const dockerPipeGrace = 100 * time.Millisecond
 
 func docker(ctx context.Context, args ...string) (string, error) {
-	cmd := exec.CommandContext(ctx, "docker", args...)
+	cmd := child.CommandContext(ctx, "docker", args...)
 	cmd.WaitDelay = dockerPipeGrace
 	var out, errb bytes.Buffer
 	cmd.Stdout = &out
@@ -139,7 +140,7 @@ func (c *Container) LogsTail(ctx context.Context, n int) string {
 	if n > 0 {
 		args = append(args, "--tail", fmt.Sprint(n))
 	}
-	cmd := exec.CommandContext(ctx, "docker", append(args, c.ID)...)
+	cmd := child.CommandContext(ctx, "docker", append(args, c.ID)...)
 	out, _ := cmd.CombinedOutput()
 	return strings.TrimSpace(string(out))
 }

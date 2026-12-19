@@ -5,10 +5,11 @@ package view
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // The 24 source faults the T29.7.2 maker ran against this package
@@ -68,7 +69,7 @@ func TestSeededFaultsCaught(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(dir, f.file), []byte(mut), 0600); err != nil {
 				t.Fatal(err)
 			}
-			cmd := exec.Command("go", "test", "-count=1", "-skip", "^TestSeededFaultsCaught$", ".")
+			cmd := child.Command("go", "test", "-count=1", "-skip", "^TestSeededFaultsCaught$", ".")
 			cmd.Dir = dir
 			cmd.Env = append(os.Environ(), "GOWORK=off")
 			out, err := cmd.CombinedOutput()
@@ -91,7 +92,9 @@ func copyViewPackage(dest string) error {
 		if err != nil {
 			return err
 		}
-		if path == "." {
+		// This file is left out: its one test is the one the copy skips,
+		// and it imports internal/child, which module m cannot.
+		if path == "." || path == "seeded_test.go" {
 			return nil
 		}
 		target := filepath.Join(dest, path)

@@ -5,7 +5,6 @@ package security_test
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -14,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/jdk"
 	"github.com/marcelocantos/jago/internal/model"
@@ -393,7 +393,7 @@ func runTranslatedHarness(t *testing.T, line bootLine, files map[string][]byte) 
 	}
 	out := filepath.Join(root, "out")
 	abs, _ := filepath.Abs("testdata")
-	cmd := exec.Command("go", "test", "-count=1", "-run", "TestHarness", "./app")
+	cmd := child.Command("go", "test", "-count=1", "-run", "TestHarness", "./app")
 	cmd.Dir = root
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod",
 		"H_TESTDATA="+abs, "H_OUT="+out, "H_BOOT="+line.boot, "H_MAJOR="+line.major,

@@ -14,12 +14,12 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/jdk"
 )
 
@@ -182,7 +182,7 @@ func Export(args *Args) (*Summary, error) {
 	}
 	// The plugin reads javac's own file manager, to report what it
 	// searched.
-	cmd := exec.Command(javac, append(exports("-J"), "@"+argfile)...)
+	cmd := child.Command(javac, append(exports("-J"), "@"+argfile)...)
 	cmd.Dir = empty
 	diagnostics, err := cmd.CombinedOutput()
 	if err != nil {
@@ -311,7 +311,7 @@ func buildPlugin(javac, workDir, empty string) (string, error) {
 	// Without a class path javac takes CLASSPATH or its own directory,
 	// and runs a processor it finds there.
 	argv := append(exports(""), "-nowarn", "-proc:none", "-implicit:none", "-cp", empty, "-sourcepath", empty, "-d", dir)
-	cmd := exec.Command(javac, append(argv, paths...)...)
+	cmd := child.Command(javac, append(argv, paths...)...)
 	cmd.Dir = empty
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("frontend: compiling the export plugin: %w\n%s", err, out)

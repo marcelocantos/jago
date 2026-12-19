@@ -210,11 +210,13 @@ const (
 	fOffset
 	fInstant
 	fDayOfWeek
+	// fHourAmPm is made in resolution; no pattern letter parses it here.
+	fHourAmPm
 	fCount
 )
 
 var fieldNames = [...]string{"Year", "YearOfEra", "MonthOfYear", "DayOfMonth", "HourOfDay", "ClockHourOfAmPm", "AmPmOfDay",
-	"MinuteOfHour", "SecondOfMinute", "NanoOfSecond", "MilliOfSecond", "OffsetSeconds", "InstantSeconds", "DayOfWeek"}
+	"MinuteOfHour", "SecondOfMinute", "NanoOfSecond", "MilliOfSecond", "OffsetSeconds", "InstantSeconds", "DayOfWeek", "HourOfAmPm"}
 
 type signStyle uint8
 
@@ -489,6 +491,8 @@ func (e *reducedElem) print(b *strings.Builder, v *temporalValue) *DateTimeError
 func (e *reducedElem) parse(p *parsed, text string, position int) int {
 	n := &numberElem{field: e.field, min: 2, max: 2, sign: signNotNegative, fixed: true}
 	tmp := *p
+	// The two digits are not the year, so one already parsed is no conflict.
+	tmp.has[e.field] = false
 	pos := n.parse(&tmp, text, position)
 	if pos < 0 {
 		return pos
@@ -761,7 +765,8 @@ func resolveZone(id string) (loc *time.Location, fixed bool, ok bool) {
 		if rest, found := strings.CutPrefix(id, prefix); found && len(rest) > 0 && (rest[0] == '+' || rest[0] == '-') {
 			p := &parsed{strict: false, caseSensitive: true}
 			e := &offsetElem{noOffset: "Z", colon: strings.Contains(rest, ":"), minutes: 1, seconds: 1}
-			if end := e.parse(p, rest, 0); end == len(rest) {
+			// A ZoneOffset is within 18 hours.
+			if end := e.parse(p, rest, 0); end == len(rest) && p.val[fOffset] >= -64800 && p.val[fOffset] <= 64800 {
 				return time.FixedZone(id, int(p.val[fOffset])), true, true
 			}
 			return nil, false, false
@@ -1174,33 +1179,104 @@ func checkField(f dtField, v, lo, hi int64, rangeDesc string) *DateTimeError {
 	return nil
 }
 
-func (f *Formatter) resolve(p *parsed) (*Resolved, *DateTimeError) {
+// fieldRanges are ChronoField's ranges of the fields that resolution
+// checks.
+var fieldRanges = [fCount]struct {
+	lo, hi int64
+	desc   string
+}{
+	fYear:          {minYear, maxYear, "-999999999 - 999999999"},
+	fYearOfEra:     {1, maxYear + 1, "1 - 999999999/1000000000"},
+	fMonth:         {1, 12, "1 - 12"},
+	fDay:           {1, 31, "1 - 28/31"},
+	fHour:          {0, 23, "0 - 23"},
+	fClockHourAmPm: {1, 12, "1 - 12"},
+	fHourAmPm:      {0, 11, "0 - 11"},
+	fAmPm:          {0, 1, "0 - 1"},
+	fMinute:        {0, 59, "0 - 59"},
+	fSecond:        {0, 59, "0 - 59"},
+	fNano:          {0, 999999999, "0 - 999999999"},
+	fMilli:         {0, 999, "0 - 999"},
+	fDayOfWeek:     {1, 7, "1 - 7"},
+}
+
+func check(f dtField, v int64) *DateTimeError {
+	return checkField(f, v, fieldRanges[f].lo, fieldRanges[f].hi, fieldRanges[f].desc)
+}
+
+// merge is Parsed.addFieldValue: a field two parts of the text give
+// must agree.
+func (p *parsed) merge(f dtField, v int64) *DateTimeError {
+	if p.has[f] && p.val[f] != v {
+		return dtErr("Conflict found: %s %d differs from %s %d", fieldNames[f], p.val[f], fieldNames[f], v)
+	}
+	p.has[f], p.val[f] = true, v
+	return nil
+}
+
+// mergeFrom is Parsed.updateCheckConflict: the same for a field made
+// from another, which the message names.
+func (p *parsed) mergeFrom(from, f dtField, v int64) *DateTimeError {
+	err := p.merge(f, v)
+	if err != nil {
+		err.Message += " while resolving  " + fieldNames[from]
+	}
+	return err
+}
+
+// take removes a field, as resolution does with one it has used.
+func (p *parsed) take(f dtField, def int64) int64 {
+	if !p.has[f] {
+		return def
+	}
+	p.has[f] = false
+	return p.val[f]
+}
+
+// resolve is java.time.format.Parsed.resolve under the STRICT and SMART
+// styles, for the fields this package parses, in the JDK's order of
+// checks. Every field a text gives is used, checked or compared, as the
+// JDK does it; NewDate and NewTime are the only ways to a date and time.
+func (f *Formatter) resolve(parsedFields *parsed) (*Resolved, *DateTimeError) {
+	c := *parsedFields // resolution consumes fields
+	p := &c
 	r := &Resolved{Zone: p.zone}
 	smart := f.style == resolveSmart
-	// Dates: year-of-era without an era is the year under SMART.
-	if p.has[fYearOfEra] && !p.has[fYear] {
-		if err := checkField(fYearOfEra, p.val[fYearOfEra], 1, 1000000000, "1 - 999999999/1000000000"); err != nil {
+	if p.has[fInstant] {
+		if sec := p.val[fInstant]; sec < minInstantSecond || sec > maxInstantSecond {
+			return nil, dtErr("Instant exceeds minimum or maximum instant")
+		}
+	}
+
+	// Dates. A year-of-era without an era is the year, or counts back
+	// from a year that is not positive; STRICT leaves one alone.
+	if p.has[fYearOfEra] {
+		yoe := p.val[fYearOfEra]
+		if err := check(fYearOfEra, yoe); err != nil {
 			return nil, err
 		}
-		if smart {
-			p.has[fYear], p.val[fYear] = true, p.val[fYearOfEra]
+		if smart || p.has[fYear] {
+			p.has[fYearOfEra] = false
+			if p.has[fYear] && p.val[fYear] <= 0 {
+				yoe = 1 - yoe
+			}
+			if err := p.merge(fYear, yoe); err != nil {
+				return nil, err
+			}
 		}
 	}
 	if p.has[fYear] && p.has[fMonth] && p.has[fDay] {
-		y, m, d := p.val[fYear], p.val[fMonth], p.val[fDay]
-		if err := checkField(fYear, y, minYear, maxYear, "-999999999 - 999999999"); err != nil {
-			return nil, err
-		}
-		if err := checkField(fMonth, m, 1, 12, "1 - 12"); err != nil {
-			return nil, err
-		}
-		if err := checkField(fDay, d, 1, 31, "1 - 28/31"); err != nil {
-			return nil, err
+		y, m, d := p.take(fYear, 0), p.take(fMonth, 0), p.take(fDay, 0)
+		for _, v := range []struct {
+			f dtField
+			v int64
+		}{{fYear, y}, {fMonth, m}, {fDay, d}} {
+			if err := check(v.f, v.v); err != nil {
+				return nil, err
+			}
 		}
 		if smart {
-			if max := int64(monthLength(y, int(m))); d > max {
-				d = max
-			}
+			d = min(d, int64(monthLength(y, int(m))))
 		}
 		date, err := NewDate(y, m, d)
 		if err != nil {
@@ -1208,61 +1284,150 @@ func (f *Formatter) resolve(p *parsed) (*Resolved, *DateTimeError) {
 		}
 		r.Date, r.HasDate = date, true
 	}
-	// Times.
-	excessDays := int64(0)
+
+	// Times. An hour of the half-day and AM/PM make an hour of the day.
 	if p.has[fClockHourAmPm] {
-		ch := p.val[fClockHourAmPm]
-		if err := checkField(fClockHourAmPm, ch, 1, 12, "1 - 12"); err != nil {
-			return nil, err
-		}
-		if p.has[fAmPm] {
-			if ch == 12 {
-				ch = 0
-			}
-			p.has[fHour], p.val[fHour] = true, p.val[fAmPm]*12+ch
-		}
-	}
-	if p.has[fMilli] && !p.has[fNano] {
-		p.has[fNano], p.val[fNano] = true, p.val[fMilli]*1e6
-	}
-	if p.has[fHour] {
-		h := p.val[fHour]
-		m, s, n := p.val[fMinute], p.val[fSecond], p.val[fNano]
-		if smart && h == 24 && (!p.has[fMinute] || m == 0) && (!p.has[fSecond] || s == 0) && (!p.has[fNano] || n == 0) {
-			h = 0
-			excessDays = 1
-		}
-		if err := checkField(fHour, h, 0, 23, "0 - 23"); err != nil {
-			return nil, err
-		}
-		if p.has[fMinute] {
-			if err := checkField(fMinute, m, 0, 59, "0 - 59"); err != nil {
+		ch := p.take(fClockHourAmPm, 0)
+		if !smart || ch != 0 {
+			if err := check(fClockHourAmPm, ch); err != nil {
 				return nil, err
 			}
 		}
-		if p.has[fSecond] {
-			if err := checkField(fSecond, s, 0, 59, "0 - 59"); err != nil {
+		if ch == 12 {
+			ch = 0
+		}
+		p.has[fHourAmPm], p.val[fHourAmPm] = true, ch
+	}
+	if p.has[fAmPm] && p.has[fHourAmPm] {
+		ap, hour := p.take(fAmPm, 0), p.take(fHourAmPm, 0)
+		if err := check(fAmPm, ap); err != nil {
+			return nil, err
+		}
+		if err := check(fHourAmPm, hour); err != nil {
+			return nil, err
+		}
+		if err := p.mergeFrom(fAmPm, fHour, ap*12+hour); err != nil {
+			return nil, err
+		}
+	}
+	if p.has[fNano] {
+		if err := check(fNano, p.val[fNano]); err != nil {
+			return nil, err
+		}
+		if p.has[fMilli] {
+			ms := p.take(fMilli, 0)
+			if err := check(fMilli, ms); err != nil {
+				return nil, err
+			}
+			if err := p.mergeFrom(fMilli, fNano, ms*1e6+p.val[fNano]%1e6); err != nil {
 				return nil, err
 			}
 		}
-		// A time needs the hour and minute; seconds and nanos default to zero.
-		if p.has[fMinute] || !p.has[fSecond] {
-			r.Time, r.HasTime = TimeParts{Hour: int(h), Minute: int(m), Second: int(s), Nano: int(n)}, true
+	}
+	excessDays := false
+	clock := func(h, m, s, n int64) *DateTimeError {
+		if err := check(fMinute, m); err != nil {
+			return err
+		}
+		if err := check(fNano, n); err != nil {
+			return err
+		}
+		if smart && h == 24 && m == 0 && s == 0 && n == 0 {
+			h, excessDays = 0, true
+		}
+		t, err := NewTime(h, m, s, n)
+		if err != nil {
+			return err
+		}
+		r.Time, r.HasTime = t, true
+		return nil
+	}
+	if p.has[fHour] && p.has[fMinute] && p.has[fSecond] && p.has[fNano] {
+		if err := clock(p.take(fHour, 0), p.take(fMinute, 0), p.take(fSecond, 0), p.take(fNano, 0)); err != nil {
+			return nil, err
 		}
 	}
-	if excessDays > 0 && r.HasDate {
-		r.Date = DateOfEpochDay(r.Date.EpochDay() + excessDays)
-	}
-	if p.has[fOffset] {
-		if off := p.val[fOffset]; off < -64800 || off > 64800 {
-			return nil, dtErr("Zone offset not in valid range: -18:00 to +18:00")
+	// What is left makes a time from what it can; a time-of-day with a
+	// gap (an hour and a second, a minute and a nanosecond) makes none,
+	// and the JDK then checks no further.
+	gap := false
+	if !r.HasTime {
+		if p.has[fMilli] {
+			p.has[fNano], p.val[fNano] = true, p.take(fMilli, 0)*1e6
 		}
-		r.Offset, r.HasOffset = int(p.val[fOffset]), true
+		if !p.has[fHour] && !p.has[fMinute] && !p.has[fSecond] && !p.has[fNano] && smart && p.has[fAmPm] {
+			ap := p.take(fAmPm, 0)
+			if err := check(fAmPm, ap); err != nil {
+				return nil, err
+			}
+			if err := clock(ap*12+6, 0, 0, 0); err != nil {
+				return nil, err
+			}
+		}
+		if p.has[fHour] {
+			gap = !p.has[fMinute] && (p.has[fSecond] || p.has[fNano]) || p.has[fMinute] && !p.has[fSecond] && p.has[fNano]
+			if !gap {
+				if err := clock(p.take(fHour, 0), p.take(fMinute, 0), p.take(fSecond, 0), p.take(fNano, 0)); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	if !gap {
+		for _, field := range []dtField{fNano, fSecond, fMinute, fHourAmPm, fHour, fAmPm} {
+			if p.has[field] {
+				if err := check(field, p.val[field]); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+
+	// Cross-check what was not used to make the date or the time.
+	conflict := func(field dtField, derived int64, from string) *DateTimeError {
+		if p.has[field] && p.val[field] != derived {
+			return dtErr("Conflict found: Field %s %d differs from %s %d derived from %s",
+				fieldNames[field], derived, fieldNames[field], p.val[field], from)
+		}
+		return nil
+	}
+	if r.HasDate {
+		if err := conflict(fDayOfWeek, floorMod(r.Date.EpochDay()+3, 7)+1, formatLocalDate(r.Date)); err != nil {
+			return nil, err
+		}
+	}
+	if r.HasTime {
+		h, from := int64(r.Time.Hour), localTimeString(r.Time)
+		for _, v := range []struct {
+			f dtField
+			v int64
+		}{{fHour, h}, {fMinute, int64(r.Time.Minute)}, {fSecond, int64(r.Time.Second)}, {fNano, int64(r.Time.Nano)},
+			{fHourAmPm, h % 12}, {fAmPm, h / 12}} {
+			if err := conflict(v.f, v.v, from); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	if excessDays && r.HasDate {
+		next := DateOfEpochDay(r.Date.EpochDay() + 1)
+		if err := check(fYear, int64(next.Year)); err != nil {
+			return nil, err
+		}
+		r.Date = next
+	}
+	// An offset is only asked to be one where something is made of it.
+	offset, inRange := p.val[fOffset], p.val[fOffset] >= -64800 && p.val[fOffset] <= 64800
+	if p.has[fOffset] && inRange {
+		r.Offset, r.HasOffset = int(offset), true
 	}
 	switch {
 	case p.has[fInstant]:
 		r.Instant, r.HasInst = InstantParts{Seconds: p.val[fInstant], Nanos: int(p.val[fNano])}, true
-	case r.HasDate && r.HasTime && r.HasOffset:
+	case r.HasDate && r.HasTime && p.has[fOffset]:
+		if !inRange {
+			return nil, dtErr("Zone offset not in valid range: -18:00 to +18:00")
+		}
 		r.Instant, r.HasInst = InstantParts{Seconds: DateTimeParts{r.Date, r.Time}.EpochSecond(r.Offset), Nanos: r.Time.Nano}, true
 	case r.HasDate && r.HasTime && (r.Zone != "" || f.zone != nil):
 		loc := f.zone
@@ -1273,6 +1438,25 @@ func (f *Formatter) resolve(p *parsed) (*Resolved, *DateTimeError) {
 		r.Instant, r.HasInst = InstantParts{Seconds: DateTimeParts{r.Date, r.Time}.EpochSecond(off), Nanos: r.Time.Nano}, true
 	}
 	return r, nil
+}
+
+// localTimeString is LocalTime.toString: seconds and the fraction only
+// where they are not zero.
+func localTimeString(t TimeParts) string {
+	s := fmt.Sprintf("%02d:%02d", t.Hour, t.Minute)
+	if t.Second > 0 || t.Nano > 0 {
+		s += fmt.Sprintf(":%02d", t.Second)
+	}
+	switch n := t.Nano; {
+	case n == 0:
+	case n%1000000 == 0:
+		s += fmt.Sprintf(".%03d", n/1000000)
+	case n%1000 == 0:
+		s += fmt.Sprintf(".%06d", n/1000)
+	default:
+		s += fmt.Sprintf(".%09d", n)
+	}
+	return s
 }
 
 // format prints a value.
@@ -1449,6 +1633,10 @@ func patternLetter(c byte, n int, simple bool) (dtElem, error) {
 		}
 		return nil, fmt.Errorf("too many pattern letters: %c", c)
 	}
+	// appendValue takes a minimum width of 19, appendFraction of 9.
+	if !simple && (n > 19 || c == 'S' && n > 9) {
+		return nil, fmt.Errorf("too many pattern letters: %c", c)
+	}
 	switch c {
 	case 'y', 'u':
 		f := fYearOfEra
@@ -1490,7 +1678,7 @@ func patternLetter(c byte, n int, simple bool) (dtElem, error) {
 		return &fractionElem{field: fNano, min: n, max: n}, nil
 	case 'n':
 		if !simple {
-			return &numberElem{field: fNano, min: n, max: 19, sign: signNormal}, nil
+			return &numberElem{field: fNano, min: n, max: 19, sign: signNotNegative}, nil
 		}
 	case 'a':
 		if n == 1 || simple {

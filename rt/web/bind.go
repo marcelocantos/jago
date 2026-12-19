@@ -431,31 +431,36 @@ func Temporal(jdk *json.JDK, kind json.Kind, format *DateFormat) *Converter {
 		if !hasText(text) {
 			return nil, true, nil
 		}
+		// gives reports that a parse yielded the type asked for: the
+		// JDK's LocalTime.parse and the rest throw where it did not.
+		gives := func(res *json.Resolved) bool {
+			switch kind {
+			case json.KindLocalDate:
+				return res.HasDate
+			case json.KindLocalTime:
+				return res.HasTime
+			case json.KindLocalDateTime:
+				return res.HasDate && res.HasTime
+			}
+			return res.HasInst
+		}
 		res, derr := fm.Parse(text)
-		if derr != nil {
+		if derr != nil || !gives(res) {
 			// TemporalAccessorParser falls back to the type's own
 			// parse method: the ISO form.
-			if res, derr = fallback.Parse(text); derr != nil {
+			if res, derr = fallback.Parse(text); derr != nil || !gives(res) {
 				return nil, false, new(string)
 			}
 		}
 		switch kind {
 		case json.KindLocalDate:
-			if res.HasDate {
-				return jdk.LocalDate.Make(res.Date), false, nil
-			}
+			return jdk.LocalDate.Make(res.Date), false, nil
 		case json.KindLocalTime:
-			if res.HasTime {
-				return jdk.LocalTime.Make(res.Time), false, nil
-			}
+			return jdk.LocalTime.Make(res.Time), false, nil
 		case json.KindLocalDateTime:
-			if res.HasDate && res.HasTime {
-				return jdk.LocalDateTime.Make(json.DateTimeParts{DateParts: res.Date, TimeParts: res.Time}), false, nil
-			}
+			return jdk.LocalDateTime.Make(json.DateTimeParts{DateParts: res.Date, TimeParts: res.Time}), false, nil
 		case json.KindInstant:
-			if res.HasInst {
-				return jdk.Instant.Make(res.Instant), false, nil
-			}
+			return jdk.Instant.Make(res.Instant), false, nil
 		}
 		return nil, false, new(string)
 	}}

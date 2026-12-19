@@ -101,7 +101,7 @@ func GroupListeners(pgid int) (ls []Listener, known bool) {
 	}
 	// -a ANDs the selections; -F pn prints a p line per process and an n
 	// line per socket. lsof exits 1 when nothing matches.
-	out, _ := exec.Command(lsof, "-nP", "-a", "-g", strconv.Itoa(pgid), "-iTCP", "-sTCP:LISTEN", "-F", "pn").Output()
+	out, _ := child.Command(lsof, "-nP", "-a", "-g", strconv.Itoa(pgid), "-iTCP", "-sTCP:LISTEN", "-F", "pn").Output()
 	return ParseListeners(string(out)), true
 }
 

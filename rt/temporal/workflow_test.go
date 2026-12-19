@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"maps"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -23,6 +22,7 @@ import (
 	"go.temporal.io/sdk/workflow"
 	"google.golang.org/protobuf/encoding/protojson"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/log"
 	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
@@ -573,7 +573,7 @@ func replayOnJVM(t *testing.T, cp string, h temporaltest.Run) (string, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, javaBin, append(append([]string{}, pinnedJVM...), "-cp", cp, "Recorder.java", "replay", f)...)
+	cmd := child.CommandContext(ctx, javaBin, append(append([]string{}, pinnedJVM...), "-cp", cp, "Recorder.java", "replay", f)...)
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	return string(out), err

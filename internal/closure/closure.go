@@ -1247,11 +1247,22 @@ func (w *walker) acmpCanHoldString(r *classfile.Ref, i int) bool {
 	if w.acmpNull(r, i) || w.acmpInterned(r, i) {
 		return true
 	}
+	// "" is unknown (a local forgotten at a join) or Object, which
+	// bounds nothing. The closure refuses only when both types are
+	// known to hold a String; the translator's source-typed
+	// string-identity diagnostic covers the rest (🎯T47 review B1).
 	t := r.ArgTypes[i]
-	return t == "" || stringHolders[t]
+	return t != "" && stringHolders[t]
+}
+
+func (w *walker) acmpOnStack(r *classfile.Ref, i int) bool {
+	return i >= len(r.ArgLocal) || !r.ArgLocal[i]
 }
 
 func (w *walker) acmpNull(r *classfile.Ref, i int) bool {
+	if !w.acmpOnStack(r, i) {
+		return false
+	}
 	if i < len(r.Args) {
 		if _, ok := r.Args[i].(classfile.Null); ok {
 			return true
@@ -1266,7 +1277,10 @@ func (w *walker) acmpNull(r *classfile.Ref, i int) bool {
 }
 
 func (w *walker) acmpInterned(r *classfile.Ref, i int) bool {
-	if i < len(r.Args) {
+	// ldc counts only when it sits directly on the stack. A string
+	// carried through a local is not a compile-time constant to the
+	// translator (🎯T47 review B2).
+	if w.acmpOnStack(r, i) && i < len(r.Args) {
 		if _, ok := r.Args[i].(string); ok {
 			return true
 		}

@@ -12,6 +12,7 @@ func TestIfAcmpRecordsStringOperands(t *testing.T) {
 	c := compileOne(t, "A", `class A {
 	static boolean vars(String a, String b) { return a == b; }
 	static boolean lit(String a) { return a == "x"; }
+	static boolean stored() { String q = "a"; return q == "a"; }
 	static boolean nul(String a) { return null == a; }
 	static boolean ints(Object a, Object b) { return a == b; }
 }`)
@@ -40,6 +41,13 @@ func TestIfAcmpRecordsStringOperands(t *testing.T) {
 	}
 	if _, ok := lit.Args[1].(string); !ok {
 		t.Errorf("lit right operand = %#v, want the interned constant", lit.Args[1])
+	}
+	if len(lit.ArgLocal) != 2 || lit.ArgLocal[1] {
+		t.Errorf("lit right operand ArgLocal = %v, want the ldc on the stack", lit.ArgLocal)
+	}
+	stored := find("stored")
+	if len(stored.ArgLocal) != 2 || !stored.ArgLocal[0] {
+		t.Errorf("stored left operand ArgLocal = %v, want the local load", stored.ArgLocal)
 	}
 	nul := find("nul")
 	if _, ok := nul.Args[0].(Null); !ok {

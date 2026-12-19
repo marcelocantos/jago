@@ -163,13 +163,19 @@ func TestTryTemporalWorkflowDeterminism(t *testing.T) {
 		{name: "concatenating a Serializable converts", edit: flow(
 			"java.io.Serializable held = \"s\";",
 			"value = value + held;")},
+		{name: "concatenating a Serializable holding a Date converts", edit: flow(
+			"java.io.Serializable held = new java.util.Date(0L);",
+			"value = value + held;")},
 		{name: "toString on a Serializable converts", edit: flow(
 			"java.io.Serializable held = \"s\";",
 			"value = held.toString();")},
 		{name: "String == null converts", edit: flow("",
-			"if (value == null) value = \"\";")},
+			"if (null == value) value = \"\";")},
 		{name: "String == a constant converts", edit: flow("",
 			"if (\"a\" == \"a\") value += \"\";")},
+		{name: "a stored literal == a constant", edit: flow("",
+			"String q = \"a\"; if (q == \"a\") value += \"!\";"),
+			want: "== on String values compares references"},
 		{name: "computed String == a constant", edit: flow("",
 			"if (value == \"x\") value += \"!\";"),
 			want: "== on String values compares references"},

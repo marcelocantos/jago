@@ -358,6 +358,15 @@ The JVM harnesses run with `-Duser.timezone=UTC -Duser.language=en
 -Dfile.encoding=UTF-8`, what the Go runtime answers unconfigured,
 checked by a JVM run of `new Date(0).toString()`.
 
+A reference comparison of two Strings (`if_acmpeq`/`if_acmpne`)
+converts where the JVM's answer is fixed: both operands interned
+constants sitting on the stack (`ldc`, or a `static final` String
+with a ConstantValue), or one operand `null` on the stack. A
+computed String against a constant or another computed one is
+refused by name. An operand whose type is unknown after a join is
+left to the translator (🎯T47). This check is on every closure, not
+only workflows.
+
 **Refused by name** at the place, when reached from a workflow method
 (`internal/closure/workflow.go`, `TestTryTemporalWorkflowDeterminism`
 with one case per rule, each seeded out and caught):
@@ -375,7 +384,10 @@ with one case per rule, each seeded out and caught):
   `java.rmi`, `javax.net` and `java.lang.management` (but
   `java.nio.charset`: charsets are values; and `java.io.Serializable`,
   `java.io.ObjectStreamConstants` and `java.io.Serial`, which name no
-  I/O: 🎯T50); `System` (but
+  I/O: 🎯T50. Concatenating a Serializable is checked by that
+  declared type, whose `toString` is not known statically, so a
+  `Date` held as Serializable converts at try time and is held at
+  run time, as an `Object` is); `System` (but
   `arraycopy`), `Runtime`, processes, `Timer`, `Random`,
   `SplittableRandom`, `ThreadLocalRandom`, `Calendar`, `TimeZone`;
   `Math.random`, `new Date()`, `TimeUnit.sleep`, and the system-property

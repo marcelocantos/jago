@@ -17,11 +17,14 @@ package gradletest
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"syscall"
+	"time"
 )
 
 // Home is the shared Gradle user home: $JAGO_GRADLE_HOME, else
@@ -63,7 +66,7 @@ func Run(javaHome string, args ...string) (Result, error) {
 	if err == nil {
 		return Result{Output: out}, nil
 	}
-	if !CacheMiss(out) {
+	if errors.Is(err, context.DeadlineExceeded) || !CacheMiss(out) {
 		return Result{Output: out}, fmt.Errorf("gradle (offline): %v\n%s", err, out)
 	}
 	unlock, lerr := lock(filepath.Join(home, "jago-online.lock"))
@@ -73,7 +76,7 @@ func Run(javaHome string, args ...string) (Result, error) {
 	defer unlock()
 	if out, err := gradle(javaHome, home, true, args); err == nil {
 		return Result{Output: out}, nil
-	} else if !CacheMiss(out) {
+	} else if errors.Is(err, context.DeadlineExceeded) || !CacheMiss(out) {
 		return Result{Output: out}, fmt.Errorf("gradle (offline): %v\n%s", err, out)
 	}
 	out, err = gradle(javaHome, home, false, args)
@@ -83,17 +86,29 @@ func Run(javaHome string, args ...string) (Result, error) {
 	return Result{Output: out, Online: true}, nil
 }
 
+// One Gradle invocation normally takes seconds. Leave room for cold
+// downloads, but fail a stuck invocation within the shortest package
+// timeout (ten minutes), even when a descendant holds the output pipe.
+const gradleTimeout = 5 * time.Minute
+
 func gradle(javaHome, home string, offline bool, args []string) ([]byte, error) {
 	a := []string{"--no-daemon", "-g", home}
 	if offline {
 		a = append(a, "--offline")
 	}
-	cmd := exec.Command("gradle", append(a, args...)...)
+	ctx, cancel := context.WithTimeout(context.Background(), gradleTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "gradle", append(a, args...)...)
+	cmd.WaitDelay = 5 * time.Second
 	cmd.Env = os.Environ()
 	if javaHome != "" {
 		cmd.Env = append(cmd.Env, "JAVA_HOME="+javaHome)
 	}
-	return cmd.CombinedOutput()
+	out, err := cmd.CombinedOutput()
+	if ctx.Err() != nil {
+		return out, fmt.Errorf("after %v: %w", gradleTimeout, ctx.Err())
+	}
+	return out, err
 }
 
 // CacheMiss reports whether an --offline build's output says it failed

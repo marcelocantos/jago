@@ -59,35 +59,12 @@ func scratchDir() string {
 }
 
 func TestMain(m *testing.M) {
-	flag.Parse()
-	// Fixtures boot before any test runs. A serial test that calls
-	// t.Setenv (TestLifecycleProxyAndPrivateInit sets
-	// SPRING_AOP_PROXY_TARGET_CLASS=false) would otherwise leak into a
-	// witness boot still running in the background, and
-	// TestT9UnmodelledParticipantIsAQuestion would then accept a
-	// registrar measurement that omitted only stampFilter.
-	if fullRun() {
-		prebuildFixtures()
-	}
 	code := m.Run()
 	if seed.dir != "" {
 		os.RemoveAll(seed.dir)
 	}
 	os.Exit(code)
 }
-
-// fatalT is what a fixture builder needs of its caller: a test, or the
-// prebuild below, which records the failure for the first test that
-// asks (the builders keep their error in their sync.Once).
-type fatalT interface {
-	Helper()
-	Fatal(args ...any)
-}
-
-type prebuildT struct{}
-
-func (prebuildT) Helper()      {}
-func (prebuildT) Fatal(...any) {}
 
 // fullRun is a run that selects every test, as the gate does. Only then
 // are the fixtures built before a test asks for them.
@@ -103,32 +80,17 @@ func fullRun() bool {
 	return os.Getenv("JAGO_TEST_NO_PREBUILD") == ""
 }
 
-// prebuildFixtures builds the gradle fixtures before the tests. Each is
-// a gradle run and a booted JVM (several seconds, and a quarter of a
-// minute under load), and the tests used to wait for them one at a
-// time as each first needed one: about nine of them end to end. They
-// share nothing but the seed's scratch directory, and each has its own
-// project cache. They run one at a time, and before m.Run, so a
-// witness boot cannot inherit a serial test's t.Setenv.
-func prebuildFixtures() {
-	var t prebuildT
-	seedApp(t)
-	if seed.err != nil {
+// TestPrepareFixtures is serial so witness boots cannot inherit another
+// test's t.Setenv (in particular SPRING_AOP_PROXY_TARGET_CLASS). Run
+// under the package timeout and Go's test input logger. Filtered runs
+// and tests scheduled earlier by -shuffle use the same builders on demand.
+func TestPrepareFixtures(t *testing.T) {
+	if !fullRun() {
 		return
 	}
-	sem := make(chan struct{}, 1)
-	var wg sync.WaitGroup
-	run := func(f func()) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			sem <- struct{}{}
-			defer func() { <-sem }()
-			f()
-		}()
-	}
-	run(func() { registrarApp(t) })
-	run(func() { multiModule(t) })
+	seedApp(t)
+	registrarApp(t)
+	multiModule(t)
 	for _, v := range []struct {
 		seed    *seedVariant
 		variant string
@@ -136,9 +98,8 @@ func prebuildFixtures() {
 		{&bootstrapSeed, "bootstrap"}, {&independentSeed, "independent"}, {&backgroundSeed, "background"},
 		{&adviceSeed, "advice"}, {&jacksonSeed, "jackson2"}, {&scheduledSeed, "scheduled"},
 	} {
-		run(func() { v.seed.build(t, v.variant) })
+		v.seed.build(t, v.variant)
 	}
-	wg.Wait()
 }
 
 var jacksonSeed, scheduledSeed seedVariant
@@ -160,7 +121,7 @@ var fixtureBuildMu sync.Mutex
 
 // seedApp builds the seeded application (both variants) and records its
 // witness facts, once per test binary, under the scratch root.
-func seedApp(t fatalT) {
+func seedApp(t *testing.T) {
 	t.Helper()
 	seed.once.Do(func() {
 		fixtureBuildMu.Lock()
@@ -745,7 +706,7 @@ var registrarSeed struct {
 
 // registrarApp builds the registrar variant of the seed and records its
 // witness facts.
-func registrarApp(t fatalT) {
+func registrarApp(t *testing.T) {
 	t.Helper()
 	seedApp(t)
 	registrarSeed.once.Do(func() {
@@ -1032,7 +993,7 @@ var bootstrapSeed, independentSeed, backgroundSeed seedVariant
 
 // build builds the variant's jar and records its witness facts under
 // the seeded application's directory.
-func (v *seedVariant) build(t fatalT, variant string) {
+func (v *seedVariant) build(t *testing.T, variant string) {
 	t.Helper()
 	v.once.Do(func() {
 		fixtureBuildMu.Lock()

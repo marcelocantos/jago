@@ -28,7 +28,7 @@ var mm struct {
 // multiModule builds testdata/multimodule (an application module and a
 // library module packaged under BOOT-INF/lib) and records its witness
 // facts.
-func multiModule(t fatalT) {
+func multiModule(t *testing.T) {
 	t.Helper()
 	seedApp(t)
 	mm.once.Do(func() {

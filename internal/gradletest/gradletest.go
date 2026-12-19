@@ -19,9 +19,10 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"syscall"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // Home is the shared Gradle user home: $JAGO_GRADLE_HOME, else
@@ -88,7 +89,7 @@ func gradle(javaHome, home string, offline bool, args []string) ([]byte, error) 
 	if offline {
 		a = append(a, "--offline")
 	}
-	cmd := exec.Command("gradle", append(a, args...)...)
+	cmd := child.Command("gradle", append(a, args...)...)
 	cmd.Env = os.Environ()
 	if javaHome != "" {
 		cmd.Env = append(cmd.Env, "JAVA_HOME="+javaHome)

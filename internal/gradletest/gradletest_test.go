@@ -14,6 +14,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 func TestCacheMiss(t *testing.T) {
@@ -104,7 +106,7 @@ func java21(t *testing.T) string {
 	if h := os.Getenv("JAGO_JAVA_HOME"); h != "" {
 		return h
 	}
-	out, err := exec.Command("/usr/libexec/java_home", "-v", "21").Output()
+	out, err := child.Command("/usr/libexec/java_home", "-v", "21").Output()
 	if err != nil {
 		t.Skip("no JDK 21")
 	}

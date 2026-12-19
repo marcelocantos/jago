@@ -1,0 +1,42 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/owners/new",
+  "body": "firstName=Jo&lastName=Bloggs&address=1+High+St&telephone=0123456789&city=%FF%FEx"
+ },
+ "status": 400,
+ "seen": {
+  "headers": [
+   [
+    "Host",
+    "127.0.0.1:60990"
+   ],
+   [
+    "User-Agent",
+    "Go-http-client/1.1"
+   ],
+   [
+    "Content-Length",
+    "80"
+   ],
+   [
+    "Accept",
+    "text/html"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ],
+   [
+    "X-Case",
+    "owner-new-bad-utf8"
+   ],
+   [
+    "Accept-Encoding",
+    "gzip"
+   ]
+  ]
+ },
+ "events": [],
+ "thrown": "jakarta.servlet.ServletException: Request processing failed: org.apache.tomcat.util.http.InvalidParameterException: Character decoding failed. Parameter [city] with value [��x] has been ignored. Note that the name and value quoted here may be corrupted due to the failed decoding. Use debug level logging to see the original, non-corrupted values."
+}

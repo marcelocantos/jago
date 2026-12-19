@@ -15,6 +15,7 @@ import (
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/frontend"
+	"github.com/marcelocantos/jago/internal/gradletest"
 	"github.com/marcelocantos/jago/internal/model"
 	"github.com/marcelocantos/jago/internal/translate"
 	"github.com/marcelocantos/jago/packs"
@@ -49,11 +50,9 @@ func probeClasspath(t *testing.T) []string {
 	}
 	t.Cleanup(func() { os.RemoveAll(dir) })
 	src, _ := filepath.Abs(filepath.Join("testdata", "probe"))
-	cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, "printClasspath", "-PprobeBuildDir="+filepath.Join(dir, "build"),
-		"--project-cache-dir", filepath.Join(dir, "gradle-project"), "-g", filepath.Join(dir, "gradle-home"))
-	cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
-	if data, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("gradle: %v\n%s", err, data)
+	if _, err := gradletest.Run(home, "-q", "-p", src, "printClasspath", "-PprobeBuildDir="+filepath.Join(dir, "build"),
+		"--project-cache-dir", filepath.Join(dir, "gradle-project")); err != nil {
+		t.Fatal(err)
 	}
 	data, err := os.ReadFile(filepath.Join(dir, "build", "classpath.txt"))
 	if err != nil {

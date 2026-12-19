@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" type="image/x-icon" href="/resources/images/favicon.png;jsessionid=DC03932C246C5EB17F51CE4A5E7E87C8">
+  <title>PetClinic :: Spring Framework デモ</title>
+  <link href="/webjars/font-awesome/4.7.0/css/font-awesome.min.css;jsessionid=DC03932C246C5EB17F51CE4A5E7E87C8" rel="stylesheet">
+  <link rel="stylesheet" href="/resources/css/petclinic.css;jsessionid=DC03932C246C5EB17F51CE4A5E7E87C8" />
+
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark" role="navigation">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/;jsessionid=DC03932C246C5EB17F51CE4A5E7E87C8"><span></span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="main-navbar" style>
+
+        
+
+        <ul class="nav navbar-nav me-auto">
+
+          <li class="nav-item">
+            <a class="nav-link" href="/;jsessionid=DC03932C246C5EB17F51CE4A5E7E87C8" title="home page">
+              <span class="fa fa-home"></span>
+              <span>ホーム</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link active" href="/owners/find;jsessionid=DC03932C246C5EB17F51CE4A5E7E87C8" title="find owners">
+              <span class="fa fa-search"></span>
+              <span>オーナーを検索</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="/vets.html;jsessionid=DC03932C246C5EB17F51CE4A5E7E87C8" title="veterinarians">
+              <span class="fa fa-th-list"></span>
+              <span>獣医師</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="/oups;jsessionid=DC03932C246C5EB17F51CE4A5E7E87C8" title="trigger a RuntimeException to see how it is handled">
+              <span class="fa fa-exclamation-triangle"></span>
+              <span>エラー</span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="container-fluid">
+    <div class="container xd-container">
+
+      <body>
+
+  <h2>オーナー</h2>
+  <form class="form-horizontal" id="add-owner-form" method="post">
+    <div class="form-group has-feedback">
+      
+      <div class="form-group has-error">
+        <label for="firstName" class="col-sm-2 control-label">名</label>
+        <div class="col-sm-10">
+          <div>
+            <input class="form-control" type="text" id="firstName" name="firstName" value="" />
+            
+          </div>
+          
+          
+            <span class="fa fa-remove form-control-feedback" aria-hidden="true"></span>
+            <span class="help-inline">空白は許可されていません</span>
+          
+        </div>
+      </div>
+    
+      
+      <div class="form-group has-error">
+        <label for="lastName" class="col-sm-2 control-label">姓</label>
+        <div class="col-sm-10">
+          <div>
+            <input class="form-control" type="text" id="lastName" name="lastName" value="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" />
+            
+          </div>
+          
+          
+            <span class="fa fa-remove form-control-feedback" aria-hidden="true"></span>
+            <span class="help-inline">0 から 30 の間のサイズにしてください</span>
+          
+        </div>
+      </div>
+    
+      
+      <div class="form-group">
+        <label for="address" class="col-sm-2 control-label">住所</label>
+        <div class="col-sm-10">
+          <div>
+            <input class="form-control" type="text" id="address" name="address" value="1 High St" />
+            
+          </div>
+          <span class="fa fa-ok form-control-feedback" aria-hidden="true"></span>
+          
+        </div>
+      </div>
+    
+      
+      <div class="form-group">
+        <label for="city" class="col-sm-2 control-label">市区町村</label>
+        <div class="col-sm-10">
+          <div>
+            <input class="form-control" type="text" id="city" name="city" value="Sydney" />
+            
+          </div>
+          <span class="fa fa-ok form-control-feedback" aria-hidden="true"></span>
+          
+        </div>
+      </div>
+    
+      
+      <div class="form-group has-error">
+        <label for="telephone" class="col-sm-2 control-label">電話番号</label>
+        <div class="col-sm-10">
+          <div>
+            <input class="form-control" type="text" id="telephone" name="telephone" value="12" />
+            
+          </div>
+          
+          
+            <span class="fa fa-remove form-control-feedback" aria-hidden="true"></span>
+            <span class="help-inline">電話番号は10桁の数字で入力してください</span>
+          
+        </div>
+      </div>
+    
+    </div>
+    <div class="form-group">
+      <div class="col-sm-offset-2 col-sm-10">
+        <button class="btn btn-primary" type="submit">オーナーを追加</button>
+      </div>
+    </div>
+  </form>
+</body>
+
+      <br />
+      <br />
+      <div class="container">
+        <div class="row">
+          <div class="col-12 text-center">
+            <img src="/resources/images/spring-logo.svg;jsessionid=DC03932C246C5EB17F51CE4A5E7E87C8" alt="VMware Tanzu Logo" class="logo">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/webjars/bootstrap/5.3.9/dist/js/bootstrap.bundle.min.js;jsessionid=DC03932C246C5EB17F51CE4A5E7E87C8"></script>
+
+</body>
+
+</html>

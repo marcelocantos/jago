@@ -2,11 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package jago.witness;
 
-import jakarta.validation.Validator;
-import jakarta.validation.metadata.BeanDescriptor;
-import jakarta.validation.metadata.ConstraintDescriptor;
-import jakarta.validation.metadata.ContainerElementTypeDescriptor;
-import jakarta.validation.metadata.PropertyDescriptor;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Array;
 import java.lang.reflect.Method;
@@ -30,142 +25,19 @@ import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /**
- * The validation and Spring MVC halves of the witness: what Hibernate
- * Validator resolved for a class, and what Spring MVC registered. See
+ * The Spring MVC half of the witness: what Spring MVC registered. See
  * rt/web/README.md, "For the witness". The reference implementation is
  * rt/web's recorder (testdata/recorder/.../rec/Witness.java); this is
- * that code with an entry point. Compiled only when Spring MVC and
- * Jakarta Validation are on the application's class path; Witness
- * reaches it by name.
+ * that code with an entry point. Compiled when Spring MVC is on the
+ * application's class path; Witness reaches it by name. What Jakarta
+ * Validation resolved is ValidationDump's, compiled only beside a
+ * Validator and reached by name, so an application without validation
+ * still has its routes dumped.
  */
 public final class MvcDump {
     private MvcDump() { }
 
-    // ---- bean validation
-
-    static Map<String, Object> validation(Validator validator, List<String> classes) throws Exception {
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("format", 1);
-        Map<String, Object> types = new LinkedHashMap<>();
-        // The classes asked for, and every application class validation cascades into from them.
-        java.util.ArrayDeque<String> pending = new java.util.ArrayDeque<>(classes);
-        while (!pending.isEmpty()) {
-            String name = pending.poll();
-            if (types.containsKey(name)) {
-                continue;
-            }
-            Class<?> c = Class.forName(name);
-            BeanDescriptor bd = validator.getConstraintsForClass(c);
-            Map<String, Object> t = new LinkedHashMap<>();
-            t.put("constrained", bd.isBeanConstrained());
-            t.put("classConstraints", constraints(bd.getConstraintDescriptors()));
-            Map<String, Object> props = new TreeMap<>();
-            for (PropertyDescriptor pd : bd.getConstrainedProperties()) {
-                Map<String, Object> p = new LinkedHashMap<>();
-                p.put("type", genericType(c, pd.getPropertyName(), pd.getElementClass()));
-                // Whether Spring's BeanWrapper can read the property (it has a getter):
-                // binding errors carry the field's type only then.
-                java.beans.PropertyDescriptor bean = org.springframework.beans.BeanUtils.getPropertyDescriptor(c, pd.getPropertyName());
-                p.put("readable", bean != null && bean.getReadMethod() != null);
-                p.put("cascaded", pd.isCascaded());
-                p.put("constraints", constraints(pd.getConstraintDescriptors()));
-                p.put("elements", elements(pd.getConstrainedContainerElementTypes()));
-                props.put(pd.getPropertyName(), p);
-                if (pd.isCascaded() || !pd.getConstrainedContainerElementTypes().isEmpty()) {
-                    for (Class<?> reached : classesIn(genericTypeOf(c, pd.getPropertyName()))) {
-                        if (!reached.isPrimitive() && !reached.getName().startsWith("java.") && !reached.isArray()) {
-                            pending.add(reached.getName());
-                        }
-                    }
-                }
-            }
-            t.put("properties", props);
-            types.put(name, t);
-        }
-        out.put("types", types);
-        return out;
-    }
-
-    private static java.lang.reflect.Type genericTypeOf(Class<?> c, String property) {
-        for (Class<?> k = c; k != null; k = k.getSuperclass()) {
-            try {
-                return k.getDeclaredField(property).getGenericType();
-            } catch (NoSuchFieldException e) {
-                // look further up
-            }
-        }
-        return null;
-    }
-
-    /** The classes a type names: itself, its type arguments, an array's component. */
-    private static List<Class<?>> classesIn(java.lang.reflect.Type t) {
-        List<Class<?>> out = new ArrayList<>();
-        if (t instanceof Class<?> k) {
-            out.add(k.isArray() ? k.getComponentType() : k);
-        } else if (t instanceof java.lang.reflect.ParameterizedType pt) {
-            out.addAll(classesIn(pt.getRawType()));
-            for (java.lang.reflect.Type a : pt.getActualTypeArguments()) { out.addAll(classesIn(a)); }
-        } else if (t instanceof java.lang.reflect.GenericArrayType g) {
-            out.addAll(classesIn(g.getGenericComponentType()));
-        }
-        return out;
-    }
-
-    private static String genericType(Class<?> c, String property, Class<?> fallback) {
-        for (Class<?> k = c; k != null; k = k.getSuperclass()) {
-            try {
-                return k.getDeclaredField(property).getGenericType().getTypeName();
-            } catch (NoSuchFieldException e) {
-                // look further up
-            }
-        }
-        return fallback.getTypeName();
-    }
-
-    private static List<Object> elements(Collection<ContainerElementTypeDescriptor> in) {
-        List<Object> out = new ArrayList<>();
-        for (ContainerElementTypeDescriptor e : in) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("container", e.getContainerClass().getName());
-            m.put("typeArgument", e.getTypeArgumentIndex());
-            m.put("cascaded", e.isCascaded());
-            m.put("constraints", constraints(e.getConstraintDescriptors()));
-            m.put("elements", elements(e.getConstrainedContainerElementTypes()));
-            out.add(m);
-        }
-        return out;
-    }
-
-    private static List<Object> constraints(Collection<ConstraintDescriptor<?>> in) {
-        List<Map<String, Object>> out = new ArrayList<>();
-        for (ConstraintDescriptor<?> cd : in) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("annotation", cd.getAnnotation().annotationType().getName());
-            m.put("message", cd.getMessageTemplate());
-            Map<String, Object> attrs = new TreeMap<>();
-            for (Map.Entry<String, Object> e : cd.getAttributes().entrySet()) {
-                attrs.put(e.getKey(), plain(e.getValue()));
-            }
-            m.put("attributes", attrs);
-            // The application's own ConstraintValidator classes (the annotation's
-            // @Constraint(validatedBy)); empty for the standard constraints.
-            List<String> validatedBy = new ArrayList<>();
-            jakarta.validation.Constraint meta = cd.getAnnotation().annotationType().getAnnotation(jakarta.validation.Constraint.class);
-            if (meta != null) {
-                for (Class<?> v : meta.validatedBy()) { validatedBy.add(v.getName()); }
-            }
-            m.put("validatedBy", validatedBy);
-            m.put("reportAsSingle", cd.isReportAsSingleViolation());
-            @SuppressWarnings({"unchecked", "rawtypes"})
-            Collection<ConstraintDescriptor<?>> composing = (Collection) cd.getComposingConstraints();
-            m.put("composing", constraints(composing));
-            out.add(m);
-        }
-        out.sort((a, b) -> String.valueOf(a.get("annotation")).compareTo(String.valueOf(b.get("annotation"))));
-        return new ArrayList<>(out);
-    }
-
-    private static Object plain(Object v) {
+    static Object plain(Object v) {
         if (v == null || v instanceof String || v instanceof Number || v instanceof Boolean) {
             return v;
         }
@@ -190,7 +62,7 @@ public final class MvcDump {
 
     // ---- Spring MVC
 
-    static Map<String, Object> mvc(ApplicationContext ctx, RequestMappingHandlerMapping mapping, Validator validator) {
+    static Map<String, Object> mvc(ApplicationContext ctx, RequestMappingHandlerMapping mapping, Object validator) {
         Map<?, ?> corsLookup = corsLookup(mapping);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("format", 1);
@@ -428,7 +300,7 @@ public final class MvcDump {
      * MethodValidationPostProcessor, "builtin" for Spring MVC's own method validation,
      * "none" otherwise; with the constraints the validator sees on each parameter.
      */
-    private static Map<String, Object> methodValidation(ApplicationContext ctx, Validator validator, HandlerMethod hm) {
+    private static Map<String, Object> methodValidation(ApplicationContext ctx, Object validator, HandlerMethod hm) {
         Map<String, Object> out = new LinkedHashMap<>();
         Object bean = hm.getBean() instanceof String name ? ctx.getBean(name) : hm.getBean();
         boolean validated = AnnotatedElementUtils.hasAnnotation(hm.getBeanType(), org.springframework.validation.annotation.Validated.class);
@@ -440,23 +312,16 @@ public final class MvcDump {
         }
         out.put("mode", mode);
         List<Object> params = new ArrayList<>();
-        Method m = hm.getMethod();
-        jakarta.validation.metadata.MethodDescriptor md = validator.getConstraintsForClass(hm.getBeanType())
-                .getConstraintsForMethod(m.getName(), m.getParameterTypes());
-        if (md != null) {
-            for (jakarta.validation.metadata.ParameterDescriptor pd : md.getParameterDescriptors()) {
-                Map<String, Object> p = new LinkedHashMap<>();
-                p.put("index", pd.getIndex());
-                p.put("name", pd.getName());
-                p.put("type", m.getGenericParameterTypes()[pd.getIndex()].getTypeName());
-                p.put("cascaded", pd.isCascaded());
-                p.put("constraints", constraints(pd.getConstraintDescriptors()));
-                params.add(p);
+        if (validator != null) {
+            // Without Jakarta Validation there is no validator and no
+            // constraint annotation: nothing to describe.
+            try {
+                Class.forName("jago.witness.ValidationDump")
+                        .getMethod("methodConstraints", Object.class, Class.class, Method.class, Map.class, List.class)
+                        .invoke(null, validator, hm.getBeanType(), hm.getMethod(), out, params);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
             }
-            Map<String, Object> rv = new LinkedHashMap<>();
-            rv.put("cascaded", md.getReturnValueDescriptor().isCascaded());
-            rv.put("constraints", constraints(md.getReturnValueDescriptor().getConstraintDescriptors()));
-            out.put("returnValue", rv);
         }
         out.put("parameters", params);
         return out;
@@ -648,7 +513,14 @@ public final class MvcDump {
     /** The MVC dump, and in needs the body types its handlers read and write. */
     public static Map<String, Object> mvc(ApplicationContext ctx, Needs needs) {
         RequestMappingHandlerMapping mapping = ctx.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class);
-        Validator validator = validator(ctx);
+        Object validator = null;
+        try {
+            validator = Class.forName("jago.witness.ValidationDump").getMethod("validator", ApplicationContext.class).invoke(null, ctx);
+        } catch (ClassNotFoundException e) {
+            // Jakarta Validation is not on the class path.
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
         Map<String, Object> out = mvc(ctx, mapping, validator);
         for (Object o : (List<?>) out.get("routes")) {
             Map<?, ?> r = (Map<?, ?>) o;
@@ -684,22 +556,6 @@ public final class MvcDump {
             }
         }
         return out;
-    }
-
-    /** The validation dump for the classes asked for. */
-    public static Map<String, Object> validation(ApplicationContext ctx, List<String> classes) throws Exception {
-        return validation(validator(ctx), classes);
-    }
-
-    private static Validator validator(ApplicationContext ctx) {
-        Validator v = ctx.getBeanProvider(Validator.class).getIfUnique();
-        if (v == null && ctx.containsBean("defaultValidator")) {
-            v = ctx.getBean("defaultValidator", Validator.class);
-        }
-        if (v == null) {
-            v = jakarta.validation.Validation.buildDefaultValidatorFactory().getValidator();
-        }
-        return v;
     }
 
     private static String unwrap(String generic, String raw) {

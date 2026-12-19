@@ -31,9 +31,17 @@ type Args struct {
 	Environ   []string          // KEY=VALUE, as os.Environ returns
 	Args      []string          // command-line arguments
 	Defaults  map[string]string // SpringApplication default properties (lowest precedence)
+	// SystemProperties are the system properties given to the JVM with
+	// -D (on the java command line or in JAVA_TOOL_OPTIONS,
+	// JDK_JAVA_OPTIONS or _JAVA_OPTIONS). Boot reads them above the
+	// environment and the config files and below the command line.
+	SystemProperties map[string]string
 	// ApplicationVersion is the Implementation-Version of the application
 	// jar's manifest, which Boot exposes as spring.application.version.
 	ApplicationVersion string
+	// ReadFile, when set, is told each file Load reads from the file
+	// system (not the class path), by the path it was opened at.
+	ReadFile func(path string)
 }
 
 // loader holds what Load reads from.
@@ -43,6 +51,7 @@ type loader struct {
 	environ     map[string]string
 	configNames []string
 	mapper      *lastMapping
+	readFile    func(string)
 }
 
 // Environment is a loaded configuration. Its methods may be called from
@@ -71,12 +80,16 @@ func Load(args *Args) (*Environment, error) {
 	}
 	mapper := &lastMapping{}
 	envSource.mapper = mapper
-	l := &loader{dir: dir, classpath: args.Classpath, environ: environ, mapper: mapper}
+	read := args.ReadFile
+	if read == nil {
+		read = func(string) {}
+	}
+	l := &loader{dir: dir, classpath: args.Classpath, environ: environ, mapper: mapper, readFile: read}
 
 	// SpringApplication.prepareEnvironment: StandardEnvironment's two
 	// sources, the default properties, the command line, applicationInfo.
 	ps := &propertySources{mapper: mapper}
-	ps.addLast(systemPropertiesSource())
+	ps.addLast(systemPropertiesSource(args.SystemProperties))
 	ps.addLast(envSource)
 	if len(args.Defaults) > 0 {
 		ps.addLast(defaultPropertiesSource(args.Defaults))
@@ -522,6 +535,42 @@ func (e *Environment) Bind(prefix string) (map[string]string, error) {
 		return map[string]string{}, nil
 	}
 	return v.(map[string]string), nil
+}
+
+// BindList is the binder bound to a List<String>: the first source that
+// has the name, as one comma-separated value or as name[0], name[1], ...,
+// decides the whole list; a later source never adds to or overwrites
+// single elements of it. ok is false when no source has it.
+func (e *Environment) BindList(name string) (list []string, ok bool, err error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	n, err := nameOfStrict(name)
+	if err != nil {
+		return nil, false, err
+	}
+	v, err := e.ps.binder().bind(n, targetList, nil)
+	if err != nil || v == nil {
+		return nil, false, err
+	}
+	return v.([]string), true, nil
+}
+
+// ResolvePlaceholders is Environment.resolveRequiredPlaceholders: every
+// ${key} and ${key:default} in text replaced from the environment. A
+// placeholder with no value and no default is a *PlaceholderError.
+func (e *Environment) ResolvePlaceholders(text string) (string, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	p := e.ps
+	r := &placeholderResolver{cache: p.lookupCache, lookup: func(k string) (string, bool, error) {
+		v, ok := p.findPropertyValue(k)
+		if !ok {
+			return "", false, nil
+		}
+		s, err := v.use()
+		return s, err == nil, err
+	}}
+	return r.resolve(text, nil)
 }
 
 // Sub is Bind for a prefix that can be bound; it panics when Bind fails,

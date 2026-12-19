@@ -111,6 +111,7 @@ types:
     members:
 
   java/util/concurrent/locks/Lock:
+    workflow: forbidden
     go: java.Lock
     members:
       "lock()V": {go: "$recv.Lock($th)", thread: true}
@@ -120,6 +121,7 @@ types:
       "newCondition()Ljava/util/concurrent/locks/Condition;": {go: NewCondition}
 
   java/util/concurrent/locks/ReentrantLock:
+    workflow: forbidden
     go: "*java.ReentrantLock"
     supers: [java/util/concurrent/locks/Lock]
     members:
@@ -130,33 +132,39 @@ types:
       "getHoldCount()I": {go: "$recv.GetHoldCount($th)", thread: true}
 
   java/util/concurrent/locks/Condition:
+    workflow: forbidden
     go: "*java.Condition"
     members:
       "await()V": {go: "$recv.Await($th)", thread: true}
       "signal()V": {go: "$recv.Signal($th)", thread: true}
 
   java/util/concurrent/locks/ReadWriteLock:
+    workflow: forbidden
     go: "*java.ReentrantReadWriteLock"
     members:
       "readLock()Ljava/util/concurrent/locks/Lock;": {go: ReadLock}
       "writeLock()Ljava/util/concurrent/locks/Lock;": {go: WriteLock}
 
   java/util/concurrent/locks/ReentrantReadWriteLock:
+    workflow: forbidden
     go: "*java.ReentrantReadWriteLock"
     supers: [java/util/concurrent/locks/ReadWriteLock]
     members:
       "<init>()V": {go: "java.NewReentrantReadWriteLock()"}
 
   java/util/concurrent/locks/ReentrantReadWriteLock$ReadLock:
+    workflow: forbidden
     go: java.Lock
     supers: [java/util/concurrent/locks/Lock]
     members:
   java/util/concurrent/locks/ReentrantReadWriteLock$WriteLock:
+    workflow: forbidden
     go: java.Lock
     supers: [java/util/concurrent/locks/Lock]
     members:
 
   java/util/concurrent/CountDownLatch:
+    workflow: forbidden
     go: "*java.CountDownLatch"
     members:
       "<init>(I)V": {go: "java.NewCountDownLatch($0)"}
@@ -166,6 +174,7 @@ types:
       "await(JLjava/util/concurrent/TimeUnit;)Z": {go: "$recv.AwaitFor($th, $0, $1)", thread: true}
 
   java/util/concurrent/Semaphore:
+    workflow: forbidden
     go: "*java.Semaphore"
     members:
       "<init>(I)V": {go: "java.NewSemaphore($0)"}
@@ -177,15 +186,18 @@ types:
       "availablePermits()I": {go: AvailablePermits}
 
   java/util/concurrent/CyclicBarrier:
+    workflow: forbidden
     go: "*java.CyclicBarrier"
     members:
 
   java/util/concurrent/Executor:
+    workflow: forbidden
     go: java.Executor
     members:
       "execute(Ljava/lang/Runnable;)V": {go: Execute}
 
   java/util/concurrent/ExecutorService:
+    workflow: forbidden
     go: "*java.ExecutorService"
     supers: [java/util/concurrent/Executor]
     members:
@@ -201,11 +213,13 @@ types:
       "close()V": {go: "$recv.Close($th)", thread: true}
 
   java/util/concurrent/ForkJoinPool:
+    workflow: forbidden
     go: "*java.ExecutorService"
     supers: [java/util/concurrent/ExecutorService]
     members:
 
   java/util/concurrent/Executors:
+    workflow: forbidden
     members:
       "newFixedThreadPool(I)Ljava/util/concurrent/ExecutorService;": {go: "java.NewFixedThreadPool($0)"}
       "newSingleThreadExecutor()Ljava/util/concurrent/ExecutorService;": {go: "java.NewSingleThreadExecutor()"}
@@ -217,11 +231,13 @@ types:
       "newSingleThreadScheduledExecutor(Ljava/util/concurrent/ThreadFactory;)Ljava/util/concurrent/ScheduledExecutorService;": {go: "java.NewSingleThreadScheduledExecutorF($0)"}
 
   java/util/concurrent/ThreadFactory:
+    workflow: forbidden
     go: java.ThreadFactory
     members:
       "newThread(Ljava/lang/Runnable;)Ljava/lang/Thread;": {go: "$recv($0)"}
 
   java/util/concurrent/ScheduledExecutorService:
+    workflow: forbidden
     go: "*java.ExecutorService"
     supers: [java/util/concurrent/ExecutorService]
     members:
@@ -231,12 +247,14 @@ types:
       "scheduleWithFixedDelay(Ljava/lang/Runnable;JJLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;": {go: ScheduleWithFixedDelay}
 
   java/util/concurrent/ScheduledFuture:
+    workflow: forbidden
     go: "*java.ScheduledTask"
     supers: [java/util/concurrent/Future]
     members:
       "getDelay(Ljava/util/concurrent/TimeUnit;)J": {go: GetDelay}
 
   java/util/concurrent/BlockingQueue:
+    workflow: forbidden
     go: java.BlockingQueue
     supers: [java/util/Queue]
     members:
@@ -247,6 +265,7 @@ types:
       "remainingCapacity()I": {go: RemainingCapacity}
       "drainTo(Ljava/util/Collection;)I": {go: DrainTo}
   java/util/concurrent/LinkedBlockingQueue:
+    workflow: forbidden
     go: "*java.LinkedBlockingQueue"
     supers: [java/util/concurrent/BlockingQueue]
     members:
@@ -255,6 +274,7 @@ types:
       "<init>(Ljava/util/Collection;)V": {go: "java.NewLinkedBlockingQueueOf($0)"}
 
   java/util/concurrent/Future:
+    workflow: forbidden
     go: java.Future
     members:
       "get()Ljava/lang/Object;": {go: "$recv.Get($th)", thread: true}
@@ -264,16 +284,19 @@ types:
       "cancel(Z)Z": {go: Cancel}
 
   java/util/concurrent/FutureTask:
+    workflow: forbidden
     go: "*java.FutureTask"
     supers: [java/util/concurrent/Future]
     members:
 
   java/util/concurrent/CompletionStage:
+    workflow: forbidden
     go: "*java.CompletableFuture"
     members:
       "toCompletableFuture()Ljava/util/concurrent/CompletableFuture;": {go: ToCompletableFuture}
 
   java/util/concurrent/CompletableFuture:
+    workflow: forbidden
     go: "*java.CompletableFuture"
     supers: [java/util/concurrent/CompletionStage, java/util/concurrent/Future]
     members:

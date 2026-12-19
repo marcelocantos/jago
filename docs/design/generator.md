@@ -115,11 +115,75 @@ neither 🎯T8 nor 🎯T9 could be marked achieved. These rulings answer
 its findings; they bind the maker as the section above does.
 
 - **Build identity.** A build has an identity: the SHA-256 of the
-  transpiler version, the jar's hash, the source roots' content, the
-  reference configurations, the facts files and the decisions file
-  with every `evidence` entry removed. `jago build` prints it,
-  `REGION.md` carries it, and the binary answers `--jago.identity`
-  with it. Adding evidence does not change it; any other change does.
+  transpiler version, the running converter's digest, the embedded
+  packs and runtime sources, the jar's hash, the source roots' content,
+  each compile class-path entry's file name and content hash (not its
+  path), the reference configurations, the facts files and the
+  decisions file with every `evidence` entry removed. `jago build`
+  prints it, `REGION.md` carries it, and the binary answers
+  `--jago.identity` with it. Adding evidence does not change it; any
+  other change does.
+  - The converter's digest describes the running binary, not a
+    checkout beside it: the Go toolchain, the dependency versions, and
+    every source and embedded file `cmd/jago` is compiled from, taken
+    at compile time (`jago.ConverterSources`, `rt.Sources`; tests and
+    testdata excluded). `TestConverterSourcesCoverTheBinary` holds that
+    list to `go list -deps ./cmd/jago`;
+    `TestEditedConverterHasAnotherBuildIdentity` edits one file at a
+    time, builds `jago` and compares the identities. A commit that
+    changes no such file leaves the identity alone.
+  - An input that cannot be read stops the build, by name. A compile
+    class-path entry is an absolute path to a jar or a class directory
+    that is there; relative and missing entries and wildcards are
+    refused.
+  - The inputs are resolved once. The identity is computed from that
+    set, javac is handed its class path and source files, and one
+    traversal (`frontend.Walk`, which follows symbolic links) lists a
+    tree for both. After the reference configurations are loaded, and
+    again after javac, every path is read again; if a file was added,
+    removed or written since the identity was computed (by hash, size,
+    inode, modification and change time, so changed and put back
+    counts), the build stops and names it.
+  - **javac and the loaders read only what was resolved and hashed, in
+    the order recorded.** What cannot be held to that is refused.
+    - The class path is recorded as javac builds it: each entry followed
+      at once by what its jar's `Class-Path` manifest header names, and
+      by what those name, so a manifest can place a jar ahead of one
+      listed earlier; a file already there is passed over, and a name
+      that leads nowhere is recorded as absent in its place. javac
+      reports the class path it searched, and the conversion stops if it
+      is not this one.
+    - javac has no source path to search: `-sourcepath` and its working
+      directory are an empty directory, with `-implicit:none`, and it is
+      given the hashed source files by name. It does not take a `.java`
+      found on the class path, however new.
+    - A `lombok.config` above a source root is recorded with that root.
+    - The export plugin is first on javac's class path and is compiled
+      anew for every conversion.
+    - A reference configuration may read only configuration files that
+      were hashed: those under its `dir`, outside the build's output and
+      work directories.
+    - A class-path entry, or a path a processor option names, that holds
+      the output or work directory or is inside one is refused: those
+      are not hashed.
+  - `javac_args` is default-deny (`frontend.CheckJavacArgs`): flags that
+    bring in no input are accepted, and anything else (`-processorpath`,
+    module, source and boot paths, argument files, extra sources, `-J`,
+    `-Xplugin`, `-d`) is refused by name. A processor option is accepted
+    only from a table that says whether its value names files (MapStruct's
+    options, which do not; Spring Boot's `additionalMetadataLocations`,
+    comma-separated absolute paths, hashed in full). Another processor's
+    option is added to the table before it can be used. Also refused:
+    `JDK_JAVAC_OPTIONS`, `JAVA_TOOL_OPTIONS` and `_JAVA_OPTIONS` in the
+    environment, and a `lombok.config` with an `import`.
+  - Not covered: the JDK that runs `javac` and the Go toolchain on
+    `PATH` that compiles the output (the one that compiled `jago` is
+    covered), and the host platform. An annotation processor that opens a
+    file by a path of its own choosing is not held by any of this. A
+    symbolic link in a *parent* directory of an input that is pointed
+    elsewhere and put back while the build runs is not noticed: each
+    input's own link and file are stamped, the directories on the way to
+    it are not.
 - **Evidence covers the decision and the build.** An `assertion` or
   `replacement` is honoured only when its evidence names a report
   that (a) hashes to the recorded value, (b) passed with no failure

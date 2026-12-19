@@ -78,6 +78,15 @@ jdbcBoot ?= 3.5.16
     go test -count=1 ./rt/jdbc/... ./rt/tx/...
     JAGO_JDBC_BOOT_LINE=4.2 go test -count=1 ./rt/jdbc/... ./rt/tx/...
 
+# The T29.2 facts (rt/jdbc/testdata/t29record/recorded.json): where Spring
+# finds jakarta.transaction.Transactional, Spring Data's Sort and PageImpl,
+# the application's Jackson mapper on its JAXB-annotated Vet, and Tomcat's
+# sendRedirect, recorded from the census's spring-petclinic-rest class path
+# (JAGO_INPUTS names the census). Loopback only. Re-record, then run
+# jdbc-test and gen-test: their tests compare against this file.
+!t29-record [pool: default]:
+    GOWORK=off go run ./rt/jdbc/testdata/t29record/driver
+
 # rt/security (owned by the security pack maker). security-record boots
 # real Spring once per configuration: about two minutes.
 !security-test:
@@ -97,6 +106,85 @@ jdbcBoot ?= 3.5.16
 # cv -d -pool default -label petclinic-rest-reference petclinic-rest-reference.
 !petclinic-rest-reference:
     make petclinic-rest-reference
+
+# The measurement behind every assertion about a participant in
+# pilots/petclinic-rest/decisions.yaml (🎯T29.1): the original application
+# run with the participant's beans left out, the suite replayed against
+# it by the oracle, one report per participant in
+# pilots/petclinic-rest/measurements. jago build refuses an assertion
+# without one that passed. PILOT_JAR is the census jar of
+# spring-petclinic-rest. Replays eight participants at a time, each its own
+# JVM and PostgreSQL container per case.
+!petclinic-measure [pool: default]:
+    set -e; \
+    export JAVA_HOME="$(/usr/libexec/java_home -v 21)"; \
+    go build -o bin/measure ./pilots/petclinic-rest/measure; \
+    bin/measure -work "$(scratch-root)/jago-petclinic-measure" -j 8; \
+    rm -rf "$(scratch-root)/jago-petclinic-measure"
+
+# The seeded faults of the PetClinic REST pilot (🎯T29.1): each fault is a
+# copy of the generated tree with one edit, built and replayed on the cases
+# of its operations, and the verdict is whether the oracle caught it.
+# SEEDS_TREE (the jago-out/petclinic directory), SEEDS_PLAN (the file
+# jago build -plan wrote), SEEDS_ORACLE, SEEDS_REF (a reference holding
+# every case), SEEDS_BASELINE (the unmodified binary's report) and
+# SEEDS_OUT (the results file) must be set, with PILOT_JAR. Replays
+# SEEDS_JOBS seeds at once (default 12), each with its own work
+# directory, ports, JVM and PostgreSQL container per case. The rule exits
+# non-zero unless the baseline passes and every seed is caught on its
+# channel or not applicable (a missed seed, one caught on another channel
+# and one in error are failures), and it keeps the scratch directories then.
+# This rule is every seed, and its floor is for that. A fix-and-check loop
+# runs petclinic-seeds-some, which has no floor.
+!petclinic-seeds [pool: default] [needs: cpu=4 mem=16G]:
+    set -e; \
+    export JAVA_HOME="$(/usr/libexec/java_home -v 21)"; \
+    go build -o bin/seeds ./pilots/petclinic-rest/seeds; \
+    mkdir -p "$(scratch-root)/jago-petclinic-seeds"; \
+    bin/seeds -mode seeds -j "$${SEEDS_JOBS:-12}" -oracle "$$SEEDS_ORACLE" -ref "$$SEEDS_REF" \
+        -baseline "$$SEEDS_BASELINE" -tree "$$SEEDS_TREE" -plan "$$SEEDS_PLAN" \
+        -work "$(scratch-root)/jago-petclinic-seeds" -out "$$SEEDS_OUT"; \
+    rm -rf "$(scratch-root)/jago-petclinic-seeds"
+
+# The baseline the seeds are judged against (🎯T29.1): the unmodified binary
+# replayed on the cases of the converted operations, cut into SEEDS_JOBS shards
+# (default 12) that run the oracle at once, merged into SEEDS_BASELINE. The
+# same variables as petclinic-seeds, without SEEDS_OUT. Exits non-zero unless
+# every case passes. The merged report carries the cases and counts, not the
+# single run's precision and limits statements: for the committed report run
+# bin/seeds -mode baseline -j 1 -repeat.
+!petclinic-seeds-baseline [pool: default] [needs: cpu=4 mem=8G]:
+    set -e; \
+    export JAVA_HOME="$(/usr/libexec/java_home -v 21)"; \
+    go build -o bin/seeds ./pilots/petclinic-rest/seeds; \
+    mkdir -p "$(scratch-root)/jago-petclinic-baseline"; \
+    bin/seeds -mode baseline -j "$${SEEDS_JOBS:-12}" -oracle "$$SEEDS_ORACLE" -ref "$$SEEDS_REF" \
+        -tree "$$SEEDS_TREE" -plan "$$SEEDS_PLAN" \
+        -work "$(scratch-root)/jago-petclinic-baseline" -out "$$SEEDS_BASELINE"; \
+    rm -rf "$(scratch-root)/jago-petclinic-baseline"
+
+# The seeds whose name contains SEEDS_ONLY ("commit-on-failure", "role-"),
+# for a fix-and-check loop: the full set runs once, at the end, as
+# petclinic-seeds. A subset runs in a fraction of the full set's time
+# (cv 5584: the six commit-on-failure seeds in 1m10s), so it has no floor.
+!petclinic-seeds-some [pool: default] [needs: cpu=4 mem=16G]:
+    set -e; \
+    test -n "$$SEEDS_ONLY"; \
+    export JAVA_HOME="$(/usr/libexec/java_home -v 21)"; \
+    go build -o bin/seeds ./pilots/petclinic-rest/seeds; \
+    mkdir -p "$(scratch-root)/jago-petclinic-seeds-some"; \
+    bin/seeds -mode seeds -j "$${SEEDS_JOBS:-12}" -oracle "$$SEEDS_ORACLE" -ref "$$SEEDS_REF" \
+        -only "$$SEEDS_ONLY" -baseline "$$SEEDS_BASELINE" -tree "$$SEEDS_TREE" -plan "$$SEEDS_PLAN" \
+        -work "$(scratch-root)/jago-petclinic-seeds-some" -out "$$SEEDS_OUT"; \
+    rm -rf "$(scratch-root)/jago-petclinic-seeds-some"
+
+# The seeds driver's own tests (🎯T29.1): a fake oracle and a tiny tree, no
+# JVM, no container. They pin the driver's exit status: anything but a
+# passing baseline and every seed caught on its channel (or not
+# applicable) exits non-zero. Seconds.
+!petclinic-seeds-test:
+    go vet ./pilots/petclinic-rest/seeds ./pilots/petclinic-rest/measure
+    go test -count=1 ./pilots/petclinic-rest/seeds
 
 # Both recorded Boot lines of the JDBC and transaction packs, one after
 # the other: Boot 3.5 (Spring Framework 6.2, pgjdbc 42.7.11) and Boot
@@ -193,3 +281,47 @@ jdbcBoot ?= 3.5.16
 # A pinned fact-record run supplies the JVM and PostgreSQL seed (FACT_RUN).
 !fact-court-replay [pool: default]:
     pilots/fact/replay.sh
+
+# Temporal client pack (rt/temporal): builds the client fixture offline
+# from the Gradle cache, then holds the runtime and jago build's output
+# to the Java SDK on throwaway Temporal dev servers in Docker
+# (docs/design/temporal.md). About 2 minutes: the start test runs eight
+# servers in parallel (three base runs, five seeded faults); the
+# end-to-end test builds the fixture, boots the witness, compiles the
+# output, runs four cases (two JVM, the hybrid, the uncut seed) and
+# replays the JVM's histories through the binary.
+!temporal-test [pool: default] [needs: cpu=4 mem=6G]:
+    make starter-classpaths && \
+    scratch="$$(scratch-root)/jago-temporal-build" && mkdir -p "$$scratch" && \
+    gradle --offline -q -p rt/temporal/testdata/service printClasspath -PfixtureBuildDir="$$scratch/service" --project-cache-dir "$$scratch/gradle-cache" && \
+    go vet ./rt/temporal/... ./rt/wiring && \
+    JAGO_SPRING_CLASSPATH="$$(tr "\n" : < "$$scratch/service/classpath.txt")" go test -count=1 -run Expression ./rt/wiring && \
+    JAGO_TEMPORAL_E2E=1 JAGO_TEMPORAL_FIXTURE_CLASSPATH="$$(scratch-root)/jago-starter-classpaths/temporal.txt" go test -count=1 -timeout 15m ./rt/temporal/... && \
+    JAGO_TEMPORAL_FIXTURE_CLASSPATH="$$(scratch-root)/jago-starter-classpaths/temporal.txt" go test -count=1 -run 'TestTryTemporal' ./cmd/jago && \
+    JAGO_TEMPORAL_E2E=1 go test -count=1 -timeout 15m -run 'TestGeneratedTemporalServiceMatchesJVM' ./internal/build
+
+# Kafka listener pack (rt/kafka): builds the spring-kafka fixture
+# offline from the Gradle cache, then runs the JVM-referenced comparison
+# on throwaway Redpanda brokers (docs/design/kafka.md). About 2 minutes:
+# each run waits for a JVM to start and for its effects to settle.
+!kafka-test [pool: default] [needs: cpu=2 mem=3G]:
+    scratch="$$(scratch-root)/jago-kafka-build" && mkdir -p "$$scratch" && \
+    gradle --offline -q -p rt/kafka/testdata/listener bootJar -PfixtureBuildDir="$$scratch/listener" --project-cache-dir "$$scratch/gradle-cache" && \
+    go vet ./rt/kafka/... && \
+    JAGO_KAFKA_FIXTURE_JAR="$$scratch/listener/libs/listener.jar" go test -count=1 -timeout 15m ./rt/kafka/... && \
+    JAGO_KAFKA_FIXTURE_JAR="$$scratch/listener/libs/listener.jar" go test -count=1 -run 'TestTryKafka' ./cmd/jago && \
+    JAGO_KAFKA_E2E=1 go test -count=1 -timeout 10m -run 'TestGeneratedKafkaListenerMatchesJVM' ./internal/build
+
+# The build identity and the handler header (🎯T25): every source and
+# embedded file of cmd/jago moves the identity, shown on built binaries;
+# unreadable inputs stop the build; X-Jago-Handler is sent only when
+# asked for, and the seed replay passes with it off and on. The -v log
+# holds the identity table. Needs Gradle and JDK 21.
+!identity-test [pool: default] [needs: cpu=2 mem=3G]:
+    go vet . ./internal/build ./rt/web
+    go test -count=1 -run '^TestHandlerHeaderIsOptIn$$' ./rt/web
+    go test -count=1 -v -timeout 20m -run '^(TestIdentity|TestConverterSources|TestEditedConverter|TestSeedVerifiedReplay)' ./internal/build
+
+# Server-rendered pages and form binding (rt/view, rt/form; T29.7).
+!form-test:
+    make form-test

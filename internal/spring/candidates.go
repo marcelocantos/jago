@@ -83,6 +83,28 @@ type universeBuilder struct {
 	// pending are registrars' registrations waiting for the end of the
 	// importing class's own definitions.
 	pending []func()
+	// ambiguous logs conditions the class path alone does not decide: a
+	// name the JDK may supply, a resource it cannot read, a Java version that
+	// belongs to the runtime. It records; the universe ignores it.
+	ambiguous []string
+	// notes holds, for each guard the last top-level conditions call
+	// returned, the ambiguous entries that guard's own annotation logged.
+	// A reader that decides conditions from the fold table (ClassCondition)
+	// names a guard with notes instead of deciding it, and decides the rest.
+	notes [][]string
+	// composing guards against a cycle of composed annotations.
+	composing map[string]bool
+}
+
+func declaresAliasFor(c *classfile.Class) bool {
+	for _, m := range c.Methods {
+		for _, a := range m.Annotations {
+			if a.TypeName() == aliasFor {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Candidates reads the universe of bean candidates.
@@ -371,13 +393,13 @@ func (b *universeBuilder) importTarget(target, importer string, importerClass *c
 		p = b.ix.Participants.Imports[target]
 	}
 	if p == nil {
-		d.Why = "not modelled in packs/participants.yaml"
+		d.Why = "not modelled in packs/participants.yaml" // config:ok: a message
 		b.u.Dynamic = append(b.u.Dynamic, d)
 		return
 	}
 	for _, class := range sortedMapKeys(p.Origins) {
 		entry := b.ix.App.Classes[class]
-		if entry == nil || entry.Origin != p.Origins[class] || len(b.ix.App.Variants[class]) > 0 {
+		if entry == nil || entry.Origin != p.Origins[class] || !b.ix.App.OrdinaryClass(class) {
 			d.Why = fmt.Sprintf("model requires a single definition of %s from %s", class, p.Origins[class])
 			b.u.Dynamic = append(b.u.Dynamic, d)
 			return
@@ -436,10 +458,10 @@ func (b *universeBuilder) importTarget(target, importer string, importerClass *c
 	}
 	if p.ImportsFromResource != "" {
 		var lines []byte
-		for _, f := range b.ix.App.LibMeta[p.ImportsFromResource] {
+		for _, f := range libMetaFiles(b.ix.App, p.ImportsFromResource) {
 			lines = append(append(lines, f.Data...), '\n')
 		}
-		if data, ok := b.ix.App.Resources[p.ImportsFromResource]; ok {
+		if data, ok := resourceData(b.ix.App, p.ImportsFromResource); ok {
 			lines = append(lines, data...)
 		}
 		for _, line := range strings.Split(string(lines), "\n") {
@@ -979,15 +1001,53 @@ const ReferenceJavaVersion = 21
 func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanType string) []wiring.Guard {
 	ix := b.ix
 	var out []wiring.Guard
-	present := func(n string) bool {
+	// notes runs beside out: each guard gets what its own annotation
+	// logged to b.ambiguous, so one runtime-decided condition does not
+	// leave the guards beside it undecided.
+	var notes [][]string
+	mark := len(b.ambiguous)
+	note := func() {
+		for len(notes) < len(out) {
+			notes = append(notes, append([]string(nil), b.ambiguous[mark:]...))
+		}
+		mark = len(b.ambiguous)
+	}
+	// present answers whether a class is on the class path, and whether
+	// the answer is the runtime's (a name the JDK may or may not supply).
+	present := func(n string) (found, runtime bool) {
 		n = strings.ReplaceAll(n, ".", "/")
 		if _, ok := ix.App.Classes[n]; ok {
-			return true
+			return true, false
 		}
-		return strings.HasPrefix(n, "java/") || isJDKJavax(n)
+		if strings.HasPrefix(n, "java/") || isJDKJavax(n) {
+			return true, false
+		}
+		return false, jdkMayProvide(n)
+	}
+	// classes folds @ConditionalOnClass (want true) or
+	// @ConditionalOnMissingClass (want false) over names. One name decided
+	// against the condition decides it false; only when none is does a
+	// name the runtime supplies leave it undecided, and only then is it
+	// logged as ambiguous.
+	classes := func(names []string, want bool) bool {
+		var runtime []string
+		for _, n := range names {
+			found, rt := present(n)
+			switch {
+			case rt:
+				runtime = append(runtime, strings.ReplaceAll(n, "/", "."))
+			case found != want:
+				return false
+			}
+		}
+		for _, n := range runtime {
+			b.ambiguous = append(b.ambiguous, "the JDK may provide "+n)
+		}
+		return len(runtime) == 0
 	}
 	dotted := func(ss []string) string { return strings.ReplaceAll(strings.Join(ss, ", "), "/", ".") }
 	for _, a := range anns {
+		note()
 		t := a.TypeName()
 		d := directAttrs(a)
 		ix.fillDefaults(d)
@@ -996,18 +1056,10 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 		switch t {
 		case condPkg + "ConditionalOnClass":
 			names := append(at.Classes("value"), at.Strings("name")...)
-			ok := true
-			for _, n := range names {
-				ok = ok && present(n)
-			}
-			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: ok, Why: short + " " + dotted(names)})
+			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: classes(names, true), Why: short + " " + dotted(names)})
 		case condPkg + "ConditionalOnMissingClass":
 			names := at.Strings("value")
-			ok := true
-			for _, n := range names {
-				ok = ok && !present(n)
-			}
-			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: ok, Why: short + " " + dotted(names)})
+			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: classes(names, false), Why: short + " " + dotted(names)})
 		case condPkg + "ConditionalOnProperty", condPkg + "ConditionalOnBooleanProperty":
 			names := append(at.Strings("name"), at.Strings("value")...)
 			g := wiring.Guard{Kind: wiring.OnProperty, Prefix: at.String("prefix"), Names: dedupe(names), MatchIfMissing: at.Bool("matchIfMissing")}
@@ -1052,9 +1104,11 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 		case condPkg + "ConditionalOnResource":
 			ok := true
 			for _, r := range at.Strings("resources") {
+				if !strings.HasPrefix(r, "classpath:") && strings.Contains(r, ":") || strings.ContainsAny(r, "*?${") || strings.HasSuffix(r, "/") {
+					b.ambiguous = append(b.ambiguous, "the resource "+r+" is not a plain class-path file")
+				}
 				r = strings.TrimPrefix(strings.TrimPrefix(r, "classpath:"), "/")
-				_, inApp := ix.App.Resources[r]
-				ok = ok && (inApp || ix.App.LibResources[r])
+				ok = ok && hasResource(ix.App, r)
 			}
 			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: ok, Why: short + " " + strings.Join(at.Strings("resources"), ", ")})
 		case condPkg + "ConditionalOnJava":
@@ -1070,13 +1124,15 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 			if older {
 				ok = ReferenceJavaVersion < v
 			}
+			b.ambiguous = append(b.ambiguous, "the Java version belongs to the runtime")
 			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: ok, Why: fmt.Sprintf("%s folded against Java %d", short, ReferenceJavaVersion)})
 		case condPkg + "ConditionalOnWarDeployment":
 			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: false, Why: short + ": an executable jar is not a war deployment"})
 		case condPkg + "ConditionalOnNotWarDeployment":
 			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: true, Why: short})
 		case condPkg + "ConditionalOnCheckpointRestore":
-			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: present("org/crac/Resource"), Why: short})
+			b.ambiguous = append(b.ambiguous, "checkpoint and restore belong to the runtime")
+			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: classes([]string{"org/crac/Resource"}, true), Why: short})
 		case condPkg + "ConditionalOnThreading":
 			mode := "PLATFORM"
 			if e := at.Enums("value"); len(e) > 0 {
@@ -1100,6 +1156,26 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 				out = append(out, wiring.Guard{Kind: wiring.OnProfile, Profiles: m.Attrs.Strings("value"), Why: fmt.Sprintf("%s -> @Profile %v", short, m.Attrs.Strings("value"))})
 				continue
 			}
+			// A composed annotation with no attributes of its own applies
+			// its meta-annotations verbatim, so the table reads them as if
+			// they were written on the element. One that forwards
+			// attributes (@AliasFor) stays opaque.
+			if ae := ix.App.Classes[t]; ae != nil && len(a.Elements) == 0 && !b.composing[t] && !declaresAliasFor(ae.Class) {
+				if b.composing == nil {
+					b.composing = map[string]bool{}
+				}
+				b.composing[t] = true
+				inner := b.conditions(ae.Class.Annotations, source, beanType)
+				delete(b.composing, t)
+				if len(inner) != 0 {
+					// Each inner guard keeps the notes its own annotation
+					// logged, at any depth, not the whole tail.
+					out = append(out, inner...)
+					notes = append(notes, b.notes...)
+					mark = len(b.ambiguous)
+					continue
+				}
+			}
 			for _, m := range ix.FindAll([]*classfile.Annotation{a}, annConditional) {
 				for _, c := range m.Attrs.Classes("value") {
 					out = append(out, wiring.Guard{Kind: wiring.Custom, Class: c, Why: short + " " + renderAttrs(at), Attrs: stringAttrs(at)})
@@ -1107,42 +1183,63 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 			}
 		}
 	}
+	note()
 	// Boot's nested conditions are evaluated from their member classes'
 	// condition annotations, read like any other.
 	var expanded []wiring.Guard
-	for _, g := range out {
+	var expandedNotes [][]string
+	for i, g := range out {
 		if g.Kind == wiring.Custom && g.Class == onJndiCondition {
 			// JNDI is available to a JVM only through a provider named
-			// by a jndi.properties resource or a JVM system property
-			// (javax.naming.InitialContext). The class path is fixed,
-			// and a JVM system property is not configuration the
-			// application is given (DECISIONS.md G27).
-			_, inApp := b.ix.App.Resources["jndi.properties"]
-			if !inApp && !b.ix.App.LibResources["jndi.properties"] {
-				expanded = append(expanded, wiring.Guard{Kind: wiring.Folded, Value: false, Why: g.Why + ": no JNDI provider (no jndi.properties on the class path; JVM system properties are not part of the configuration)"})
+			// by a jndi.properties resource or the
+			// java.naming.factory.initial system property
+			// (javax.naming.InitialContext); jndiProvider decides it.
+			// Decided absent, the guard is false; otherwise it stays a
+			// custom condition, which no reader decides, and says why.
+			absent, why := b.ix.jndiProvider()
+			if absent {
+				expanded = append(expanded, wiring.Guard{Kind: wiring.Folded, Value: false, Why: g.Why + ": " + why})
+				expandedNotes = append(expandedNotes, notes[i])
 				continue
+			}
+			if why != "" && !strings.Contains(g.Why, why) { // a composed annotation reaches here twice
+				g.Why += " (" + why + ")"
+			}
+		}
+		// @ConditionalOnExpression over configuration alone is
+		// evaluated in Go (wiring.ParseExpression); any other
+		// expression keeps Boot's class and stays opaque.
+		if g.Kind == wiring.Custom && g.Class == onExpressionCondition {
+			if _, err := wiring.ParseExpression(g.Attrs["value"]); err == nil {
+				g.Class = wiring.ExpressionCondition
 			}
 		}
 		if g.Kind == wiring.Custom {
-			if gs, ok := b.nested(g.Class, source, beanType, 0); ok {
+			if gs, ns, ok := b.nested(g.Class, source, beanType, 0); ok {
+				for _, n := range ns {
+					expandedNotes = append(expandedNotes, append(append([]string(nil), notes[i]...), n...))
+				}
 				expanded = append(expanded, gs...)
 				continue
 			}
 		}
 		expanded = append(expanded, g)
+		expandedNotes = append(expandedNotes, notes[i])
 	}
 	out = expanded
 	for i := range out {
 		out[i].Source = source
 	}
+	b.notes = expandedNotes
 	return out
 }
 
 const (
-	onJndiCondition = "org/springframework/boot/autoconfigure/condition/OnJndiCondition"
-	nestedAll       = "org/springframework/boot/autoconfigure/condition/AllNestedConditions"
-	nestedAny       = "org/springframework/boot/autoconfigure/condition/AnyNestedCondition"
-	nestedNone      = "org/springframework/boot/autoconfigure/condition/NoneNestedConditions"
+	onJndiCondition       = "org/springframework/boot/autoconfigure/condition/OnJndiCondition"
+	onExpressionCondition = "org/springframework/boot/autoconfigure/condition/OnExpressionCondition"
+	nestedAll             = "org/springframework/boot/autoconfigure/condition/AllNestedConditions"
+	nestedAny             = "org/springframework/boot/autoconfigure/condition/AnyNestedCondition"
+	nestedNone            = "org/springframework/boot/autoconfigure/condition/NoneNestedConditions"
 )
 
 // nested turns a condition class extending one of Boot's nested
@@ -1152,10 +1249,14 @@ const (
 // that folds), since a disjunction of guards that the configuration
 // decides has no guard of its own. It reports false when the class
 // cannot be expressed so, and the condition stays opaque.
-func (b *universeBuilder) nested(class, source, beanType string, depth int) ([]wiring.Guard, bool) {
+//
+// Beside the guards it returns each guard's notes (universeBuilder.notes):
+// a member guard the runtime decides keeps its own, and a member decided
+// false decides the member whatever the guards beside it say.
+func (b *universeBuilder) nested(class, source, beanType string, depth int) ([]wiring.Guard, [][]string, bool) {
 	e, ok := b.ix.App.Classes[class]
 	if !ok || depth > 4 {
-		return nil, false
+		return nil, nil, false
 	}
 	kind := ""
 	switch {
@@ -1166,99 +1267,122 @@ func (b *universeBuilder) nested(class, source, beanType string, depth int) ([]w
 	case e.Class.Super == nestedNone:
 		kind = nestedNone
 	default:
-		return nil, false
+		return nil, nil, false
 	}
 	short := "@Conditional(" + strings.ReplaceAll(class, "/", ".") + ")"
 	// Member classes, in the order the class file lists them (Boot reads
 	// them through the class's metadata; the outcome does not depend on
 	// the order).
 	var members [][]wiring.Guard
+	var memberNotes [][][]string
 	for _, ic := range e.Class.InnerClasses {
 		if ic.Outer != class || ic.Inner == class {
 			continue
 		}
 		m, ok := b.ix.App.Classes[ic.Inner]
 		if !ok {
-			return nil, false
+			return nil, nil, false
 		}
 		gs := b.conditions(m.Class.Annotations, source, beanType)
 		if len(gs) == 0 {
 			continue
 		}
 		members = append(members, gs)
+		memberNotes = append(memberNotes, b.notes)
 	}
 	if len(members) == 0 {
-		return nil, false
+		return nil, nil, false
 	}
-	folded := func(gs []wiring.Guard) (value, decided bool) {
-		for _, g := range gs {
-			if g.Kind != wiring.Folded {
-				return false, false
-			}
-			if !g.Value {
+	// folded decides a member, the conjunction of its guards: one guard
+	// decided false decides it false; otherwise a guard that is not folded,
+	// or that the runtime decides (it has notes), leaves it undecided.
+	folded := func(m int) (value, decided bool) {
+		undecided := false
+		for i, g := range members[m] {
+			switch {
+			case g.Kind != wiring.Folded || len(memberNotes[m][i]) != 0:
+				undecided = true
+			case !g.Value:
 				return false, true
 			}
 		}
-		return true, true
+		return !undecided, !undecided
 	}
+	none := func(n int) [][]string { return make([][]string, n) }
 	switch kind {
 	case nestedAll:
 		var out []wiring.Guard
-		for _, gs := range members {
-			for _, g := range gs {
+		var notes [][]string
+		for m, gs := range members {
+			for i, g := range gs {
 				g.Why = short + ": " + g.Why
 				out = append(out, g)
+				notes = append(notes, memberNotes[m][i])
 			}
 		}
-		return out, true
+		return out, notes, true
 	case nestedAny:
 		undecided := 0
-		var last []wiring.Guard
-		for _, gs := range members {
-			v, decided := folded(gs)
+		last := -1
+		for m, gs := range members {
+			v, decided := folded(m)
 			if decided && v {
-				return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": a member holds on this class path (" + gs[0].Why + ")"}}, true
+				return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": a member holds on this class path (" + gs[0].Why + ")"}}, none(1), true
 			}
 			if !decided {
 				undecided++
-				last = gs
+				last = m
 			}
 		}
 		switch undecided {
 		case 0:
-			return []wiring.Guard{{Kind: wiring.Folded, Value: false, Why: short + ": no member holds on this class path"}}, true
+			return []wiring.Guard{{Kind: wiring.Folded, Value: false, Why: short + ": no member holds on this class path"}}, none(1), true
 		case 1:
-			out := make([]wiring.Guard, len(last))
-			for i, g := range last {
+			out := make([]wiring.Guard, len(members[last]))
+			for i, g := range members[last] {
 				g.Why = short + ": " + g.Why
 				out[i] = g
 			}
-			return out, true
+			return out, memberNotes[last], true
 		}
-		return nil, false
+		return nil, nil, false
 	case nestedNone:
-		for _, gs := range members {
-			v, decided := folded(gs)
+		for m := range members {
+			v, decided := folded(m)
 			if !decided {
-				return nil, false
+				return nil, nil, false
 			}
 			if v {
-				return []wiring.Guard{{Kind: wiring.Folded, Value: false, Why: short + ": a member holds on this class path"}}, true
+				return []wiring.Guard{{Kind: wiring.Folded, Value: false, Why: short + ": a member holds on this class path"}}, none(1), true
 			}
 		}
-		return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": no member holds on this class path"}}, true
+		return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": no member holds on this class path"}}, none(1), true
 	}
-	return nil, false
+	return nil, nil, false
 }
 
-func isJDKJavax(n string) bool {
-	for _, p := range []string{"javax/sql/", "javax/naming/", "javax/crypto/", "javax/net/", "javax/xml/", "javax/security/", "javax/management/", "javax/script/", "javax/transaction/xa/", "javax/annotation/processing/", "javax/tools/", "javax/imageio/", "javax/swing/", "javax/print/"} {
+// jdkMayProvide reports a name outside the archive that the JDK could
+// still supply, so its absence from the class path is no answer: the
+// JDK's internal and XML packages, and the javax packages Java 8 shipped
+// and Java 21 does not (jdk8RemovedJavax; a Boot 2 application may still
+// run on Java 8). Any other javax package (javax.servlet, javax.xml.rpc,
+// javax.security.auth.message...) is not the JDK's, so its absence is
+// decided.
+func jdkMayProvide(n string) bool {
+	if p := javaxPackage(n); p != "" {
+		return jdk8RemovedJavax[p]
+	}
+	for _, p := range []string{"jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/", "org/omg/"} {
 		if strings.HasPrefix(n, p) {
 			return true
 		}
 	}
 	return false
 }
+
+// isJDKJavax reports a class in a javax package Java 21 has: the exact
+// package list, never a prefix (javax.xml.rpc is not javax.xml's).
+func isJDKJavax(n string) bool { return jdk21Javax[javaxPackage(n)] }
 
 func stringAttrs(at Attrs) map[string]string {
 	out := map[string]string{}

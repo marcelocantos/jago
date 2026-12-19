@@ -1,0 +1,118 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# The Temporal Java SDK 1.38 and its Spring Boot starter, client side,
+# onto rt/temporal (docs/design/temporal.md sections 3 and 4). What a
+# converted client honours is stated once, in rt/temporal/slice: the
+# spring.temporal keys of the root WorkflowClient, the application beans
+# that would change it, and the WorkflowOptions.Builder setters listed
+# below. A member that is not listed is not modelled, so code that calls
+# it stays on Java, named at the call.
+#
+# A call on a workflow stub is remote (internal/closure/temporal.go): the
+# stub's interface is in the caller's closure and its implementation is
+# not. The generator emits one stub type per @WorkflowInterface in a
+# converted closure and registers it with rt/temporal
+# (internal/gen/temporal.go); newWorkflowStub finds it by the class.
+#
+# Activities (🎯T40): an @ActivityImpl bean on a queue whose every type
+# converts runs in a Go worker (internal/gen/temporal.go); jago hybrid
+# cuts the queue from the Java service (internal/cut).
+#
+# Workflows (🎯T39): a @WorkflowImpl whose closure holds to the
+# determinism profile (internal/closure/workflow.go) runs in a Go worker
+# on rt/temporal.Run. What workflow code may call on Temporal is listed
+# under io/temporal/workflow/Workflow, ActivityOptions and RetryOptions
+# below; each was recorded against the JVM's history
+# (TestWorkflowFromGoMatchesJVM). Workflow.sleep and Workflow.newTimer are
+# not modelled: the Java SDK names timers with the run's random UUIDs,
+# the Go SDK by sequence number and with no way to set them, so a Go
+# worker could not replay a JVM history that holds a timer, nor the JVM
+# a Go one. Workflow.randomUUID and newRandom are not modelled until the
+# Java SDK's seeding is reproduced and recorded.
+pack: temporal
+imports:
+  java: rt/java
+  temporal: rt/temporal
+  webjava: rt/web/webjava
+
+types:
+  io/temporal/client/WorkflowClient:
+    go: "*temporal.Client"
+    members:
+      "newWorkflowStub(Ljava/lang/Class;Lio/temporal/client/WorkflowOptions;)Ljava/lang/Object;": {go: "$recv.NewWorkflowStub($0, $1)"}
+  io/temporal/client/WorkflowOptions:
+    go: "*temporal.WorkflowOptions"
+    members:
+      "newBuilder()Lio/temporal/client/WorkflowOptions$Builder;": {go: "temporal.NewWorkflowOptionsBuilder()"}
+  io/temporal/client/WorkflowOptions$Builder:
+    go: "*temporal.WorkflowOptions"
+    members:
+      "setWorkflowId(Ljava/lang/String;)Lio/temporal/client/WorkflowOptions$Builder;": {go: "$recv.SetWorkflowID($0)"}
+      "setTaskQueue(Ljava/lang/String;)Lio/temporal/client/WorkflowOptions$Builder;": {go: "$recv.SetTaskQueue($0)"}
+      "build()Lio/temporal/client/WorkflowOptions;": {go: "$recv.Build()"}
+  # Read by the generator (the workflow type name) and never a value.
+  io/temporal/workflow/WorkflowInterface: {all_members: true}
+  io/temporal/workflow/WorkflowMethod: {all_members: true}
+  # The same for activities (🎯T40): the type name and the queue.
+  io/temporal/activity/ActivityInterface: {all_members: true}
+  io/temporal/activity/ActivityMethod: {all_members: true}
+  io/temporal/spring/boot/ActivityImpl: {all_members: true}
+  io/temporal/spring/boot/WorkflowImpl: {all_members: true}
+
+  # Workflow code (🎯T39). The stub's activity id is the Java SDK's
+  # (rt/temporal ActivityStub.Execute).
+  io/temporal/workflow/Workflow:
+    members:
+      "newActivityStub(Ljava/lang/Class;Lio/temporal/activity/ActivityOptions;)Ljava/lang/Object;": {go: "temporal.NewActivityStub($th, $0, $1)", thread: true}
+      "currentTimeMillis()J": {go: "temporal.CurrentTimeMillis($th)", thread: true}
+      "getInfo()Lio/temporal/workflow/WorkflowInfo;": {go: "temporal.GetInfo($th)", thread: true}
+      # Replay-aware, as the Java SDK's ReplayAwareLogger: silent while
+      # the workflow replays.
+      "getLogger(Ljava/lang/Class;)Lorg/slf4j/Logger;": {go: "temporal.GetLoggerClass($0)"}
+      "getLogger(Ljava/lang/String;)Lorg/slf4j/Logger;": {go: "temporal.GetLogger($0)"}
+  # The getters recorded against the JVM (TestWorkflowFromGoMatchesJVM,
+  # input "info"); the rest (the parent, the cron schedule, search
+  # attributes, the continued run) are refused until recorded.
+  io/temporal/workflow/WorkflowInfo:
+    go: "*temporal.WorkflowInfo"
+    members:
+      "getNamespace()Ljava/lang/String;": {go: "$recv.GetNamespace()"}
+      "getWorkflowId()Ljava/lang/String;": {go: "$recv.GetWorkflowId()"}
+      "getRunId()Ljava/lang/String;": {go: "$recv.GetRunId()"}
+      "getWorkflowType()Ljava/lang/String;": {go: "$recv.GetWorkflowType()"}
+      "getTaskQueue()Ljava/lang/String;": {go: "$recv.GetTaskQueue()"}
+      "getAttempt()I": {go: "$recv.GetAttempt()"}
+      "getFirstExecutionRunId()Ljava/lang/String;": {go: "$recv.GetFirstExecutionRunId()"}
+      "getOriginalExecutionRunId()Ljava/lang/String;": {go: "$recv.GetOriginalExecutionRunId()"}
+  io/temporal/activity/ActivityOptions:
+    go: "*temporal.ActivityOptions"
+    members:
+      "newBuilder()Lio/temporal/activity/ActivityOptions$Builder;": {go: "temporal.NewActivityOptionsBuilder()"}
+  io/temporal/activity/ActivityOptions$Builder:
+    go: "*temporal.ActivityOptions"
+    members:
+      "setTaskQueue(Ljava/lang/String;)Lio/temporal/activity/ActivityOptions$Builder;": {go: "$recv.SetTaskQueue($0)"}
+      "setStartToCloseTimeout(Ljava/time/Duration;)Lio/temporal/activity/ActivityOptions$Builder;": {go: "$recv.SetStartToCloseTimeout($0)"}
+      "setRetryOptions(Lio/temporal/common/RetryOptions;)Lio/temporal/activity/ActivityOptions$Builder;": {go: "$recv.SetRetryOptions($0)"}
+      "build()Lio/temporal/activity/ActivityOptions;": {go: "$recv.Build()"}
+  io/temporal/common/RetryOptions:
+    go: "*temporal.RetryOptions"
+    members:
+      "newBuilder()Lio/temporal/common/RetryOptions$Builder;": {go: "temporal.NewRetryOptionsBuilder()"}
+  io/temporal/common/RetryOptions$Builder:
+    go: "*temporal.RetryOptions"
+    members:
+      "setMaximumAttempts(I)Lio/temporal/common/RetryOptions$Builder;": {go: "$recv.SetMaximumAttempts($0)"}
+      "build()Lio/temporal/common/RetryOptions;": {go: "$recv.Build()"}
+
+beans:
+  # RootNamespaceAutoConfiguration.client: the root namespace's client
+  # over ServiceStubsAutoConfiguration's stubs. NewClient refuses by name
+  # every spring.temporal key rt/temporal/slice does not model, so the
+  # binary does not start on a configuration it would not reproduce.
+  - type: io/temporal/client/WorkflowClient
+    go_type: "*temporal.Client"
+    go: "temporal.NewClient($env, webjava.JDK())"
+    fallible: true
+    close: Close

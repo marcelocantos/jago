@@ -7,7 +7,10 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
+	"strings"
 )
 
 // Code is a method body reduced to what refers outside the method: the
@@ -16,18 +19,42 @@ type Code struct {
 	Refs     []Ref
 	Handlers []string // catch types, in table order; "" is catch-all
 	Err      error    // non-nil when the bytecode could not be decoded
+	// ReturnAllocation is the type of the new object returned at every
+	// reference return, or empty when a return value could not be resolved.
+	ReturnAllocation string
 	// FirstLine is the lowest source line the body maps to, 0 when the
 	// class was compiled without line numbers.
 	FirstLine int
+	// Branches reports a jump, a switch, a subroutine call or an
+	// exception handler: the references are then in code order, not
+	// necessarily in execution order.
+	Branches bool
 	// Digest is a hash of the instructions with every constant-pool
 	// operand replaced by what it names, so it changes when the method
 	// changes and not when the constant pool is merely renumbered.
 	Digest [32]byte
 
+	// A short opcode prefix lets callers recognize compiler idioms
+	// without treating an instruction-reference list as the body.
+	opcodes [6]byte
+	opcount uint8
+	// forward tracks straight-line parameter loads, casts, one call and
+	// a return, the body shape used by compiler-generated bridges.
+	forward bool
+
 	// typeAnnotations holds the body's type annotations until the
 	// member takes them over.
 	typeAnnotations []*Annotation
 }
+
+// MatchesOpcodes requires the entire decoded instruction sequence.
+func (c *Code) MatchesOpcodes(ops ...byte) bool {
+	return c.Err == nil && int(c.opcount) == len(ops) &&
+		len(ops) < len(c.opcodes) && slices.Equal(c.opcodes[:len(ops)], ops)
+}
+
+// IsForwardingBody identifies the bytecode shape of a simple bridge.
+func (c *Code) IsForwardingBody() bool { return c.Err == nil && c.forward }
 
 // Ref is one referring instruction.
 type Ref struct {
@@ -49,7 +76,56 @@ type Ref struct {
 	// or nil when unknown.
 	Recv any
 	Args []any
+	// Values is Args and Recv's richer counterpart for the constants a
+	// registration method builds: what Args holds, and also a static
+	// field read (StaticField), an array built in place (Array) and the
+	// result of a pure collection factory (Collection). Args keeps its
+	// narrower meaning for callers that treat a non-nil argument as a
+	// constant. Values[i] is nil when argument i is not known.
+	Values []any
+	// ArgTypes[i] is argument i's class as far as the straight-line
+	// run shows it: an allocation's or a string constant's exact class,
+	// or the bound a cast, a field or a call declares (Object, which
+	// bounds nothing, is not recorded); "" when not known.
+	ArgTypes []string
+	// ArgLocal[i] is set on if_acmpeq/if_acmpne when operand i was
+	// loaded from a local rather than sitting on the stack.
+	ArgLocal []bool
+	// RecvCall is set on an invoke whose receiver is known to be what an
+	// earlier call in the same straight-line run returned (through local
+	// variables and casts). It is not a constant, so Args, Values and
+	// Recv never report it.
+	RecvCall *CallResult
 }
+
+// CallResult is the value an invoke returned: the method and what was
+// known of its arguments (as Values reports them).
+type CallResult struct {
+	Op     uint8
+	Member MemberRef
+	Args   []any
+}
+
+// StaticField is the value of a getstatic: the field, not what it holds.
+type StaticField struct{ Owner, Name string }
+
+// Array is the elements of an array built in place (anewarray and the
+// aastore instructions that fill it), as they were when the call was
+// made. An element that is not known is nil.
+type Array struct {
+	Class string
+	Elems []any
+}
+
+// Collection is what a pure JDK factory returns for known arguments:
+// Kind is "list", "set" or "enumset", Elems the elements in order.
+type Collection struct {
+	Kind  string
+	Elems []any
+}
+
+// NewObject identifies the allocation type of an observed new value.
+type NewObject struct{ Class string }
 
 // Null is the known value of aconst_null.
 type Null struct{}
@@ -59,6 +135,7 @@ const (
 	OpLdc             = 0x12
 	OpGetstatic       = 0xb2
 	OpPutstatic       = 0xb3
+	OpMonitorenter    = 0xc2
 	OpGetfield        = 0xb4
 	OpPutfield        = 0xb5
 	OpInvokevirtual   = 0xb6
@@ -70,15 +147,117 @@ const (
 	OpAnewarray       = 0xbd
 	OpCheckcast       = 0xc0
 	OpInstanceof      = 0xc1
+	OpIfacmpeq        = 0xa5
+	OpIfacmpne        = 0xa6
 	OpMultianewarray  = 0xc5
 )
 
 // IsInvoke reports whether the reference is a method call.
 func (r *Ref) IsInvoke() bool { return r.Op >= OpInvokevirtual && r.Op <= OpInvokedynamic }
 
+// Instruction adds the instruction stream to the resolved references, for
+// callers that must check control flow as well as the referenced symbols.
+type Instruction struct {
+	Ref
+	Target int // absolute target of goto, or -1
+}
+
+type ExceptionHandler struct {
+	Start, End, Target int
+	Type               string
+}
+
+// InspectMethod decodes a single method for a structural check. The ordinary
+// class-file inventory retains only references to keep its memory bounded.
+func InspectMethod(data []byte, name, descriptor string) ([]Instruction, []ExceptionHandler, error) {
+	var instructions []Instruction
+	var handlers []ExceptionHandler
+	var found bool
+	var decodeErr error
+	_, err := parse(data, func(m *Member, body []byte) {
+		if m.Name != name || m.Descriptor != descriptor {
+			return
+		}
+		if found {
+			decodeErr = fmt.Errorf("duplicate Code for %s%s", name, descriptor)
+			return
+		}
+		found = true
+		if decodeErr = m.Code.Err; decodeErr != nil {
+			return
+		}
+		r := &reader{b: body}
+		r.u2() // max_stack
+		r.u2() // max_locals
+		code := r.bytes(int(r.u4()))
+		refs := m.Code.Refs
+		decodeErr = walk(code, func(pc int, op uint8, operand []byte, wide bool) {
+			i := Instruction{Ref: Ref{PC: pc, Op: op}, Target: -1}
+			if len(refs) != 0 && refs[0].PC == pc {
+				i.Ref = refs[0]
+				refs = refs[1:]
+			}
+			if op == 0xa7 {
+				i.Target = pc + int(int16(binary.BigEndian.Uint16(operand)))
+			}
+			instructions = append(instructions, i)
+		})
+		r.u2() // exception_table_length
+		for _, typ := range m.Code.Handlers {
+			handlers = append(handlers, ExceptionHandler{int(r.u2()), int(r.u2()), int(r.u2()), typ})
+			r.u2() // catch_type
+		}
+		if r.err != nil {
+			decodeErr = r.err
+		}
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	if !found {
+		return nil, nil, fmt.Errorf("missing Code for %s%s", name, descriptor)
+	}
+	return instructions, handlers, decodeErr
+}
+
 type sval struct {
-	c    any
+	c    any // what Ref.Args reports
+	v    any // a richer value: see Ref.Values
 	wide bool
+	// call is the invoke that produced the value, if any (Ref.RecvCall).
+	call *CallResult
+	// t is the value's class, if known (Ref.ArgTypes); exact when it
+	// is the class itself (an allocation, a string constant), not a
+	// bound a declaration gives.
+	t     string
+	exact bool
+	// fromLocal is set when the value was loaded from a local
+	// variable. A string constant carried through a store and load
+	// is not an ldc sitting on the stack (🎯T47 review B2).
+	fromLocal bool
+}
+
+// value is what Ref.Values reports for a stack entry.
+func (s sval) value() any {
+	if a, ok := s.v.(*liveArray); ok {
+		if a.escaped {
+			return nil
+		}
+		return Array{Class: a.class, Elems: append([]any{}, a.elems...)}
+	}
+	if s.c != nil {
+		return s.c
+	}
+	return s.v
+}
+
+// liveArray is an array under construction. It stops being known once
+// it is handed to a call that may keep it, or filled at an unknown
+// index.
+type liveArray struct {
+	class   string
+	elems   []any
+	escaped bool
 }
 
 type symStack struct{ s []sval }
@@ -105,7 +284,7 @@ func (st *symStack) popN(n int) {
 
 func (st *symStack) clear() { st.s = st.s[:0] }
 
-func (c *Class) code(r *reader) *Code {
+func (c *Class) code(r *reader, m *Member) *Code {
 	r.u2() // max_stack
 	r.u2() // max_locals
 	bc := r.bytes(int(r.u4()))
@@ -140,6 +319,10 @@ func (c *Class) code(r *reader) *Code {
 		out.Err = r.err
 		return out
 	}
+	if len(bc) == 0 || len(bc) > 65535 {
+		out.Err = fmt.Errorf("invalid bytecode length %d", len(bc))
+		return out
+	}
 	for _, l := range lines {
 		if out.FirstLine == 0 || l.line < out.FirstLine {
 			out.FirstLine = l.line
@@ -154,8 +337,46 @@ func (c *Class) code(r *reader) *Code {
 		return lines[i-1].line
 	}
 
-	// Pass 1: branch targets.
+	// Pass 1: branch targets and the small compiler-bridge instruction set.
+	out.forward = len(out.Handlers) == 0
+	calls, returns := 0, 0
+	subroutines := false     // jsr, jsr_w or ret: no local variable is followed
+	stored := map[int]bool{} // the local slots any store writes
 	if err := walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
+		switch {
+		case op >= 0x36 && op <= 0x4e:
+			// A long or double store spans the next slot too.
+			slot, wideValue := 0, op == 0x37 || op == 0x39 || op >= 0x3f && op <= 0x42 || op >= 0x47 && op <= 0x4a
+			switch {
+			case op > 0x3a:
+				slot = int(op-0x3b) % 4
+			case len(operand) == 2:
+				slot = int(binary.BigEndian.Uint16(operand))
+			default:
+				slot = int(operand[0])
+			}
+			stored[slot] = true
+			if wideValue {
+				stored[slot+1] = true
+			}
+		}
+		switch {
+		case op >= 0x15 && op <= 0x2d, op == OpCheckcast:
+		case op == OpInvokevirtual || op == OpInvokespecial || op == OpInvokeinterface:
+			calls++
+		case op >= 0xac && op <= 0xb1:
+			returns++
+			out.forward = out.forward && pc == len(bc)-1
+		default:
+			out.forward = false
+		}
+		if int(out.opcount) < len(out.opcodes) {
+			out.opcodes[out.opcount] = op
+			out.opcount++
+		}
+		if op == 0xa8 || op == 0xa9 || op == 0xc9 {
+			subroutines = true
+		}
 		switch {
 		case op >= 0x99 && op <= 0xa8, op == 0xc6, op == 0xc7:
 			targets[pc+int(int16(binary.BigEndian.Uint16(operand)))] = true
@@ -183,16 +404,70 @@ func (c *Class) code(r *reader) *Code {
 		return out
 	}
 
+	out.forward = out.forward && calls == 1 && returns == 1
+	out.Branches = len(targets) > 0 || subroutines
+
 	// Pass 2: symbolic stack, references, digest.
 	st := &symStack{}
+	seenReferenceReturn := false
 	u2 := func(b []byte) uint16 { return binary.BigEndian.Uint16(b) }
 	h := sha256.New()
 	for _, hc := range out.Handlers {
 		fmt.Fprintf(h, "catch %s\n", hc)
 	}
+	// What is known of a local variable's reference (its value as the
+	// stack held it). Only the instructions between two branch targets
+	// are followed, and any store clears the slots it can overwrite, so
+	// the value read is always the one stored. A method with a
+	// subroutine (jsr, ret) follows no local variable.
+	locals := map[int]sval{}
+	// A parameter's declared class is known until its slot is stored
+	// to. A slot no instruction stores to keeps that class at a join
+	// as well; a slot that is stored to is forgotten at the join.
+	params := map[int]sval{}
+	if m != nil {
+		slot := 0
+		if m.Access&AccStatic == 0 {
+			locals[0] = sval{t: c.Name}
+			if !stored[0] {
+				params[0] = locals[0]
+			}
+			slot = 1
+		}
+		ps, _ := SplitDescriptor(m.Descriptor)
+		for _, p := range ps {
+			if t := boundOf(p); t != "" {
+				locals[slot] = sval{t: t}
+				if !stored[slot] {
+					params[slot] = locals[slot]
+				}
+			}
+			slot++
+			if p == "J" || p == "D" {
+				slot++
+			}
+		}
+	}
+	localIndex := func(op uint8, operand []byte) int {
+		switch {
+		case op >= 0x15 && op <= 0x19 || op >= 0x36 && op <= 0x3a:
+			if len(operand) == 2 {
+				return int(u2(operand))
+			}
+			return int(operand[0])
+		case op >= 0x1a && op <= 0x2d:
+			return int(op-0x1a) % 4
+		}
+		return int(op-0x3b) % 4
+	}
 	_ = walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
 		if targets[pc] {
 			st.clear()
+			clear(locals)
+			maps.Copy(locals, params)
+		}
+		if subroutines {
+			clear(locals)
 		}
 		switch {
 		case op == 0x12:
@@ -247,7 +522,11 @@ func (c *Class) code(r *reader) *Code {
 				ref.Op = OpLdc
 				ref.Const = k
 				emit = true
-				st.push(sval{c: k})
+				v := sval{c: k}
+				if _, ok := k.(string); ok {
+					v.t, v.exact = "java/lang/String", true
+				}
+				st.push(v)
 			case int32:
 				st.push(sval{c: k})
 			default:
@@ -262,18 +541,60 @@ func (c *Class) code(r *reader) *Code {
 				emit = true
 			}
 			st.push(sval{wide: true})
-		case op == 0x15, op == 0x17, op == 0x19:
+		case op == 0x19, op >= 0x2a && op <= 0x2d:
+			v := locals[localIndex(op, operand)]
+			v.fromLocal = true
+			st.push(v)
+		case op == 0x3a, op >= 0x4b && op <= 0x4e:
+			v := st.pop()
+			idx := localIndex(op, operand)
+			// locals holds only references, so the slot before (which a
+			// long or double might have spanned) holds nothing to forget.
+			if v.c != nil || v.v != nil || v.call != nil || v.t != "" {
+				locals[idx] = sval{c: v.c, v: v.v, call: v.call, t: v.t, exact: v.exact}
+			} else {
+				delete(locals, idx)
+			}
+		case op == 0x15, op == 0x17:
 			st.push(sval{})
 		case op == 0x16, op == 0x18:
 			st.push(sval{wide: true})
 		case op >= 0x1a && op <= 0x2d:
 			k := (op - 0x1a) / 4 // 0 i, 1 l, 2 f, 3 d, 4 a
 			st.push(sval{wide: k == 1 || k == 3})
+		case op == 0x32:
+			// aaload: the element's class is the array's component.
+			st.pop()
+			a := st.pop()
+			v := sval{}
+			if strings.HasPrefix(a.t, "[") {
+				v.t = boundOf(a.t[1:])
+			}
+			st.push(v)
 		case op >= 0x2e && op <= 0x35:
 			st.popN(2)
 			st.push(sval{wide: op == 0x2f || op == 0x31})
 		case op >= 0x36 && op <= 0x4e:
+			// istore, lstore, fstore, dstore: the slot no longer holds a
+			// reference, nor, for a long or double, the next one, which
+			// it spans. The slot before keeps its reference: only a wide
+			// value there would span this one, and locals holds none.
+			idx := localIndex(op, operand)
+			delete(locals, idx)
+			if op == 0x37 || op == 0x39 || op >= 0x3f && op <= 0x42 || op >= 0x47 && op <= 0x4a {
+				delete(locals, idx+1)
+			}
 			st.pop()
+		case op == 0x53: // aastore
+			value, index, array := st.pop(), st.pop(), st.pop()
+			if a, ok := array.v.(*liveArray); ok {
+				i, known := index.c.(int32)
+				if !known || i < 0 || int(i) >= len(a.elems) {
+					a.escaped = true
+				} else {
+					a.elems[i] = value.value()
+				}
+			}
 		case op >= 0x4f && op <= 0x56:
 			st.popN(3)
 		case op == 0x57:
@@ -341,7 +662,17 @@ func (c *Class) code(r *reader) *Code {
 			st.push(sval{})
 		case op >= 0x99 && op <= 0x9e, op == 0xc6, op == 0xc7:
 			st.pop()
-		case op >= 0x9f && op <= 0xa6:
+		case op == 0xa5, op == 0xa6:
+			// if_acmpeq / if_acmpne: recorded so a closure can see a
+			// reference comparison of two Strings (🎯T47).
+			right, left := st.pop(), st.pop()
+			ref.Op = op
+			ref.Args = []any{left.c, right.c}
+			ref.Values = []any{left.value(), right.value()}
+			ref.ArgTypes = []string{left.t, right.t}
+			ref.ArgLocal = []bool{left.fromLocal, right.fromLocal}
+			emit = true
+		case op >= 0x9f && op <= 0xa4:
 			st.popN(2)
 		case op == 0xa7, op == 0xc8:
 			st.clear()
@@ -351,6 +682,15 @@ func (c *Class) code(r *reader) *Code {
 			st.clear()
 		case op == 0xaa, op == 0xab:
 			st.clear()
+		case op == 0xb0: // areturn
+			object, _ := st.pop().c.(NewObject)
+			if !seenReferenceReturn {
+				out.ReturnAllocation = object.Class
+			} else if out.ReturnAllocation != object.Class {
+				out.ReturnAllocation = ""
+			}
+			seenReferenceReturn = true
+			st.clear()
 		case op >= 0xac && op <= 0xb1, op == 0xbf:
 			st.clear()
 		case op >= 0xb2 && op <= 0xb5:
@@ -359,12 +699,12 @@ func (c *Class) code(r *reader) *Code {
 			w := len(ref.Member.Descriptor) > 0 && (ref.Member.Descriptor[0] == 'J' || ref.Member.Descriptor[0] == 'D')
 			switch op {
 			case 0xb2:
-				st.push(sval{wide: w})
+				st.push(sval{wide: w, v: StaticField{Owner: ref.Member.Owner, Name: ref.Member.Name}, t: boundOf(ref.Member.Descriptor)})
 			case 0xb3:
 				st.pop()
 			case 0xb4:
 				st.pop()
-				st.push(sval{wide: w})
+				st.push(sval{wide: w, t: boundOf(ref.Member.Descriptor)})
 			case 0xb5:
 				st.popN(2)
 			}
@@ -381,40 +721,81 @@ func (c *Class) code(r *reader) *Code {
 			}
 			params, ret := SplitDescriptor(desc)
 			ref.Args = make([]any, len(params))
+			ref.Values = make([]any, len(params))
+			ref.ArgTypes = make([]string, len(params))
+			popped := make([]sval, len(params))
 			for i := len(params) - 1; i >= 0; i-- {
-				ref.Args[i] = st.pop().c
+				popped[i] = st.pop()
+				ref.Args[i] = popped[i].c
+				ref.Values[i] = popped[i].value()
+				ref.ArgTypes[i] = popped[i].t
 			}
 			if op != 0xb8 && op != 0xba {
-				ref.Recv = st.pop().c
+				recv := st.pop()
+				ref.Recv = recv.c
+				ref.RecvCall = recv.call
+			}
+			result := sval{wide: ret == "J" || ret == "D", t: boundOf(ret)}
+			if op == 0xb8 {
+				result.v = pureFactory(ref.Member, popped)
+			}
+			if op != 0xba && result.v == nil && (strings.HasPrefix(ret, "L") || strings.HasPrefix(ret, "[")) {
+				result.call = &CallResult{Op: op, Member: ref.Member, Args: append([]any(nil), ref.Values...)}
+			}
+			if result.v == nil {
+				// Whatever the call is, it may keep an array it was handed.
+				for _, a := range popped {
+					if live, ok := a.v.(*liveArray); ok {
+						live.escaped = true
+					}
+				}
 			}
 			if ret != "V" {
-				st.push(sval{wide: ret == "J" || ret == "D"})
+				st.push(result)
 			}
 		case op == 0xbb:
 			ref.Class = c.className(u2(operand))
 			emit = true
-			st.push(sval{})
+			st.push(sval{c: NewObject{Class: ref.Class}, t: ref.Class, exact: true})
 		case op == 0xbc:
 			st.pop()
 			st.push(sval{})
 		case op == 0xbd:
 			ref.Class = c.className(u2(operand))
 			emit = true
-			st.pop()
-			st.push(sval{})
+			count := st.pop()
+			if n, ok := count.c.(int32); ok && n >= 0 && n <= 64 {
+				st.push(sval{v: &liveArray{class: ref.Class, elems: make([]any, n)}, t: arrayOf(ref.Class)})
+			} else {
+				st.push(sval{t: arrayOf(ref.Class)})
+			}
 		case op == 0xbe:
 			st.pop()
 			st.push(sval{})
 		case op == 0xc0:
 			ref.Class = c.className(u2(operand))
 			emit = true
-			// The value is unchanged by a cast.
+			// The value is unchanged by a cast. Its known class becomes
+			// the cast's unless it is exact: javac casts to the type the
+			// use needs (an erased generic result to its argument, a
+			// declared supertype down), never up, so the cast's class is
+			// the narrower bound.
+			v := st.pop()
+			if !v.exact {
+				v.t = ref.Class
+			}
+			st.push(v)
 		case op == 0xc1:
 			ref.Class = c.className(u2(operand))
 			emit = true
 			st.pop()
 			st.push(sval{})
-		case op == 0xc2, op == 0xc3:
+		case op == 0xc2:
+			// monitorenter: recorded, so a closure can see a
+			// synchronized block (a Temporal workflow's may not hold one).
+			st.pop()
+			emit = true
+		case op == 0xc3:
 			st.pop()
 		case op == 0xc5:
 			ref.Class = c.className(u2(operand))
@@ -627,4 +1008,117 @@ func (code *Code) digestBootstraps(c *Class) {
 	if used {
 		copy(code.Digest[:], h.Sum(nil))
 	}
+}
+
+// pureFactory evaluates the JDK factories that build a small collection
+// from their arguments and run no application code: the result is known
+// when every element is. An element a factory would reject (a null, or
+// a duplicate in Set.of) makes the result unknown, since the call then
+// throws.
+func pureFactory(m MemberRef, args []sval) any {
+	vals := make([]any, len(args))
+	for i, a := range args {
+		vals[i] = a.value()
+	}
+	params, _ := SplitDescriptor(m.Descriptor)
+	// elements spreads a single array argument, or takes the arguments
+	// themselves.
+	elements := func(from int) ([]any, bool) {
+		var out []any
+		for i := from; i < len(vals); i++ {
+			if strings.HasPrefix(params[i], "[") {
+				arr, ok := vals[i].(Array)
+				if !ok {
+					return nil, false
+				}
+				out = append(out, arr.Elems...)
+			} else {
+				out = append(out, vals[i])
+			}
+		}
+		for _, e := range out {
+			switch e.(type) {
+			case string, int32, Null, StaticField, NewObject, ClassConst:
+			default: // unknown, or a nested array or collection
+				return nil, false
+			}
+		}
+		return out, true
+	}
+	collection := func(kind string, from int) any {
+		elems, ok := elements(from)
+		if !ok {
+			return nil
+		}
+		return Collection{Kind: kind, Elems: elems}
+	}
+	switch m.Owner + "." + m.Name {
+	case "java/util/Arrays.asList":
+		return collection("list", 0)
+	case "java/util/List.of":
+		if c, ok := collection("list", 0).(Collection); ok && !slices.Contains(c.Elems, any(Null{})) {
+			return c
+		}
+	case "java/util/Set.of":
+		if c, ok := collection("set", 0).(Collection); ok && !slices.Contains(c.Elems, any(Null{})) {
+			seen := map[any]bool{}
+			for _, e := range c.Elems {
+				if seen[e] {
+					return nil
+				}
+				seen[e] = true
+			}
+			return c
+		}
+	case "java/util/Collections.singletonList":
+		return collection("list", 0)
+	case "java/util/Collections.singleton":
+		return collection("set", 0)
+	case "java/util/Collections.emptyList":
+		return Collection{Kind: "list"}
+	case "java/util/Collections.emptySet":
+		return Collection{Kind: "set"}
+	case "java/util/EnumSet.of":
+		if c, ok := collection("enumset", 0).(Collection); ok {
+			var unique []any
+			for _, e := range c.Elems {
+				if _, field := e.(StaticField); !field {
+					return nil
+				}
+				if !slices.Contains(unique, e) {
+					unique = append(unique, e)
+				}
+			}
+			return Collection{Kind: "enumset", Elems: unique}
+		}
+	case "java/util/EnumSet.noneOf":
+		return Collection{Kind: "enumset"}
+	}
+	return nil
+}
+
+// arrayOf is the descriptor of an array of class (an internal name, or
+// an array's descriptor).
+func arrayOf(class string) string {
+	if strings.HasPrefix(class, "[") {
+		return "[" + class
+	}
+	return "[L" + class + ";"
+}
+
+// boundOf is the class a field or return descriptor declares ("" for
+// a primitive or void); an array is its descriptor. Object bounds
+// nothing: a generic method's erased result (List.get) is declared
+// Object whatever it holds, and javac casts it only where the use
+// needs the type, so Object counts as not known.
+func boundOf(desc string) string {
+	switch {
+	case desc == "Ljava/lang/Object;":
+		return ""
+	case strings.HasPrefix(desc, "L"):
+		return strings.TrimSuffix(desc[1:], ";")
+	case strings.HasPrefix(desc, "["):
+		return desc
+	}
+	return ""
 }

@@ -57,6 +57,10 @@ var identitySeq atomic.Uint32
 // object's life. The JVM's value is arbitrary per run, so nothing
 // reproducible can depend on it.
 func (o *Object) HashCode() int32 {
+	// It differs between processes, so a workflow that hashes by
+	// identity (a HashMap of such keys, an enum key, a default
+	// toString) does not replay as it ran.
+	nondeterministic("Object.hashCode (an identity hash)")
 	if o.hash == 0 {
 		n := identitySeq.Add(1)
 		// A fixed odd multiplier spreads consecutive objects over buckets.
@@ -488,6 +492,7 @@ func IdentityHashCode(x any) int32 {
 }
 
 func identityHash(x any) int32 {
+	nondeterministic("an identity hash")
 	v := reflect.ValueOf(x)
 	switch v.Kind() {
 	case reflect.Pointer, reflect.Slice, reflect.Map:

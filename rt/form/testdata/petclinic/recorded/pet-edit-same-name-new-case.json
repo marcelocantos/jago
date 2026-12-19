@@ -1,0 +1,255 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/owners/6/pets/7/edit",
+  "body": "id=7&name=SAMANTHA&birthDate=&type=cat"
+ },
+ "status": 200,
+ "seen": {
+  "headers": [
+   [
+    "Host",
+    "127.0.0.1:60990"
+   ],
+   [
+    "User-Agent",
+    "Go-http-client/1.1"
+   ],
+   [
+    "Content-Length",
+    "38"
+   ],
+   [
+    "Accept",
+    "text/html"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ],
+   [
+    "X-Case",
+    "pet-edit-same-name-new-case"
+   ],
+   [
+    "Accept-Encoding",
+    "gzip"
+   ]
+  ],
+  "uriVars": {
+   "ownerId": "6",
+   "petId": "7"
+  }
+ },
+ "events": [
+  {
+   "event": "modelAttribute",
+   "name": "owner",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Owner",
+    "id": 6,
+    "firstName": "Jean",
+    "lastName": "Coleman",
+    "address": "105 N. Lake St.",
+    "city": "Monona",
+    "telephone": "6085552654",
+    "pets": [
+     {
+      "class": "org.springframework.samples.petclinic.owner.Pet",
+      "id": 8,
+      "name": "Max",
+      "birthDate": "2012-09-04",
+      "type": "cat"
+     },
+     {
+      "class": "org.springframework.samples.petclinic.owner.Pet",
+      "id": 7,
+      "name": "Samantha",
+      "birthDate": "2012-09-04",
+      "type": "cat"
+     }
+    ]
+   }
+  },
+  {
+   "event": "modelAttribute",
+   "name": "pet",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Pet",
+    "id": 7,
+    "name": "Samantha",
+    "birthDate": "2012-09-04",
+    "type": "cat"
+   }
+  },
+  {
+   "event": "modelAttribute",
+   "name": "types",
+   "value": {
+    "class": "java.util.ArrayList",
+    "text": "[bird, cat, dog, hamster, lizard, snake]"
+   }
+  },
+  {
+   "event": "initBinder",
+   "objectName": "owner",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "pet",
+   "allowedFields": [
+    "name",
+    "birthDate",
+    "type"
+   ]
+  },
+  {
+   "event": "enter",
+   "method": "processUpdateForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 6,
+     "firstName": "Jean",
+     "lastName": "Coleman",
+     "address": "105 N. Lake St.",
+     "city": "Monona",
+     "telephone": "6085552654",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 8,
+       "name": "Max",
+       "birthDate": "2012-09-04",
+       "type": "cat"
+      },
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 7,
+       "name": "Samantha",
+       "birthDate": "2012-09-04",
+       "type": "cat"
+      }
+     ]
+    },
+    {
+     "class": "org.springframework.samples.petclinic.owner.Pet",
+     "id": 7,
+     "name": "SAMANTHA",
+     "birthDate": null,
+     "type": "cat"
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "pet",
+     "errors": [
+      {
+       "field": "birthDate",
+       "rejectedValue": null,
+       "bindingFailure": false,
+       "code": "required",
+       "codes": [
+        "required.pet.birthDate",
+        "required.birthDate",
+        "required.java.time.LocalDate",
+        "required"
+       ],
+       "defaultMessage": "required",
+       "message": "is required"
+      }
+     ],
+     "suppressedFields": [
+      "xCase",
+      "petId",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "id",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ]
+  },
+  {
+   "event": "exit",
+   "method": "processUpdateForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 6,
+     "firstName": "Jean",
+     "lastName": "Coleman",
+     "address": "105 N. Lake St.",
+     "city": "Monona",
+     "telephone": "6085552654",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 8,
+       "name": "Max",
+       "birthDate": "2012-09-04",
+       "type": "cat"
+      },
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 7,
+       "name": "Samantha",
+       "birthDate": "2012-09-04",
+       "type": "cat"
+      }
+     ]
+    },
+    {
+     "class": "org.springframework.samples.petclinic.owner.Pet",
+     "id": 7,
+     "name": "SAMANTHA",
+     "birthDate": null,
+     "type": "cat"
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "pet",
+     "errors": [
+      {
+       "field": "birthDate",
+       "rejectedValue": null,
+       "bindingFailure": false,
+       "code": "required",
+       "codes": [
+        "required.pet.birthDate",
+        "required.birthDate",
+        "required.java.time.LocalDate",
+        "required"
+       ],
+       "defaultMessage": "required",
+       "message": "is required"
+      }
+     ],
+     "suppressedFields": [
+      "xCase",
+      "petId",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "id",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ],
+   "returned": "pets/createOrUpdatePetForm"
+  }
+ ]
+}

@@ -25,7 +25,7 @@ func init() {
 
 func runCensus(args []string) error {
 	fs := flag.NewFlagSet("census", flag.ContinueOnError)
-	corpusPath := fs.String("corpus", "corpus/corpus.yaml", "the frozen corpus file")
+	corpusPath := fs.String("corpus", "corpus/corpus.yaml", "the frozen corpus file") // config:ok: the corpus file
 	work := fs.String("work", "", "directory for checkouts and builds (required; use a directory under scratch-root)")
 	out := fs.String("o", "docs/census", "directory for the report")
 	jarFlag := fs.String("jar", "", "measure this one built jar and print its census (no corpus)")

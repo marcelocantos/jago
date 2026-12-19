@@ -4,7 +4,14 @@
 `ObjectMapper` does behind Spring's HTTP message converter: the same
 output text, the same input coercions, and the failures Spring turns
 into `HttpMessageNotReadableException` with Jackson's message. It does
-not interpret Jackson's annotations. The **witness** asks the
+not interpret Jackson's annotations, including JAXB annotations: a
+mapper with no JAXB annotation module, which is what
+spring-petclinic-rest records, writes the JavaBean names, and a module
+that is registered has already put its names in the witness dump. The
+closure enforces the limit (`packs/models/jaxb-json.yaml`): only a bare
+`@XmlElement` closes, and an explicit element, another JAXB annotation
+or a Jackson JAXB module on the class path is a blocker by name
+(`internal/closure/jaxb_test.go`). The **witness** asks the
 application's mapper, in a real JVM, for the serializer and
 deserializer it built for each type and records their properties; this
 package executes those descriptors.
@@ -199,6 +206,12 @@ properties, inclusion rules, `@JsonFormat` on dates and numbers,
 the witness); indentation; the reader's limits. The parser is a port of
 Jackson's UTF-8 parser: the same tokens, the same errors at the same
 positions.
+
+A `java.time` text is resolved as JDK 21's `Parsed.resolve` does it under
+STRICT and SMART: every field is range-checked and cross-checked
+(`resolve_table_test.go`). Two gaps remain. A `VV` zone followed by
+characters a zone id may hold is not parsed (`VV-MM`), and a region zone
+with a repeated year, or a year outside 1–9999, is refused.
 
 ## Beans are constructed by the translated constructor
 

@@ -18,11 +18,24 @@ every discovered operation, whether its static closure would convert,
 the first blocker and the rest with class and line, blockers shared
 by more than one operation, and unknowns (configuration-dependent,
 scheduled, and routes registered in code). Closure claims are labelled
-static. The default does not run the project and does not use the
-network. A source checkout or a thin jar is an incomplete analysis,
+static. Unconfirmed operations have neither a positive closure claim
+nor a negative conversion verdict. Only the default Spring Boot
+component scan is attested. `jago ops` and `jago closure` expose
+unchecked diagnostics. The default assessment does not run the
+project and does not use the network. A source checkout or a thin jar is an incomplete analysis,
 with the Maven and Gradle commands that produce the executable jar,
 and is not reported as zero operations. `--build` opts in to running
 that build. The report's `version` is 1; add fields, do not rename them.
+
+A Spring property (a context path, a Temporal namespace, a worker
+list) is decided only against the configuration the application
+starts with: `--config-dir DIR` (required with any other `--config-*`
+flag; an empty directory means no files outside the jar),
+`--config-arg ARG`, `--config-env KEY=VALUE` and `--config-sysprop
+KEY=VALUE` (for `java -D`), each repeatable. Without them a run with
+routes reports `incomplete`: one configuration gap names the
+properties and how many operations wait on each. jago cannot see the
+`java` command line; the report states that it assumes no other `-D`.
 
 `jago sweep <app.jar>` lists every point where code can enter or be
 chosen by name: JVM dynamic primitives in kept code, references from
@@ -81,11 +94,32 @@ output and at startup; never present such a build as accepted. `jago
 plan` prints the same plan without translating; `jago decide -refresh`
 re-records voided risk-free decisions with their new fingerprints.
 `-inputs DIR` sets `JAGO_INPUTS`, the root a manifest's
-`${JAGO_INPUTS}` paths name.
+`${JAGO_INPUTS}` paths name. The manifest's `classpath_file` lists
+absolute paths of jars and class directories that are there; a relative,
+missing or unreadable entry, or a wildcard, stops the build. Annotation
+processors go in `classpath_file`. javac searches the class path for
+classes only, in the order the identity records (a jar's manifest
+`Class-Path` entries right after the jar), and never compiles a `.java`
+it finds there. `javac_args` takes flags that bring in no input and the
+processor options jago knows (MapStruct's, and Spring Boot's
+`additionalMetadataLocations`, whose paths must be absolute and exist);
+anything else, such as `-processorpath`, `-sourcepath`, `@file` or
+another processor's option, is refused by name, as are
+`JDK_JAVAC_OPTIONS`, `JAVA_TOOL_OPTIONS` and `_JAVA_OPTIONS`. No
+class-path entry or option path may overlap the output or work
+directory. A reference configuration may read configuration files only
+under its `dir` and outside those two. An input that changes while the
+build runs stops it, named: run it again once nothing is writing the
+inputs. The build
+identity covers the running `jago` binary, so evidence recorded with one
+build of `jago` does not carry to another built from other sources.
 
 `jago hybrid -go BIN -jar APP.jar -- [spring args]` runs the Java
 service on an internal port and the generated binary in front of it:
-one command line for an oracle stand.
+one command line for an oracle stand. Add
+`--jago.served-by-header=true` to the Spring arguments of a replay to
+have converted handlers set `X-Jago-Handler` (list it in the suite's
+`ignoreResponseHeaders`); without it no such header is sent.
 
 `jago wiringcheck [-bin BINARY] <jago.yaml> <facts.json>...` compares
 the beans the Go wiring registers with Spring's for each witness boot

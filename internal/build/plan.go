@@ -7,9 +7,13 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"maps"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -17,6 +21,7 @@ import (
 	"github.com/marcelocantos/jago/internal/closure"
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/internal/jparead"
+	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -89,11 +94,18 @@ type State struct {
 	identity     string
 	provisional  bool
 	contextPaths []string
+	// replay is the replay a measurement must be: this build's suite
+	// against this build's jar. Nil when the manifest names no suite.
+	replay *decisions.Replay
 	// witnessGuards are the guards stage 2 answered from the witness.
 	witnessGuards map[string]string
 	// jpaProvider names the JPA provider bean a reference configuration
 	// registers (DECISIONS.md G4).
 	jpaProvider string
+	// inputs is what the identity was computed from, and what the
+	// conversion reads.
+	inputs       *inputs
+	decisionsSum string
 	// unreached are condition classes with no Go implementation that
 	// no reference configuration reaches (G27).
 	unreached map[string]bool
@@ -113,6 +125,17 @@ func MakePlan(m *Manifest, version string) (*State, error) {
 
 // newState loads the application, the packs and the decisions file.
 func newState(m *Manifest, version string) (*State, error) {
+	return newStateWriting(m, version, m.ownDirs())
+}
+
+// newStateWriting is newState for a build that writes into own.
+func newStateWriting(m *Manifest, version string, own []string) (*State, error) {
+	// The inputs are read before anything else reads them, so that
+	// verify covers every later read.
+	in, err := resolve(m, own)
+	if err != nil {
+		return nil, err
+	}
 	app, err := appjar.Load(m.Path(m.Jar), nil)
 	if err != nil {
 		return nil, err
@@ -147,7 +170,17 @@ func newState(m *Manifest, version string) (*State, error) {
 		}
 	}
 	st.decisionsFile, st.decisionsDir = file, filepath.Dir(decPath)
-	st.identity = Identity(m, version, file)
+	st.inputs = in
+	// The decisions are the one input the identity takes as loaded; this
+	// is the hash REGION.md records for the file.
+	if st.decisionsSum, err = fileSum(decPath); errors.Is(err, fs.ErrNotExist) {
+		st.decisionsSum = absent
+	} else if err != nil {
+		return nil, err
+	}
+	if st.identity, err = in.identity(version, file); err != nil {
+		return nil, err
+	}
 	st.witnessGuards = map[string]string{}
 	return st, nil
 }
@@ -173,9 +206,30 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 	m := st.Manifest
 	st.Resolver = decisions.NewResolver(st.decisionsFile, st.decisionsDir)
 	st.Resolver.Identity, st.Resolver.ContextPaths, st.Resolver.Provisional = st.identity, st.contextPaths, st.provisional
+	st.Resolver.Replay = st.replay
 	plan := &Plan{Application: m.Name, Transpiler: version, Identity: st.identity}
 	asked := map[string]bool{}
-	for _, op := range st.Analysis.Ix.Operations() {
+	ops := st.Analysis.Ix.Operations()
+	temporal := st.Analysis.Ix.TemporalOperations()
+	copied := false
+	for _, op := range temporal {
+		if (op.Kind == "activity" || op.Kind == "workflow") && len(op.Temporal.TaskQueues) == 0 && later[op.Name] == nil {
+			why := "the " + op.Kind + "'s task queue is not decided"
+			for _, g := range op.Temporal.Unresolved {
+				if g.Fact == spring.TemporalTaskQueue {
+					why += ": " + g.Reason
+				}
+			}
+			if !copied {
+				later, copied = maps.Clone(later), true
+				if later == nil {
+					later = map[string]*LaterBlocker{}
+				}
+			}
+			later[op.Name] = &LaterBlocker{Stage: "plan", What: why, Count: 1}
+		}
+	}
+	for _, op := range append(ops, temporal...) {
 		res := st.Analysis.Analyze(op)
 		fingerprint := opFingerprint(res.Fingerprint, st.App.Resources)
 		po := PlannedOp{Name: op.Name, Class: op.Class, Method: op.Method, Fingerprint: fingerprint, Blockers: len(res.Blockers), result: res}
@@ -256,8 +310,47 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 		}
 		plan.Operations = append(plan.Operations, po)
 	}
+	temporalQueues(plan, temporal)
 	st.Plan = plan
 	st.finishPlan()
+}
+
+// temporalQueues applies the starter's unit of registration to the plan
+// (🎯T40), as jago try does: a task queue's worker moves to Go only
+// whole, so an activity in the Go lane goes to the Java lane, named,
+// while any other type registered on one of its queues stays on Java.
+func temporalQueues(plan *Plan, temporal []spring.Operation) {
+	queues := map[string][]string{}
+	for _, op := range temporal {
+		queues[op.Name] = op.Temporal.TaskQueues
+	}
+	lane := map[string]*PlannedOp{}
+	for i := range plan.Operations {
+		lane[plan.Operations[i].Name] = &plan.Operations[i]
+	}
+	for changed := true; changed; {
+		changed = false
+		for _, op := range temporal {
+			po := lane[op.Name]
+			if (op.Kind != "activity" && op.Kind != "workflow") || po == nil || po.Lane != "go" {
+				continue
+			}
+			for _, other := range temporal {
+				o := lane[other.Name]
+				if other.Name == op.Name || o == nil || o.Lane == "go" {
+					continue
+				}
+				for _, q := range queues[op.Name] {
+					if slices.Contains(queues[other.Name], q) && po.Lane == "go" {
+						po.Lane = "java"
+						po.Reason = fmt.Sprintf("task queue %s: %s stays on Java, and a queue's worker moves to Go only whole", q, other.Name)
+						po.FirstBlocker = po.Reason
+						changed = true
+					}
+				}
+			}
+		}
+	}
 }
 
 // opOffered says why an operation question offers keep-on-java alone

@@ -5,15 +5,15 @@ package build
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io/fs"
-	"os"
+	"maps"
+	"path"
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -45,6 +45,7 @@ type emitInputs struct {
 	bootLine        string
 	securityVersion string
 	hasSecurity     bool
+	hasTelemetry    bool
 	opt             *Options
 	inactive        map[string]bool
 	converted       []*closure.Result
@@ -66,9 +67,9 @@ const (
 )
 
 // advisedIn finds the methods of a closure that Spring proxies:
-// @Transactional (Spring's or JTA's, on the method or, for public
-// methods, the class) and, under @EnableMethodSecurity, the security
-// annotations merged with the class's.
+// @Transactional (Spring's or JTA's, as txAttributesOf places them) and,
+// under @EnableMethodSecurity, the public methods' security annotations
+// merged with the class's.
 func advisedIn(ix *spring.Index, methods []string, methodSecurity bool) []gen.AdvisedMethod {
 	var out []gen.AdvisedMethod
 	for _, key := range methods {
@@ -85,58 +86,26 @@ func advisedIn(ix *spring.Index, methods []string, methodSecurity bool) []gen.Ad
 				m = cm
 			}
 		}
-		if m == nil || name == "<init>" || name == "<clinit>" || m.Access&classfile.AccStatic != 0 || m.Access&classfile.AccPublic == 0 || m.Access&(classfile.AccSynthetic|classfile.AccBridge) != 0 {
+		if m == nil || name == "<init>" || name == "<clinit>" || m.Access&classfile.AccStatic != 0 || m.Access&(classfile.AccSynthetic|classfile.AccBridge) != 0 {
 			continue
 		}
-		anns := ix.MethodAnnotations(class, m)
-		classAnns := ix.ClassAnnotations(class)
-		adv := gen.AdvisedMethod{Key: key}
-		tx := ix.Find(anns, annTransactional)
-		if tx == nil {
-			tx = ix.Find(classAnns, annTransactional)
-		}
-		jta := ix.Find(anns, annJtaTransactional)
-		if jta == nil {
-			jta = ix.Find(classAnns, annJtaTransactional)
-		}
 		method := strings.ReplaceAll(class, "/", ".") + "." + name
-		switch {
-		case tx != nil:
-			at := tx.Attrs
-			t := &gen.TxAttributes{Method: method, ReadOnly: at.Bool("readOnly")}
-			if e := at.Enums("propagation"); len(e) > 0 {
-				t.Propagation = e[0]
+		adv := gen.AdvisedMethod{Key: key}
+		// A CGLIB proxy intercepts every method it can override: public,
+		// protected and package-private, not private (recorded:
+		// rt/jdbc/testdata/t29record, "proxied"). Spring Boot builds the
+		// attribute source with publicMethodsOnly=false.
+		if m.Access&classfile.AccPrivate == 0 {
+			adv.Tx = txAttributesOf(ix, class, m, method)
+		}
+		classAnns := ix.ClassAnnotations(class)
+		anns := ix.MethodAnnotations(class, m)
+		if m.Access&classfile.AccPublic == 0 {
+			// Method security is modelled for public methods only.
+			if adv.Tx != nil {
+				out = append(out, adv)
 			}
-			if e := at.Enums("isolation"); len(e) > 0 {
-				t.Isolation = e[0]
-			}
-			if v, ok := at["timeout"].(int32); ok && v > 0 {
-				t.Timeout = int(v)
-			}
-			for _, c := range at.Classes("rollbackFor") {
-				t.RollbackFor = append(t.RollbackFor, strings.ReplaceAll(c, "/", "."))
-			}
-			for _, c := range at.Classes("noRollbackFor") {
-				t.NoRollbackFor = append(t.NoRollbackFor, strings.ReplaceAll(c, "/", "."))
-			}
-			t.RollbackForClassName = at.Strings("rollbackForClassName")
-			t.NoRollbackForClassName = at.Strings("noRollbackForClassName")
-			adv.Tx = t
-		case jta != nil:
-			// Spring's JtaTransactionAnnotationParser: the value is the
-			// propagation (TxType), rollbackOn and dontRollbackOn the
-			// rules.
-			t := &gen.TxAttributes{Method: method}
-			if e := jta.Attrs.Enums("value"); len(e) > 0 {
-				t.Propagation = e[0]
-			}
-			for _, c := range jta.Attrs.Classes("rollbackOn") {
-				t.RollbackFor = append(t.RollbackFor, strings.ReplaceAll(c, "/", "."))
-			}
-			for _, c := range jta.Attrs.Classes("dontRollbackOn") {
-				t.NoRollbackFor = append(t.NoRollbackFor, strings.ReplaceAll(c, "/", "."))
-			}
-			adv.Tx = t
+			continue
 		}
 		if methodSecurity {
 			r := &gen.SecurityRule{Method: method, BeanClasses: map[string]string{}}
@@ -225,7 +194,7 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 		Module: m.GoModule, Name: m.Name, Version: st.Plan.Transpiler, Boot: in.bootLine, Security: in.securityVersion,
 		Provisional: in.opt.Provisional, Ix: ix, Model: st.Model, Translation: in.tres, Wiring: in.wplan, Single: in.single,
 		Asserted: in.asserted, Constrained: in.constrained, Handlers: map[string]string{}, ExceptionHandlers: map[string]string{},
-		SecurityChains: in.hasSecurity, Resources: map[string][]byte{}, ResponseStatus: map[string][2]string{},
+		SecurityChains: in.hasSecurity, Telemetry: in.hasTelemetry, Resources: map[string][]byte{}, ResponseStatus: map[string][2]string{},
 		JSONBeans: map[string]*gen.JSONBean{}, ValidationProps: map[string][]string{},
 	}
 	if in.hasSecurity && in.securityVersion == "" {
@@ -320,9 +289,15 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 						}
 					}
 					bodyTypes = append(bodyTypes, jsonNorm(unwrap(r.Returns, "org.springframework.http.ResponseEntity")))
+					if b := unmodelledJSONShape(bodyTypes[len(bodyTypes)-1]); b != nil {
+						return nil, &opReplan{op: opName, blocker: b}
+					}
 					for _, p := range r.Parameters {
 						if p.Annotation("org.springframework.web.bind.annotation.RequestBody") != nil {
 							bodyTypes = append(bodyTypes, jsonNorm(unwrap(p.Type, "java.util.Optional")))
+							if b := unmodelledJSONShape(bodyTypes[len(bodyTypes)-1]); b != nil {
+								return nil, &opReplan{op: opName, blocker: b}
+							}
 						}
 					}
 					controllers = append(controllers, r.Controller)
@@ -330,8 +305,109 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 			}
 		}
 	}
+	// Converted Kafka listeners (docs/design/kafka.md section 3), in
+	// operation order, which numbers the containers without an id.
+	unnamed := 0
 	for _, opName := range in.ops {
 		op := convertedOp[opName].Operation
+		if !spring.IsKafkaOperation(op) {
+			continue
+		}
+		spec, err := ix.KafkaListenerSpec(op, unnamed)
+		if err != nil {
+			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "generate", What: err.Error(), Count: 1}}
+		}
+		if !spec.ExplicitID {
+			unnamed++
+		}
+		a.KafkaListeners = append(a.KafkaListeners, gen.KafkaListener{Key: op.Class + "." + op.Method, ID: spec.ID,
+			ExplicitID: spec.ExplicitID, IDIsGroup: spec.IDIsGroup, GroupID: spec.GroupID, Topics: spec.Topics})
+	}
+	// Workflow stubs (docs/design/temporal.md section 3): every
+	// @WorkflowInterface whose methods a converted closure reaches through
+	// a stub call, with the workflow type each @WorkflowMethod starts.
+	stubs := map[string]*gen.TemporalStub{}
+	for _, r := range in.converted {
+		for _, key := range r.Methods {
+			owner, nd, _ := strings.Cut(key, ".")
+			e := ix.App.Classes[owner]
+			if e == nil || e.Class.Access&classfile.AccInterface == 0 || !ix.Has(e.Class.Annotations, spring.TemporalWorkflowInterfaceAnnotation) {
+				continue
+			}
+			s := stubs[owner]
+			if s == nil {
+				s = &gen.TemporalStub{Interface: owner, WorkflowTypes: map[string]string{}}
+				stubs[owner] = s
+			}
+			for _, m := range e.Class.Methods {
+				if m.Name+m.Descriptor == nd && ix.Find(m.Annotations, spring.TemporalWorkflowMethodAnnotation) != nil {
+					s.WorkflowTypes[key] = spring.TemporalWorkflowType(ix, owner, m)
+				}
+			}
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(stubs)) {
+		a.TemporalStubs = append(a.TemporalStubs, *stubs[name])
+	}
+	// Activity stubs (🎯T39): every @ActivityInterface whose methods a
+	// converted workflow reaches through Workflow.newActivityStub, with
+	// the activity type each method schedules.
+	astubs := map[string]*gen.TemporalActivityStub{}
+	for _, r := range in.converted {
+		for _, key := range r.Methods {
+			owner, nd, _ := strings.Cut(key, ".")
+			e := ix.App.Classes[owner]
+			if e == nil || e.Class.Access&classfile.AccInterface == 0 || !ix.Has(e.Class.Annotations, spring.TemporalActivityInterfaceAnnotation) {
+				continue
+			}
+			s := astubs[owner]
+			if s == nil {
+				s = &gen.TemporalActivityStub{Interface: owner, ActivityTypes: map[string]string{}}
+				astubs[owner] = s
+			}
+			for _, m := range e.Class.Methods {
+				if m.Name+m.Descriptor == nd && m.Access&classfile.AccStatic == 0 {
+					s.ActivityTypes[key] = spring.TemporalActivityType(ix, owner, m)
+				}
+			}
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(astubs)) {
+		a.TemporalActivityStubs = append(a.TemporalActivityStubs, *astubs[name])
+	}
+	// Converted workflows (🎯T39), on the same terms as activities.
+	for _, opName := range in.ops {
+		op := convertedOp[opName].Operation
+		if op.Kind != "workflow" {
+			continue
+		}
+		if op.Temporal == nil || len(op.Temporal.TaskQueues) == 0 {
+			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "generate", What: "the workflow's task queues are not decided", Count: 1}}
+		}
+		a.TemporalWorkflows = append(a.TemporalWorkflows, gen.TemporalWorkflow{Key: op.Class + "." + op.Method,
+			Type: strings.TrimPrefix(op.Name, "temporal workflow "), Queues: op.Temporal.TaskQueues,
+			Package: strings.ReplaceAll(path.Dir(op.Class), "/", ".")})
+	}
+	// Converted activities (🎯T40): jago try converts one only when its
+	// namespace and literal task queues are decided and every type on
+	// those queues converts, so the binary's workers are the queues'
+	// only ones.
+	for _, opName := range in.ops {
+		op := convertedOp[opName].Operation
+		if op.Kind != "activity" {
+			continue
+		}
+		if op.Temporal == nil || len(op.Temporal.TaskQueues) == 0 {
+			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "generate", What: "the activity's task queues are not decided", Count: 1}}
+		}
+		a.TemporalActivities = append(a.TemporalActivities, gen.TemporalActivity{Key: op.Class + "." + op.Method,
+			Type: strings.TrimPrefix(op.Name, "temporal activity "), Queues: op.Temporal.TaskQueues})
+	}
+	for _, opName := range in.ops {
+		op := convertedOp[opName].Operation
+		if spring.IsKafkaOperation(op) || op.Kind == "activity" || op.Kind == "workflow" {
+			continue
+		}
 		if op.Kind == "http" && !routeFor[opName] {
 			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "witness", What: "the witness's MVC dump has no mapping for this handler under the reference configurations", Count: 1}}
 		}
@@ -597,7 +673,9 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 	a.JPA = hibernate || st.jpaProvider != ""
 	a.Identity = st.identity
 	a.InactiveWhy = in.wplan.InactiveRefusals(in.region)
-	a.Region = st.regionDoc(in, a)
+	if a.Region, err = st.regionDoc(in, a); err != nil {
+		return nil, err
+	}
 	return a, nil
 }
 
@@ -625,6 +703,39 @@ func dedupeStrings(in []string) []string {
 }
 
 func jsonNorm(s string) string { return strings.ReplaceAll(s, " ", "") }
+
+// unmodelledJSONShapes are the Spring Data types whose Java getters
+// rt/jdbc models (page.go) but whose JSON document it does not: a
+// PageImpl is written with its pageable, sort, totals and flags.
+var unmodelledJSONShapes = []string{
+	"org.springframework.data.domain.Page",
+	"org.springframework.data.domain.PageImpl",
+	"org.springframework.data.domain.Slice",
+	"org.springframework.data.domain.SliceImpl",
+	"org.springframework.data.domain.Pageable",
+	"org.springframework.data.domain.Sort",
+}
+
+// unmodelledJSONShape is the later-stage blocker for a handler body
+// type that names one of unmodelledJSONShapes, anywhere in its generic
+// arguments, and nil for any other type.
+func unmodelledJSONShape(typ string) *LaterBlocker {
+	t := jsonNorm(typ)
+	for _, name := range unmodelledJSONShapes {
+		for from := 0; ; {
+			i := strings.Index(t[from:], name)
+			if i < 0 {
+				break
+			}
+			end := from + i + len(name)
+			if end == len(t) || t[end] == '<' || t[end] == ',' || t[end] == '>' {
+				return &LaterBlocker{Stage: "generate", What: "the JSON document of " + name + " is not modelled: " + typ, Count: 1}
+			}
+			from = end
+		}
+	}
+	return nil
+}
 
 func unwrap(generic, raw string) string {
 	t := strings.ReplaceAll(generic, " ", "")
@@ -695,54 +806,30 @@ func jsonEqual(a, b []byte) bool {
 	return bytes.Equal(x.Bytes(), y.Bytes())
 }
 
-func fileSum(path string) string {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return "(unreadable)"
-	}
-	h := sha256.Sum256(data)
-	return hex.EncodeToString(h[:])
-}
-
-// treeSum identifies a source tree: every file's path and content.
-func treeSum(root string) string {
-	h := sha256.New()
-	var paths []string
-	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if err == nil && !d.IsDir() {
-			paths = append(paths, p)
-		}
-		return nil
-	})
-	sort.Strings(paths)
-	for _, p := range paths {
-		rel, _ := filepath.Rel(root, p)
-		data, _ := os.ReadFile(p)
-		fmt.Fprintf(h, "%s %d\n", filepath.ToSlash(rel), len(data))
-		h.Write(data)
-	}
-	return hex.EncodeToString(h.Sum(nil))
-}
-
-func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
+func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) (*gen.RegionDoc, error) {
 	m := st.Manifest
 	d := &gen.RegionDoc{Application: m.Name, Version: st.Plan.Transpiler, Provisional: in.opt.Provisional, Decisions: st.Plan.Decisions.ByKind, Keys: in.region, Identity: st.identity, Transpiler: TranspilerDigest()}
 	for _, id := range sortedKeys(st.Plan.Decisions.Provisional) {
 		d.ProvisionalDecisions = append(d.ProvisionalDecisions, fmt.Sprintf("`%s`: %s", id, st.Plan.Decisions.Provisional[id]))
 	}
-	d.Inputs = append(d.Inputs, gen.Input{Name: "jar", Path: m.Jar, SHA256: fileSum(m.Path(m.Jar))})
-	for _, mod := range st.App.Modules {
-		d.Inputs = append(d.Inputs, gen.Input{Name: "project module (in the jar)", Path: mod, SHA256: "-"})
+	// Each input with the hash the identity was computed from.
+	input := func(name, path, sum string) {
+		d.Inputs = append(d.Inputs, gen.Input{Name: name, Path: path, SHA256: sum})
 	}
-	for _, r := range m.SourceRoots {
-		d.Inputs = append(d.Inputs, gen.Input{Name: "source root", Path: r, SHA256: treeSum(m.Path(r))})
+	input("jar", m.Jar, st.inputs.jar)
+	for _, mod := range st.App.Modules {
+		input("project module (in the jar)", mod, "-")
+	}
+	for i, r := range m.SourceRoots {
+		input("source root", r, st.inputs.sources[i].sum)
 	}
 	if m.ClasspathFile != "" {
-		d.Inputs = append(d.Inputs, gen.Input{Name: "compile class path", Path: m.ClasspathFile, SHA256: fileSum(m.Path(m.ClasspathFile))})
+		input("compile class path", m.ClasspathFile, st.inputs.classpathFile)
 	}
-	d.Inputs = append(d.Inputs, gen.Input{Name: "decisions", Path: m.Decisions, SHA256: fileSum(m.Path(m.Decisions))})
+	input("decisions", m.Decisions, st.decisionsSum)
 	for _, r := range in.refs {
-		d.Inputs = append(d.Inputs, gen.Input{Name: "witness facts, " + r.rc.Name, Path: filepath.Join(m.Facts, r.rc.Name+".json"), SHA256: fileSum(filepath.Join(m.Path(m.Facts), r.rc.Name+".json"))})
+		i := slices.IndexFunc(m.ReferenceConfigs, func(rc ReferenceConfig) bool { return rc.Name == r.rc.Name })
+		input("witness facts, "+r.rc.Name, filepath.Join(m.Facts, r.rc.Name+".json"), st.inputs.refs[i].facts)
 	}
 	for _, op := range st.Plan.Operations {
 		d.Operations = append(d.Operations, gen.OpLane{Name: op.Name, Lane: op.Lane, Reason: op.Reason})
@@ -794,7 +881,7 @@ func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
 		}
 		d.Notes = append(d.Notes, "Decisions honoured: "+strings.Join(kinds, ", ")+".")
 	}
-	return d
+	return d, nil
 }
 
 // adviceApplies is ControllerAdviceBean.isApplicableToBeanType for a
@@ -869,4 +956,99 @@ func validatedClasses(vd *web.ValidationDump, roots []string) map[string]bool {
 		}
 	}
 	return reach
+}
+
+// txAttributesOf is Spring's AnnotationTransactionAttributeSource for a
+// method of class, nil when none applies. Spring tries the method, then
+// the class; at each, its own @Transactional is read before
+// jakarta.transaction.Transactional, so a JTA annotation on the method
+// beats Spring's on the class, and Spring's beats JTA's on the same
+// element (recorded: rt/jdbc/testdata/t29record, "placement").
+//
+// Spring's parser finds its annotation on the method, a method it
+// overrides in a superclass or an interface, and on the class, its
+// interfaces and superclasses. The JTA parser reads only what the
+// method itself declares, and on the class the class and its
+// superclasses (the annotation is @Inherited), not interfaces.
+func txAttributesOf(ix *spring.Index, class string, m *classfile.Member, method string) *gen.TxAttributes {
+	if a := ix.Find(ix.MethodAnnotations(class, m), annTransactional); a != nil {
+		return springTxAttributes(method, a)
+	}
+	if a := ix.Find(m.Annotations, annJtaTransactional); a != nil {
+		return jtaTxAttributes(method, a)
+	}
+	if a := ix.Find(springClassAnnotations(ix, class), annTransactional); a != nil {
+		return springTxAttributes(method, a)
+	}
+	if a := ix.Find(ix.ClassAnnotations(class), annJtaTransactional); a != nil {
+		return jtaTxAttributes(method, a)
+	}
+	return nil
+}
+
+// springClassAnnotations are the annotations Spring's find semantics
+// see on a class: its own, then its interfaces' (and theirs), then its
+// superclass's.
+func springClassAnnotations(ix *spring.Index, class string) []*classfile.Annotation {
+	var out []*classfile.Annotation
+	seen := map[string]bool{}
+	var walk func(name string)
+	walk = func(name string) {
+		e, ok := ix.App.Classes[name]
+		if !ok || seen[name] {
+			return
+		}
+		seen[name] = true
+		out = append(out, e.Class.Annotations...)
+		for _, i := range e.Class.Interfaces {
+			walk(i)
+		}
+		if e.Class.Super != "" {
+			walk(e.Class.Super)
+		}
+	}
+	walk(class)
+	return out
+}
+
+// springTxAttributes are Spring's @Transactional attributes.
+func springTxAttributes(method string, tx *spring.Merged) *gen.TxAttributes {
+	at := tx.Attrs
+	t := &gen.TxAttributes{Method: method, ReadOnly: at.Bool("readOnly")}
+	if e := at.Enums("propagation"); len(e) > 0 {
+		t.Propagation = e[0]
+	}
+	if e := at.Enums("isolation"); len(e) > 0 {
+		t.Isolation = e[0]
+	}
+	if v, ok := at["timeout"].(int32); ok && v > 0 {
+		t.Timeout = int(v)
+	}
+	for _, c := range at.Classes("rollbackFor") {
+		t.RollbackFor = append(t.RollbackFor, strings.ReplaceAll(c, "/", "."))
+	}
+	for _, c := range at.Classes("noRollbackFor") {
+		t.NoRollbackFor = append(t.NoRollbackFor, strings.ReplaceAll(c, "/", "."))
+	}
+	t.RollbackForClassName = at.Strings("rollbackForClassName")
+	t.NoRollbackForClassName = at.Strings("noRollbackForClassName")
+	return t
+}
+
+// jtaTxAttributes are Spring's reading of jakarta.transaction.Transactional
+// (JtaTransactionAnnotationParser): value is the propagation (a TxType,
+// which has no NESTED), rollbackOn the rollback rules and dontRollbackOn
+// the exceptions that do not roll back.
+func jtaTxAttributes(method string, jta *spring.Merged) *gen.TxAttributes {
+	t := &gen.TxAttributes{Method: method}
+	if e := jta.Attrs.Enums("value"); len(e) > 0 {
+		t.Propagation = e[0]
+	}
+	for _, c := range jta.Attrs.Classes("rollbackOn") {
+		t.RollbackFor = append(t.RollbackFor, strings.ReplaceAll(c, "/", "."))
+	}
+	for _, c := range jta.Attrs.Classes("dontRollbackOn") {
+		t.NoRollbackFor = append(t.NoRollbackFor, strings.ReplaceAll(c, "/", "."))
+	}
+	return t
 }

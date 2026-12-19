@@ -191,6 +191,7 @@ public class App {
   @Bean CommandLineRunner dump(ApplicationContext ctx) {
     return args -> {
       RequestMappingHandlerMapping mappings = ctx.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class);
+      ctx.getBean(Jobs.class).add(mappings);
       mappings.getHandlerMethods().keySet().forEach(k -> System.out.println("MAP " + k));
       int tasks = 0;
       for (ScheduledTaskHolder holder : ctx.getBeansOfType(ScheduledTaskHolder.class).values()) {
@@ -206,9 +207,10 @@ class Jobs {
   @Scheduled(fixedRate = 1000)
   @Scheduled(cron = "0 * * * * *")
   public void tick() {}
+  public String runtime() { return "runtime"; }
   public void add(AbstractHandlerMethodMapping<RequestMappingInfo> mappings) throws Exception {
-    Method m = getClass().getMethod("tick");
-    mappings.registerMapping(RequestMappingInfo.paths("/runtime").build(), this, m);
+    Method m = getClass().getMethod("runtime");
+    mappings.registerMapping(RequestMappingInfo.paths("/runtime").methods(org.springframework.web.bind.annotation.RequestMethod.GET).build(), this, m);
   }
 }
 @RestController
@@ -219,7 +221,7 @@ class Api {
 `,
 	}, "example.App")
 	jvm := bootSpring(t, jar)
-	if !strings.Contains(jvm, "MAP") || !strings.Contains(jvm, "/orders") {
+	if !strings.Contains(jvm, "GET [/orders]") || !strings.Contains(jvm, "GET [/runtime]") {
 		t.Fatalf("JVM mappings:\n%s", jvm)
 	}
 	if !strings.Contains(jvm, "TASKS 2") {
@@ -236,7 +238,7 @@ class Api {
 		t.Fatalf("dynamic unknowns %d; bytecode calls registerMapping\n%s", rep.UnknownsChecked.Dynamic, renderTry(rep))
 	}
 	if rep.UnknownsChecked.ConfigurationDependent < 1 {
-		t.Fatalf("configuration-dependent unknowns %d; JVM served /orders from a placeholder\n%s", rep.UnknownsChecked.ConfigurationDependent, renderTry(rep))
+		t.Fatalf("configuration-dependent unknowns %d; JVM registered /orders from a placeholder\n%s", rep.UnknownsChecked.ConfigurationDependent, renderTry(rep))
 	}
 	for _, op := range rep.Operations {
 		if strings.Contains(op.Name, "${") && op.WouldConvert {
@@ -252,7 +254,7 @@ func TestTwoBootClassesWithoutStartClassAreUncertain(t *testing.T) {
 		"example/App.java": `package example;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
-public class App { public static void main(String[] args) {} }
+public class App { public static void main(String[] args) { org.springframework.boot.SpringApplication.run(App.class, args); } }
 `,
 		"other/Other.java": `package other;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -283,15 +285,11 @@ public class Other { public static void main(String[] args) {} }
 	}
 }
 
-func TestLibControllerOwnershipIsUncertain(t *testing.T) {
+func TestNestedControllerWithoutPackageDirectoryAgainstJVM(t *testing.T) {
+	fixture := newSpringFixture(t)
 	dir := t.TempDir()
 	classes := filepath.Join(dir, "classes")
-	compileSources(t, classes, map[string]string{
-		"example/App.java": `package example;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-@SpringBootApplication
-public class App { public static void main(String[] args) {} }
-`,
+	fixture.compile(t, classes, map[string]string{
 		"example/Extra.java": `package example;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -302,26 +300,19 @@ public class Extra {
 `,
 	})
 	lib := filepath.Join(dir, "mod.jar")
+	// ZIP class members do not imply that the package directory is a resource.
 	if err := zipDir(lib, classes, map[string]string{"example/Extra.class": "example/Extra.class"}); err != nil {
 		t.Fatal(err)
 	}
-	jar := filepath.Join(dir, "app.jar")
-	extra := annotationLibs(t)
-	extra["BOOT-INF/lib/mod.jar"] = lib
-	if err := bootJar(jar, "example.App", classes, map[string]string{"BOOT-INF/classes/example/App.class": filepath.Join(classes, "example", "App.class")}, extra); err != nil {
-		t.Fatal(err)
+	jar := fixture.jar(t, "example.App", map[string]string{"example/App.java": moduleWitness("/from-lib", "")},
+		nil, map[string]string{"BOOT-INF/lib/mod.jar": lib})
+	jvm, err := fixture.boot(t, jar, "example.App", []string{lib})
+	if err != nil || !strings.Contains(jvm, "RESULT=404 ") || strings.Contains(jvm, "GET [/from-lib]") {
+		t.Fatalf("JVM registered a controller without a scannable package root: %v\n%s", err, jvm)
 	}
 	rep, err := assess(tryOptions{Path: jar})
-	if err == nil || rep.Status != "incomplete" {
-		t.Fatalf("err=%v status=%s\n%s", err, statusOf(rep), renderTry(rep))
-	}
-	if !strings.Contains(strings.ToLower(rep.Diagnostic), "ownership") && !strings.Contains(rep.Diagnostic, "Extra") {
-		t.Fatal(rep.Diagnostic)
-	}
-	for _, op := range rep.Operations {
-		if op.WouldConvert {
-			t.Fatalf("convertible while ownership is uncertain: %s", op.Name)
-		}
+	if err != nil || rep.Status != "complete" || len(rep.Operations) != 0 {
+		t.Fatalf("Jago disagrees with the JVM's empty application inventory: %v\n%s", err, renderTry(rep))
 	}
 }
 
@@ -332,7 +323,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 @SpringBootApplication
-public class App { public static void main(String[] args) {} }
+public class App { public static void main(String[] args) { org.springframework.boot.SpringApplication.run(App.class, args); } }
 @RestController
 class Mine { @GetMapping("/mine") public String get() { return "ok"; } }
 `,
@@ -341,7 +332,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 @SpringBootApplication
-public class OtherApp { public static void main(String[] args) {} }
+public class OtherApp { public static void main(String[] args) { org.springframework.boot.SpringApplication.run(OtherApp.class, args); } }
 @RestController
 class Theirs { @GetMapping("/other") public String get() { return "ok"; } }
 `,
@@ -503,6 +494,15 @@ func springJar(t *testing.T, sources map[string]string, start string) string {
 	t.Helper()
 	dir := t.TempDir()
 	classes := filepath.Join(dir, "classes")
+	file := strings.ReplaceAll(start, ".", "/") + ".java"
+	if source, ok := sources[file]; ok {
+		_, simple, _ := strings.Cut(file, "/")
+		for strings.Contains(simple, "/") {
+			_, simple, _ = strings.Cut(simple, "/")
+		}
+		simple = strings.TrimSuffix(simple, ".java")
+		sources[file] = installFixtureMain(source, simple)
+	}
 	compileSources(t, classes, sources)
 	jar := filepath.Join(dir, "app.jar")
 	rel := map[string]string{}
@@ -521,6 +521,19 @@ func springJar(t *testing.T, sources map[string]string, start string) string {
 		t.Fatal(err)
 	}
 	return jar
+}
+
+func installFixtureMain(source, name string) string {
+	launch := "public static void main(String[] args) { org.springframework.boot.SpringApplication.run(" + name + ".class, args); }"
+	const empty = "public static void main(String[] args) {}"
+	if strings.Contains(source, empty) {
+		return strings.Replace(source, empty, launch, 1)
+	}
+	if strings.Contains(source, " void main(") {
+		return source
+	}
+	class := "class " + name + " {"
+	return strings.Replace(source, class, class+"\n"+launch, 1)
 }
 
 func compileSources(t *testing.T, dest string, sources map[string]string) {
@@ -593,7 +606,7 @@ func annotationLibs(t *testing.T) map[string]string {
 	out := map[string]string{}
 	for _, path := range strings.Split(springClasspath(t), string(os.PathListSeparator)) {
 		base := filepath.Base(path)
-		if strings.HasPrefix(base, "spring-web-") || strings.HasPrefix(base, "spring-context-") || strings.HasPrefix(base, "spring-core-") || strings.HasPrefix(base, "spring-beans-") || strings.HasPrefix(base, "spring-aop-") || strings.HasPrefix(base, "spring-boot-autoconfigure-") {
+		if (strings.HasPrefix(base, "spring-boot-") && base[len("spring-boot-")] >= '0' && base[len("spring-boot-")] <= '9') || strings.HasPrefix(base, "spring-web-") || strings.HasPrefix(base, "spring-context-") || strings.HasPrefix(base, "spring-core-") || strings.HasPrefix(base, "spring-beans-") || strings.HasPrefix(base, "spring-aop-") || strings.HasPrefix(base, "spring-boot-autoconfigure-") {
 			out["BOOT-INF/lib/"+base] = path
 		}
 	}
@@ -687,7 +700,7 @@ func bootSpring(t *testing.T, jar string) string {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("java", "-cp", classes+string(os.PathListSeparator)+springClasspath(t), "example.App")
+	cmd := exec.Command("java", "-Dserver.address=127.0.0.1", "-cp", classes+string(os.PathListSeparator)+springClasspath(t), "example.App")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	if err != nil && !strings.Contains(string(out), "MAP ") {

@@ -76,7 +76,18 @@ type Report struct {
 	UnreferencedLibraries []UnreferencedLibrary `json:"unreferenced_libraries"`
 	Missing               []string              `json:"missing_classes"`
 	Skipped               []string              `json:"unparsed_class_files"`
+	bodies                BodyAttestation
 }
+
+// BodyAttestation is issued when the sweep reads every class and method
+// body in its inventory. In particular a zero-value report cannot issue it.
+type BodyAttestation struct {
+	app *appjar.App
+}
+
+func (r *Report) BodyAttestation() BodyAttestation { return r.bodies }
+
+func (a BodyAttestation) Covers(app *appjar.App) bool { return app != nil && a.app == app }
 
 // WitnessedClass is one class kept only because Spring registered it.
 type WitnessedClass struct {
@@ -264,7 +275,7 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 	s.closeKept()
 	s.findLifecycle()
 
-	rep := &Report{Skipped: app.Skipped}
+	rep := &Report{Skipped: append([]string(nil), app.Skipped...)}
 	prims := map[string]*packs.Primitive{}
 	for i := range cat.Primitives {
 		p := &cat.Primitives[i]
@@ -339,6 +350,9 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 		// A native method's body is machine code bound by name outside
 		// the class files.
 		for _, m := range c.Methods {
+			if err := m.BodyError(); err != nil {
+				rep.Skipped = append(rep.Skipped, fmt.Sprintf("%s: %s.%s%s: %v", origin, name, m.Name, m.Descriptor, err))
+			}
 			if m.Access&classfile.AccNative != 0 {
 				rep.Primitives = append(rep.Primitives, Primitive{Where: Where{Class: name, Member: m.Name + m.Descriptor, Variant: variant}, Primitive: "native method", Category: "native", Status: StatusOpen})
 			}
@@ -363,11 +377,7 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 					s.noteElement(name, *m.AnnotationDefault, noteType)
 					s.elementMembers(*m.AnnotationDefault, Where{Class: name, Member: m.Name + m.Descriptor, Variant: variant}, members, func(t, use string) { noteType(name, t, use) })
 				}
-				if m.Code == nil {
-					continue
-				}
-				if m.Code.Err != nil {
-					rep.Skipped = append(rep.Skipped, fmt.Sprintf("%s: %s.%s%s: %v", origin, name, m.Name, m.Descriptor, m.Code.Err))
+				if m.Code == nil || m.BodyError() != nil {
 					continue
 				}
 				for _, h := range m.Code.Handlers {
@@ -402,7 +412,7 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 			}
 		}
 		sweepBody(name, e.Origin, e.Class, "")
-		for _, v := range app.Variants[name] {
+		for _, v := range app.Alternates(name) {
 			sweepBody(name, e.Origin, v.Class, v.Label)
 		}
 		// A kept class that is itself a class loader defines classes.
@@ -502,6 +512,9 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 	sort.SliceStable(rep.Scheduled, func(i, j int) bool { return rep.Scheduled[i].Config < rep.Scheduled[j].Config })
 	sort.SliceStable(rep.Lifecycle, func(i, j int) bool { return rep.Lifecycle[i].Config < rep.Lifecycle[j].Config })
 	s.summarise(rep)
+	if len(rep.Skipped) == 0 {
+		rep.bodies = BodyAttestation{app: app}
+	}
 	return rep
 }
 
@@ -1795,10 +1808,7 @@ func (s *sweeper) closeKept() {
 			name := work[len(work)-1]
 			work = work[:len(work)-1]
 			// Every body a JVM may load for this class counts.
-			bodies := []*classfile.Class{s.app.Classes[name].Class}
-			for _, v := range s.app.Variants[name] {
-				bodies = append(bodies, v.Class)
-			}
+			bodies := s.app.AllBodies(name)
 			var refs []string
 			for _, body := range bodies {
 				refs = append(refs, classRefs(body)...)
@@ -1861,7 +1871,7 @@ func (s *sweeper) closeKept() {
 				}
 				e, ok := s.app.Classes[ref]
 				if !ok {
-					if !isJDK(ref) {
+					if !classfile.IsPlatformType(ref) {
 						s.missing[ref] = true
 					}
 					continue
@@ -1931,7 +1941,7 @@ func (s *sweeper) frameworkOf(name string) string {
 		return ""
 	}
 	if _, ok := s.app.Classes[name]; !ok {
-		if isJDK(name) {
+		if classfile.IsPlatformType(name) {
 			return ""
 		}
 		// Not on the class path (an optional dependency, a provided
@@ -1955,7 +1965,7 @@ func (s *sweeper) isJDKClass(name string) bool {
 	if _, onPath := s.app.Classes[name]; onPath {
 		return false
 	}
-	return isJDK(name)
+	return classfile.IsPlatformType(name)
 }
 
 // jdkPackages is the JDK runtime image's own package set.
@@ -1980,15 +1990,7 @@ func jdkPackage(name string) bool {
 // bodies returns every body the archive holds for a class: the one in
 // app.Classes and its variants.
 func (s *sweeper) bodies(name string) []*classfile.Class {
-	e, ok := s.app.Classes[name]
-	if !ok {
-		return nil
-	}
-	out := []*classfile.Class{e.Class}
-	for _, v := range s.app.Variants[name] {
-		out = append(out, v.Class)
-	}
-	return out
+	return s.app.AllBodies(name)
 }
 
 // supers returns every supertype any body of the class, or of a
@@ -2147,26 +2149,6 @@ func elementClass(name string) string {
 		return name[1 : len(name)-1]
 	}
 	return ""
-}
-
-// jdkJavax lists the javax packages that belong to the JDK; every other
-// javax package is Java EE and comes from a dependency jar.
-var jdkJavax = []string{"accessibility", "annotation/processing", "crypto", "imageio", "lang/model", "management", "naming", "net", "print", "rmi", "script", "security", "smartcardio", "sound", "sql", "swing", "tools", "transaction/xa", "xml"}
-
-func isJDK(name string) bool {
-	for _, p := range []string{"java/", "jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/"} {
-		if strings.HasPrefix(name, p) {
-			return true
-		}
-	}
-	if rest, ok := strings.CutPrefix(name, "javax/"); ok {
-		for _, p := range jdkJavax {
-			if strings.HasPrefix(rest, p+"/") {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 // keysOf returns a map's keys as a set.

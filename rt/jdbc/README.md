@@ -10,6 +10,11 @@ Translated application code keeps calling `JdbcTemplate`,
 The pack is held to fixtures recorded from real Spring Boot, HikariCP
 and pgjdbc. PostgreSQL only.
 
+`page.go` is the Spring Data page the JDBC repositories build:
+`Sort.by(String...)`, `PageRequest.of(int, int, Sort)`, the page size
+and offset, and `PageImpl`. Their SQL still names its own `ORDER BY`.
+Every other member of those types is unmodelled.
+
 ## Layout
 
 | Path | What |

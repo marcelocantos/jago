@@ -1,0 +1,180 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/owners/new",
+  "body": "firstName=Jo&lastName=Bloggs&address=1+High+St&city=Sydney&telephone=012345678%D9%A1"
+ },
+ "status": 200,
+ "seen": {
+  "headers": [
+   [
+    "Host",
+    "127.0.0.1:60990"
+   ],
+   [
+    "User-Agent",
+    "Go-http-client/1.1"
+   ],
+   [
+    "Content-Length",
+    "84"
+   ],
+   [
+    "Accept",
+    "text/html"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ],
+   [
+    "X-Case",
+    "owner-new-telephone-f"
+   ],
+   [
+    "Accept-Encoding",
+    "gzip"
+   ]
+  ]
+ },
+ "events": [
+  {
+   "event": "initBinder",
+   "objectName": "ownerId",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "modelAttribute",
+   "name": "owner",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Owner",
+    "id": null,
+    "firstName": null,
+    "lastName": null,
+    "address": null,
+    "city": null,
+    "telephone": null,
+    "pets": []
+   }
+  },
+  {
+   "event": "initBinder",
+   "objectName": "owner",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "target",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "enter",
+   "method": "processCreationForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": null,
+     "firstName": "Jo",
+     "lastName": "Bloggs",
+     "address": "1 High St",
+     "city": "Sydney",
+     "telephone": "012345678١",
+     "pets": []
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "owner",
+     "errors": [
+      {
+       "field": "telephone",
+       "rejectedValue": "012345678١",
+       "bindingFailure": false,
+       "code": "Pattern",
+       "codes": [
+        "Pattern.owner.telephone",
+        "Pattern.telephone",
+        "Pattern.java.lang.String",
+        "Pattern"
+       ],
+       "defaultMessage": "Telephone must be a 10-digit number",
+       "message": "Telephone must be a 10-digit number"
+      }
+     ],
+     "suppressedFields": [
+      "xCase",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "contentType"
+     ]
+    }
+   ]
+  },
+  {
+   "event": "exit",
+   "method": "processCreationForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": null,
+     "firstName": "Jo",
+     "lastName": "Bloggs",
+     "address": "1 High St",
+     "city": "Sydney",
+     "telephone": "012345678١",
+     "pets": []
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "owner",
+     "errors": [
+      {
+       "field": "telephone",
+       "rejectedValue": "012345678١",
+       "bindingFailure": false,
+       "code": "Pattern",
+       "codes": [
+        "Pattern.owner.telephone",
+        "Pattern.telephone",
+        "Pattern.java.lang.String",
+        "Pattern"
+       ],
+       "defaultMessage": "Telephone must be a 10-digit number",
+       "message": "Telephone must be a 10-digit number"
+      }
+     ],
+     "suppressedFields": [
+      "xCase",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "contentType"
+     ]
+    }
+   ],
+   "returned": "owners/createOrUpdateOwnerForm"
+  }
+ ]
+}

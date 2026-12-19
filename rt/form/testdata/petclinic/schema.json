@@ -1,0 +1,309 @@
+{
+ "validation": {
+  "format": 1,
+  "types": {
+   "org.springframework.samples.petclinic.owner.Owner": {
+    "constrained": true,
+    "classConstraints": [],
+    "properties": {
+     "address": {
+      "type": "java.lang.String",
+      "readable": true,
+      "cascaded": false,
+      "constraints": [
+       {
+        "annotation": "jakarta.validation.constraints.NotBlank",
+        "message": "{jakarta.validation.constraints.NotBlank.message}",
+        "attributes": {
+         "groups": [],
+         "message": "{jakarta.validation.constraints.NotBlank.message}",
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       },
+       {
+        "annotation": "jakarta.validation.constraints.Size",
+        "message": "{jakarta.validation.constraints.Size.message}",
+        "attributes": {
+         "groups": [],
+         "max": 255,
+         "message": "{jakarta.validation.constraints.Size.message}",
+         "min": 0,
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       }
+      ],
+      "elements": []
+     },
+     "city": {
+      "type": "java.lang.String",
+      "readable": true,
+      "cascaded": false,
+      "constraints": [
+       {
+        "annotation": "jakarta.validation.constraints.NotBlank",
+        "message": "{jakarta.validation.constraints.NotBlank.message}",
+        "attributes": {
+         "groups": [],
+         "message": "{jakarta.validation.constraints.NotBlank.message}",
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       },
+       {
+        "annotation": "jakarta.validation.constraints.Size",
+        "message": "{jakarta.validation.constraints.Size.message}",
+        "attributes": {
+         "groups": [],
+         "max": 80,
+         "message": "{jakarta.validation.constraints.Size.message}",
+         "min": 0,
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       }
+      ],
+      "elements": []
+     },
+     "firstName": {
+      "type": "java.lang.String",
+      "readable": true,
+      "cascaded": false,
+      "constraints": [
+       {
+        "annotation": "jakarta.validation.constraints.NotBlank",
+        "message": "{jakarta.validation.constraints.NotBlank.message}",
+        "attributes": {
+         "groups": [],
+         "message": "{jakarta.validation.constraints.NotBlank.message}",
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       },
+       {
+        "annotation": "jakarta.validation.constraints.Size",
+        "message": "{jakarta.validation.constraints.Size.message}",
+        "attributes": {
+         "groups": [],
+         "max": 30,
+         "message": "{jakarta.validation.constraints.Size.message}",
+         "min": 0,
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       }
+      ],
+      "elements": []
+     },
+     "lastName": {
+      "type": "java.lang.String",
+      "readable": true,
+      "cascaded": false,
+      "constraints": [
+       {
+        "annotation": "jakarta.validation.constraints.NotBlank",
+        "message": "{jakarta.validation.constraints.NotBlank.message}",
+        "attributes": {
+         "groups": [],
+         "message": "{jakarta.validation.constraints.NotBlank.message}",
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       },
+       {
+        "annotation": "jakarta.validation.constraints.Size",
+        "message": "{jakarta.validation.constraints.Size.message}",
+        "attributes": {
+         "groups": [],
+         "max": 30,
+         "message": "{jakarta.validation.constraints.Size.message}",
+         "min": 0,
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       }
+      ],
+      "elements": []
+     },
+     "telephone": {
+      "type": "java.lang.String",
+      "readable": true,
+      "cascaded": false,
+      "constraints": [
+       {
+        "annotation": "jakarta.validation.constraints.NotBlank",
+        "message": "{jakarta.validation.constraints.NotBlank.message}",
+        "attributes": {
+         "groups": [],
+         "message": "{jakarta.validation.constraints.NotBlank.message}",
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       },
+       {
+        "annotation": "jakarta.validation.constraints.Pattern",
+        "message": "{telephone.invalid}",
+        "attributes": {
+         "flags": [],
+         "groups": [],
+         "message": "{telephone.invalid}",
+         "payload": [],
+         "regexp": "\\d{10}"
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       }
+      ],
+      "elements": []
+     }
+    }
+   },
+   "org.springframework.samples.petclinic.owner.Pet": {
+    "constrained": true,
+    "classConstraints": [],
+    "properties": {
+     "name": {
+      "type": "java.lang.String",
+      "readable": true,
+      "cascaded": false,
+      "constraints": [
+       {
+        "annotation": "jakarta.validation.constraints.NotBlank",
+        "message": "{jakarta.validation.constraints.NotBlank.message}",
+        "attributes": {
+         "groups": [],
+         "message": "{jakarta.validation.constraints.NotBlank.message}",
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       }
+      ],
+      "elements": []
+     }
+    }
+   },
+   "org.springframework.samples.petclinic.owner.Visit": {
+    "constrained": true,
+    "classConstraints": [],
+    "properties": {
+     "description": {
+      "type": "java.lang.String",
+      "readable": true,
+      "cascaded": false,
+      "constraints": [
+       {
+        "annotation": "jakarta.validation.constraints.NotBlank",
+        "message": "{jakarta.validation.constraints.NotBlank.message}",
+        "attributes": {
+         "groups": [],
+         "message": "{jakarta.validation.constraints.NotBlank.message}",
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       },
+       {
+        "annotation": "jakarta.validation.constraints.Size",
+        "message": "{jakarta.validation.constraints.Size.message}",
+        "attributes": {
+         "groups": [],
+         "max": 255,
+         "message": "{jakarta.validation.constraints.Size.message}",
+         "min": 0,
+         "payload": []
+        },
+        "validatedBy": [],
+        "reportAsSingle": false,
+        "composing": []
+       }
+      ],
+      "elements": []
+     }
+    }
+   }
+  }
+ },
+ "properties": {
+  "org.springframework.samples.petclinic.owner.Owner": {
+   "address": {
+    "type": "java.lang.String",
+    "descriptor": "@jakarta.persistence.Column @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size java.lang.String"
+   },
+   "city": {
+    "type": "java.lang.String",
+    "descriptor": "@jakarta.persistence.Column @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size java.lang.String"
+   },
+   "firstName": {
+    "type": "java.lang.String",
+    "descriptor": "@jakarta.persistence.Column @jakarta.validation.constraints.Size @jakarta.validation.constraints.NotBlank java.lang.String"
+   },
+   "id": {
+    "type": "java.lang.Integer",
+    "descriptor": "@jakarta.persistence.Id @jakarta.persistence.GeneratedValue java.lang.Integer"
+   },
+   "lastName": {
+    "type": "java.lang.String",
+    "descriptor": "@jakarta.persistence.Column @jakarta.validation.constraints.Size @jakarta.validation.constraints.NotBlank java.lang.String"
+   },
+   "telephone": {
+    "type": "java.lang.String",
+    "descriptor": "@jakarta.persistence.Column @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Pattern java.lang.String"
+   }
+  },
+  "org.springframework.samples.petclinic.owner.Pet": {
+   "birthDate": {
+    "type": "java.time.LocalDate",
+    "descriptor": "@jakarta.persistence.Column @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate"
+   },
+   "id": {
+    "type": "java.lang.Integer",
+    "descriptor": "@jakarta.persistence.Id @jakarta.persistence.GeneratedValue java.lang.Integer"
+   },
+   "name": {
+    "type": "java.lang.String",
+    "descriptor": "@jakarta.persistence.Column @jakarta.validation.constraints.NotBlank java.lang.String"
+   },
+   "type": {
+    "type": "org.springframework.samples.petclinic.owner.PetType",
+    "descriptor": "@jakarta.persistence.ManyToOne @jakarta.persistence.JoinColumn org.springframework.samples.petclinic.owner.PetType"
+   }
+  },
+  "org.springframework.samples.petclinic.owner.Visit": {
+   "date": {
+    "type": "java.time.LocalDate",
+    "descriptor": "@jakarta.persistence.Column @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate"
+   },
+   "description": {
+    "type": "java.lang.String",
+    "descriptor": "@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size java.lang.String"
+   },
+   "id": {
+    "type": "java.lang.Integer",
+    "descriptor": "@jakarta.persistence.Id @jakarta.persistence.GeneratedValue java.lang.Integer"
+   }
+  }
+ }
+}

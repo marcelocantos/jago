@@ -1,0 +1,514 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package temporal
+
+import (
+	"context"
+	stdjson "encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	failurepb "go.temporal.io/api/failure/v1"
+	"go.temporal.io/sdk/converter"
+	"go.temporal.io/sdk/workflow"
+	"google.golang.org/protobuf/encoding/protojson"
+
+	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/log"
+	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
+	"github.com/marcelocantos/jago/rt/web/webjava"
+)
+
+// tasksClass stands for the fixture's Tasks interface, and tasksStub
+// for the stub type jago build generates for it.
+var tasksClass = java.NewClass("Recorder$Tasks", "Tasks", java.KindInterface)
+
+type tasksStub struct {
+	java.Object
+	s *ActivityStub
+	// typeName replaces the activity type (a seed).
+	typeName string
+}
+
+func (t *tasksStub) Greet(value string) string {
+	var r string
+	name := "PublicGreeting"
+	if t.typeName != "" {
+		name = t.typeName
+	}
+	t.s.Execute(name, &r, value)
+	return r
+}
+
+func init() {
+	RegisterActivityStub(tasksClass, func(s *ActivityStub) any {
+		t := &tasksStub{s: s}
+		t.SetSelf(t)
+		return t
+	})
+}
+
+// workflowSeed changes one thing the Go workflow does, to show the
+// comparison (or the replayer) notices it.
+type workflowSeed struct {
+	name     string
+	input    string
+	failures func(dc converter.DataConverter) converter.FailureConverter
+	// body replaces the translated workflow method.
+	body func(th *java.Thread, value string) string
+}
+
+var flowClass = java.NewClass("Recorder$FlowImpl", "FlowImpl", java.KindClass)
+
+// flowLog is FlowImpl's static Workflow.getLogger(FlowImpl.class),
+// made outside any workflow, as a static initialiser makes it.
+var flowLog = GetLoggerClass(flowClass)
+
+// flowBody is what jago build generates for Recorder's FlowImpl.run on
+// the activity test's queue: the options built through the modelled
+// builders, the stub made by Workflow.newActivityStub, its method
+// called.
+func flowBody(th *java.Thread, value string) string {
+	flowLog.Log(log.Info, "flow {}", []any{GetInfo(th).GetRunId()})
+	if value == "time" {
+		return strconv.FormatInt(CurrentTimeMillis(th), 10)
+	}
+	if value == "info" {
+		i := GetInfo(th)
+		return i.GetNamespace() + "|" + i.GetWorkflowId() + "|" + i.GetWorkflowType() + "|" + i.GetTaskQueue() +
+			"|" + strconv.Itoa(int(i.GetAttempt())) + "|" + strconv.FormatBool(i.GetRunId() == i.GetFirstExecutionRunId()) +
+			"|" + strconv.FormatBool(i.GetRunId() == i.GetOriginalExecutionRunId())
+	}
+	o := NewActivityOptionsBuilder().SetStartToCloseTimeout(java.DurationOfSeconds(5))
+	o.SetTaskQueue(activityQueue).SetRetryOptions(NewRetryOptionsBuilder().SetMaximumAttempts(1).Build())
+	return NewActivityStub(th, tasksClass, o.Build()).(*tasksStub).Greet(value)
+}
+
+func flow(body func(th *java.Thread, value string) string) func(ctx workflow.Context, value string) (string, error) {
+	return func(ctx workflow.Context, value string) (string, error) {
+		return Run(ctx, func(th *java.Thread) string { return body(th, value) })
+	}
+}
+
+// TestWorkflowFromGoMatchesJVM is 🎯T39's runtime half: PublicFlow
+// served by a Go worker, its activity on the JVM's activity worker,
+// leaves the history the JVM's own workflow worker leaves, for a result
+// and for each kind of activity failure the activity test records. Two
+// JVM runs per case decide the noise. The Go SDK's replayer then
+// replays each JVM history with the Go workflow without a
+// nondeterminism error (the JVM may hand an execution in flight to the
+// Go worker), and a seeded change to the workflow fails that replay.
+// Seeded faults in the Go workflow are each caught by the comparison.
+func TestWorkflowFromGoMatchesJVM(t *testing.T) {
+	cp := fixtureClasspath(t)
+	// "time" returns Workflow.currentTimeMillis, which differs between
+	// runs, so its history is not compared; it is held below instead.
+	inputs := []string{"sample", "fail:boom", "failcause:boom", "failnull", "info", "time"}
+	// FlowImpl's replay-aware logger writes here: once per Go execution,
+	// never while the replayer replays.
+	logs := &syncBuffer{}
+	if err := log.Configure(&log.Config{Out: logs}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { log.Configure(&log.Config{}) })
+	seeds := []workflowSeed{
+		{name: "activity ids seeded from another run id", input: "sample", body: func(th *java.Thread, value string) string {
+			o := NewActivityOptionsBuilder().SetStartToCloseTimeout(java.DurationOfSeconds(5))
+			o.SetTaskQueue(activityQueue).SetRetryOptions(NewRetryOptionsBuilder().SetMaximumAttempts(1).Build())
+			s := NewActivityStub(th, tasksClass, o.Build()).(*tasksStub)
+			s.s.state.runID = "01a289a7-1fe0-7ecc-9d5f-99c71c944130"
+			return s.Greet(value)
+		}},
+		{name: "Go SDK failures", input: "failcause:boom", failures: func(dc converter.DataConverter) converter.FailureConverter {
+			return goFailures{}
+		}},
+		{name: "no retry options", input: "fail:boom", body: func(th *java.Thread, value string) string {
+			o := NewActivityOptionsBuilder().SetStartToCloseTimeout(java.DurationOfSeconds(5)).SetTaskQueue(activityQueue)
+			return NewActivityStub(th, tasksClass, o.Build()).(*tasksStub).Greet(value)
+		}},
+		{name: "failure message", input: "fail:boom", failures: func(dc converter.DataConverter) converter.FailureConverter {
+			return mutateAll{newJavaFailures(dc), func(f *failurepb.Failure) {
+				if f.GetActivityFailureInfo() != nil {
+					f.Message = "activity error"
+				}
+			}}
+		}},
+	}
+	type run struct {
+		result  string
+		history temporaltest.Run
+		err     error
+	}
+	base := make([][3]run, len(inputs))
+	seeded := make([]run, len(seeds))
+	var wg sync.WaitGroup
+	for i, in := range inputs {
+		for k := range 3 {
+			wg.Go(func() {
+				r := &base[i][k]
+				r.result, r.history, r.err = recordWorkflow(cp, fmt.Sprintf("workflow-%d", i), in, k == 2, workflowSeed{})
+			})
+		}
+	}
+	// The JVM's default zone, pinned as the Go runtime's is: a JVM run
+	// only, since Date.toString on a Go workflow thread fails by name.
+	var date run
+	wg.Go(func() {
+		date.result, date.history, date.err = recordWorkflow(cp, "workflow-date", "date", false, workflowSeed{})
+	})
+	for i, s := range seeds {
+		wg.Go(func() {
+			idx := indexOf(inputs, s.input)
+			r := &seeded[i]
+			r.result, r.history, r.err = recordWorkflow(cp, fmt.Sprintf("workflow-%d", idx), s.input, true, s)
+		})
+	}
+	wg.Wait()
+	if want := "Thu Jan 01 00:00:00 UTC 1970"; date.result != want {
+		t.Errorf("the JVM's Date(0).toString() is %q (%v), want %q: its default zone is not pinned to the Go runtime's", date.result, date.err, want)
+	}
+	for i, in := range inputs {
+		ref, control, cand := base[i][0], base[i][1], base[i][2]
+		for k, r := range base[i] {
+			if r.history.Events == nil {
+				t.Fatalf("%s run %d: no history: %v", in, k, r.err)
+			}
+		}
+		if in == "time" {
+			continue
+		}
+		if cand.result != ref.result {
+			t.Errorf("%s: result Go %q, JVM %q", in, cand.result, ref.result)
+		}
+		if dir := os.Getenv("JAGO_TEMPORAL_KEEP"); dir != "" {
+			for k, r := range base[i] {
+				data, _ := stdjson.MarshalIndent(r.history.Events, "", " ")
+				os.WriteFile(filepath.Join(dir, fmt.Sprintf("workflow-%d-%d.json", i, k)), data, 0o644)
+			}
+		}
+		cmp := temporaltest.Compare(ref.history, control.history, cand.history)
+		for _, d := range cmp.Diffs {
+			t.Errorf("%s: %s", in, d)
+		}
+		t.Logf("%s: %d events, %d fields compared exactly, %d noise, %d set aside", in, cmp.Events, cmp.Compared, len(cmp.Noise), len(cmp.SetAside))
+	}
+	for i, s := range seeds {
+		idx := indexOf(inputs, s.input)
+		cmp := temporaltest.Compare(base[idx][0].history, base[idx][1].history, seeded[i].history)
+		switch {
+		case len(cmp.Diffs) > 0:
+			t.Logf("seed %q caught: %s", s.name, cmp.Diffs[0])
+		case seeded[i].result != base[idx][0].result:
+			t.Logf("seed %q caught: result %q", s.name, seeded[i].result)
+		default:
+			t.Errorf("seed %q not caught", s.name)
+		}
+	}
+
+	// Replay: every JVM history, with the Go workflow; then a changed
+	// workflow (a different activity type) against the first.
+	replay := func(name string, h temporaltest.Run, body func(th *java.Thread, value string) string, facts ...string) error {
+		// Through Replay, from the JSON file the server's export writes,
+		// as a generated binary's --jago.temporal-replay does.
+		hist, err := h.Proto()
+		if err != nil {
+			return err
+		}
+		data, err := protojson.Marshal(hist)
+		if err != nil {
+			return err
+		}
+		f := filepath.Join(t.TempDir(), "history.json")
+		if err := os.WriteFile(f, data, 0o644); err != nil {
+			return err
+		}
+		args := append(facts, f)
+		histories, err := ReplayArgs(args)
+		if err != nil {
+			return err
+		}
+		return Replay(webjava.JDK(), map[string]any{"PublicFlow": flow(body)}, histories)
+	}
+	// A history file holds neither the namespace nor the workflow id;
+	// "info" reads both, so its replay is told them (from the JVM's
+	// result, which reports them), and without them says why it differs.
+	facts := func(in string, r run) []string {
+		if in != "info" {
+			return nil
+		}
+		f := strings.Split(r.result, "|")
+		return []string{"--namespace=" + f[0], "--workflow-id=" + f[1]}
+	}
+	for i, in := range inputs {
+		for k := range 2 {
+			if err := replay(in, base[i][k].history, flowBody, facts(in, base[i][k])...); err != nil {
+				t.Errorf("%s: the Go workflow does not replay JVM run %d: %v", in, k, err)
+			}
+		}
+	}
+	// The Go SDK matches a scheduled activity by id and type alone; an
+	// activity input computed from the namespace the history file does
+	// not hold is caught by the input comparison, which says so.
+	if err := replay("namespace as input", base[0][0].history, func(th *java.Thread, value string) string {
+		o := NewActivityOptionsBuilder().SetStartToCloseTimeout(java.DurationOfSeconds(5))
+		o.SetTaskQueue(activityQueue).SetRetryOptions(NewRetryOptionsBuilder().SetMaximumAttempts(1).Build())
+		return NewActivityStub(th, tasksClass, o.Build()).(*tasksStub).Greet(GetInfo(th).GetNamespace())
+	}); err == nil || !strings.Contains(err.Error(), "with another input") || !strings.Contains(err.Error(), "the workflow read its namespace") {
+		t.Errorf("seed: an activity input from the namespace: replay error %v, want the input and the namespace named", err)
+	} else {
+		t.Logf("seed with the namespace as activity input caught: %.240s", err)
+	}
+	info := indexOf(inputs, "info")
+	if err := replay("info", base[info][0].history, flowBody); err == nil || !strings.Contains(err.Error(), "the workflow read its namespace and workflow id, which the history file does not hold") {
+		t.Errorf("info replayed without its namespace and workflow id: error %v, want them named", err)
+	}
+	// An identity hash on the workflow's thread (a HashMap keyed by a
+	// plain Object, whose iteration order differs between processes)
+	// fails the workflow task by name, never replays differently.
+	if err := replay("identity", base[0][0].history, func(th *java.Thread, value string) string {
+		m := java.NewHashMap()
+		m.Put(java.NewObject(), "a")
+		return flowBody(th, value)
+	}); err == nil || !strings.Contains(err.Error(), "identity hash") {
+		t.Errorf("a workflow hashing an identity key: replay error %v, want the identity hash named", err)
+	} else {
+		t.Logf("identity hash on the workflow thread named: %.160s", err)
+	}
+
+	// Workflow.currentTimeMillis is the workflow clock: on the JVM and on
+	// Go, the time the first workflow task started, as the history
+	// records it; and replaying a JVM history through the Go workflow
+	// computes the JVM's value. A Go workflow that read the wall clock
+	// (the seed) computes another on replay.
+	clock := indexOf(inputs, "time")
+	for k, r := range base[clock] {
+		if want := firstTaskStartedMillis(t, r.history); r.result != want {
+			t.Errorf("time, run %d: Workflow.currentTimeMillis returned %q, want the first workflow task's start %q", k, r.result, want)
+		}
+	}
+	replayed := func(h temporaltest.Run, body func(th *java.Thread, value string) string) string {
+		var got string
+		if err := replay("time", h, func(th *java.Thread, value string) string {
+			got = body(th, value)
+			return got
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	for k := range 2 {
+		if got := replayed(base[clock][k].history, flowBody); got != base[clock][k].result {
+			t.Errorf("time: replaying JVM run %d, the Go workflow computed %q, the JVM %q", k, got, base[clock][k].result)
+		}
+	}
+	time.Sleep(2 * time.Millisecond)
+	if err := replay("time", base[clock][0].history, func(th *java.Thread, value string) string {
+		return strconv.FormatInt(time.Now().UnixMilli(), 10)
+	}); err == nil || !strings.Contains(err.Error(), "computes another result") {
+		t.Errorf("seed: a Go workflow reading the wall clock: replay error %v, want the result named", err)
+	} else {
+		t.Logf("seed with the wall clock caught: %.200s", err)
+	}
+
+	// The Go SDK's replayer matches the closing command by type alone;
+	// Replay compares the outcome too. Seeds: another result (what
+	// Date.toString answers in another zone), and a workflow that
+	// completes where the history fails. Date.toString itself on a
+	// workflow thread fails by name: it reads the default zone.
+	if err := replay("other result", base[0][0].history, func(th *java.Thread, value string) string {
+		flowBody(th, value)
+		return "Thu Jan 01 10:00:00 AEST 1970"
+	}); err == nil || !strings.Contains(err.Error(), "computes another result") {
+		t.Errorf("seed: a workflow returning another result: replay error %v, want the result named", err)
+	} else {
+		t.Logf("seed with another result caught: %.200s", err)
+	}
+	failed := indexOf(inputs, "fail:boom")
+	if err := replay("completes where the history fails", base[failed][0].history, func(th *java.Thread, value string) (s string) {
+		defer func() {
+			if recover() != nil {
+				s = "recovered"
+			}
+		}()
+		return flowBody(th, value)
+	}); err == nil || !strings.Contains(err.Error(), "did not fail") {
+		t.Errorf("seed: a workflow completing where the history fails: replay error %v, want the failure named", err)
+	} else {
+		t.Logf("seed completing where the history fails caught: %.200s", err)
+	}
+	if err := replay("Date.toString", base[0][0].history, func(th *java.Thread, value string) string {
+		flowBody(th, value)
+		return java.NewDateMillis(0).ToString()
+	}); err == nil || !strings.Contains(err.Error(), "the default time zone") {
+		t.Errorf("Date.toString on a workflow thread: replay error %v, want the default time zone named", err)
+	} else {
+		t.Logf("Date.toString on the workflow thread named: %.200s", err)
+	}
+
+	// The replay-aware logger: each Go execution logged its line once,
+	// and the replays above logged none; a plain logger, the control,
+	// logs again on replay.
+	runID := func(h temporaltest.Run) string {
+		attrs, _ := h.Events[0]["workflowExecutionStartedEventAttributes"].(map[string]any)
+		id, _ := attrs["originalExecutionRunId"].(string)
+		return id
+	}
+	for i, in := range inputs {
+		if n := strings.Count(logs.String(), "flow "+runID(base[i][2].history)); n != 1 {
+			t.Errorf("%s: the Go execution logged its line %d times, want once", in, n)
+		}
+		for k := range 2 {
+			if id := runID(base[i][k].history); id == "" || strings.Contains(logs.String(), id) {
+				t.Errorf("%s: replaying JVM run %d (%q) logged through the replay-aware logger:\n%s", in, k, id, logs.String())
+			}
+		}
+	}
+	plain := log.GetLoggerClass(flowClass)
+	if err := replay("plain logger", base[0][0].history, func(th *java.Thread, value string) string {
+		plain.Log(log.Info, "flow {}", []any{GetInfo(th).GetRunId()})
+		return flowBody(th, value)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(logs.String(), runID(base[0][0].history)) {
+		t.Errorf("control: a plain logger logs nothing on replay either, so the replay-aware check is blind")
+	}
+	changed := func(th *java.Thread, value string) string {
+		o := NewActivityOptionsBuilder().SetStartToCloseTimeout(java.DurationOfSeconds(5))
+		o.SetTaskQueue(activityQueue).SetRetryOptions(NewRetryOptionsBuilder().SetMaximumAttempts(1).Build())
+		s := NewActivityStub(th, tasksClass, o.Build()).(*tasksStub)
+		s.typeName = "Greet"
+		return s.Greet(value)
+	}
+	// A replayer error, not only the outcome comparison's, carries the
+	// hint when the workflow read a fact the history file lacks.
+	if err := replay("changed after reading the workflow id", base[0][0].history, func(th *java.Thread, value string) string {
+		GetInfo(th).GetWorkflowId()
+		return changed(th, value)
+	}); err == nil || !strings.Contains(err.Error(), "TMPRL1100") || !strings.Contains(err.Error(), "the workflow read its workflow id") {
+		t.Errorf("a nondeterminism error after reading the workflow id: %v, want the replayer's error with the hint", err)
+	}
+	if err := replay("changed", base[0][0].history, changed); err == nil {
+		t.Errorf("a workflow that schedules another activity type replays the JVM history without a nondeterminism error")
+	} else {
+		t.Logf("seeded nondeterministic change caught by the replayer: %v", err)
+	}
+}
+
+// recordWorkflow runs one case on a fresh dev server: the JVM activity
+// worker, the workflow worker (Go when goes, else the JVM's), and the
+// fixture's start from Go. It returns the workflow's result, or
+// "failed", and its history.
+func recordWorkflow(cp, id, input string, goes bool, seed workflowSeed) (string, temporaltest.Run, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	server, err := temporaltest.Start(ctx)
+	if err != nil {
+		return "", temporaltest.Run{}, err
+	}
+	defer server.Stop()
+	act, err := startJVM(cp, "activity-worker", server.Target, activityQueue)
+	if err != nil {
+		return "", temporaltest.Run{}, err
+	}
+	defer act.stop()
+	if goes {
+		c, err := Dial(ctx, &ClientOptions{Target: server.Target, JDK: webjava.JDK(), failures: seed.failures})
+		if err != nil {
+			return "", temporaltest.Run{}, err
+		}
+		defer c.Close()
+		w := c.NewWorker("fixture")
+		body := flowBody
+		if seed.body != nil {
+			body = seed.body
+		}
+		w.RegisterWorkflow("PublicFlow", flow(body))
+		if err := w.Start(); err != nil {
+			return "", temporaltest.Run{}, err
+		}
+		defer w.Stop()
+	} else {
+		wf, err := startJVM(cp, "workflow-worker", server.Target, activityQueue)
+		if err != nil {
+			return "", temporaltest.Run{}, err
+		}
+		defer wf.stop()
+		if _, err := wf.await("WORKER ready"); err != nil {
+			return "", temporaltest.Run{}, err
+		}
+	}
+	if _, err := act.await("WORKER ready"); err != nil {
+		return "", temporaltest.Run{}, err
+	}
+	c, err := Dial(ctx, &ClientOptions{Target: server.Target, JDK: webjava.JDK()})
+	if err != nil {
+		return "", temporaltest.Run{}, err
+	}
+	defer c.Close()
+	callCtx, callCancel := context.WithTimeout(ctx, 10*time.Second)
+	defer callCancel()
+	var result string
+	opts := NewWorkflowOptionsBuilder().SetTaskQueue("fixture").SetWorkflowID(id).Build()
+	if err := c.ExecuteWorkflow(callCtx, opts, "PublicFlow", &result, input); err != nil {
+		result = "failed"
+		if !strings.Contains(err.Error(), "Activity") && !strings.Contains(err.Error(), "activity") {
+			result = "failed: " + err.Error()
+		}
+	}
+	history, err := server.History(ctx, "default", id)
+	return result, history, err
+}
+
+// firstTaskStartedMillis is the epoch millisecond at which a run's
+// first workflow task started, as its history records it.
+func firstTaskStartedMillis(t *testing.T, h temporaltest.Run) string {
+	for _, ev := range h.Events {
+		if ev["eventType"] == "EVENT_TYPE_WORKFLOW_TASK_STARTED" {
+			at, err := time.Parse(time.RFC3339Nano, ev["eventTime"].(string))
+			if err != nil {
+				t.Fatal(err)
+			}
+			return strconv.FormatInt(at.UnixMilli(), 10)
+		}
+	}
+	t.Fatal("no workflow task started")
+	return ""
+}
+
+// syncBuffer is a bytes.Buffer the workers' goroutines write at once.
+type syncBuffer struct {
+	mu sync.Mutex
+	b  strings.Builder
+}
+
+func (s *syncBuffer) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.Write(p)
+}
+
+func (s *syncBuffer) String() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.String()
+}
+
+// mutateAll changes every failure the converter writes.
+type mutateAll struct {
+	converter.FailureConverter
+	change func(*failurepb.Failure)
+}
+
+func (m mutateAll) ErrorToFailure(err error) *failurepb.Failure {
+	f := m.FailureConverter.ErrorToFailure(err)
+	m.change(f)
+	return f
+}

@@ -52,25 +52,38 @@ type Operation struct {
 	// Body reports whether the handler's return value is the response
 	// body (@ResponseBody or @RestController) and not a view name.
 	Body bool `json:"response_body,omitempty"`
+	// Temporal workflow and activity candidates only: the namespace,
+	// task queue and worker package the packaged inputs decide.
+	Temporal           *TemporalFacts `json:"temporal,omitempty"`
+	handlerAnnotations []*classfile.Annotation
 }
+
+// HandlerAnnotations includes the declarations Spring merges for an HTTP handler.
+func (op Operation) HandlerAnnotations() []*classfile.Annotation { return op.handlerAnnotations }
 
 // Operations lists every entry point declared by the application's
 // own classes, sorted by name.
+
+// controllerTypeAnnotations includes the implemented interface mappings
+// that Spring can use when it examines a concrete controller.
+func (ix *Index) controllerTypeAnnotations(name string) []*classfile.Annotation {
+	anns := append([]*classfile.Annotation{}, ix.ClassAnnotations(name)...)
+	for _, sup := range ix.Supers(name) {
+		if e := ix.App.Classes[sup]; e != nil && e.Class.Access&classfile.AccInterface != 0 {
+			anns = append(anns, e.Class.Annotations...)
+		}
+	}
+	return anns
+}
+
 func (ix *Index) Operations() []Operation {
 	var out []Operation
 	for _, name := range ix.App.AppClasses() {
 		c := ix.App.Classes[name].Class
-		if c.Access&(classfile.AccInterface|classfile.AccAbstract|classfile.AccAnnotation) != 0 {
+		if c.Access&(classfile.AccInterface|classfile.AccAbstract|classfile.AccAnnotation|classfile.AccEnum) != 0 {
 			continue
 		}
-		classAnns := ix.ClassAnnotations(name)
-		// Annotations on implemented interfaces count for mappings.
-		typeAnns := append([]*classfile.Annotation{}, classAnns...)
-		for _, s := range ix.Supers(name) {
-			if e, ok := ix.App.Classes[s]; ok && e.Class.Access&classfile.AccInterface != 0 {
-				typeAnns = append(typeAnns, e.Class.Annotations...)
-			}
-		}
+		typeAnns := ix.controllerTypeAnnotations(name)
 		isController := ix.Has(typeAnns, AnnController)
 		classMapping := ix.Find(typeAnns, AnnRequestMapping)
 		classBody := ix.Has(typeAnns, AnnResponseBody)
@@ -96,14 +109,24 @@ func (ix *Index) Operations() []Operation {
 			}
 		}
 
-		for _, m := range ix.declaredAndInherited(name) {
+		methods := ix.declaredAndInherited(name)
+		var mappings httpHandlers
+		if isController {
+			mappings = ix.httpHandlerMethods(name, methods)
+		}
+		for _, m := range methods {
 			anns := ix.MethodAnnotations(name, m)
 			handler := m.Name + m.Descriptor
 			if isController {
 				// A method that carries two mapping annotations gets one
 				// mapping: Spring takes the first and logs the other.
-				if all := ix.FindAll(anns, AnnRequestMapping); len(all) > 0 {
-					out = append(out, ix.httpOperations(name, handler, classMapping, all[0], classBody || ix.Has(anns, AnnResponseBody))...)
+				mapped := mappings.annotations[m]
+				if mapping := ix.Find(mapped, AnnRequestMapping); mapping != nil {
+					routes := ix.httpOperations(name, handler, classMapping, mapping, classBody || ix.Has(mapped, AnnResponseBody))
+					for i := range routes {
+						routes[i].handlerAnnotations = mapped
+					}
+					out = append(out, routes...)
 				}
 			}
 			for handlerAnn, listener := range classListener {

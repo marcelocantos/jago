@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -23,6 +24,7 @@ import (
 
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/internal/gen"
+	"github.com/marcelocantos/jago/internal/gradletest"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/rt/config"
@@ -90,15 +92,13 @@ func seedApp(t *testing.T) {
 			seed.dir = dir
 			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
 			gradle := func(variant, out string) error {
-				args := []string{"-q", "--no-daemon", "-p", src, "bootJar", "printClasspath", "-PseedBuildDir=" + out,
-					"--project-cache-dir", filepath.Join(dir, "gradle-project-"+variant), "-g", filepath.Join(dir, "gradle-home")}
+				args := []string{"-q", "-p", src, "bootJar", "printClasspath", "-PseedBuildDir=" + out,
+					"--project-cache-dir", filepath.Join(dir, "gradle-project-"+variant)}
 				if variant != "" {
 					args = append(args, "-Pvariant="+variant)
 				}
-				cmd := exec.Command("gradle", args...)
-				cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
-				if data, err := cmd.CombinedOutput(); err != nil {
-					return fmt.Errorf("gradle %s: %v\n%s", variant, err, data)
+				if _, err := gradletest.Run(home, args...); err != nil {
+					return fmt.Errorf("gradle %s: %v", variant, err)
 				}
 				return nil
 			}
@@ -112,7 +112,7 @@ func seedApp(t *testing.T) {
 			seed.changedJar = filepath.Join(dir, "build-changed", "libs", "seedapp-1.0.jar")
 			seed.cp = filepath.Join(dir, "build", "classpath.txt")
 			os.Setenv("JAGO_JAVA_HOME", home)
-			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: seed.jar, WorkDir: filepath.Join(dir, "witness"), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: seed.jar, WorkDir: filepath.Join(dir, "witness"), AppArgs: []string{testServerAddress, "--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
 			if err != nil {
 				return err
 			}
@@ -143,7 +143,7 @@ release: "17"
 external_code: [none]
 reference_configs:
   - name: default
-    args: [--server.port=0]
+    args: [--server.address=127.0.0.1, --server.port=0]
 decisions: decisions.yaml
 output: out
 go_module: example.com/seed
@@ -647,14 +647,12 @@ func registrarApp(t *testing.T) {
 			}
 			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
 			out := filepath.Join(seed.dir, "build-registrar")
-			cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant=registrar",
-				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-registrar"), "-g", filepath.Join(seed.dir, "gradle-home"))
-			cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
-			if data, err := cmd.CombinedOutput(); err != nil {
-				return fmt.Errorf("gradle registrar: %v\n%s", err, data)
+			if _, err := gradletest.Run(home, "-q", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant=registrar",
+				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-registrar")); err != nil {
+				return fmt.Errorf("gradle registrar: %v", err)
 			}
 			registrarSeed.jar = filepath.Join(out, "libs", "seedapp-1.0.jar")
-			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: registrarSeed.jar, WorkDir: filepath.Join(seed.dir, "witness-registrar"), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: registrarSeed.jar, WorkDir: filepath.Join(seed.dir, "witness-registrar"), AppArgs: []string{testServerAddress, "--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
 			if err != nil {
 				return err
 			}
@@ -708,7 +706,85 @@ func TestT9UnmodelledParticipantIsAQuestion(t *testing.T) {
 	// An assertion that it changes nothing (provisional here): the bean
 	// the witness saw with no candidate joins the wiring as presence.
 	assert := fmt.Sprintf("  - id: participant:seed.config.StampRegistrar\n    kind: assertion\n    fingerprint: %s\n    answer: {holds: true}\n    by: build_test\n    reason: test\n", q.Fingerprint)
-	res, err = Build(mk(assert), &Options{Version: "test", WiringOnly: true, Provisional: true})
+	//
+	// Not on reasoning, though: without the measurement of the real JVM
+	// run with the participant left out, even a provisional build
+	// refuses it (🎯T29.1).
+	_, err = Build(mk(assert), &Options{Version: "test", WiringOnly: true, Provisional: true})
+	if !errors.As(err, &qe) {
+		t.Fatalf("an assertion about a participant with no measurement was honoured: %v", err)
+	}
+	if q := questionByID(qe.Questions, "participant:seed.config.StampRegistrar"); q == nil || !strings.Contains(q.Refused, "present-versus-absent measurement") {
+		t.Fatalf("the registrar's assertion was not refused for want of a measurement: %v", qe.Questions)
+	}
+	// The measurement has to be the whole replay of the manifest's suite
+	// against this jar, with the registrar's bean out (🎯T29.1).
+	m, dir := manifest(t, registrarSeed.jar, "")
+	jarSum, err := witness.JarSHA256(m.Path(m.Jar))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "suite", "reference"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "suite", "reference", "manifest.json"), []byte(`{"suite":"seed","cases":["greeting"]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	report := func(suite, jar string, omitted string) string {
+		return fmt.Sprintf(`{"suite":%q,"measurement":{"participant":"participant:seed.config.StampRegistrar","omitted":[%s],"jar_sha256":%q},"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"greeting","operation":"GET /greeting","result":"pass"}]}`, suite, omitted, jar)
+	}
+	build := func(measurement string) error {
+		sum := sha256.Sum256([]byte(measurement))
+		withMeasurement := strings.TrimSuffix(assert, "\n") + fmt.Sprintf("\n    measurement: {report: measurement.json, report_sha256: %x}\n", sum)
+		m, dir := manifest(t, registrarSeed.jar, decisionsFile(withMeasurement))
+		m.Facts, m.Suite = registrarSeed.facts, filepath.Join(dir, "suite")
+		if err := os.MkdirAll(filepath.Join(dir, "suite", "reference"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "suite", "reference", "manifest.json"), []byte(`{"suite":"seed","cases":["greeting"]}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "measurement.json"), []byte(measurement), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		res, err = Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+		return err
+	}
+	// A registrar names no bean of its own, so every bean the witness saw
+	// with no static candidate has to be out: its filter, and the
+	// infrastructure beans the seed app registers the same way. The
+	// build names the next one it finds missing; the report is accepted
+	// once it has them all, and not before.
+	omitted := []string{"stampFilter"}
+	quote := func(names []string) string { return `"` + strings.Join(names, `","`) + `"` }
+	for name, bad := range map[string]string{
+		"another suite": report("other", jarSum, quote(omitted)),
+		"another jar":   report("seed", "deadbeef", quote(omitted)),
+		"a decoy bean":  report("seed", jarSum, `"decoyBean"`),
+	} {
+		if err := build(bad); !errors.As(err, &qe) {
+			t.Fatalf("%s: a measurement that is not the replay was honoured: %v", name, err)
+		}
+	}
+	missing := regexp.MustCompile(`does not omit "([^"]+)"`)
+	for round := 0; ; round++ {
+		err = build(report("seed", jarSum, quote(omitted)))
+		if err == nil {
+			break
+		}
+		if !errors.As(err, &qe) || round > 20 {
+			t.Fatal(err)
+		}
+		q := questionByID(qe.Questions, "participant:seed.config.StampRegistrar")
+		m := missing.FindStringSubmatch(q.Refused)
+		if q == nil || m == nil {
+			t.Fatalf("the registrar's measurement was refused for another reason: %v", qe.Questions)
+		}
+		omitted = append(omitted, m[1])
+	}
+	if len(omitted) < 2 {
+		t.Errorf("a registrar's measurement was accepted with only its own filter out: %v", omitted)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -852,14 +928,12 @@ func (v *seedVariant) build(t *testing.T, variant string) {
 			}
 			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
 			out := filepath.Join(seed.dir, "build-"+variant)
-			cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant="+variant,
-				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-"+variant), "-g", filepath.Join(seed.dir, "gradle-home"))
-			cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
-			if data, err := cmd.CombinedOutput(); err != nil {
-				return fmt.Errorf("gradle %s: %v\n%s", variant, err, data)
+			if _, err := gradletest.Run(home, "-q", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant="+variant,
+				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-"+variant)); err != nil {
+				return fmt.Errorf("gradle %s: %v", variant, err)
 			}
 			v.jar = filepath.Join(out, "libs", "seedapp-1.0.jar")
-			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: v.jar, WorkDir: filepath.Join(seed.dir, "witness-"+variant), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: v.jar, WorkDir: filepath.Join(seed.dir, "witness-"+variant), AppArgs: []string{testServerAddress, "--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
 			if err != nil {
 				return err
 			}
@@ -927,7 +1001,7 @@ func TestT8WiringCheckStartsTheBinaryAsTheWitness(t *testing.T) {
 	data, _ := os.ReadFile(ref)
 	f := &witness.Facts{}
 	json.Unmarshal(data, f)
-	f.Config, f.Args = "quiet", []string{"--seed.quiet=true", "--server.port=0"}
+	f.Config, f.Args = "quiet", []string{"--seed.quiet=true", testServerAddress, "--server.port=0"}
 	quiet, _ := json.Marshal(f)
 	quietPath := filepath.Join(dir, "quiet.json")
 	os.WriteFile(quietPath, quiet, 0o644)

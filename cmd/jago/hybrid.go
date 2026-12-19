@@ -17,6 +17,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/marcelocantos/jago/internal/cut"
 )
 
 func init() {
@@ -41,6 +43,8 @@ func runHybrid(args []string) error {
 	fs.Usage = func() {
 		fmt.Fprintln(fs.Output(), "Usage: jago hybrid -go BIN -jar APP.jar [-java JAVA] [-jvm-arg ARG]... [-ready PATH] -- [Spring arguments ...]")
 		fmt.Fprintln(fs.Output(), "Both processes get the Spring arguments and this environment; the Java service's --server.port is replaced by a free port.")
+		fmt.Fprintln(fs.Output(), "Kafka listeners the binary converted get no container in the Java service (docs/design/kafka.md, Hybrid deployment);")
+		fmt.Fprintln(fs.Output(), "Temporal activity beans whose activities the binary runs are registered on no task queue there (docs/design/temporal.md, Hybrid deployment).")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -66,12 +70,29 @@ func runHybrid(args []string) error {
 	if err != nil {
 		return err
 	}
+	work, err := os.MkdirTemp("", "jago-hybrid-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(work)
+	// What the binary converted is cut from the Java service
+	// (internal/cut): a Kafka listener gets no container, or both join
+	// its group and each sees only the partitions it is assigned; a
+	// Temporal activity bean is registered on no task queue, or the two
+	// take each other's tasks.
+	launch, err := cut.Launch(*goBin, *jar, work)
+	if err != nil {
+		return fmt.Errorf("hybrid: %w", err)
+	}
 	var javaArgs []string
 	javaArgs = append(javaArgs, jvmArgs...)
-	javaArgs = append(javaArgs, "-jar", *jar)
+	javaArgs = append(javaArgs, launch...)
 	contextPath := ""
 	for _, a := range spring {
-		if strings.HasPrefix(a, "--server.port=") {
+		// The Java service is bound to loopback below; the Go binary keeps
+		// the stand's own --server.address. Two values would be one
+		// comma-separated address that Spring cannot parse.
+		if strings.HasPrefix(a, "--server.port=") || strings.HasPrefix(a, "--server.address=") {
 			continue
 		}
 		if v, ok := strings.CutPrefix(a, "--server.servlet.context-path="); ok {
@@ -162,6 +183,7 @@ func runHybrid(args []string) error {
 		if err := statuses[first]; err != nil {
 			var ee *exec.ExitError
 			if errors.As(err, &ee) {
+				os.RemoveAll(work) // os.Exit skips the deferred removal
 				os.Exit(ee.ExitCode())
 			}
 			return err

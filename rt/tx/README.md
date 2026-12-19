@@ -97,7 +97,10 @@ has no model, so a service that uses it stays on Java.
   only `getOrder()` is read.
 - `@Transactional` methods that return a `Future` or a Vavr `Try`
   (Spring marks the transaction rollback-only when the future failed).
-- Reactive transactions, JTA, `TransactionalEventListener`,
+- Reactive transactions, a JTA `UserTransaction` (the
+  `jakarta.transaction.Transactional` annotation is modelled, as
+  Spring's parser applies it; `javax.transaction.Transactional` is
+  not), `TransactionalEventListener`,
   `TransactionCallbackWithoutResult`, transaction execution listeners.
 - AspectJ weaving mode. The generator emits proxies, so a call on
   `this` is not advised, as in Spring's proxy mode.

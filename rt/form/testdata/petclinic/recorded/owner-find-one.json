@@ -1,0 +1,149 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/owners?lastName=Franklin"
+ },
+ "status": 302,
+ "location": "/owners/1",
+ "seen": {
+  "headers": [
+   [
+    "Host",
+    "127.0.0.1:60990"
+   ],
+   [
+    "User-Agent",
+    "Go-http-client/1.1"
+   ],
+   [
+    "Accept",
+    "text/html"
+   ],
+   [
+    "X-Case",
+    "owner-find-one"
+   ],
+   [
+    "Accept-Encoding",
+    "gzip"
+   ]
+  ]
+ },
+ "events": [
+  {
+   "event": "initBinder",
+   "objectName": "ownerId",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "modelAttribute",
+   "name": "owner",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Owner",
+    "id": null,
+    "firstName": null,
+    "lastName": null,
+    "address": null,
+    "city": null,
+    "telephone": null,
+    "pets": []
+   }
+  },
+  {
+   "event": "initBinder",
+   "objectName": "page",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "owner",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "target",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "enter",
+   "method": "processFindForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": null,
+     "firstName": null,
+     "lastName": "Franklin",
+     "address": null,
+     "city": null,
+     "telephone": null,
+     "pets": []
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "owner",
+     "errors": [],
+     "suppressedFields": [
+      "xCase",
+      "acceptEncoding",
+      "userAgent"
+     ]
+    }
+   ]
+  },
+  {
+   "event": "exit",
+   "method": "processFindForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": null,
+     "firstName": null,
+     "lastName": "Franklin",
+     "address": null,
+     "city": null,
+     "telephone": null,
+     "pets": []
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "owner",
+     "errors": [],
+     "suppressedFields": [
+      "xCase",
+      "acceptEncoding",
+      "userAgent"
+     ]
+    }
+   ],
+   "returned": "redirect:/owners/1"
+  }
+ ]
+}

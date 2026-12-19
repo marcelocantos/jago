@@ -27,11 +27,18 @@ import (
 // Time are interpreted in it.
 var DefaultZone = time.Local
 
+// defaultZone reads DefaultZone: a process default.
+func defaultZone() *time.Location {
+	java.ProcessDefault("the default time zone")
+	return DefaultZone
+}
+
 // zoneName is TimeZone.getDefault().getID() for a Go location.
 func zoneName(loc *time.Location) string {
 	if name := loc.String(); name != "Local" {
 		return name
 	}
+	java.ProcessDefault("the default time zone")
 	if tz := os.Getenv("TZ"); tz != "" {
 		return strings.TrimPrefix(tz, ":")
 	}
@@ -178,7 +185,7 @@ func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
 
 	zone := args.Zone
 	if zone == nil {
-		zone = DefaultZone
+		zone = defaultZone()
 	}
 	startup := map[string]string{
 		"client_encoding":  "UTF8",

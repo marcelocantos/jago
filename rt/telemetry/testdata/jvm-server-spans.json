@@ -1,0 +1,2131 @@
+{
+  "starter": "2.33.0",
+  "boot": "4.2",
+  "profiles": [
+    {
+      "name": "default",
+      "properties": [
+        "--otel.resource.attributes=deployment.environment=test"
+      ],
+      "requests": [
+        {
+          "name": "200",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/200\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "cdd7540d26e367e85f4519c10feaf9a6",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:62495",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/200"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 122411750,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "path-variable",
+          "raw": "GET /items/42 HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/path-variable\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /items/{id}",
+              "kind": "SERVER",
+              "trace": "5ddf56de314e80f5d0043f744656b557",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/items/{id}",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:63081",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/items/42",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/path-variable"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 9330666,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "path-variable-escaped",
+          "raw": "GET /items/a%20b HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/path-variable-escaped\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /items/{id}",
+              "kind": "SERVER",
+              "trace": "a2db6d166873172c65f45c8d6f163ef4",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/items/{id}",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:63232",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/items/a%20b",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/path-variable-escaped"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 944375,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "query-string",
+          "raw": "GET /search?q=a%20b\u0026x=1 HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/query-string\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /search",
+              "kind": "SERVER",
+              "trace": "d15f1fbce9c84c7986e65c3581188623",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/search",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:63456",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/search",
+                "url.query": "STRING:q=a%20b\u0026x=1",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/query-string"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 2117417,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "query-empty-400",
+          "raw": "GET /search? HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/query-empty-400\nConnection: close\n\n",
+          "status": "HTTP/1.1 400",
+          "spans": [
+            {
+              "name": "GET /search",
+              "kind": "SERVER",
+              "trace": "1805867842b9edd725620f28206398fb",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:400",
+                "http.route": "STRING:/search",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:63759",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/search",
+                "url.query": "STRING:",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/query-empty-400"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 4578625,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "404",
+          "raw": "GET /nothing HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/404\nConnection: close\n\n",
+          "status": "HTTP/1.1 404",
+          "spans": [
+            {
+              "name": "GET",
+              "kind": "SERVER",
+              "trace": "9cd11095568d6d31fbf4fb29d827d35a",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:404",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:64099",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/nothing",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/404"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 3316167,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "thrown-500",
+          "raw": "GET /boom HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/thrown-500\nConnection: close\n\n",
+          "status": "HTTP/1.1 500",
+          "spans": [
+            {
+              "name": "GET /boom",
+              "kind": "SERVER",
+              "trace": "eca176f0fb169c424697ff1395e608df",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "ERROR",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "error.type": "STRING:500",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:500",
+                "http.route": "STRING:/boom",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:64313",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/boom",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/thrown-500"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 1843541,
+              "events": [
+                {
+                  "name": "exception",
+                  "attributes": {
+                    "exception.message": "STRING:Request processing failed: java.lang.IllegalStateException: boom",
+                    "exception.stacktrace": "STRING:jakarta.servlet.ServletException: Request processing failed: java.lang.IllegalStateException: boom\n\tat org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1009)\n\tat org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:890)\n\tat jakarta.servlet.http.HttpServlet.service(HttpServlet.java:622)\n\tat org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:872)\n\tat jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710)\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:132)\n\tat org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:59)\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\n\tat example.Witness.lambda$guard$3(Witness.java:63)\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\n\tat org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)\n\tat org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\n\tat org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)\n\tat org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\n\tat io.opentelemetry.instrumentation.spring.webmvc.v6_0.WebMvcTelemetryProducingFilter.doFilterInternal(WebMvcTelemetryProducingFilter.java:67)\n\tat org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\n\tat org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:113)\n\tat org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\n\tat org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199)\n\tat org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\n\tat example.Witness.lambda$early$2(Witness.java:51)\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\n\tat org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:164)\n\tat org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77)\n\tat org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:540)\n\tat org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)\n\tat org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:86)\n\tat org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:71)\n\tat org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:347)\n\tat org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:411)\n\tat org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:71)\n\tat org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1308)\n\tat org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:2202)\n\tat org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:74)\n\tat org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:947)\n\tat org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:481)\n\tat org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:74)\n\tat java.base/java.lang.Thread.run(Thread.java:1583)\nCaused by: java.lang.IllegalStateException: boom\n\tat example.Witness$Api.boom(Witness.java:74)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252)\n\tat org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184)\n\tat org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117)\n\tat org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:938)\n\tat org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:857)\n\tat org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86)\n\tat org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963)\n\tat org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866)\n\tat org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1001)\n\t... 42 more\n",
+                    "exception.type": "STRING:jakarta.servlet.ServletException"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "response-status-exception-418",
+          "raw": "GET /teapot HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/response-status-exception-418\nConnection: close\n\n",
+          "status": "HTTP/1.1 418",
+          "spans": [
+            {
+              "name": "GET /teapot",
+              "kind": "SERVER",
+              "trace": "6897c7887a7864dedba7323d1a99d793",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:418",
+                "http.route": "STRING:/teapot",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:64609",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/teapot",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/response-status-exception-418"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 908333,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "response-entity-503",
+          "raw": "GET /unavailable HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/response-entity-503\nConnection: close\n\n",
+          "status": "HTTP/1.1 503",
+          "spans": [
+            {
+              "name": "GET /unavailable",
+              "kind": "SERVER",
+              "trace": "941b386843318b5c4d262e72a2f25ad6",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "ERROR",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "error.type": "STRING:503",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:503",
+                "http.route": "STRING:/unavailable",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:64874",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/unavailable",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/response-entity-503"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 1036208,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "405",
+          "raw": "GET /echo HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/405\nConnection: close\n\n",
+          "status": "HTTP/1.1 405",
+          "spans": [
+            {
+              "name": "GET",
+              "kind": "SERVER",
+              "trace": "3bf90f742a22141d8ec06ee60052e2c1",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:405",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:65010",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/echo",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/405"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 1749083,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "post",
+          "raw": "POST /echo HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/post\nContent-Type: text/plain\nContent-Length: 7\nConnection: close\n\npayload",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "POST /echo",
+              "kind": "SERVER",
+              "trace": "6e5e44bdd5232c7a741245c1bdb2672d",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:POST",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/echo",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:65273",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/echo",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/post"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 2548583,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "raw": "HEAD /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/head\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "HEAD /hello",
+              "kind": "SERVER",
+              "trace": "aa954c7cdd709b0b27866c8d8c0eca03",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:HEAD",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:65502",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/head"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 519458,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "options",
+          "raw": "OPTIONS /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/options\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "OPTIONS",
+              "kind": "SERVER",
+              "trace": "3982f0b33036e0e49a42407854b8516a",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:OPTIONS",
+                "http.response.status_code": "LONG:200",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:49270",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/options"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 832083,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "traceparent-sampled",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/traceparent-sampled\nConnection: close\ntraceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\ntracestate: vendor=x,other=y\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "0af7651916cd43dd8448eb211c80319c",
+              "parent": "b7ad6b7169203331",
+              "parentRemote": true,
+              "sampled": true,
+              "tracestate": "vendor=x,other=y",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:49527",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/traceparent-sampled"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 1162208,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "traceparent-unsampled",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/traceparent-unsampled\nConnection: close\ntraceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-00\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": []
+        },
+        {
+          "name": "traceparent-invalid",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/traceparent-invalid\nConnection: close\ntraceparent: garbage\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "9ab9920405b5c8e4086ef5c309d1d3be",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:50050",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/traceparent-invalid"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 785208,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "baggage-only",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/baggage-only\nConnection: close\nbaggage: k=v\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "6dec6b07d7bd6b5cbad58ea13585a87c",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:50166",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/baggage-only"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 705167,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "forwarded-for",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/forwarded-for\nConnection: close\nX-Forwarded-For: 203.0.113.7, 10.0.0.1\nX-Forwarded-For: 192.0.2.1\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "14725a8d80db00a7b5c8d2b1259ea15c",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:203.0.113.7",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:50299",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/forwarded-for"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 697625,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "forwarded-for-port",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/forwarded-for-port\nConnection: close\nX-Forwarded-For: 203.0.113.7:55\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "de1f93c83d988f86cb5c8c0e51bcd4b3",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:203.0.113.7",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:50451",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/forwarded-for-port"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 519208,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "forwarded-header",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/forwarded-header\nConnection: close\nForwarded: for=198.51.100.9:4711;proto=https;host=front.example.test:9443\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "17dfe196e4d66dce62c9a6c2594ad819",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:198.51.100.9",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:50710",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:front.example.test",
+                "server.port": "LONG:9443",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:https",
+                "user_agent.original": "STRING:jago-oracle/forwarded-header"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 611334,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "forwarded-ipv6",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/forwarded-ipv6\nConnection: close\nX-Forwarded-For: [2001:db8::1]\nForwarded: for=\"[2001:db8::2]:1234\"\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "a68fc3674d7170493a309537dcd9452b",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:2001:db8::2",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:50948",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/forwarded-ipv6"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 626667,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "forwarded-x-headers",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/forwarded-x-headers\nConnection: close\nX-Forwarded-Host: xfh.example.test:7000\nX-Forwarded-Proto: https\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "23daa17007860bd0330f806d8ff38d26",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:51251",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:xfh.example.test",
+                "server.port": "LONG:7000",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:https",
+                "user_agent.original": "STRING:jago-oracle/forwarded-x-headers"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 659125,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "two-user-agents",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/two-user-agents\nConnection: close\nUser-Agent: second\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "de8379551586a148531dd1eb35b25fd1",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:51516",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/two-user-agents"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 928167,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "early-filter-no-span",
+          "raw": "GET /early HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/early-filter-no-span\nConnection: close\n\n",
+          "status": "HTTP/1.1 418",
+          "spans": []
+        },
+        {
+          "name": "guard-filter-401",
+          "raw": "GET /guarded HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/guard-filter-401\nConnection: close\n\n",
+          "status": "HTTP/1.1 401",
+          "spans": [
+            {
+              "name": "GET",
+              "kind": "SERVER",
+              "trace": "b980617756b07bedb636049aed2fa596",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:401",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:52117",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/guarded",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/guard-filter-401"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 187625,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "host-without-port",
+          "raw": "GET /hello HTTP/1.1\nHost: h.example.test\nUser-Agent: jago-oracle/host-without-port\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "5a5448a35f3f289bc075952015e6a2b8",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:52304",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:h.example.test",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/host-without-port"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 732584,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "host-ipv6",
+          "raw": "GET /hello HTTP/1.1\nHost: [::1]:8080\nUser-Agent: jago-oracle/host-ipv6\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "75c37f93cd8d4e3a42499609f11bdeeb",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:52444",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:[",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/host-ipv6"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 857125,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "http-1.0-no-host",
+          "raw": "GET /hello HTTP/1.0\nUser-Agent: jago-oracle/http-1.0-no-host\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "8f10d79e411cad8242dd8ea011b1a14c",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:52556",
+                "network.protocol.version": "STRING:1.0",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/http-1.0-no-host"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 1559625,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "no-user-agent",
+          "raw": "GET /items/7 HTTP/1.1\nHost: api.example.test:8080\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /items/{id}",
+              "kind": "SERVER",
+              "trace": "4f7e16a79b487d6ea9ca04464e1d9936",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/items/{id}",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:52792",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/items/7",
+                "url.scheme": "STRING:http"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 673625,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "unknown-method",
+          "raw": "PURGE /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/unknown-method\nConnection: close\n\n",
+          "status": "HTTP/1.1 405",
+          "spans": [
+            {
+              "name": "HTTP",
+              "kind": "SERVER",
+              "trace": "5c4ae7c71215be44b41c40deca3f6746",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:_OTHER",
+                "http.request.method_original": "STRING:PURGE",
+                "http.response.status_code": "LONG:405",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:53134",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/unknown-method"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 575917,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "unknown-method-any-route",
+          "raw": "PURGE /any HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/unknown-method-any-route\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "HTTP /any",
+              "kind": "SERVER",
+              "trace": "374dd96e5ca7b320f9eb2b5dba61e095",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:_OTHER",
+                "http.request.method_original": "STRING:PURGE",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/any",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:53428",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/any",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/unknown-method-any-route"
+              },
+              "resource": {
+                "deployment.environment": "STRING:test",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4dd5be05-3657-4084-bf39-7bb0e7eb56e9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 967291,
+              "events": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "context-path",
+      "properties": [
+        "--server.servlet.context-path=/svc"
+      ],
+      "requests": [
+        {
+          "name": "200",
+          "raw": "GET /svc/hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/200\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /svc/hello",
+              "kind": "SERVER",
+              "trace": "53f838a34239c0720e965b2bbb9f0596",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/svc/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:62718",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/svc/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/200"
+              },
+              "resource": {
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:301c9a26-7520-473c-950d-7281f1c56bde",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 49062084,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "path-variable",
+          "raw": "GET /svc/items/42 HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/path-variable\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /svc/items/{id}",
+              "kind": "SERVER",
+              "trace": "17e53f42d9feef3b1014dc9245075751",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/svc/items/{id}",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:63079",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/svc/items/42",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/path-variable"
+              },
+              "resource": {
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:301c9a26-7520-473c-950d-7281f1c56bde",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 5543042,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "404",
+          "raw": "GET /svc/nothing HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/404\nConnection: close\n\n",
+          "status": "HTTP/1.1 404",
+          "spans": [
+            {
+              "name": "GET",
+              "kind": "SERVER",
+              "trace": "f3b7a021b936d1e4c21952270d94adbe",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:404",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:63225",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/svc/nothing",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/404"
+              },
+              "resource": {
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:301c9a26-7520-473c-950d-7281f1c56bde",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 3545459,
+              "events": []
+            }
+          ]
+        },
+        {
+          "name": "outside-context",
+          "raw": "GET /other HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/outside-context\nConnection: close\n\n",
+          "status": "HTTP/1.1 404",
+          "spans": []
+        }
+      ]
+    },
+    {
+      "name": "service-name",
+      "properties": [
+        "--otel.service.name=override-service",
+        "--otel.resource.attributes=a=1,b=two%20words"
+      ],
+      "requests": [
+        {
+          "name": "200",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/200\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "5e4a7626c16996eb1373615ab1c0e6b0",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:62511",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/200"
+              },
+              "resource": {
+                "a": "STRING:1",
+                "b": "STRING:two words",
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:4afcba38-a2c4-4ed9-a59e-abca831997c6",
+                "service.name": "STRING:override-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 123154625,
+              "events": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "resource-service-name",
+      "properties": [
+        "--otel.resource.attributes=service.name=from-attributes"
+      ],
+      "requests": [
+        {
+          "name": "200",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/200\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "958b83afa08f2fda742a7d53766ef84d",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:61453",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/200"
+              },
+              "resource": {
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:183695b0-e969-4c30-84e3-533d895600fa",
+                "service.name": "STRING:from-attributes",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 67695750,
+              "events": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sampler-parentbased-off",
+      "properties": [
+        "--otel.traces.sampler=parentbased_always_off"
+      ],
+      "requests": [
+        {
+          "name": "root",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/root\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": []
+        },
+        {
+          "name": "sampled-parent",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/sampled-parent\nConnection: close\ntraceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "0af7651916cd43dd8448eb211c80319c",
+              "parent": "b7ad6b7169203331",
+              "parentRemote": true,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:62305",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/sampled-parent"
+              },
+              "resource": {
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:d6373054-347f-42bd-bc84-d092105f497d",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 1439166,
+              "events": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sampler-always-off",
+      "properties": [
+        "--otel.traces.sampler=always_off"
+      ],
+      "requests": [
+        {
+          "name": "root",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/root\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": []
+        },
+        {
+          "name": "sampled-parent",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/sampled-parent\nConnection: close\ntraceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": []
+        }
+      ]
+    },
+    {
+      "name": "propagators-none",
+      "properties": [
+        "--otel.propagators=none"
+      ],
+      "requests": [
+        {
+          "name": "sampled-parent",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/sampled-parent\nConnection: close\ntraceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "8f3d2c5249206087360aeaac7bad76c8",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:61455",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/sampled-parent"
+              },
+              "resource": {
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:47b902cc-bad5-4850-b0d5-46f5ae287bd8",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 205275334,
+              "events": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "propagators-baggage-only",
+      "properties": [
+        "--otel.propagators=baggage"
+      ],
+      "requests": [
+        {
+          "name": "sampled-parent",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/sampled-parent\nConnection: close\ntraceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "482a83681f254c36749a06614304d8bf",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:62765",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/sampled-parent"
+              },
+              "resource": {
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:95849d0e-da75-477e-8c67-50d122b627a9",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 19814500,
+              "events": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sdk-disabled",
+      "properties": [
+        "--otel.sdk.disabled=true"
+      ],
+      "requests": [
+        {
+          "name": "200",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/200\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": []
+        }
+      ]
+    },
+    {
+      "name": "webmvc-disabled",
+      "properties": [
+        "--otel.instrumentation.spring-webmvc.enabled=false"
+      ],
+      "requests": [
+        {
+          "name": "200",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/200\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": []
+        }
+      ]
+    },
+    {
+      "name": "common-disabled",
+      "properties": [
+        "--otel.instrumentation.common.default-enabled=false"
+      ],
+      "requests": [
+        {
+          "name": "200",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/200\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": []
+        }
+      ]
+    },
+    {
+      "name": "webmvc-on-common-off",
+      "properties": [
+        "--otel.instrumentation.common.default-enabled=false",
+        "--otel.instrumentation.spring-webmvc.enabled=true"
+      ],
+      "requests": [
+        {
+          "name": "200",
+          "raw": "GET /hello HTTP/1.1\nHost: api.example.test:8080\nUser-Agent: jago-oracle/200\nConnection: close\n\n",
+          "status": "HTTP/1.1 200",
+          "spans": [
+            {
+              "name": "GET /hello",
+              "kind": "SERVER",
+              "trace": "6746058f846f292dffd757cad971eca2",
+              "parent": "0000000000000000",
+              "parentRemote": false,
+              "sampled": true,
+              "tracestate": "",
+              "status": "UNSET",
+              "statusDescription": "",
+              "attributes": {
+                "client.address": "STRING:127.0.0.1",
+                "http.request.method": "STRING:GET",
+                "http.response.status_code": "LONG:200",
+                "http.route": "STRING:/hello",
+                "network.peer.address": "STRING:127.0.0.1",
+                "network.peer.port": "LONG:61247",
+                "network.protocol.version": "STRING:1.1",
+                "server.address": "STRING:api.example.test",
+                "server.port": "LONG:8080",
+                "url.path": "STRING:/hello",
+                "url.scheme": "STRING:http",
+                "user_agent.original": "STRING:jago-oracle/200"
+              },
+              "resource": {
+                "host.arch": "STRING:aarch64",
+                "os.type": "STRING:darwin",
+                "os.version": "STRING:27.2.1",
+                "process.runtime.description": "STRING:Homebrew OpenJDK 64-Bit Server VM 21.0.13.1",
+                "process.runtime.name": "STRING:OpenJDK Runtime Environment",
+                "process.runtime.version": "STRING:21.0.13.1",
+                "service.instance.id": "STRING:ef6b1e1b-cf23-4d35-bd13-803abaa2cee4",
+                "service.name": "STRING:oracle-service",
+                "telemetry.distro.name": "STRING:opentelemetry-spring-boot-starter",
+                "telemetry.distro.version": "STRING:2.33.0",
+                "telemetry.sdk.language": "STRING:java",
+                "telemetry.sdk.name": "STRING:opentelemetry",
+                "telemetry.sdk.version": "STRING:1.67.0"
+              },
+              "scope": "io.opentelemetry.spring-webmvc-6.0",
+              "scopeVersion": "2.33.0-alpha",
+              "duration": 237120792,
+              "events": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

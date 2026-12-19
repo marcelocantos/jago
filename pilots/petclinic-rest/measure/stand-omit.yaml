@@ -1,0 +1,36 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# The reference stand of corpus/suites/spring-petclinic-rest/stand-jvm.yaml
+# with a participant left out of the application context: the original
+# jar, a jar of OmitBeans on its class path (PropertiesLauncher, the jar
+# the measure tool built, registered through META-INF/spring.factories)
+# and the beans to leave out in JAGO_OMIT / JAGO_DOWNGRADE. Run by
+# `measure`; the same environment variables as the reference stand plus
+# MEASURE_JAR.
+name: petclinic-jvm-without-a-participant
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -Dloader.path=${env:MEASURE_JAR}
+  - -Djago.omit=${env:JAGO_OMIT}
+  - -Djago.downgrade=${env:JAGO_DOWNGRADE}
+  - -cp
+  - ${env:PILOT_JAR}
+  - org.springframework.boot.loader.launch.PropertiesLauncher
+  - --server.port=${HTTP_PORT}
+  - --server.address=127.0.0.1
+  - --spring.profiles.active=postgres,jdbc
+  - --petclinic.security.enable=true
+  - --spring.docker.compose.enabled=false
+  - --spring.sql.init.mode=never
+env:
+  POSTGRES_URL: ${JDBC_URL}
+  POSTGRES_USER: ${DB_USER}
+  POSTGRES_PASS: ${DB_PASSWORD}
+ready:
+  http: /petclinic/actuator/health
+  timeout: 180s
+stop:
+  timeout: 30s

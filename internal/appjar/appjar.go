@@ -8,10 +8,13 @@ package appjar
 import (
 	"archive/zip"
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -46,11 +49,15 @@ type Entry struct {
 // of the same name in the same jar, and the copy in any other jar.
 // Which body a JVM loads depends on the runtime's version, on the
 // loader and on the order it gives the class path; four rounds of
-// review each found a case where choosing one was wrong, so nothing
-// is chosen: App.Classes holds the first body met and Variants every
-// other.
+// review each found a case where choosing one was wrong, so a caller
+// that must not miss code reads AllBodies (the first body met, then every
+// other). Only ClassIssue says when the first body is
+// proven to be the one that loads: an ordinary class-path copy in
+// another jar is shadowed by it, as the JVM resolves it.
 type Variant struct {
 	Class *classfile.Class
+	// Origin is set for an ordinary class-path entry in a dependency jar.
+	Origin string
 	// Label says what the variant is, for a report.
 	Label string
 	Raw   []byte
@@ -63,8 +70,17 @@ type App struct {
 	Classes map[string]*Entry
 	// Jars are the dependency jar file names in class-path order.
 	Jars []string
+	// classPathIndex is the position of each jar named by the archive's
+	// BOOT-INF/classpath.idx, by file name. Only a jar in the index has an
+	// order the Boot launcher states; nil when the archive has no index.
+	classPathIndex map[string]int
+	// nested are the jars loaded from inside a Boot archive, by file name.
+	nested map[string]bool
 	// Resources are the application's own non-class files by path.
 	Resources map[string][]byte
+	// DuplicateConfiguration lists packaged configuration resource paths
+	// with multiple application entries.
+	DuplicateConfiguration []string
 	// LibMeta holds the files under META-INF/ of each dependency jar
 	// that Spring reads at the definition phase (spring.factories,
 	// META-INF/spring/*, configuration metadata), by path, in
@@ -73,6 +89,8 @@ type App struct {
 	// LibResources records which non-class paths exist in dependency
 	// jars (for resource conditions), without their content.
 	LibResources map[string]bool
+	// LibDirectories are explicit archive entries visible to class-path scanners.
+	LibDirectories map[string]map[string]bool
 	// Skipped lists class files that could not be parsed, with the error.
 	Skipped []string
 	// Duplicates lists application class files that name a class
@@ -85,10 +103,11 @@ type App struct {
 	// nil when it has none. It is not in Classes: it is no class of
 	// the application's code, but it carries annotations.
 	ModuleDescriptor *classfile.Class
-	// Variants are the alternative bodies of classes, by internal
-	// name, in the order found. Anything that must not miss code a
-	// JVM can run (the sweep) reads them as well as Classes.
-	Variants map[string][]*Variant
+	// variants are the alternative bodies of classes, by internal
+	// name, in the order found. They are private: whether a class has one
+	// definition is ClassIssue's answer, and a caller that must not miss
+	// code a JVM can run (the sweep) reads AllBodies.
+	variants map[string][]*Variant
 	// Modules are the dependency jars adopted as the project's own
 	// modules (see AdoptModules), sorted.
 	Modules []string
@@ -100,11 +119,25 @@ type LibFile struct {
 	Data []byte
 }
 
+// LoadArchive loads an archive from the bytes already read by the caller.
+func LoadArchive(data []byte) (*App, error) {
+	app := newApp()
+	if err := app.loadJar(data, OriginApp); err != nil {
+		return nil, err
+	}
+	sort.Strings(app.Skipped)
+	return app, nil
+}
+
+func newApp() *App {
+	return &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}, LibDirectories: map[string]map[string]bool{}, variants: map[string][]*Variant{}}
+}
+
 // Load reads a Spring Boot executable jar (BOOT-INF layout), a plain
 // jar, or a directory of classes. extraJars are added to the class path
 // after the application's own entries, in the order given.
 func Load(path string, extraJars []string) (*App, error) {
-	app := &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}, Variants: map[string][]*Variant{}}
+	app := newApp()
 	info, err := os.Stat(path)
 	if err != nil {
 		return nil, err
@@ -188,6 +221,12 @@ func (app *App) loadJar(data []byte, origin string) error {
 	var versions []versioned
 	for _, f := range zr.File {
 		if f.FileInfo().IsDir() {
+			if origin != OriginApp {
+				if app.LibDirectories[origin] == nil {
+					app.LibDirectories[origin] = map[string]bool{}
+				}
+				app.LibDirectories[origin][strings.TrimSuffix(f.Name, "/")] = true
+			}
 			continue
 		}
 		name := f.Name
@@ -219,7 +258,8 @@ func (app *App) loadJar(data []byte, origin string) error {
 			name = strings.TrimPrefix(name, "WEB-INF/classes/")
 		case boot && origin == OriginApp:
 			// The Boot loader and archive metadata are not application code.
-			if name == "BOOT-INF/classpath.idx" || name == "META-INF/MANIFEST.MF" {
+			if name == "BOOT-INF/classpath.idx" || name == "META-INF/MANIFEST.MF" ||
+				name == "WEB-INF/web.xml" || name == "META-INF/context.xml" {
 				b, err := readZip(f)
 				if err != nil {
 					return err
@@ -247,14 +287,16 @@ func (app *App) loadJar(data []byte, origin string) error {
 			app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: v.data, VersionDir: v.dir}
 			continue
 		}
-		app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: versionsPrefix + v.dir + " in " + origin, Raw: v.data})
+		app.variants[c.Name] = append(app.variants[c.Name], &Variant{Class: c, Label: versionsPrefix + v.dir + " in " + origin, Raw: v.data})
 	}
 	if idx, ok := app.Resources["BOOT-INF/classpath.idx"]; ok && origin == OriginApp {
 		order := map[string]int{}
+		app.classPathIndex = map[string]int{}
 		for i, line := range strings.Split(string(idx), "\n") {
 			line = strings.Trim(strings.TrimPrefix(strings.TrimSpace(line), "- "), `"`)
 			if line != "" {
 				order[line] = i
+				app.classPathIndex[path.Base(line)] = i
 			}
 		}
 		sort.SliceStable(nested, func(i, j int) bool {
@@ -273,6 +315,10 @@ func (app *App) loadJar(data []byte, origin string) error {
 		}
 		name := filepath.Base(f.Name)
 		app.Jars = append(app.Jars, name)
+		if app.nested == nil {
+			app.nested = map[string]bool{}
+		}
+		app.nested[name] = true
 		if err := app.loadJar(b, name); err != nil {
 			return fmt.Errorf("%s: %w", f.Name, err)
 		}
@@ -334,6 +380,19 @@ func readZip(f *zip.File) ([]byte, error) {
 	return io.ReadAll(rc)
 }
 
+// IsBootConfiguration identifies the conventional packaged Boot
+// and Cloud configuration names, including profile documents.
+func IsBootConfiguration(name string) bool {
+	base := path.Base(name)
+	ext := path.Ext(base)
+	if ext != ".properties" && ext != ".yaml" && ext != ".yml" {
+		return false
+	}
+	base = strings.TrimSuffix(base, ext)
+	return base == "application" || base == "bootstrap" ||
+		strings.HasPrefix(base, "application-") || strings.HasPrefix(base, "bootstrap-")
+}
+
 func (app *App) add(name string, data []byte, origin string) {
 	if !strings.HasSuffix(name, ".class") {
 		// A class file under another name: a loader of the
@@ -342,18 +401,22 @@ func (app *App) add(name string, data []byte, origin string) {
 		if bytes.HasPrefix(data, classMagic) {
 			if c, err := classfile.Parse(data); err == nil {
 				if _, ok := app.Classes[c.Name]; ok {
-					app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: "the resource " + name + " in " + origin, Raw: data})
+					app.variants[c.Name] = append(app.variants[c.Name], &Variant{Class: c, Label: "the resource " + name + " in " + origin, Raw: data})
 				} else {
 					app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data, Resource: name}
 				}
 			}
 		}
 		if origin == OriginApp {
+			if _, duplicate := app.Resources[name]; duplicate && (IsBootConfiguration(name) || strings.HasSuffix(name, ".properties")) {
+				app.DuplicateConfiguration = append(app.DuplicateConfiguration, name)
+			}
 			app.Resources[name] = data
 			return
 		}
 		app.LibResources[name] = true
-		if name == "META-INF/spring.factories" || name == "META-INF/spring.components" || strings.HasPrefix(name, "META-INF/services/") || strings.HasPrefix(name, "META-INF/spring/") || strings.HasSuffix(name, "spring-configuration-metadata.json") || name == "META-INF/spring-autoconfigure-metadata.properties" {
+		if IsBootConfiguration(name) || strings.HasSuffix(name, ".properties") || name == "META-INF/web-fragment.xml" ||
+			name == "META-INF/context.xml" || name == "META-INF/spring.factories" || name == "META-INF/spring.components" || strings.HasPrefix(name, "META-INF/services/") || strings.HasPrefix(name, "META-INF/spring/") || strings.HasSuffix(name, "spring-configuration-metadata.json") || name == "META-INF/spring-autoconfigure-metadata.properties" {
 			app.LibMeta[name] = append(app.LibMeta[name], LibFile{Jar: origin, Data: data})
 		}
 		return
@@ -374,6 +437,10 @@ func (app *App) add(name string, data []byte, origin string) {
 		app.Skipped = append(app.Skipped, origin+": "+name+": "+err.Error())
 		return
 	}
+	entryOrigin, resource := origin, ""
+	if name != c.Name+".class" {
+		entryOrigin, resource = "", name
+	}
 	if prev, dup := app.Classes[c.Name]; dup {
 		if prev.Origin == origin && prev.VersionDir == "" {
 			// Two entries of one name in one archive. The JDK's zip
@@ -382,14 +449,214 @@ func (app *App) add(name string, data []byte, origin string) {
 			if origin == OriginApp {
 				app.Duplicates = append(app.Duplicates, name)
 			}
-			app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: prev.Class, Label: "an earlier entry of the same name in " + origin, Raw: prev.Raw})
-			prev.Class, prev.Raw = c, data
+			priorOrigin := origin
+			if prev.Resource != "" {
+				priorOrigin = ""
+			}
+			app.variants[c.Name] = append(app.variants[c.Name], &Variant{Class: prev.Class, Origin: priorOrigin, Label: "an earlier entry of the same name in " + origin, Raw: prev.Raw})
+			prev.Class, prev.Raw, prev.Resource = c, data, resource
 			return
 		}
-		app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: "the copy in " + origin, Raw: data})
+		app.variants[c.Name] = append(app.variants[c.Name], &Variant{Class: c, Origin: entryOrigin, Label: "the copy in " + origin, Raw: data})
 		return
 	}
-	app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data}
+	app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data, Resource: resource}
+}
+
+// AllBodies returns every body the archive holds for a class: the first
+// in class-path order, then each variant. The sweep reads it so that it
+// misses no code a JVM could run, whichever body loads.
+func (app *App) AllBodies(name string) []*classfile.Class {
+	entry := app.Classes[name]
+	if entry == nil {
+		return nil
+	}
+	out := []*classfile.Class{entry.Class}
+	for _, v := range app.variants[name] {
+		out = append(out, v.Class)
+	}
+	return out
+}
+
+// Alternates returns the bodies of a class other than the first. A caller
+// that needs only to know whether the class is one definition asks
+// ClassIssue, not this: it exists for the class-path scan, which reads
+// every copy it can see.
+func (app *App) Alternates(name string) []*Variant { return app.variants[name] }
+
+// AddVariant records another body of a class, as the loader does for a
+// copy it meets after the first. A test that needs a class with a second
+// body builds it with this.
+func (app *App) AddVariant(name string, v *Variant) {
+	if app.variants == nil {
+		app.variants = map[string][]*Variant{}
+	}
+	app.variants[name] = append(app.variants[name], v)
+}
+
+// ClassIssue says why the class has no single ordinary class-path
+// definition, or "" when it has one. A class has one when its first body
+// in class-path order is an ordinary class file of a dependency jar or the
+// application, and every other body is an ordinary class-path copy in
+// another jar: a byte-identical copy is the same definition, and a
+// differing copy is shadowed by the first, which is the one the JVM
+// loads (see ClassConflict). A body that is not a class-path entry of
+// another jar (a class file under another name, a META-INF/versions
+// copy, a second entry of one archive that differs) is chosen by the
+// runtime or the loader, so it is not proven and stays refused. The
+// text names every body with its jar and short digest.
+func (app *App) ClassIssue(name string) string {
+	entry := app.Classes[name]
+	if entry == nil {
+		return "no definition on the class path"
+	}
+	reason := ""
+	switch {
+	case entry.Resource != "":
+		reason = "its first body is the class file " + entry.Resource + ", not a class-path entry"
+	case entry.VersionDir != "":
+		reason = "its first body is a copy under " + versionsPrefix + entry.VersionDir
+	}
+	for _, v := range app.variants[name] {
+		if reason != "" {
+			break
+		}
+		switch {
+		case v.Origin == "":
+			reason = "another body is not a class-path entry of a jar: " + v.Label
+		case v.Origin == entry.Origin && !bytes.Equal(v.Raw, entry.Raw):
+			reason = "one archive holds differing entries of the name: " + v.Label
+		case !bytes.Equal(v.Raw, entry.Raw) && !app.loadsBefore(entry, v.Origin):
+			reason = "the class-path order of " + app.loadingJar(name) + " and " + v.Origin + " is not stated by BOOT-INF/classpath.idx"
+		}
+	}
+	if reason == "" {
+		return ""
+	}
+	return reason + "; bodies: " + strings.Join(app.bodyList(name), "; ")
+}
+
+// loadsBefore reports whether the launcher's class path puts the jar of the
+// entry's body before another jar. It is proven only for the
+// application's own classes against a nested jar (BOOT-INF/classes come
+// first) and for two jars that BOOT-INF/classpath.idx lists. Without an
+// index the order of the libraries is the archive's, and a JVM started
+// another way (a different launcher, an IDE, a hand-written class path)
+// may differ.
+func (app *App) loadsBefore(entry *Entry, other string) bool {
+	jar := entry.Origin
+	if entry.Module != "" {
+		jar = entry.Module
+	}
+	if jar == OriginApp {
+		return app.nested[other] // the launcher puts BOOT-INF/classes first
+	}
+	at, ok := app.classPathIndex[jar]
+	otherAt, otherOK := app.classPathIndex[other]
+	return ok && otherOK && at < otherAt
+}
+
+// OrdinaryClass reports whether ClassIssue finds the class acceptable:
+// the body the class path loads first is the definition, wherever it has
+// byte-identical or shadowed ordinary copies.
+func (app *App) OrdinaryClass(name string) bool { return app.ClassIssue(name) == "" }
+
+// ClassConflict names the differing definitions of an ordinary class, or
+// returns "" when the copies are byte-identical or the class is not
+// ordinary (ClassIssue then says why). The jar first in class-path order
+// is the one Boot's loader and the JVM use; the others are shadowed.
+func (app *App) ClassConflict(name string) string {
+	entry := app.Classes[name]
+	if entry == nil || app.ClassIssue(name) != "" {
+		return ""
+	}
+	differ := false
+	for _, v := range app.variants[name] {
+		differ = differ || !bytes.Equal(v.Raw, entry.Raw)
+	}
+	if !differ {
+		return ""
+	}
+	return name + ": differing definitions on the class path; the first in class-path order loads and shadows the rest; bodies: " + strings.Join(app.bodyList(name), "; ")
+}
+
+// ClassConflicts groups the conflicts of the named classes by the jars
+// involved, one line for each set of jars, so an operation that reaches a
+// whole library copied twice (every class of org.objectweb.asm) reads as
+// one fact, not one line per class. Each line says which jar loads first
+// and shadows which, and gives every class with the short digest of the
+// body that loads and of the shadowed one. Classes without a conflict, or
+// not ordinary (ClassIssue), are left out.
+func (app *App) ClassConflicts(names []string) []string {
+	byJars := map[string][]string{}
+	for _, name := range names {
+		if app.ClassConflict(name) == "" {
+			continue
+		}
+		entry := app.Classes[name]
+		var shadowed, digests []string
+		seen := map[string]bool{}
+		for _, v := range app.variants[name] {
+			jar := v.Origin
+			if bytes.Equal(v.Raw, entry.Raw) || seen[jar] {
+				continue
+			}
+			seen[jar] = true
+			shadowed = append(shadowed, jar)
+			digests = append(digests, "sha256:"+ShortDigest(v.Raw))
+		}
+		key := app.loadingJar(name) + " loads first and shadows " + strings.Join(shadowed, ", ") + " for classes with differing definitions: "
+		byJars[key] = append(byJars[key], name+" sha256:"+ShortDigest(entry.Raw)+" vs "+strings.Join(digests, ", "))
+	}
+	var out []string
+	for key, classes := range byJars {
+		sort.Strings(classes)
+		out = append(out, fmt.Sprintf("%s%d: %s", key, len(classes), strings.Join(classes, "; ")))
+	}
+	sort.Strings(out)
+	return out
+}
+
+// loadingJar names where the first body of a class is: its jar, or the
+// application's own classes.
+func (app *App) loadingJar(name string) string {
+	entry := app.Classes[name]
+	where := entry.Origin
+	if entry.Module != "" {
+		where = entry.Module // adopted: the jar it came from, not "app"
+	}
+	if where == OriginApp {
+		where = "the application's own classes"
+	}
+	return where
+}
+
+// bodyList describes every body of a class, the first in class-path
+// order first, each with its jar and a short SHA-256.
+func (app *App) bodyList(name string) []string {
+	entry := app.Classes[name]
+	if entry == nil {
+		return nil
+	}
+	where := app.loadingJar(name)
+	switch {
+	case entry.Resource != "":
+		where = "the class file " + entry.Resource + " in " + where
+	case entry.VersionDir != "":
+		where = versionsPrefix + entry.VersionDir + " in " + where
+	}
+	out := []string{"loads first: " + where + " sha256:" + ShortDigest(entry.Raw)}
+	for _, v := range app.variants[name] {
+		out = append(out, v.Label+" sha256:"+ShortDigest(v.Raw))
+	}
+	return out
+}
+
+// ShortDigest is the first eight hex digits of the SHA-256 of a class
+// file, enough to tell the bodies of a class apart in a message.
+func ShortDigest(raw []byte) string {
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:4])
 }
 
 // AdoptModules makes the classes of some dependency jars the

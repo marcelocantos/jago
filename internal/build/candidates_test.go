@@ -58,13 +58,10 @@ var participantFixtures = []participantFixture{
 		unmodelled: map[string]string{
 			"org/springframework/boot/data/jpa/autoconfigure/DataJpaRepositoriesAutoConfiguration$JpaRepositoriesImportSelector": "registers a repository bean for every interface it finds by scanning, and the JPA infrastructure beans",
 			"webMvcObservationFilter":                                    "a FilterRegistrationBean of ServerHttpObservationFilter; no pack records what it does to a request",
-			"authorizationProxyFactory":                                  "a SmartInitializingSingleton of method security's authorization proxies (not modelled)",
-			"entityManagerFactory":                                       "a FactoryBean (LocalContainerEntityManagerFactoryBean) whose product is the JPA EntityManagerFactory",
 			"healthEndpointGroupMembershipValidator":                     "a SmartInitializingSingleton of the actuator's health endpoint (not modelled)",
 			"healthEndpointGroupsBeanPostProcessor":                      "a BeanPostProcessor of the actuator's health groups (not modelled)",
 			"jdbcConnectionDetailsHikariBeanPostProcessor":               "a BeanPostProcessor that applies JDBC connection details to the Hikari pool (not modelled)",
 			"meterRegistryPostProcessor":                                 "a BeanPostProcessor that configures meter registries (not modelled)",
-			"methodValidationPostProcessor":                              "modelled only while no application class is @Validated, and this application has one",
 			"metricsRepositoryMethodInvocationListenerBeanPostProcessor": "a BeanPostProcessor that adds metrics to Spring Data repositories (not modelled)",
 			"observationRegistryPostProcessor":                           "a BeanPostProcessor that configures the observation registry (not modelled)",
 			"org.springframework.aop.config.internalAutoProxyCreator":    "the auto-proxy creator: proxies every bean an advisor applies to (not modelled as a processor)",
@@ -304,4 +301,44 @@ func TestRedisRepositoriesDisabled(t *testing.T) {
 		t.Errorf("jago only %v, undecided %v, missing %v, denied %v", rep.JagoOnly, rep.Undecided, rep.NoCandidate, rep.DeniedByJago)
 	}
 	t.Logf("default %d, disabled %d, agreed %d", len(on.Beans), len(off.Beans), rep.Both)
+}
+
+// web_handlers_covered excuses an annotated controller, or an
+// interface only controllers implement, and nothing else: an annotated
+// bean that is not a handler still makes the processor a question
+// (🎯T29.1: methodValidationPostProcessor on petclinic's @Validated
+// OpenAPI interfaces).
+func TestWebHandlersCoveredExcusesOnlyHandlers(t *testing.T) {
+	parts, err := packs.LoadParticipants()
+	if err != nil {
+		t.Fatal(err)
+	}
+	app, err := appjar.Load(pilotJar(t, "spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ix := &spring.Index{App: app, Participants: parts}
+	reach := func(covered bool, annotations ...string) string {
+		return processorReach(ix, &packs.Processor{UnlessAppAnnotated: annotations, WebHandlersCovered: covered})
+	}
+	const (
+		restController = "org/springframework/web/bind/annotation/RestController"
+		configuration  = "org/springframework/context/annotation/Configuration"
+		validated      = "org/springframework/validation/annotation/Validated"
+	)
+	if got := reach(false, restController); !strings.Contains(got, "is annotated @RestController") {
+		t.Errorf("without web_handlers_covered a controller counts: %q", got)
+	}
+	if got := reach(true, restController); got != "" {
+		t.Errorf("with web_handlers_covered a controller counts: %q", got)
+	}
+	if got := reach(true, configuration); !strings.Contains(got, "is annotated @Configuration") {
+		t.Errorf("a @Configuration class is not a handler and must count: %q", got)
+	}
+	if got := reach(true, validated); got != "" {
+		t.Errorf("petclinic's @Validated interfaces are the controllers' own: %q", got)
+	}
+	if got := reach(false, validated); !strings.Contains(got, "@Validated") {
+		t.Errorf("without web_handlers_covered the @Validated interface counts: %q", got)
+	}
 }

@@ -9,14 +9,19 @@ brew install marcelocantos/tap/jago
 `jago try` assesses a built Spring Boot jar offline. It needs no JDK
 and makes no network calls. See [docs/install.md](docs/install.md).
 
-Known issues, with fixes in progress for the next release:
+A Spring property (a Temporal namespace, a worker package) can be
+replaced by the environment, the command line, `SPRING_APPLICATION_JSON`
+or a file outside the jar, so a literal in the jar decides nothing by
+itself. `jago try` decides such a property only against a reference
+configuration you give it with `--config-dir` (required; an empty
+directory means "no other files"), `--config-arg`, `--config-env` and
+`--config-sysprop` (`java -D`); without one it names the property and
+quotes the packaged value.
 
-- A handler whose class file has no Code attribute can still be reported "would convert".
-- Component scanning set by a composed annotation, `@EnableAutoConfiguration` without a scan, scan exclusions or imported configuration can report the wrong application's routes.
-- Missing framework classes can give a complete report with zero operations.
-- With `--build`, an unreadable file in the build output can defeat the choice of the newly built jar.
-- In incomplete reports the JSON field `closes` can still be true; read `verdict`.
-- `jago ops` and `jago closure` still accept malformed classes. Use `jago try`.
+The assessment assumes Spring Boot's standard launcher and the
+framework providers it models. Anything registered or configured
+beyond that comes out unconfirmed rather than converting. JPA read
+support is not in this release.
 
 ## The idea
 

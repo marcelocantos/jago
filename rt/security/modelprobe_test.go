@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
@@ -63,23 +64,33 @@ func TestModelProbeEveryMember(t *testing.T) {
 		// then fails: a narrowed run is not a result.
 		boots = strings.Split(only, ",")
 	}
-	for _, boot := range boots {
-		t.Run(boot, func(t *testing.T) {
-			unmatched, refusals := modelProbe(t, boot)
-			for _, u := range unmatched {
-				missing[u]++
-			}
-			for key, outcome := range refusals {
-				row := measured[key]
-				if row == nil {
-					typ, member, _ := strings.Cut(key, "\t")
-					row = &refusalRow{typ: typ, member: member, outcome: map[string]string{}}
-					measured[key] = row
+	// The lines share nothing (each has its own scratch directories, a
+	// JVM and a go build, and the pack model is only read), so they run
+	// together. The group makes the parent wait for all four before it
+	// reads what they found.
+	var found sync.Mutex
+	t.Run("lines", func(t *testing.T) {
+		for _, boot := range boots {
+			t.Run(boot, func(t *testing.T) {
+				t.Parallel()
+				unmatched, refusals := modelProbe(t, boot)
+				found.Lock()
+				defer found.Unlock()
+				for _, u := range unmatched {
+					missing[u]++
 				}
-				row.outcome[lineOf(boot)] = outcome
-			}
-		})
-	}
+				for key, outcome := range refusals {
+					row := measured[key]
+					if row == nil {
+						typ, member, _ := strings.Cut(key, "\t")
+						row = &refusalRow{typ: typ, member: member, outcome: map[string]string{}}
+						measured[key] = row
+					}
+					row.outcome[lineOf(boot)] = outcome
+				}
+			})
+		}
+	})
 	var keys []string
 	for k := range missing {
 		keys = append(keys, k)

@@ -27,9 +27,9 @@ types:
     go: any
     members:
       "<init>()V": {go: "java.NewObject()"}
-      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)", workflow: forbidden}
       "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
-      "hashCode()I": {go: "java.HashCode($recv)"}
+      "hashCode()I": {go: "java.HashCode($recv)", workflow: forbidden}
       "getClass()Ljava/lang/Class;": {go: "java.GetClass($recv)"}
       "clone()Ljava/lang/Object;": {go: "java.Clone($recv)"}
       "wait()V": {go: "java.Wait($th, $recv)", thread: true}
@@ -616,7 +616,7 @@ types:
   java/lang/System:
     members:
       out: {go: "java.SystemOut"}
-      "identityHashCode(Ljava/lang/Object;)I": {go: "java.IdentityHashCode($0)"}
+      "identityHashCode(Ljava/lang/Object;)I": {go: "java.IdentityHashCode($0)", workflow: forbidden}
       "arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": {go: "java.ArrayCopyAny($0, $1, $2, $3, $4)"}
 
   java/io/PrintStream:
@@ -702,10 +702,11 @@ types:
       "toString()Ljava/lang/String;": {go: ToString}
       "compareTo(Ljava/lang/Enum;)I": {go: "$recv.CompareTo($0)"}
       "equals(Ljava/lang/Object;)Z": {go: "java.Same($recv, $0)"}
-      "hashCode()I": {go: "java.HashCode($recv)"}
+      "hashCode()I": {go: "java.HashCode($recv)", workflow: forbidden}
       "getDeclaringClass()Ljava/lang/Class;": {go: GetDeclaringClass}
 
   java/lang/Thread:
+    workflow: forbidden
     go: "*java.Thread"
     embed: java.Thread
     members:
@@ -728,6 +729,7 @@ types:
       "isInterrupted()Z": {go: IsInterrupted}
 
   java/lang/ThreadLocal:
+    workflow: forbidden
     go: "*java.ThreadLocal"
     members:
 
@@ -814,6 +816,7 @@ types:
     supers: [java/lang/RuntimeException]
     members:
       "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
   java/lang/NegativeArraySizeException:
     go: java.Throwable
     embed: java.NegativeArraySizeException

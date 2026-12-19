@@ -170,7 +170,7 @@ func (t *Timestamp) SetNanos(n int32) {
 	t.nanos = n
 }
 
-func (t *Timestamp) time() civil { return inZone(time.Unix(t.sec, int64(t.nanos)), DefaultZone) }
+func (t *Timestamp) time() civil { return inZone(time.Unix(t.sec, int64(t.nanos)), defaultZone()) }
 
 // ToString is Timestamp.toString: "yyyy-mm-dd hh:mm:ss.fffffffff" in
 // the default zone, with at least one fraction digit.
@@ -278,13 +278,13 @@ func TimestampValueOf(s string) *Timestamp {
 		}
 		nanos = v
 	}
-	return newTimestampAt(wallTime(n[0], time.Month(n[1]), n[2], n[3], n[4], n[5], nanos, DefaultZone))
+	return newTimestampAt(wallTime(n[0], time.Month(n[1]), n[2], n[3], n[4], n[5], nanos, defaultZone()))
 }
 
 // TimestampValueOfLocalDateTime is Timestamp.valueOf(LocalDateTime).
 func TimestampValueOfLocalDateTime(ldt any) *Timestamp {
 	p := parseISO(java.ToString(ldt))
-	return newTimestampAt(wallTime(p.year, time.Month(p.month), p.day, p.hour, p.minute, p.second, p.nanos, DefaultZone))
+	return newTimestampAt(wallTime(p.year, time.Month(p.month), p.day, p.hour, p.minute, p.second, p.nanos, defaultZone()))
 }
 
 // TimestampFrom is Timestamp.from(Instant).
@@ -318,7 +318,7 @@ func NewDate(millis int64) *Date {
 // GetTime is getTime.
 func (d *Date) GetTime() int64 { return d.millis }
 
-func (d *Date) time() civil { return inZone(time.UnixMilli(d.millis), DefaultZone) }
+func (d *Date) time() civil { return inZone(time.UnixMilli(d.millis), defaultZone()) }
 
 // ToString is Date.toString: "yyyy-mm-dd" in the default zone.
 func (d *Date) ToString() string { return sqlDateString(d.time()) }
@@ -352,13 +352,13 @@ func DateValueOf(s string) *Date {
 		}
 		n[i] = v
 	}
-	return NewDate(wallTime(n[0], time.Month(n[1]), n[2], 0, 0, 0, 0, DefaultZone).UnixMilli())
+	return NewDate(wallTime(n[0], time.Month(n[1]), n[2], 0, 0, 0, 0, defaultZone()).UnixMilli())
 }
 
 // DateValueOfLocalDate is Date.valueOf(LocalDate).
 func DateValueOfLocalDate(ld any) *Date {
 	p := parseISO(java.ToString(ld))
-	return NewDate(wallTime(p.year, time.Month(p.month), p.day, 0, 0, 0, 0, DefaultZone).UnixMilli())
+	return NewDate(wallTime(p.year, time.Month(p.month), p.day, 0, 0, 0, 0, defaultZone()).UnixMilli())
 }
 
 // Time is java.sql.Time: a time of day, held as an instant on
@@ -383,7 +383,7 @@ func NewTime(millis int64) *Time {
 // GetTime is getTime.
 func (t *Time) GetTime() int64 { return t.millis }
 
-func (t *Time) time() civil { return inZone(time.UnixMilli(t.millis), DefaultZone) }
+func (t *Time) time() civil { return inZone(time.UnixMilli(t.millis), defaultZone()) }
 
 // ToString is Time.toString: "hh:mm:ss" in the default zone.
 func (t *Time) ToString() string {
@@ -420,7 +420,7 @@ func TimeValueOf(s string) *Time {
 		}
 		n[i] = v
 	}
-	return NewTime(wallTime(1970, 1, 1, n[0], n[1], n[2], 0, DefaultZone).UnixMilli())
+	return NewTime(wallTime(1970, 1, 1, n[0], n[1], n[2], 0, defaultZone()).UnixMilli())
 }
 
 // PGobject is org.postgresql.util.PGobject: a value of a type the
@@ -657,4 +657,34 @@ func isoOffset(seconds int) string {
 		s += fmt.Sprintf(":%02d", seconds%60)
 	}
 	return s
+}
+
+// DateToUtil, TimeToUtil and TimestampToUtil are the widening of a
+// java.sql.Date, Time or Timestamp to the java.util.Date they extend
+// (the translator emits one where Java assigns one to the other with no
+// cast). The Go types differ, so the java.util.Date is a new value of
+// the same millisecond: a setTime on it does not reach the sql value,
+// and it is not an instance of the sql class. A null passes through.
+func DateToUtil(d *Date) *java.Date {
+	if d == nil {
+		return nil
+	}
+	return java.NewDateMillis(d.GetTime())
+}
+
+// TimeToUtil is DateToUtil for a java.sql.Time.
+func TimeToUtil(t *Time) *java.Date {
+	if t == nil {
+		return nil
+	}
+	return java.NewDateMillis(t.GetTime())
+}
+
+// TimestampToUtil is DateToUtil for a java.sql.Timestamp; its
+// nanoseconds beyond the millisecond are not part of a java.util.Date.
+func TimestampToUtil(t *Timestamp) *java.Date {
+	if t == nil {
+		return nil
+	}
+	return java.NewDateMillis(t.GetTime())
 }

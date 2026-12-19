@@ -46,8 +46,15 @@ func runTry(args []string) error {
 	out := fs.String("o", "", "write the JSON report to this file (text still goes to standard output unless -json)")
 	asJSON := fs.Bool("json", false, "print the JSON report on standard output instead of the text")
 	build := fs.Bool("build", false, "opt in to building a source checkout with Maven or Gradle; this runs the project's build and may use the network. The default does neither")
+	var refArgs, refEnv, refSys listFlag
+	refDir := fs.String("config-dir", "", "reference configuration: the working directory the application starts in (./application.*, ./config/); required with any other --config-* flag. Use an empty directory for \"none\"")
+	fs.Var(&refArgs, "config-arg", "reference configuration: a command-line argument the application starts with, such as --spring.profiles.active=prod (repeatable)")
+	fs.Var(&refEnv, "config-env", "reference configuration: an environment variable the application starts with, KEY=VALUE (repeatable); -D options in JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS and _JAVA_OPTIONS count as system properties")
+	fs.Var(&refSys, "config-sysprop", "reference configuration: a system property the java command line sets, KEY=VALUE for java -DKEY=VALUE -jar (repeatable)")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [-jpa-witness FILE] [--build] <app.jar | project directory>")
+		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [-jpa-witness FILE] [--build] [--config-dir DIR [--config-arg ARG]... [--config-env K=V]... [--config-sysprop K=V]...] <app.jar | project directory>")
+		fmt.Fprintln(fs.Output(), "A Spring property (such as a Temporal namespace) is decided only against the reference configuration; without one it is named, not decided.")
+		fmt.Fprintln(fs.Output(), "jago cannot see the java command line: with a reference configuration it assumes the only -D system properties are those given with --config-sysprop or in the JAVA option variables given with --config-env, and the report says so.")
 		fmt.Fprintln(fs.Output(), "The default reads one Spring Boot executable jar. It does not run the project and does not use the network.")
 		fs.PrintDefaults()
 	}
@@ -61,7 +68,22 @@ func runTry(args []string) error {
 		fs.Usage()
 		return fmt.Errorf("try: one jar or project directory is required")
 	}
-	rep, err := assess(tryOptions{Path: fs.Arg(0), Build: *build, JPAWitness: *facts})
+	opt := tryOptions{Path: fs.Arg(0), Build: *build, JPAWitness: *facts}
+	// A --config-dir given empty is a mistake to name, alone or not: it
+	// never means "no reference configuration".
+	dirGiven := false
+	fs.Visit(func(f *flag.Flag) { dirGiven = dirGiven || f.Name == "config-dir" })
+	if dirGiven || len(refArgs) != 0 || len(refEnv) != 0 || len(refSys) != 0 {
+		if *refDir == "" {
+			fs.Usage()
+			if dirGiven {
+				return fmt.Errorf("try: --config-dir is empty: give the directory the application starts in, where Spring reads ./application.* and ./config/ (an empty directory if it reads no files outside the jar)")
+			}
+			return fmt.Errorf("try: --config-arg, --config-env and --config-sysprop also need --config-dir, the directory the application starts in, where Spring reads ./application.* and ./config/ (give an empty directory if it reads no files outside the jar)")
+		}
+		opt.Reference = &spring.ReferenceConfig{Args: refArgs, Environ: refEnv, SystemProperties: refSys, Dir: *refDir}
+	}
+	rep, err := assess(opt)
 	if rep == nil {
 		return err
 	}
@@ -87,30 +109,65 @@ type tryOptions struct {
 	JPAWitness string
 	Path       string
 	Build      bool
+	// Reference is the configuration a Spring property is decided
+	// against. Nil means none was given and no property is decided.
+	Reference *spring.ReferenceConfig
+	// NoReference keeps a test from being given testReference.
+	NoReference bool
 }
 
 // tryReport is version 1 of the assessment.
 type tryReport struct {
-	Version          int             `json:"version"`
-	Tool             string          `json:"tool"`
-	Revision         string          `json:"revision"`
-	Input            string          `json:"input"`
-	Kind             string          `json:"kind"`
-	Status           string          `json:"status"` // complete or incomplete
-	Static           bool            `json:"static"`
-	Network          bool            `json:"network"`
-	NetworkPermitted bool            `json:"network_permitted,omitempty"`
-	Diagnostic       string          `json:"diagnostic,omitempty"`
-	Gaps             []Gap           `json:"gaps,omitempty"`
-	Build            buildInfo       `json:"build"`
-	Preflight        preflightInfo   `json:"preflight"`
-	Operations       []operationView `json:"operations"`
-	Shared           []sharedView    `json:"shared_blockers"`
-	Unknowns         []unknownView   `json:"unknowns"`
-	UnknownsChecked  unknownsChecked `json:"unknowns_checked"`
-	Sweep            *sweepNote      `json:"sweep,omitempty"`
-	Totals           tryTotals       `json:"totals"`
-	Analyses         []string        `json:"analyses"`
+	Version                 int             `json:"version"`
+	Tool                    string          `json:"tool"`
+	Revision                string          `json:"revision"`
+	Input                   string          `json:"input"`
+	Kind                    string          `json:"kind"`
+	Status                  string          `json:"status"` // complete or incomplete
+	Static                  bool            `json:"static"`
+	Network                 bool            `json:"network"`
+	NetworkPermitted        bool            `json:"network_permitted,omitempty"`
+	Diagnostic              string          `json:"diagnostic,omitempty"`
+	Gaps                    []Gap           `json:"gaps,omitempty"`
+	Build                   buildInfo       `json:"build"`
+	Preflight               preflightInfo   `json:"preflight"`
+	Operations              []operationView `json:"operations"`
+	Shared                  []sharedView    `json:"shared_blockers"`
+	Unknowns                []unknownView   `json:"unknowns"`
+	UnknownsChecked         unknownsChecked `json:"unknowns_checked"`
+	Sweep                   *sweepNote      `json:"sweep,omitempty"`
+	Totals                  tryTotals       `json:"totals"`
+	ExternalConfiguration   []string        `json:"external_configuration,omitempty"`
+	PackagedPropertySources []string        `json:"packaged_property_sources,omitempty"`
+	Analyses                []string        `json:"analyses"`
+	// ReferenceConfiguration says a reference configuration was given.
+	// It counts the arguments and variables and never echoes them.
+	ReferenceConfiguration *referenceView `json:"reference_configuration,omitempty"`
+	// OutsideConfiguration lists the Spring properties that outside
+	// configuration can override, which were asked for with no
+	// reference configuration, and how many operations depend on each.
+	OutsideConfiguration []outsideProperty `json:"outside_configuration,omitempty"`
+}
+
+type outsideProperty struct {
+	Name       string `json:"name"`
+	Operations int    `json:"operations"`
+}
+
+type referenceView struct {
+	Args             int    `json:"args"`
+	Environment      int    `json:"environment"`
+	SystemProperties int    `json:"system_properties"`
+	Directory        string `json:"directory,omitempty"`
+	// Assumption is what the decisions take as given that jago cannot
+	// see: the java command line's -D options.
+	Assumption string `json:"assumption"`
+}
+
+// sysPropAssumption states what a reference configuration takes as
+// given about the java command line, which jago cannot see.
+func sysPropAssumption(n int) string {
+	return fmt.Sprintf("the java command line sets no -D system property beyond the %s given with --config-sysprop; -D options in JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS and _JAVA_OPTIONS are read from --config-env", counted(n, "property"))
 }
 
 type buildInfo struct {
@@ -130,18 +187,23 @@ type preflightInfo struct {
 }
 
 type operationView struct {
-	Name                   string        `json:"name"`
-	Kind                   string        `json:"kind"`
-	Class                  string        `json:"class"`
-	Method                 string        `json:"method"`
-	Line                   int           `json:"line,omitempty"`
-	Closes                 bool          `json:"closes"`
-	WouldConvert           bool          `json:"would_convert"`
-	Claim                  string        `json:"claim"`
-	ConfigurationDependent bool          `json:"configuration_dependent,omitempty"`
-	Verdict                string        `json:"verdict,omitempty"`
-	First                  *blockerView  `json:"first_blocker,omitempty"`
-	Blockers               []blockerView `json:"blockers"`
+	Name                       string        `json:"name"`
+	Kind                       string        `json:"kind"`
+	Class                      string        `json:"class"`
+	Method                     string        `json:"method"`
+	Line                       int           `json:"line,omitempty"`
+	Closes                     bool          `json:"closes"`
+	WouldConvert               bool          `json:"would_convert"`
+	Claim                      string        `json:"claim"`
+	ConfigurationDependent     bool          `json:"configuration_dependent,omitempty"`
+	Verdict                    string        `json:"verdict,omitempty"`
+	First                      *blockerView  `json:"first_blocker,omitempty"`
+	ScopeNotes                 []string      `json:"scope_notes,omitempty"`
+	ControllerCallbackBlockers []blockerView `json:"controller_callback_blockers,omitempty"`
+	Blockers                   []blockerView `json:"blockers"`
+	// Temporal is the namespace, task queue and worker registration
+	// decided for a workflow or activity declaration.
+	Temporal *spring.TemporalFacts `json:"temporal,omitempty"`
 }
 
 type blockerView struct {
@@ -185,6 +247,7 @@ type tryTotals struct {
 	Operations      int `json:"operations"`
 	WouldConvert    int `json:"would_convert"`
 	WouldNotConvert int `json:"would_not_convert"`
+	Unconfirmed     int `json:"unconfirmed"`
 	SharedBlockers  int `json:"shared_blockers"`
 	Unknowns        int `json:"unknowns"`
 }
@@ -210,7 +273,21 @@ func newReport(path, kind string) *tryReport {
 // assess reads one executable jar, or, with Build, builds a checkout
 // first. The default path does not start a process and does not use
 // the network.
+// testReference stands in for a reference configuration when a test
+// leaves tryOptions.Reference nil. It is nil in the program, so a run
+// without --config-* flags decides no Spring property.
+var testReference *spring.ReferenceConfig
+
+// listFlag collects a repeated string flag.
+type listFlag []string
+
+func (l *listFlag) String() string     { return strings.Join(*l, " ") }
+func (l *listFlag) Set(v string) error { *l = append(*l, v); return nil }
+
 func assess(opt tryOptions) (*tryReport, error) {
+	if opt.Reference == nil && !opt.NoReference {
+		opt.Reference = testReference
+	}
 	kind, err := classify(opt.Path)
 	if err != nil {
 		rep := newReport(opt.Path, "")
@@ -224,7 +301,7 @@ func assess(opt tryOptions) (*tryReport, error) {
 			return nil, fmt.Errorf("try: -jpa-witness requires the executable jar")
 		}
 		if opt.Build && (kind == kindSource || kind == kindDirectory) {
-			return assessBuild(opt.Path)
+			return assessBuild(opt.Path, opt.Reference)
 		}
 		rep := newReport(opt.Path, kind)
 		rep.Status = "incomplete"
@@ -238,87 +315,139 @@ func assess(opt tryOptions) (*tryReport, error) {
 	if opt.Build {
 		rep := newReport(opt.Path, kind)
 		rep.Build.Note = "Input is already an executable jar. --build was not run."
-		err := fillReport(rep, opt.Path, opt.JPAWitness)
+		err := fillReport(rep, jarSource{direct: opt.Path}, opt.Reference, opt.JPAWitness)
 		return rep, err
 	}
 	rep := newReport(opt.Path, kindExecutable)
-	err = fillReport(rep, opt.Path, opt.JPAWitness)
+	err = fillReport(rep, jarSource{direct: opt.Path}, opt.Reference, opt.JPAWitness)
 	return rep, err
 }
 
-func fillReport(rep *tryReport, jar, facts string) error {
-	app, err := appjar.Load(jar, nil)
+func fillReport(rep *tryReport, source jarSource, ref *spring.ReferenceConfig, facts string) error {
+	app, origin, err := source.load()
+	evidence := assessmentEvidence{source: origin}
 	if err != nil {
 		rep.Analyses = []string{}
-		return finishReport(rep, loadGaps(err))
+		return finishReport(rep, evidence, nil, []Gap{{Stage: stageLoad, Reason: err.Error()}})
 	}
-	var gaps []Gap
-	gaps = append(gaps, applicationGaps(app)...)
+	application, gaps := identifyApplication(app)
+	evidence.application = application
 	cat, err := packs.LoadCatalog()
 	if err != nil {
 		rep.Analyses = []string{}
-		return finishReport(rep, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
+		return finishReport(rep, evidence, nil, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
 	}
 	model, err := packs.LoadModel()
 	if err != nil {
 		rep.Analyses = []string{}
-		return finishReport(rep, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
+		return finishReport(rep, evidence, nil, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
 	}
-	sw := sweep.Run(app, cat, model)
-	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
-	gaps = append(gaps, sweepGaps(sw)...)
-	an := closure.New(app, cat, model)
+	ix := &spring.Index{App: app, Reference: ref}
+	if ref != nil {
+		rep.ReferenceConfiguration = &referenceView{
+			Args: len(ref.Args), Environment: len(ref.Environ), SystemProperties: len(ref.SystemProperties),
+			Directory: ref.Dir, Assumption: sysPropAssumption(len(ref.SystemProperties)),
+		}
+	}
+	scan, scanProblems := ix.AssessScan(application.start)
+	evidence.scan = scan
+	rep.PackagedPropertySources = scan.PropertySources()
+	if scan.Covers(app, "") {
+		// Sweep and close classes Spring can register as application code,
+		// including those supplied by a nested archive.
+		app.AdoptClasses(func(name string) bool { return scan.Covers(app, name) })
+	}
+	an := closure.NewWithScan(app, cat, model, scan)
+	an.Config = ix
 	if facts != "" {
-		an.JPA, err = jparead.Load(app, jar, facts)
+		an.JPA, err = jparead.Load(app, source.jarPath(), facts)
 		if err != nil {
 			rep.Analyses = []string{"sweep"}
-			return finishReport(rep, append(gaps, Gap{Stage: stageClosure, Reason: err.Error()}))
+			return finishReport(rep, evidence, nil, append(gaps, Gap{Stage: stageClosure, Reason: err.Error()}))
 		}
 		rep.Analyses = append(rep.Analyses, "jpa-witness")
 	}
-	ix := an.Ix
-	pkgs, ownGaps := ownership(app, ix)
-	gaps = append(gaps, ownGaps...)
-	var ops []spring.Operation
-	for _, op := range ix.Operations() {
-		if len(pkgs) > 0 && !ownedOperation(op.Class, pkgs) {
-			continue
-		}
-		ops = append(ops, op)
+	sw := an.Sweep()
+	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
+	evidence.sweep = sw.BodyAttestation()
+	gaps = append(gaps, readGaps(sw.Skipped)...)
+	for _, problem := range scanProblems {
+		gaps = append(gaps, Gap{Stage: stageOwnership, Reason: problem})
 	}
+	channels, channelProblems, dynamic := ix.AssessChannels(application.start, scan, cat)
+	evidence.channels = channels
+	rep.ExternalConfiguration = channels.ExternalConfiguration()
+	for _, problem := range channelProblems {
+		gaps = append(gaps, Gap{Stage: stageOwnership, Reason: problem})
+	}
+	discovery, discoveryProblems := ix.AssessDiscovery(scan, sw.Missing)
+	evidence.discovery = discovery
+	for _, problem := range discoveryProblems {
+		gaps = append(gaps, Gap{Stage: stageRead, Reason: problem})
+	}
+	var attestations []operationEvidence
 	shared := map[string]*sharedView{}
 	var order []string
-	for _, op := range ops {
+	for _, checked := range ix.AssessmentOperations(scan) {
+		op := checked.Operation
 		res := an.Analyze(op)
 		view := operationView{
-			Name: op.Name, Kind: op.Kind, Class: op.Class, Method: op.Method,
-			Line:   methodLine(app, op.Class, op.Method),
-			Closes: res.Closes, WouldConvert: res.Closes, Claim: "static",
-			Blockers: []blockerView{},
+			Name: channels.OperationName(op), Kind: op.Kind, Class: op.Class, Method: op.Method,
+			Line: methodLine(app, op.Class, op.Method), Claim: "static",
+			Blockers: []blockerView{}, ScopeNotes: res.ScopeNotes, Temporal: op.Temporal,
+		}
+		for _, problem := range res.Unreadable() {
+			gaps = append(gaps, Gap{Stage: stageClosure, Subject: view.Name, Reason: problem})
 		}
 		if why := conditionWhy(ix, app, op); why != "" {
 			view.ConfigurationDependent = true
 			rep.Unknowns = append(rep.Unknowns, unknownView{
-				Kind: "configuration-dependent", Name: op.Name, Class: op.Class,
-				Detail: why + ". The closure claim above is static; whether this operation is active depends on configuration jago did not boot.",
+				Kind: "configuration-dependent", Name: view.Name, Class: op.Class,
+				Detail: why + ". Whether this operation is active depends on configuration jago did not boot.",
 			})
 			rep.UnknownsChecked.ConfigurationDependent++
 		}
-		if u, ok := placeholderUnknown(op); ok {
+		// A registered Kafka listener's topic and group placeholders are
+		// resolved by the binary at startup, as Spring resolves them;
+		// they change no code, so they are a scope note, not an unknown
+		// (docs/design/kafka.md section 5).
+		kafkaRegistered := spring.IsKafkaOperation(op) && checked.Registration.Covers(app, op)
+		if _, ok := placeholderUnknown(op); ok && kafkaRegistered {
+			view.ScopeNotes = append(view.ScopeNotes, "Topics and group come from properties the binary resolves at startup, as Spring does.")
+		} else if u, ok := placeholderUnknown(op); ok {
 			view.ConfigurationDependent = true
-			view.WouldConvert = false
+			u.Name = view.Name
 			rep.Unknowns = append(rep.Unknowns, u)
 			rep.UnknownsChecked.ConfigurationDependent++
 		}
 		switch op.Kind {
 		case "listener":
+			if kafkaRegistered {
+				break
+			}
 			rep.Unknowns = append(rep.Unknowns, unknownView{
 				Kind: "dynamic", Name: op.Name, Class: op.Class,
 				Detail: "A message or endpoint listener found from annotations. Whether it is registered depends on configuration. No boot was run.",
 			})
 			rep.UnknownsChecked.Dynamic++
+		case "workflow", "activity":
+			if u, ok := temporalUnknown(op); ok {
+				view.ConfigurationDependent = true
+				rep.Unknowns = append(rep.Unknowns, u)
+				rep.UnknownsChecked.ConfigurationDependent++
+			}
 		}
-		for i, b := range res.Blockers {
+		blockers := res.Blockers
+		// Keep the known primary blockers in their existing order. A
+		// controller hook can independently decide the negative verdict
+		// when no earlier blocker did.
+		if count := len(res.ControllerCallbackBlockers); count > 0 && count < len(blockers) {
+			for _, b := range res.ControllerCallbackBlockers {
+				view.ControllerCallbackBlockers = append(view.ControllerCallbackBlockers, viewBlocker(b))
+			}
+			blockers = blockers[:len(blockers)-count]
+		}
+		for i, b := range blockers {
 			bv := viewBlocker(b)
 			view.Blockers = append(view.Blockers, bv)
 			if i == 0 {
@@ -333,25 +462,25 @@ func fillReport(rep *tryReport, jar, facts string) error {
 				order = append(order, key)
 			}
 			sh.Operations++
-			sh.Names = append(sh.Names, op.Name)
+			sh.Names = append(sh.Names, view.Name)
 		}
-		if view.WouldConvert {
-			rep.Totals.WouldConvert++
-		} else {
-			rep.Totals.WouldNotConvert++
-		}
+		attestations = append(attestations, operationEvidence{
+			op: op, closure: res.Attestation(),
+			registration: checked.Registration,
+		})
 		rep.Operations = append(rep.Operations, view)
+	}
+	gap, detail := outsideConfigurationGap(ix.OutsideProperties(), ix.OutsideConditions(), rep.Operations)
+	if gap = withEntryNote(gap, outsideEntryNote(ix.OutsideEntries())); gap != nil {
+		gaps = append(gaps, *gap)
+		rep.OutsideConfiguration = detail
 	}
 	for _, u := range scheduleUnknowns(app, sw.ScheduledMethods) {
 		rep.Unknowns = append(rep.Unknowns, u)
 		rep.UnknownsChecked.Scheduled++
 	}
-	for _, u := range dynamicUnknowns(app, ix) {
-		rep.Unknowns = append(rep.Unknowns, u)
-		rep.UnknownsChecked.Dynamic++
-	}
-	for _, u := range dynamicRefUnknowns(app) {
-		rep.Unknowns = append(rep.Unknowns, u)
+	for _, u := range dynamic {
+		rep.Unknowns = append(rep.Unknowns, unknownView{Kind: "dynamic", Class: u.Class, Name: u.Name, Detail: u.Reason})
 		rep.UnknownsChecked.Dynamic++
 	}
 	for _, key := range order {
@@ -373,15 +502,7 @@ func fillReport(rep *tryReport, jar, facts string) error {
 		}
 		return rep.Unknowns[i].Name < rep.Unknowns[j].Name
 	})
-	rep.Totals.Operations = len(rep.Operations)
-	rep.Totals.SharedBlockers = len(rep.Shared)
-	rep.Totals.Unknowns = len(rep.Unknowns)
-	for i := range rep.Operations {
-		if rep.Operations[i].ConfigurationDependent {
-			rep.Operations[i].WouldConvert = false
-		}
-	}
-	return finishReport(rep, gaps)
+	return finishReport(rep, evidence, attestations, gaps)
 }
 
 func viewBlocker(b closure.Blocker) blockerView {
@@ -495,96 +616,39 @@ const (
 	annProfile     = "org/springframework/context/annotation/Profile"
 )
 
+// conditionWhy names what leaves an operation's registration to a boot. A
+// class-level condition the wiring table decides true is not named. One it
+// cannot decide is named with its annotation, its attributes and its
+// condition class, never as the bare word @Conditional. A class-level
+// condition decided false drops the operation in the scan; it appears here
+// only when the scan is not attested and jago keeps the operation.
 func conditionWhy(ix *spring.Index, app *appjar.App, op spring.Operation) string {
 	var parts []string
-	if why := annotWhy(ix, ix.ClassAnnotations(op.Class)); why != "" {
-		parts = append(parts, "class "+why)
+	// A property condition left undecided for want of a reference
+	// configuration is stated once for the run, not here.
+	if c := ix.ClassCondition(op.Class); c.Outcome != spring.ConditionActive && c.Why != "" {
+		parts = append(parts, "class "+c.Why)
 	}
-	if m := methodMember(app, op.Class, op.Method); m != nil {
-		if why := annotWhy(ix, ix.MethodAnnotations(op.Class, m)); why != "" {
-			parts = append(parts, "method "+why)
+	anns := op.HandlerAnnotations()
+	if op.Kind != "http" {
+		if m := methodMember(app, op.Class, op.Method); m != nil {
+			anns = ix.MethodAnnotations(op.Class, m)
 		}
+	}
+	if why := ix.ConditionText(anns); why != "" {
+		parts = append(parts, "method "+why)
 	}
 	return strings.Join(parts, "; ")
 }
 
-func annotWhy(ix *spring.Index, anns []*classfile.Annotation) string {
-	if m := ix.Find(anns, annProfile); m != nil {
-		return "@Profile " + strings.Join(m.Attrs.Strings("value"), ",")
-	}
-	if ix.Has(anns, annConditional) {
-		return "@Conditional"
-	}
-	return ""
-}
-
-func dynamicUnknowns(app *appjar.App, ix *spring.Index) []unknownView {
-	var out []unknownView
-	seen := map[string]bool{}
-	add := func(u unknownView) {
-		k := u.Kind + "\x00" + u.Class + "\x00" + u.Detail
-		if seen[k] {
-			return
-		}
-		seen[k] = true
-		out = append(out, u)
-	}
-	for _, name := range app.AppClasses() {
-		e := app.Classes[name]
-		if e == nil {
-			continue
-		}
-		c := e.Class
-		for _, m := range c.Methods {
-			if m.Name == "addViewControllers" {
-				add(unknownView{Kind: "dynamic", Class: name, Name: name + ".addViewControllers", Detail: "Registers view-controller routes in code. They are not in the static operation list. No boot was run."})
-			}
-			ret := returnClass(m.Descriptor)
-			if ix.Has(m.Annotations, spring.AnnBean) && dynamicReturn(ret) {
-				add(unknownView{Kind: "dynamic", Class: name, Name: name + "." + m.Name, Detail: "Bean method returns " + strings.ReplaceAll(ret, "/", ".") + ", which can register an entry point at startup. No boot was run."})
-			}
-			if m.Code == nil {
-				continue
-			}
-			for _, r := range m.Code.Refs {
-				switch {
-				case r.Member.Owner == "org/springframework/web/servlet/function/RouterFunctions" || r.Member.Owner == "org/springframework/web/reactive/function/server/RouterFunctions":
-					add(unknownView{Kind: "dynamic", Class: name, Name: name + "." + m.Name, Detail: "Calls " + strings.ReplaceAll(r.Member.Owner, "/", ".") + ". Routes built that way are not in the static operation list."})
-				case r.Member.Name == "registerMapping" && strings.Contains(r.Member.Owner, "RequestMappingHandlerMapping"):
-					add(unknownView{Kind: "dynamic", Class: name, Name: name + "." + m.Name, Detail: "Calls RequestMappingHandlerMapping.registerMapping. Those routes are not in the static operation list."})
-				}
-			}
-		}
-	}
-	return out
-}
-
-func returnClass(desc string) string {
-	_, ret := classfile.SplitDescriptor(desc)
-	ret = strings.TrimLeft(ret, "[")
-	ret = strings.TrimSuffix(strings.TrimPrefix(ret, "L"), ";")
-	return ret
-}
-
-func dynamicReturn(ret string) bool {
-	switch ret {
-	case "org/springframework/web/servlet/function/RouterFunction",
-		"org/springframework/web/reactive/function/server/RouterFunction",
-		"org/springframework/boot/web/servlet/ServletRegistrationBean":
-		return true
-	default:
-		return strings.HasPrefix(ret, "org/springframework/web/servlet/function/RouterFunction")
-	}
-}
-
 const minBuildFree = 2 << 30
 
-func assessBuild(dir string) (*tryReport, error) {
+func assessBuild(dir string, ref *spring.ReferenceConfig) (*tryReport, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		rep := newReport(dir, kindSource)
 		rep.Analyses = []string{}
-		return rep, finishReport(rep, []Gap{{Stage: stageBuild, Reason: err.Error()}})
+		return rep, finishReport(rep, assessmentEvidence{}, nil, []Gap{{Stage: stageBuild, Reason: err.Error()}})
 	}
 	dir = abs
 	rep := newReport(dir, kindSource)
@@ -595,13 +659,13 @@ func assessBuild(dir string) (*tryReport, error) {
 	rep.Preflight.FreeBytes = free
 	rep.Preflight.Problems = problems
 	if len(problems) > 0 {
-		rep.Status = "incomplete"
-		rep.Kind = kindSource
-		rep.Diagnostic = "Preflight failed. Nothing from the project was run.\n" + strings.Join(problems, "\n")
-		rep.Analyses = []string{}
-		return rep, fmt.Errorf("preflight failed")
+		return rep, incompleteBuild(rep, "Preflight failed. Nothing from the project was run.\n"+strings.Join(problems, "\n"))
 	}
-	before := jarHashes(dir)
+	before, err := inventoryJars(dir)
+	if err != nil {
+		rep.Analyses = []string{}
+		return rep, finishReport(rep, assessmentEvidence{}, nil, []Gap{{Stage: stageBuild, Reason: "before-build inventory: " + err.Error()}})
+	}
 	cmd := execCommand(tool.argv[0], tool.argv[1:]...)
 	cmd.Dir = dir
 	var buf bytes.Buffer
@@ -614,41 +678,39 @@ func assessBuild(dir string) (*tryReport, error) {
 		rep.Build.Ran = false
 		rep.Network = false
 		rep.NetworkPermitted = false
-		rep.Status = "incomplete"
-		rep.Diagnostic = fmt.Sprintf("Build did not start (%s).\n%s", tool.argv[0], runErr)
-		rep.Analyses = []string{}
-		return rep, fmt.Errorf("build did not start")
+		return rep, incompleteBuild(rep, fmt.Sprintf("Build did not start (%s).\n%s", tool.argv[0], runErr))
 	}
 	rep.Build.Ran = true
 	rep.NetworkPermitted = true
 	rep.Network = false
 	rep.Build.Note = "Ran because --build was set. jago did not observe a network call. The build was permitted to use the network; the default path is not."
 	if runErr != nil {
-		rep.Status = "incomplete"
-		rep.Diagnostic = fmt.Sprintf("Build failed (%s).\n%s\n%s", tool.argv[0], runErr, tail(buf.String(), 40))
-		rep.Analyses = []string{}
-		return rep, fmt.Errorf("build failed")
+		return rep, incompleteBuild(rep, fmt.Sprintf("Build failed (%s).\n%s\n%s", tool.argv[0], runErr, tail(buf.String(), 40)))
 	}
-	produced := producedJars(before, jarHashes(dir))
+	after, err := inventoryJars(dir)
+	if err != nil {
+		rep.Analyses = []string{}
+		return rep, finishReport(rep, assessmentEvidence{}, nil, []Gap{{Stage: stageBuild, Reason: "after-build inventory: " + err.Error()}})
+	}
+	built, produced := after.changedJar(before)
 	switch len(produced) {
 	case 0:
-		rep.Status = "incomplete"
-		rep.Diagnostic = "the build finished and no executable jar was new or changed. jago did not pick a pre-existing jar."
-		rep.Analyses = []string{}
-		return rep, fmt.Errorf("no jar produced")
+		return rep, incompleteBuild(rep, "the build finished and no executable jar was new or changed. jago did not pick a pre-existing jar.")
 	case 1:
 		rep.Build.Jar = produced[0]
 	default:
-		rep.Status = "incomplete"
-		rep.Diagnostic = "the build changed more than one executable jar; which application to assess is ambiguous:\n" + strings.Join(produced, "\n")
-		rep.Analyses = []string{}
 		rep.Build.Also = produced
-		return rep, fmt.Errorf("ambiguous build output")
+		return rep, incompleteBuild(rep, "the build changed more than one executable jar; which application to assess is ambiguous:\n"+strings.Join(produced, "\n"))
 	}
 	rep.Input = rep.Build.Jar
 	rep.Kind = kindExecutable
-	err = fillReport(rep, rep.Build.Jar, "")
+	err = fillReport(rep, jarSource{built: built}, ref, "")
 	return rep, err
+}
+
+func incompleteBuild(rep *tryReport, reason string) error {
+	rep.Analyses = []string{}
+	return finishReport(rep, assessmentEvidence{}, nil, []Gap{{Stage: stageBuild, Reason: reason}})
 }
 
 type buildTool struct {
@@ -735,81 +797,166 @@ func chooseBuild(dir string) (buildTool, error) {
 	}
 }
 
-func findBootJars(dir string) ([]string, error) {
-	type hit struct {
-		path string
-		size int64
+// jarSource is either the executable the caller named or one selected
+// by comparing two successful inventories of a build checkout.
+type jarSource struct {
+	direct string
+	built  builtJar
+}
+
+// sourceAttestation ties the verified source to the exact archive read.
+type sourceAttestation struct {
+	app *appjar.App
+}
+
+func (a sourceAttestation) covers(app *appjar.App) bool { return app != nil && a.app == app }
+
+func (s jarSource) jarPath() string {
+	if s.direct != "" {
+		return s.direct
 	}
-	var hits []hit
-	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
+	return s.built.path
+}
+
+func (s jarSource) load() (*appjar.App, sourceAttestation, error) {
+	var app *appjar.App
+	var err error
+	if s.direct != "" {
+		app, err = appjar.Load(s.direct, nil)
+	} else if s.built.path != "" {
+		var data []byte
+		data, err = os.ReadFile(s.built.path)
+		if err == nil && sha256.Sum256(data) != s.built.digest {
+			err = fmt.Errorf("%s changed after the build inventory", s.built.path)
 		}
-		if d.IsDir() {
-			base := d.Name()
-			if base == ".git" || base == ".gradle" || base == "node_modules" {
+		if err == nil {
+			app, err = appjar.LoadArchive(data)
+		}
+	} else {
+		err = fmt.Errorf("no executable jar was selected")
+	}
+	if err != nil {
+		return nil, sourceAttestation{}, err
+	}
+	return app, sourceAttestation{app: app}, nil
+}
+
+type builtJar struct {
+	path   string
+	digest [sha256.Size]byte
+}
+
+type jarInventory struct {
+	hashes map[string][sha256.Size]byte
+}
+
+func inventoryJars(dir string) (jarInventory, error) {
+	hashes := map[string][sha256.Size]byte{}
+	err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		name := entry.Name()
+		if entry.IsDir() {
+			switch name {
+			case ".git", ".gradle", "node_modules":
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if !strings.HasSuffix(p, ".jar") || strings.HasSuffix(p, "-sources.jar") || strings.HasSuffix(p, "-javadoc.jar") || strings.Contains(p, "-plain.jar") {
-			return nil
-		}
-		slash := "/" + filepath.ToSlash(p)
-		if !strings.Contains(slash, "/target/") && !strings.Contains(slash, "/build/libs/") {
-			return nil
-		}
-		ok, err := executableJar(p)
-		if err != nil || !ok {
-			return nil
-		}
-		info, err := d.Info()
+		rel, err := filepath.Rel(dir, path)
 		if err != nil {
+			return err
+		}
+		slash := "/" + filepath.ToSlash(rel)
+		output := strings.Contains(slash, "/target/") || strings.Contains(slash, "/build/libs/")
+		candidate := output && strings.HasSuffix(name, ".jar") &&
+			!strings.HasSuffix(name, "-sources.jar") && !strings.HasSuffix(name, "-javadoc.jar") &&
+			!strings.HasSuffix(name, "-plain.jar")
+		if entry.Type()&os.ModeSymlink != 0 {
+			// Archive paths and output directories must belong to this
+			// inventory. WalkDir does not visit symlinked directories.
+			if output || name == "target" || strings.HasSuffix(slash, "/build") || strings.HasSuffix(slash, "/build/libs") {
+				return fmt.Errorf("%s: cannot inventory a symlink in a build output", path)
+			}
+		}
+		if !candidate {
 			return nil
 		}
-		hits = append(hits, hit{p, info.Size()})
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("%s: expected a regular jar file", path)
+		}
+		ok, sum, err := hashExecutableJar(path)
+		if err != nil {
+			return err
+		}
+		if ok {
+			hashes[path] = sum
+		}
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return jarInventory{}, err
 	}
-	sort.Slice(hits, func(i, j int) bool { return hits[i].size > hits[j].size })
-	out := make([]string, len(hits))
-	for i, h := range hits {
-		out[i] = h.path
-	}
-	return out, nil
+	return jarInventory{hashes: hashes}, nil
 }
 
-func jarHashes(dir string) map[string]string {
-	jars, _ := findBootJars(dir)
-	out := map[string]string{}
-	for _, jar := range jars {
-		out[jar] = fileSHA(jar)
-	}
-	return out
-}
-
-func fileSHA(path string) string {
+func hashExecutableJar(path string) (bool, [sha256.Size]byte, error) {
+	var sum [sha256.Size]byte
 	f, err := os.Open(path)
 	if err != nil {
-		return ""
+		return false, sum, err
 	}
 	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		return false, sum, err
+	}
+	if !info.Mode().IsRegular() {
+		return false, sum, fmt.Errorf("%s: expected a regular jar file", path)
+	}
+	ok, err := inspectExecutableJar(f, info.Size())
+	if err != nil {
+		return false, sum, fmt.Errorf("%s: %w", path, err)
+	}
+	if !ok {
+		return false, sum, nil
+	}
 	h := sha256.New()
-	io.Copy(h, f)
-	return fmt.Sprintf("%x", h.Sum(nil))
+	n, err := io.Copy(h, f)
+	if err != nil {
+		return false, sum, err
+	}
+	after, err := f.Stat()
+	if err != nil {
+		return false, sum, err
+	}
+	if info.Size() != n || after.Size() != n || info.ModTime() != after.ModTime() {
+		return false, sum, fmt.Errorf("%s changed while being inventoried", path)
+	}
+	copy(sum[:], h.Sum(nil))
+	return true, sum, nil
 }
 
-func producedJars(before, after map[string]string) []string {
-	var out []string
-	for path, sum := range after {
-		if before[path] != sum {
-			out = append(out, path)
+func (after jarInventory) changedJar(before jarInventory) (builtJar, []string) {
+	if before.hashes == nil || after.hashes == nil {
+		return builtJar{}, nil
+	}
+	var paths []string
+	for path, sum := range after.hashes {
+		if old, ok := before.hashes[path]; !ok || old != sum {
+			paths = append(paths, path)
 		}
 	}
-	sort.Strings(out)
-	return out
+	sort.Strings(paths)
+	if len(paths) != 1 {
+		return builtJar{}, paths
+	}
+	return builtJar{path: paths[0], digest: after.hashes[paths[0]]}, paths
 }
 
 func freeBytes(path string) (uint64, error) {
@@ -848,19 +995,41 @@ func renderTry(rep *tryReport) string {
 		fmt.Fprintf(&b, "build command: %s\n", rep.Build.Command)
 		fmt.Fprintf(&b, "built jar: %s\n", rep.Build.Jar)
 	}
+	if r := rep.ReferenceConfiguration; r != nil {
+		fmt.Fprintf(&b, "reference configuration: %s, %s, %s, directory %s\n", counted(r.Args, "argument"), counted(r.Environment, "environment variable"), counted(r.SystemProperties, "system property"), r.Directory)
+		fmt.Fprintf(&b, "  assumes %s\n", r.Assumption)
+	}
 	if rep.Status != "complete" {
 		fmt.Fprintf(&b, "\nIncomplete analysis: this is not a service with zero operations.\n%s\n", rep.Diagnostic)
+		if rep.Totals.Unconfirmed > 0 {
+			fmt.Fprintf(&b, "Unconfirmed operations: %d\n", rep.Totals.Unconfirmed)
+			for _, op := range rep.Operations {
+				fmt.Fprintf(&b, "  %s — unconfirmed\n", op.Name)
+			}
+		}
 		return b.String()
 	}
 	fmt.Fprintf(&b, "\nOperations: %d (would convert %d, would not %d)\n", rep.Totals.Operations, rep.Totals.WouldConvert, rep.Totals.WouldNotConvert)
 	fmt.Fprintf(&b, "Closure claims are static: they come from the class files in the jar, not from a boot.\n")
+	if rep.Totals.Unconfirmed > 0 {
+		fmt.Fprintf(&b, "Unconfirmed operations: %d\n", rep.Totals.Unconfirmed)
+		for _, reason := range rep.ExternalConfiguration {
+			fmt.Fprintf(&b, "  External configuration: %s\n", reason)
+		}
+		for _, source := range rep.PackagedPropertySources {
+			fmt.Fprintf(&b, "  Packaged @PropertySource: %s needs Go configuration binding\n", source)
+		}
+	}
 	if len(rep.Operations) == 0 {
 		fmt.Fprintf(&b, "0 operations. The analysis completed; this service declares none that jago recognises.\n")
 	}
 	for _, op := range rep.Operations {
 		verdict := "would not convert"
-		if op.WouldConvert {
+		switch op.Verdict {
+		case verdictConvertible:
 			verdict = "would convert"
+		case verdictUnconfirmed:
+			verdict = "unconfirmed"
 		}
 		fmt.Fprintf(&b, "\n%s — %s (static)\n", op.Name, verdict)
 		fmt.Fprintf(&b, "  %s %s", op.Kind, strings.ReplaceAll(op.Class, "/", "."))
@@ -870,6 +1039,9 @@ func renderTry(rep *tryReport) string {
 		b.WriteByte('\n')
 		if op.ConfigurationDependent {
 			b.WriteString("  configuration-dependent: see unknowns\n")
+		}
+		for _, note := range op.ScopeNotes {
+			fmt.Fprintf(&b, "  scope: %s\n", note)
 		}
 		if op.First != nil {
 			fmt.Fprintf(&b, "  first: %s\n", op.First.Plain)

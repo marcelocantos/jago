@@ -35,7 +35,7 @@ func TestPartialRegistrar(t *testing.T) {
 				name: {Origin: tc.jar, Class: &classfile.Class{Interfaces: []string{"org/springframework/context/annotation/ImportBeanDefinitionRegistrar"}}},
 			}}
 			if tc.duplicate {
-				app.Variants = map[string][]*appjar.Variant{name: {{Label: "other"}}}
+				app.AddVariant(name, &appjar.Variant{Label: "other"})
 			}
 			u := &Universe{}
 			b := &universeBuilder{ix: &Index{App: app, Participants: p}, u: u}

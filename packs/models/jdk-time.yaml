@@ -143,7 +143,7 @@ types:
     go: "*java.ZoneOffset"
     members:
       "of(Ljava/lang/String;)Ljava/time/ZoneId;": {go: "java.ZoneIdOf($0)"}
-      "systemDefault()Ljava/time/ZoneId;": {go: "java.ZoneIdSystemDefault()"}
+      "systemDefault()Ljava/time/ZoneId;": {go: "java.ZoneIdSystemDefault()", workflow: forbidden}
       "getId()Ljava/lang/String;": {go: GetId}
       "getRules()Ljava/time/zone/ZoneRules;": {go: GetRules}
       "toString()Ljava/lang/String;": {go: ToString}
@@ -164,9 +164,9 @@ types:
   java/time/Clock:
     go: "*java.Clock"
     members:
-      "systemUTC()Ljava/time/Clock;": {go: "java.ClockSystemUTC()"}
-      "systemDefaultZone()Ljava/time/Clock;": {go: "java.ClockSystemDefaultZone()"}
-      "system(Ljava/time/ZoneId;)Ljava/time/Clock;": {go: "java.ClockSystem($0)"}
+      "systemUTC()Ljava/time/Clock;": {go: "java.ClockSystemUTC()", workflow: forbidden}
+      "systemDefaultZone()Ljava/time/Clock;": {go: "java.ClockSystemDefaultZone()", workflow: forbidden}
+      "system(Ljava/time/ZoneId;)Ljava/time/Clock;": {go: "java.ClockSystem($0)", workflow: forbidden}
       "fixed(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/Clock;": {go: "java.ClockFixed($0, $1)"}
       "instant()Ljava/time/Instant;": {go: Instant}
       "millis()J": {go: Millis}
@@ -202,7 +202,7 @@ types:
       "of(III)Ljava/time/LocalDate;": {go: "java.LocalDateOf($0, $1, $2)"}
       "of(ILjava/time/Month;I)Ljava/time/LocalDate;": {go: "java.LocalDateOfMonth($0, $1, $2)"}
       "ofEpochDay(J)Ljava/time/LocalDate;": {go: "java.LocalDateOfEpochDay($0)"}
-      "now()Ljava/time/LocalDate;": {go: "java.LocalDateNow()"}
+      "now()Ljava/time/LocalDate;": {go: "java.LocalDateNow()", workflow: forbidden}
       "parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;": {go: "java.LocalDateParse($0)"}
       "parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalDate;": {go: "java.LocalDateParseWith($0, $1)"}
       "getYear()I": {go: GetYear}
@@ -242,7 +242,7 @@ types:
       "atStartOfDay(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;": {go: AtStartOfDayZone}
       "get(Ljava/time/temporal/TemporalField;)I": {go: Get}
       "getLong(Ljava/time/temporal/TemporalField;)J": {go: GetLong}
-      "now(Ljava/time/ZoneId;)Ljava/time/LocalDate;": {go: "java.LocalDateNowZone($0)"}
+      "now(Ljava/time/ZoneId;)Ljava/time/LocalDate;": {go: "java.LocalDateNowZone($0)", workflow: forbidden}
       "now(Ljava/time/Clock;)Ljava/time/LocalDate;": {go: "java.LocalDateNowClock($0)"}
       "atTime(II)Ljava/time/LocalDateTime;": {go: AtTime}
       "atTime(III)Ljava/time/LocalDateTime;": {go: AtTimeSeconds}
@@ -336,7 +336,7 @@ types:
       "of(IIIIIII)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeOf($0, $1, $2, $3, $4, $5, $6)"}
       "of(Ljava/time/LocalDate;Ljava/time/LocalTime;)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeOfParts($0, $1)"}
       "ofEpochSecond(JILjava/time/ZoneOffset;)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeOfEpochSecond($0, $1, $2)"}
-      "now()Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeNow()"}
+      "now()Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeNow()", workflow: forbidden}
       "parse(Ljava/lang/CharSequence;)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeParse($0)"}
       "parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeParseWith($0, $1)"}
       "toLocalDate()Ljava/time/LocalDate;": {go: ToLocalDate}
@@ -405,7 +405,7 @@ types:
       "ofEpochSecond(JJ)Ljava/time/Instant;": {go: "java.InstantOfEpochSecondNanos($0, $1)"}
       "ofEpochMilli(J)Ljava/time/Instant;": {go: "java.InstantOfEpochMilli($0)"}
       "atOffset(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;": {go: AtOffset}
-      "now()Ljava/time/Instant;": {go: "java.InstantNow()"}
+      "now()Ljava/time/Instant;": {go: "java.InstantNow()", workflow: forbidden}
       "parse(Ljava/lang/CharSequence;)Ljava/time/Instant;": {go: "java.InstantParse($0)"}
       "getEpochSecond()J": {go: GetEpochSecond}
       "getNano()I": {go: GetNano}
@@ -496,8 +496,8 @@ types:
       "of(Ljava/time/LocalDate;Ljava/time/LocalTime;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;": {go: "java.ZonedDateTimeOfParts($0, $1, $2)"}
       "of(IIIIIIILjava/time/ZoneId;)Ljava/time/ZonedDateTime;": {go: "java.ZonedDateTimeOfFields($0, $1, $2, $3, $4, $5, $6, $7)"}
       "ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;": {go: "java.ZonedDateTimeOfInstant($0, $1)"}
-      "now()Ljava/time/ZonedDateTime;": {go: "java.ZonedDateTimeNow()"}
-      "now(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;": {go: "java.ZonedDateTimeNowZone($0)"}
+      "now()Ljava/time/ZonedDateTime;": {go: "java.ZonedDateTimeNow()", workflow: forbidden}
+      "now(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;": {go: "java.ZonedDateTimeNowZone($0)", workflow: forbidden}
       "now(Ljava/time/Clock;)Ljava/time/ZonedDateTime;": {go: "java.ZonedDateTimeNowClock($0)"}
       "parse(Ljava/lang/CharSequence;)Ljava/time/ZonedDateTime;": {go: "java.ZonedDateTimeParse($0)"}
       "toLocalDateTime()Ljava/time/LocalDateTime;": {go: ToLocalDateTime}
@@ -565,7 +565,7 @@ types:
       "of(Ljava/time/LocalDateTime;Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeOf($0, $1)"}
       "of(IIIIIIILjava/time/ZoneOffset;)Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeOfFields($0, $1, $2, $3, $4, $5, $6, $7)"}
       "ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeOfInstant($0, $1)"}
-      "now()Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeNow()"}
+      "now()Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeNow()", workflow: forbidden}
       "parse(Ljava/lang/CharSequence;)Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeParse($0)"}
       "toLocalDateTime()Ljava/time/LocalDateTime;": {go: ToLocalDateTime}
       "toLocalDate()Ljava/time/LocalDate;": {go: ToLocalDate}

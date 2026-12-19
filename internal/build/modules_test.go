@@ -8,13 +8,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/gradletest"
 	"github.com/marcelocantos/jago/internal/witness"
 )
 
@@ -39,16 +39,14 @@ func multiModule(t *testing.T) {
 			}
 			src, _ := filepath.Abs(filepath.Join("testdata", "multimodule"))
 			out := filepath.Join(seed.dir, "multimodule")
-			cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, ":app:bootJar", ":app:printClasspath", "-PseedBuildDir="+out,
-				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-mm"), "-g", filepath.Join(seed.dir, "gradle-home"))
-			cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
-			if data, err := cmd.CombinedOutput(); err != nil {
-				return fmt.Errorf("gradle multimodule: %v\n%s", err, data)
+			if _, err := gradletest.Run(home, "-q", "-p", src, ":app:bootJar", ":app:printClasspath", "-PseedBuildDir="+out,
+				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-mm")); err != nil {
+				return fmt.Errorf("gradle multimodule: %v", err)
 			}
 			mm.jar = filepath.Join(out, "app", "libs", "app-1.0.jar")
 			mm.cp = filepath.Join(out, "app", "classpath.txt")
 			mm.src = []string{filepath.Join(src, "app", "src", "main", "java"), filepath.Join(src, "lib", "src", "main", "java")}
-			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: mm.jar, WorkDir: filepath.Join(seed.dir, "witness-mm"), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: mm.jar, WorkDir: filepath.Join(seed.dir, "witness-mm"), AppArgs: []string{testServerAddress, "--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
 			if err != nil {
 				return err
 			}
@@ -74,7 +72,7 @@ release: "17"
 external_code: [none]
 %sreference_configs:
   - name: default
-    args: [--server.port=0]
+    args: [--server.address=127.0.0.1, --server.port=0]
 decisions: decisions.yaml
 output: out
 go_module: example.com/mm

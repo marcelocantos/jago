@@ -10,23 +10,25 @@ import (
 	"encoding/binary"
 	"fmt"
 	"math"
+	"strings"
 )
 
 // Access flags used by the readers of this package.
 const (
-	AccPublic     = 0x0001
-	AccPrivate    = 0x0002
-	AccProtected  = 0x0004
-	AccStatic     = 0x0008
-	AccFinal      = 0x0010
-	AccInterface  = 0x0200
-	AccAbstract   = 0x0400
-	AccSynthetic  = 0x1000
-	AccAnnotation = 0x2000
-	AccEnum       = 0x4000
-	AccModule     = 0x8000
-	AccBridge     = 0x0040 // methods
-	AccNative     = 0x0100 // methods
+	AccPublic       = 0x0001
+	AccPrivate      = 0x0002
+	AccProtected    = 0x0004
+	AccStatic       = 0x0008
+	AccFinal        = 0x0010
+	AccInterface    = 0x0200
+	AccAbstract     = 0x0400
+	AccSynthetic    = 0x1000
+	AccAnnotation   = 0x2000
+	AccEnum         = 0x4000
+	AccModule       = 0x8000
+	AccBridge       = 0x0040 // methods
+	AccNative       = 0x0100 // methods
+	AccSynchronized = 0x0020 // methods
 )
 
 // Class is one parsed class file. Names are internal names
@@ -91,6 +93,48 @@ type BootstrapMethod struct {
 type MethodHandle struct {
 	Kind uint8 // JVMS 4.4.8 reference_kind
 	Ref  MemberRef
+}
+
+// Virtual reports an invocation whose receiver can select an override.
+func (h MethodHandle) Virtual() bool {
+	const invokeVirtual, invokeInterface = 5, 9
+	return h.Kind == invokeVirtual || h.Kind == invokeInterface
+}
+
+// BodyError reports when a method that needs bytecode cannot be read.
+// Abstract and native methods have no Code attribute by definition.
+func (m *Member) BodyError() error {
+	if m.Code == nil {
+		if m.Access&(AccAbstract|AccNative) == 0 {
+			return fmt.Errorf("missing Code attribute")
+		}
+		return nil
+	}
+	if m.Access&(AccAbstract|AccNative) != 0 {
+		return fmt.Errorf("unexpected Code attribute for an abstract or native method")
+	}
+	return m.Code.Err
+}
+
+// jdkJavax lists the javax packages that belong to the JDK; every other
+// javax package is Java EE and comes from a dependency jar.
+var jdkJavax = []string{"accessibility", "annotation/processing", "crypto", "imageio", "lang/model", "management", "naming", "net", "print", "rmi", "script", "security", "smartcardio", "sound", "sql", "swing", "tools", "transaction/xa", "xml"}
+
+// IsPlatformType recognizes the platform packages outside the app archive.
+func IsPlatformType(name string) bool {
+	for _, p := range []string{"java/", "jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/"} {
+		if strings.HasPrefix(name, p) {
+			return true
+		}
+	}
+	if rest, ok := strings.CutPrefix(name, "javax/"); ok {
+		for _, p := range jdkJavax {
+			if strings.HasPrefix(rest, p+"/") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // MemberRef names a field or method of another class.
@@ -233,6 +277,10 @@ func (r *reader) bytes(n int) []byte {
 
 // Parse reads one class file.
 func Parse(data []byte) (*Class, error) {
+	return parse(data, nil)
+}
+
+func parse(data []byte, visitCode func(*Member, []byte)) (*Class, error) {
 	r := &reader{b: data}
 	if r.u4() != 0xCAFEBABE {
 		return nil, fmt.Errorf("classfile: bad magic")
@@ -286,10 +334,10 @@ func Parse(data []byte) (*Class, error) {
 		c.Interfaces = append(c.Interfaces, c.className(r.u2()))
 	}
 	for i, n := 0, int(r.u2()); i < n; i++ {
-		c.Fields = append(c.Fields, c.member(r, false))
+		c.Fields = append(c.Fields, c.member(r, false, nil))
 	}
 	for i, n := 0, int(r.u2()); i < n; i++ {
-		c.Methods = append(c.Methods, c.member(r, true))
+		c.Methods = append(c.Methods, c.member(r, true, visitCode))
 	}
 	for i, n := 0, int(r.u2()); i < n; i++ {
 		name := c.utf8(r.u2())
@@ -362,7 +410,7 @@ func Parse(data []byte) (*Class, error) {
 	return c, nil
 }
 
-func (c *Class) member(r *reader, method bool) *Member {
+func (c *Class) member(r *reader, method bool, visitCode func(*Member, []byte)) *Member {
 	m := &Member{Access: r.u2(), Name: c.utf8(r.u2()), Descriptor: c.utf8(r.u2())}
 	for i, n := 0, int(r.u2()); i < n; i++ {
 		name := c.utf8(r.u2())
@@ -400,7 +448,10 @@ func (c *Class) member(r *reader, method bool) *Member {
 			m.AnnotationDefault = &ev
 		case "Code":
 			if method {
-				m.Code = c.code(body)
+				m.Code = c.code(body, m)
+				if visitCode != nil {
+					visitCode(m, body.b)
+				}
 				m.TypeAnnotations = append(m.TypeAnnotations, m.Code.typeAnnotations...)
 				m.Code.typeAnnotations = nil
 			}

@@ -6,6 +6,7 @@ package json
 import (
 	"errors"
 	"fmt"
+	"math"
 	"math/big"
 	"strconv"
 	"strings"
@@ -992,17 +993,24 @@ func (r *reader) readInstantLike(t *Type, formatter *Formatter, f *Format) (any,
 	m := r.m
 	p := r.p
 	jdk := m.jdk
-	make := func(in InstantParts, offset int, zone string, adjust bool) any {
+	make := func(in InstantParts, offset int, zone string, adjust bool) (any, *DateTimeError) {
 		switch t.Kind {
 		case KindInstant:
-			return jdk.Instant.Make(in)
+			return jdk.Instant.Make(in), nil
 		case KindOffsetDateTime:
 			if adjust {
 				// withOffsetSameInstant(zone.getRules().getOffset(value.toLocalDateTime()))
 				local := DateTimeOfEpochSecond(in.Seconds, in.Nanos, offset)
+				if err := checkLocalDateTime(local); err != nil {
+					return nil, err
+				}
 				offset = zoneOffsetLocal(m.zone, local)
 			}
-			return jdk.OffsetDateTime.Make(OffsetParts{DateTimeParts: DateTimeOfEpochSecond(in.Seconds, in.Nanos, offset), Offset: offset})
+			dt := DateTimeOfEpochSecond(in.Seconds, in.Nanos, offset)
+			if err := checkLocalDateTime(dt); err != nil {
+				return nil, err
+			}
+			return jdk.OffsetDateTime.Make(OffsetParts{DateTimeParts: dt, Offset: offset}), nil
 		}
 		if adjust {
 			offset = zoneOffsetAt(m.zone, in.Seconds)
@@ -1011,7 +1019,11 @@ func (r *reader) readInstantLike(t *Type, formatter *Formatter, f *Format) (any,
 		if zone == "" {
 			zone = formatOffset(offset)
 		}
-		return jdk.ZonedDateTime.Make(OffsetParts{DateTimeParts: DateTimeOfEpochSecond(in.Seconds, in.Nanos, offset), Offset: offset, Zone: zone})
+		dt := DateTimeOfEpochSecond(in.Seconds, in.Nanos, offset)
+		if err := checkLocalDateTime(dt); err != nil {
+			return nil, err
+		}
+		return jdk.ZonedDateTime.Make(OffsetParts{DateTimeParts: dt, Offset: offset, Zone: zone}), nil
 	}
 	// A timestamp is expressed in the context zone.
 	// what names the number for Jackson 3.1's wrapping of a failure
@@ -1038,7 +1050,11 @@ func (r *reader) readInstantLike(t *Type, formatter *Formatter, f *Format) (any,
 			}
 			return nil, javaTime(failure)
 		}
-		return make(in, off, m.zone.String(), false), nil
+		v, derr := make(in, off, m.zone.String(), false)
+		if derr != nil {
+			return nil, javaTime(derr)
+		}
+		return v, nil
 	}
 	fromDecimal := func(d Decimal) (any, *Error) {
 		sec, nanos := secondsAndNanos(d)
@@ -1124,7 +1140,11 @@ func (r *reader) readInstantLike(t *Type, formatter *Formatter, f *Format) (any,
 				offset = zoneOffsetAt(loc, res.Instant.Seconds)
 			}
 		}
-		return make(res.Instant, offset, zone, m.cfg.AdjustDatesToContextTimeZone), nil
+		v, derr := make(res.Instant, offset, zone, m.cfg.AdjustDatesToContextTimeZone)
+		if derr != nil {
+			return nil, r.dateTimeFailure(t, s, derr)
+		}
+		return v, nil
 	case tkStartArray:
 		return nil, r.unexpectedToken(t)
 	}
@@ -1435,6 +1455,11 @@ func parseSimpleDate(f *Formatter, s string, loc *time.Location) (int64, bool) {
 			return p.val[fl]
 		}
 		return def
+	}
+	for fl := dtField(0); fl < fCount; fl++ {
+		if p.has[fl] && (p.val[fl] > math.MaxInt32 || p.val[fl] < math.MinInt32) {
+			return 0, false
+		}
 	}
 	year := get(fYearOfEra, get(fYear, 1970))
 	hour := get(fHour, 0)

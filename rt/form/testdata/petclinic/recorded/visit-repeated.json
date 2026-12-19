@@ -1,0 +1,220 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/owners/6/pets/7/visits/new",
+  "body": "date=2999-01-01&date=x&description=&description="
+ },
+ "status": 302,
+ "location": "/owners/6;jsessionid=A49DB91744D47F7FA383E966DD8D7BAF",
+ "seen": {
+  "headers": [
+   [
+    "Host",
+    "127.0.0.1:60990"
+   ],
+   [
+    "User-Agent",
+    "Go-http-client/1.1"
+   ],
+   [
+    "Content-Length",
+    "48"
+   ],
+   [
+    "Accept",
+    "text/html"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ],
+   [
+    "X-Case",
+    "visit-repeated"
+   ],
+   [
+    "Accept-Encoding",
+    "gzip"
+   ]
+  ],
+  "uriVars": {
+   "ownerId": "6",
+   "petId": "7"
+  }
+ },
+ "events": [
+  {
+   "event": "modelAttribute",
+   "name": "minVisitDate",
+   "value": {
+    "class": "java.time.LocalDate",
+    "text": "2026-12-20"
+   }
+  },
+  {
+   "event": "initBinder",
+   "objectName": "ownerId",
+   "allowedFields": [
+    "date",
+    "description"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "petId",
+   "allowedFields": [
+    "date",
+    "description"
+   ]
+  },
+  {
+   "event": "modelAttribute",
+   "name": "visit",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Visit",
+    "id": null,
+    "date": "2026-12-20",
+    "description": null
+   }
+  },
+  {
+   "event": "initBinder",
+   "objectName": "owner",
+   "allowedFields": [
+    "date",
+    "description"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "petId",
+   "allowedFields": [
+    "date",
+    "description"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "visit",
+   "allowedFields": [
+    "date",
+    "description"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "target",
+   "allowedFields": [
+    "date",
+    "description"
+   ]
+  },
+  {
+   "event": "enter",
+   "method": "processNewVisitForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 6,
+     "firstName": "Jean",
+     "lastName": "Coleman",
+     "address": "105 N. Lake St.",
+     "city": "Monona",
+     "telephone": "6085552654",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 8,
+       "name": "Max",
+       "birthDate": "2012-09-04",
+       "type": "cat"
+      },
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 7,
+       "name": "Samantha",
+       "birthDate": "2012-09-04",
+       "type": "cat"
+      }
+     ]
+    },
+    {
+     "class": "org.springframework.samples.petclinic.owner.Visit",
+     "id": null,
+     "date": "2999-01-01",
+     "description": ","
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "visit",
+     "errors": [],
+     "suppressedFields": [
+      "xCase",
+      "petId",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ]
+  },
+  {
+   "event": "exit",
+   "method": "processNewVisitForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 6,
+     "firstName": "Jean",
+     "lastName": "Coleman",
+     "address": "105 N. Lake St.",
+     "city": "Monona",
+     "telephone": "6085552654",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 8,
+       "name": "Max",
+       "birthDate": "2012-09-04",
+       "type": "cat"
+      },
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 7,
+       "name": "Samantha",
+       "birthDate": "2012-09-04",
+       "type": "cat"
+      }
+     ]
+    },
+    {
+     "class": "org.springframework.samples.petclinic.owner.Visit",
+     "id": null,
+     "date": "2999-01-01",
+     "description": ","
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "visit",
+     "errors": [],
+     "suppressedFields": [
+      "xCase",
+      "petId",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ],
+   "returned": "redirect:/owners/{ownerId}"
+  }
+ ]
+}

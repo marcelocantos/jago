@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" type="image/x-icon" href="/resources/images/favicon.png;jsessionid=734808327032B6EFA2290C1B47CCCB61">
+  <title>PetClinic :: एक स्प्रिंग फ्रेमवर्क प्रदर्शन</title>
+  <link href="/webjars/font-awesome/4.7.0/css/font-awesome.min.css;jsessionid=734808327032B6EFA2290C1B47CCCB61" rel="stylesheet">
+  <link rel="stylesheet" href="/resources/css/petclinic.css;jsessionid=734808327032B6EFA2290C1B47CCCB61" />
+
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark" role="navigation">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/;jsessionid=734808327032B6EFA2290C1B47CCCB61"><span></span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="main-navbar" style>
+
+        
+
+        <ul class="nav navbar-nav me-auto">
+
+          <li class="nav-item">
+            <a class="nav-link" href="/;jsessionid=734808327032B6EFA2290C1B47CCCB61" title="home page">
+              <span class="fa fa-home"></span>
+              <span>घर</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link active" href="/owners/find;jsessionid=734808327032B6EFA2290C1B47CCCB61" title="find owners">
+              <span class="fa fa-search"></span>
+              <span>मालिक खोजें</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="/vets.html;jsessionid=734808327032B6EFA2290C1B47CCCB61" title="veterinarians">
+              <span class="fa fa-th-list"></span>
+              <span>पशु चिकित्सक</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="/oups;jsessionid=734808327032B6EFA2290C1B47CCCB61" title="trigger a RuntimeException to see how it is handled">
+              <span class="fa fa-exclamation-triangle"></span>
+              <span>त्रुटि</span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="container-fluid">
+    <div class="container xd-container">
+
+      <body>
+
+  <h2>
+    नया
+    Visit
+  </h2>
+
+  <b>पालतू जानवर</b>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>नाम</th>
+        <th>जन्म तिथि</th>
+        <th>प्रकार</th>
+        <th>मालिक</th>
+      </tr>
+    </thead>
+    <tr>
+      <td>Samantha</td>
+      <td>2012-09-04</td>
+      <td>cat</td>
+      <td>Jean Coleman</td>
+    </tr>
+  </table>
+
+  <form class="form-horizontal" method="post">
+    <div class="form-group has-feedback">
+      
+      <div class="form-group has-error">
+        <label for="date" class="col-sm-2 control-label">तारीख</label>
+        <div class="col-sm-10">
+          <div>
+            
+            <input class="form-control" type="date" min="2026-12-20" id="date" name="date" value="2000-01-01" />
+          </div>
+          
+          
+            <span class="fa fa-remove form-control-feedback" aria-hidden="true"></span>
+            <span class="help-inline">भेटी की तारीख भविष्य में होनी चाहिए</span>
+          
+        </div>
+      </div>
+    
+      
+      <div class="form-group has-error">
+        <label for="description" class="col-sm-2 control-label">विवरण</label>
+        <div class="col-sm-10">
+          <div>
+            <input class="form-control" type="text" id="description" name="description" value="" />
+            
+          </div>
+          
+          
+            <span class="fa fa-remove form-control-feedback" aria-hidden="true"></span>
+            <span class="help-inline">must not be blank</span>
+          
+        </div>
+      </div>
+    
+    </div>
+
+    <div class="form-group">
+      <div class="col-sm-offset-2 col-sm-10">
+        <input type="hidden" name="petId" value="7" />
+        <button class="btn btn-primary" type="submit">यात्रा जोड़ें</button>
+      </div>
+    </div>
+  </form>
+
+  <br />
+  <b>पिछली यात्राएं</b>
+  <table class="table table-striped">
+    <tr>
+      <th>तारीख</th>
+      <th>विवरण</th>
+    </tr>
+    <tr>
+      <td></td>
+      <td>d</td>
+    </tr>
+    <tr>
+      <td>2013-01-01</td>
+      <td>rabies shot</td>
+    </tr>
+    <tr>
+      <td>2013-01-04</td>
+      <td>spayed</td>
+    </tr>
+    <tr>
+      <td>2999-01-01</td>
+      <td>,</td>
+    </tr>
+    <tr>
+      <td>2999-01-01</td>
+      <td>from a header</td>
+    </tr>
+    
+  </table>
+
+</body>
+
+      <br />
+      <br />
+      <div class="container">
+        <div class="row">
+          <div class="col-12 text-center">
+            <img src="/resources/images/spring-logo.svg;jsessionid=734808327032B6EFA2290C1B47CCCB61" alt="VMware Tanzu Logo" class="logo">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/webjars/bootstrap/5.3.9/dist/js/bootstrap.bundle.min.js;jsessionid=734808327032B6EFA2290C1B47CCCB61"></script>
+
+</body>
+
+</html>

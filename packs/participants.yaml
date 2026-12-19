@@ -125,6 +125,20 @@ imports:
     imports:
       - class: org.springframework.scheduling.annotation.ProxyAsyncConfiguration
 
+  # @EnableKafka, which Boot's KafkaAnnotationDrivenConfiguration carries.
+  org.springframework.kafka.annotation.KafkaListenerConfigurationSelector:
+    source: "KafkaListenerConfigurationSelector.selectImports (spring-kafka 4.0.2)"
+    imports:
+      - class: org.springframework.kafka.annotation.KafkaBootstrapConfiguration
+
+  org.springframework.kafka.annotation.KafkaBootstrapConfiguration:
+    source: "KafkaBootstrapConfiguration.registerBeanDefinitions (spring-kafka 4.0.2)"
+    registers:
+      - name: org.springframework.kafka.config.internalKafkaListenerAnnotationProcessor
+        type: org.springframework.kafka.annotation.KafkaListenerAnnotationBeanPostProcessor
+      - name: org.springframework.kafka.config.internalKafkaListenerEndpointRegistry
+        type: org.springframework.kafka.config.KafkaListenerEndpointRegistry
+
   org.springframework.security.config.annotation.web.configuration.SpringWebMvcImportSelector:
     source: "SpringWebMvcImportSelector (Security 7.1, 7.2)"
     imports:
@@ -311,9 +325,31 @@ processors:
     effect: binds every @ConfigurationProperties bean to the environment before it is used
     covered: "the generator builds no @ConfigurationProperties bean of the application's (internal/gen/DECISIONS.md G3: the annotation is unmodelled, so a closure that uses such a bean is blocked), and a pack's framework bean reads the environment through rt/config itself"
   org.springframework.boot.validation.autoconfigure.ValidationAutoConfiguration#methodValidationPostProcessor:
-    effect: proxies beans annotated @Validated so that their methods' parameters and results are validated
-    covered: "it acts only on a class annotated @Validated; with none in the application it changes no application bean (a framework bean it proxies is not one a converted operation calls through the proxy)"
+    effect: proxies beans annotated @Validated so that their methods' parameters and results are validated, and a violation is a ConstraintViolationException
+    covered: "on a controller, or the interface of one (the generated OpenAPI interfaces of petclinic are @Validated), rt/web's MethodValidation: the generator builds it for each handler from the witness's MVC dump (mode aop, the constraints on each parameter), and refuses at generation the modes and return-value constraints it does not implement. Measured on spring-petclinic-rest (🎯T29.1): the JVM answers POST /api/owners/-1/pets/1/visits with 500 ConstraintViolationException and writes no row with the post-processor, and 201 plus an insert without it, so this participant does change what a handler does; the negative-id cases of the suite pin the 500 on every handler with a constrained path variable, and a seeded fault that drops the check is caught on each. A @Validated bean that is not a controller is not covered (a question)"
     unless_app_annotated: [org.springframework.validation.annotation.Validated]
+    web_handlers_covered: true
+  org.springframework.boot.persistence.autoconfigure.PersistenceExceptionTranslationAutoConfiguration#persistenceExceptionTranslationPostProcessor:
+    effect: proxies beans annotated @Repository so that persistence exceptions they throw are translated to Spring's DataAccessException hierarchy
+    covered: "it acts only on a class annotated @Repository: sourced from spring-tx 7.0.3's bytecode, whose PersistenceExceptionTranslationPostProcessor sets repositoryAnnotationType to Repository, and spring-boot-persistence 4.0.2's, which sets only proxyTargetClass. With no @Repository class in the application it changes no application bean. spring-kafka brings spring-tx, which activates it (rt/kafka's fixture)"
+    unless_app_annotated: [org.springframework.stereotype.Repository]
+  org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration#kafkaAdmin:
+    effect: at startup, creates on the broker the topics of the application's NewTopic and NewTopics beans, through an admin client
+    covered: "sourced from spring-kafka 4.0.2's bytecode: KafkaAdmin.newTopics collects the context's beans of type NewTopic and KafkaAdmin$NewTopics. With none of the application's it creates nothing, so converted listeners (rt/kafka) consume the same topics as the Java service does"
+    unless_app_bean_type: [org.apache.kafka.clients.admin.NewTopic, org.springframework.kafka.core.KafkaAdmin$NewTopics]
+  org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration#kafkaTemplate:
+    effect: the producer template; at startup it resolves an ObservationRegistry when observation is enabled and finds the KafkaAdmin, and it closes its producer when the context stops
+    covered: "no converted operation calls it: KafkaTemplate is in no pack, so a closure that reaches it is blocked (the closure's blockers). Its startup work (afterSingletonsInstantiated, sourced from spring-kafka 4.0.2's bytecode) looks up beans only and changes no application bean"
+  org.springframework.kafka.annotation.KafkaListenerAnnotationBeanPostProcessor:
+    effect: finds @KafkaListener methods and registers a listener container for each with the endpoint registry, which starts them
+    covered: "rt/kafka: the generated jago_kafka.go starts a consumer for each converted listener from the same annotation attributes (internal/spring KafkaListenerSpec), and jago try refuses by name every attribute, parameter and customisation outside the slice. Its fixture was recorded from a Spring Boot 4.0.2 application with this processor active (rt/kafka/README.md). The Java service behind a hybrid binary still starts its own container for the same listener (docs/design/kafka.md, Known limits)"
+  org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration#entityManagerFactory:
+    effect: builds the JPA EntityManagerFactory that the jdbc profile's JpaTransactionManager opens an EntityManager from on every call, so every read runs under BEGIN READ ONLY
+    covered: "rt/jdbc's NewJpaTransactionManager reproduces that transaction manager's begin (read only for a read), commit and rollback for converted operations (internal/gen/DECISIONS.md G4), and the oracle's tx channel compares them. The Java service behind the hybrid still builds the factory: the application context does not refresh without it (measured, 🎯T29.1: startup aborts). No pack models jakarta.persistence's EntityManager, so a converted closure that uses one is blocked, not served by this entry"
+  org.springframework.security.config.annotation.method.configuration.AuthorizationProxyConfiguration#authorizationProxyFactory:
+    effect: method security's authorization proxy factory, initialised once every singleton exists; it serves @AuthorizeReturnObject, and authorizeReturnObjectHintsRegistrar needs it, so the context does not refresh without it (measured, 🎯T29.1)
+    covered: "the Go binary has no application context to refresh; the Java service behind it boots it. It changes what a handler does only through @AuthorizeReturnObject, which no application class or method uses (unless_app_annotated)"
+    unless_app_annotated: [org.springframework.security.authorization.method.AuthorizeReturnObject]
   org.springframework.boot.web.server.WebServerFactoryCustomizerBeanPostProcessor:
     effect: applies every WebServerFactoryCustomizer bean to the servlet web server's factory
     covered: "rt/web serves converted operations itself and implements the server properties it classifies (refusing the rest by name); a customiser of the application's own is not covered"

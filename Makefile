@@ -2,7 +2,7 @@
 # A go.work in the parent directory does not list this module.
 export GOWORK := off
 
-.PHONY: all build test vet gate closure-check release-cross-build
+.PHONY: all build test vet gate closure-check release-cross-build confidential-check
 
 all: build
 
@@ -17,17 +17,40 @@ vet:
 # them rather than passing unrun.
 # External Spring jars aren't inputs of Go's result cache. Always run
 # that package, then let Go cache the rest, including its subpackages.
-test: apt-libs
+# cmd/jago compiles and boots Spring fixtures on a JVM, the starter
+# witnesses among them: about 3 minutes on an idle machine, 8.6 under a
+# shared load near 100, and over Go's default 10 minutes in a full run
+# at that load (18 Dec 2026). The timeout is for that, not a budget.
+test: apt-libs starter-classpaths
 	go test -count=1 ./rt/security
 	@rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...) && \
-		test -n "$$rest" && JAGO_APT_LIBS=$(APT_LIBS) go test $$rest
+		test -n "$$rest" && JAGO_APT_LIBS=$(APT_LIBS) $(STARTER_ENV) go test -timeout 30m $$rest
+
+# The public starter witnesses (cmd/jago/testdata/try-starters): their
+# class paths, resolved with Maven from the POMs into the scratch root
+# and reused while the POM is unchanged. The test target requires them
+# (JAGO_REQUIRE_STARTER_FIXTURES), so a missing one fails the gate
+# instead of skipping its tests. MVN is a Maven: mvn on PATH, else the
+# wrapper distributions under ~/.m2.
+STARTER_CP := $(shell scratch-root)/jago-starter-classpaths
+MVN ?= $(or $(shell command -v mvn 2>/dev/null),$(lastword $(sort $(wildcard $(HOME)/.m2/wrapper/dists/apache-maven-3.*/*/bin/mvn $(HOME)/.m2/wrapper/dists/apache-maven-3.*/*/*/bin/mvn))))
+STARTER_ENV := JAGO_REQUIRE_STARTER_FIXTURES=1 JAGO_TEMPORAL_FIXTURE_CLASSPATH=$(STARTER_CP)/temporal.txt JAGO_OTEL_FIXTURE_CLASSPATH=$(STARTER_CP)/otel.txt
+
+.PHONY: starter-classpaths
+starter-classpaths: $(STARTER_CP)/temporal.txt $(STARTER_CP)/otel.txt
+
+# Maven writes the file only when it resolves the whole class path.
+$(STARTER_CP)/%.txt: cmd/jago/testdata/try-starters/%/pom.xml
+	@test -n "$(MVN)" || { echo "starter-classpaths needs Maven to resolve $<: set MVN" >&2; exit 1; }
+	mkdir -p $(STARTER_CP)
+	JAVA_HOME="$(ORACLE_JAVA_HOME)" "$(MVN)" -B -q -f $< dependency:build-classpath -Dmdep.outputFile=$@
 
 # Check callback reachability before provisioning the integration suite.
 closure-check:
 	go test ./internal/closure ./internal/classfile
 
 # Binaries this release ships. darwin/amd64 is the Intel half of the
-# work-laptop universal binary; the other three are the release
+# macOS universal binary; the other three are the release
 # platforms. blake2b's amd64 file imports golang.org/x/sys/cpu, which
 # an arm64 tidy never records, so go.sum can miss it until one of
 # these builds. -mod=readonly fails instead of filling the sum in.
@@ -43,10 +66,17 @@ release-cross-build:
 			go build -mod=readonly -o /dev/null ./cmd/jago; \
 	done
 
+# Cheap confidentiality scan: tracked files against the local term list
+# at ~/.config/confidential-terms (mode 600). The list is never
+# committed. Runs first so a leak fails in seconds, before the suite.
+confidential-check:
+	scripts/confidential-check.sh
+
 # The standing gate: everything that can be checked without the
 # corpus. Long; run it detached (cv -d -pool default -label gate gate).
-# The cross-build is first: a missing sum fails in seconds, before
-# the suite. baseline-check refuses a floor, a typical time or a
+# confidential-check is first: a leak fails in seconds, before the
+# suite. The cross-build is next: a missing sum fails in seconds.
+# baseline-check refuses a floor, a typical time or a
 # volume counter that was loosened without a logged reason
 # (cvfile.baseline.json).
 gate:
@@ -56,6 +86,7 @@ gate:
 		test -z "$$(git status --porcelain)" || { echo "gate needs a clean checkout" >&2; exit 1; }; \
 		test -z "$$JAGO_SECURITY_CONFIG$$JAGO_SECURITY_BOOT$$JAGO_SECURITY_DIFF_BOOT$$JAGO_SECURITY_DIFF_PAIRS$$JAGO_SECURITY_PROBE_BOOTS$$JAGO_SECURITY_TRACK_ONLY$$JAGO_SECURITY_WRITE_REFUSALS" || \
 			{ echo "remove security test selectors before gating" >&2; exit 1; }; \
+		$(MAKE) confidential-check; \
 		$(MAKE) release-cross-build closure-check vet oracle-fixture test; \
 		cv -baseline-check; \
 		test "$$(git rev-parse HEAD)" = "$$head" && test -z "$$(git status --porcelain)" || \
@@ -213,11 +244,11 @@ petclinic-rest-reference: pilot-jar oracle-bin
 	rm -rf corpus/suites/spring-petclinic-rest/reference/noise.json.controls; \
 	mkdir -p corpus/suites/spring-petclinic-rest/reports; \
 	$(ORACLE_BIN) replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json --report corpus/suites/spring-petclinic-rest/reports/replay-1.json; \
-	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-1.json.recording; \
+	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-1.json.recording corpus/suites/spring-petclinic-rest/reports/replay-1.json.recording.repeat; \
 	$(ORACLE_BIN) replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json --report corpus/suites/spring-petclinic-rest/reports/replay-2.json; \
-	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-2.json.recording; \
+	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-2.json.recording corpus/suites/spring-petclinic-rest/reports/replay-2.json.recording.repeat; \
 	$(ORACLE_BIN) replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json --report corpus/suites/spring-petclinic-rest/reports/replay-3.json; \
-	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-3.json.recording
+	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-3.json.recording corpus/suites/spring-petclinic-rest/reports/replay-3.json.recording.repeat
 
 # The translator's differential generators (internal/translate/README.md,
 # "Generators"). translate-diff replays every family's committed JVM traces
@@ -238,3 +269,16 @@ translate-gen-check:
 translate-test:
 	GOWORK=off go vet ./internal/translate/... ./rt/java/...
 	GOWORK=off go test -count=1 ./internal/translate/... ./rt/java/...
+
+# --- server-rendered pages and forms (rt/view, rt/form, T29.7) ----------
+# The tests compare with responses recorded from PetClinic's jar; no JVM.
+.PHONY: form-test
+form-test:
+	go vet ./rt/view/... ./rt/form/...
+	go test -count=1 ./rt/view/... ./rt/form/...
+
+# Seeds faults into rt/form one at a time (go test -overlay; the tree is
+# not edited) and requires a test to fail for each.
+.PHONY: form-mutate
+form-mutate:
+	go run ./rt/form/internal/mutate

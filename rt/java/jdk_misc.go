@@ -396,6 +396,7 @@ func NewSecureRandom() *SecureRandom {
 
 // NextBytes is SecureRandom.nextBytes.
 func (r *SecureRandom) NextBytes(b []int8) {
+	nondeterministic("SecureRandom")
 	if b == nil {
 		panic(NewNullPointerException(NullString))
 	}

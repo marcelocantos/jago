@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/packs"
@@ -306,8 +307,15 @@ func processorReach(ix *spring.Index, proc *packs.Processor) string {
 	for _, n := range ix.App.AppClasses() {
 		e := ix.App.Classes[n]
 		for _, a := range proc.UnlessAppAnnotated {
-			if ix.Has(e.Class.Annotations, a) {
-				return strings.ReplaceAll(n, "/", ".") + " is annotated @" + a[strings.LastIndexByte(a, '/')+1:]
+			ann := a[strings.LastIndexByte(a, '/')+1:]
+			if ix.Has(e.Class.Annotations, a) && !(proc.WebHandlersCovered && webHandlerType(ix, n)) {
+				return strings.ReplaceAll(n, "/", ".") + " is annotated @" + ann
+			}
+			// A method carrying it is the processor's business too.
+			for _, m := range e.Class.Methods {
+				if ix.Has(m.Annotations, a) {
+					return fmt.Sprintf("%s.%s is annotated @%s", strings.ReplaceAll(n, "/", "."), m.Name, ann)
+				}
 			}
 		}
 		for _, t := range proc.UnlessAppImplements {
@@ -316,6 +324,16 @@ func processorReach(ix *spring.Index, proc *packs.Processor) string {
 			}
 		}
 		for _, m := range e.Class.Methods {
+			if len(proc.UnlessAppBeanType) > 0 && ix.Has(m.Annotations, spring.AnnBean) {
+				_, ret := classfile.SplitDescriptor(m.Descriptor)
+				if len(ret) > 2 && ret[0] == 'L' {
+					for _, t := range proc.UnlessAppBeanType {
+						if ix.IsA(ret[1:len(ret)-1], t) {
+							return fmt.Sprintf("%s.%s is a bean of type %s", strings.ReplaceAll(n, "/", "."), m.Name, strings.ReplaceAll(t, "/", "."))
+						}
+					}
+				}
+			}
 			for key, want := range proc.UnlessAppMethodAnnotated {
 				i := strings.LastIndexByte(key, '.')
 				ann, attr := key[:i], key[i+1:]
@@ -332,4 +350,35 @@ func processorReach(ix *spring.Index, proc *packs.Processor) string {
 		}
 	}
 	return ""
+}
+
+// webHandlerType reports whether an application class is a controller,
+// or an interface that every application class implementing it is a
+// controller of, or that none implements (the generated OpenAPI
+// interfaces of a controller, @Validated or not, are such interfaces).
+func webHandlerType(ix *spring.Index, name string) bool {
+	const controller = "org/springframework/stereotype/Controller"
+	e := ix.App.Classes[name]
+	if e == nil {
+		return false
+	}
+	if ix.Has(e.Class.Annotations, controller) {
+		return true
+	}
+	if e.Class.Access&classfile.AccInterface == 0 {
+		return false
+	}
+	for _, n := range ix.App.AppClasses() {
+		c := ix.App.Classes[n]
+		if n == name || c.Class.Access&classfile.AccInterface != 0 || !ix.IsA(n, name) {
+			continue
+		}
+		if !ix.Has(c.Class.Annotations, controller) {
+			return false
+		}
+	}
+	// An interface nothing in the application implements has no bean to
+	// proxy (the generated OpenAPI interface of an endpoint the
+	// application never wrote a controller for).
+	return true
 }

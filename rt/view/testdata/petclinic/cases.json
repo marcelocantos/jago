@@ -1,0 +1,291 @@
+{
+ "locales": [
+  "en",
+  "de",
+  "fa"
+ ],
+ "steps": [
+  {
+   "name": "find-empty",
+   "method": "GET",
+   "path": "/owners/find"
+  },
+  {
+   "name": "welcome",
+   "method": "GET",
+   "path": "/"
+  },
+  {
+   "name": "error-exception",
+   "method": "GET",
+   "path": "/oups"
+  },
+  {
+   "name": "error-missing",
+   "method": "GET",
+   "path": "/nosuch"
+  },
+  {
+   "name": "find-not-found",
+   "method": "GET",
+   "path": "/owners?lastName=Zzz"
+  },
+  {
+   "name": "find-not-found-markup",
+   "method": "GET",
+   "path": "/owners?lastName=%3Cb%3E%26%27%22%20Z%C3%BC%C3%B6%20%E2%82%AC%20%D0%96"
+  },
+  {
+   "name": "owners-page1",
+   "method": "GET",
+   "path": "/owners"
+  },
+  {
+   "name": "owners-page2",
+   "method": "GET",
+   "path": "/owners?page=2"
+  },
+  {
+   "name": "owners-onepage",
+   "method": "GET",
+   "path": "/owners?lastName=Davis"
+  },
+  {
+   "name": "vets-page1",
+   "method": "GET",
+   "path": "/vets.html"
+  },
+  {
+   "name": "vets-page2",
+   "method": "GET",
+   "path": "/vets.html?page=2"
+  },
+  {
+   "name": "owner-details",
+   "method": "GET",
+   "path": "/owners/1"
+  },
+  {
+   "name": "owner-details-visits",
+   "method": "GET",
+   "path": "/owners/6"
+  },
+  {
+   "name": "owner-new-empty",
+   "method": "GET",
+   "path": "/owners/new"
+  },
+  {
+   "name": "owner-new-blank",
+   "method": "POST",
+   "path": "/owners/new",
+   "form": {
+    "firstName": "",
+    "lastName": "",
+    "address": "",
+    "city": "",
+    "telephone": ""
+   }
+  },
+  {
+   "name": "owner-new-bad-telephone",
+   "method": "POST",
+   "path": "/owners/new",
+   "form": {
+    "firstName": "Zoë",
+    "lastName": "O'Brien & <Söhne>",
+    "address": "1 \"Quoted\" Way € Ω",
+    "city": "Ünsal ©",
+    "telephone": "12ab"
+   }
+  },
+  {
+   "name": "owner-new-too-long",
+   "method": "POST",
+   "path": "/owners/new",
+   "form": {
+    "firstName": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "lastName": "B",
+    "address": "C",
+    "city": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "telephone": "1234567890"
+   }
+  },
+  {
+   "name": "owner-new-ok",
+   "method": "POST",
+   "path": "/owners/new",
+   "form": {
+    "firstName": "Zoë",
+    "lastName": "O'Brien & <Söhne>",
+    "address": "1 \"Quoted\" Way € Ω",
+    "city": "Ünsal ©",
+    "telephone": "1234567890"
+   }
+  },
+  {
+   "name": "owner-new-ok-followed",
+   "method": "GET",
+   "path": "@location"
+  },
+  {
+   "name": "owner-edit-filled",
+   "method": "GET",
+   "path": "/owners/1/edit"
+  },
+  {
+   "name": "owner-edit-blank",
+   "method": "POST",
+   "path": "/owners/1/edit",
+   "form": {
+    "firstName": "",
+    "lastName": "",
+    "address": "",
+    "city": "",
+    "telephone": ""
+   }
+  },
+  {
+   "name": "owner-edit-ok",
+   "method": "POST",
+   "path": "/owners/2/edit",
+   "form": {
+    "firstName": "Betty",
+    "lastName": "Davis",
+    "address": "638 Cardinal Ave.",
+    "city": "Sun Prairie",
+    "telephone": "6085551749"
+   }
+  },
+  {
+   "name": "owner-edit-ok-followed",
+   "method": "GET",
+   "path": "@location"
+  },
+  {
+   "name": "pet-new-empty",
+   "method": "GET",
+   "path": "/owners/1/pets/new"
+  },
+  {
+   "name": "pet-new-blank",
+   "method": "POST",
+   "path": "/owners/1/pets/new",
+   "form": {
+    "name": "",
+    "birthDate": ""
+   }
+  },
+  {
+   "name": "pet-new-unreadable",
+   "method": "POST",
+   "path": "/owners/1/pets/new",
+   "form": {
+    "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "birthDate": "not-a-date <&é>",
+    "type": "unicorn"
+   }
+  },
+  {
+   "name": "pet-new-future",
+   "method": "POST",
+   "path": "/owners/1/pets/new",
+   "form": {
+    "name": "Zoë & \"Bo\"",
+    "birthDate": "2999-01-02",
+    "type": "dog"
+   }
+  },
+  {
+   "name": "pet-new-duplicate",
+   "method": "POST",
+   "path": "/owners/1/pets/new",
+   "form": {
+    "name": "Leo",
+    "birthDate": "2020-01-02",
+    "type": "hamster"
+   }
+  },
+  {
+   "name": "pet-edit-filled",
+   "method": "GET",
+   "path": "/owners/1/pets/1/edit"
+  },
+  {
+   "name": "pet-edit-blank",
+   "method": "POST",
+   "path": "/owners/1/pets/1/edit",
+   "form": {
+    "name": "",
+    "birthDate": "",
+    "type": "snake"
+   }
+  },
+  {
+   "name": "pet-edit-unreadable",
+   "method": "POST",
+   "path": "/owners/1/pets/1/edit",
+   "form": {
+    "name": "Leo",
+    "birthDate": "2010/09/07",
+    "type": "unicorn"
+   }
+  },
+  {
+   "name": "visit-new-empty",
+   "method": "GET",
+   "path": "/owners/1/pets/1/visits/new"
+  },
+  {
+   "name": "visit-new-history",
+   "method": "GET",
+   "path": "/owners/6/pets/8/visits/new"
+  },
+  {
+   "name": "visit-new-blank",
+   "method": "POST",
+   "path": "/owners/6/pets/8/visits/new",
+   "form": {
+    "date": "",
+    "description": ""
+   }
+  },
+  {
+   "name": "visit-new-past",
+   "method": "POST",
+   "path": "/owners/6/pets/8/visits/new",
+   "form": {
+    "date": "2000-01-02",
+    "description": ""
+   }
+  },
+  {
+   "name": "visit-new-unreadable",
+   "method": "POST",
+   "path": "/owners/6/pets/8/visits/new",
+   "form": {
+    "date": "tomorrow",
+    "description": "é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>é <b>"
+   }
+  },
+  {
+   "name": "visit-new-ok",
+   "method": "POST",
+   "path": "/owners/6/pets/7/visits/new",
+   "form": {
+    "date": "2999-03-04",
+    "description": "checkup & <shots> é"
+   }
+  },
+  {
+   "name": "visit-new-ok-followed",
+   "method": "GET",
+   "path": "@location"
+  },
+  {
+   "name": "visit-history-after",
+   "method": "GET",
+   "path": "/owners/6/pets/7/visits/new"
+  }
+ ]
+}

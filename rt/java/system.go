@@ -60,9 +60,24 @@ func (p *PrintStream) write(s string, newline bool) {
 	if newline {
 		_ = p.w.WriteByte('\n')
 	}
-	if p == SystemErr {
+	if p == SystemErr || (p == SystemOut && outImmediate.Load()) {
 		_ = p.w.Flush()
 	}
+}
+
+// outImmediate is set by a long-running program (a generated service):
+// see StandardOutImmediate.
+var outImmediate atomic.Bool
+
+// StandardOutImmediate makes every write to System.out reach the
+// process's standard output at once, as the JVM's does (measured: JDK
+// 21 on a pipe, a print without a newline is readable before the next
+// write). A batch program keeps the buffer and flushes at exit; a
+// service, which is stopped rather than exiting, must not hold its
+// output.
+func StandardOutImmediate() {
+	outImmediate.Store(true)
+	SystemOut.Flush()
 }
 
 // writeJavaText writes a String as the JVM encodes it in UTF-8: an
@@ -149,12 +164,18 @@ func (p *PrintStream) Printf(format string, args []any) *PrintStream {
 }
 
 // CurrentTimeMillis is System.currentTimeMillis.
-func CurrentTimeMillis() int64 { return time.Now().UnixMilli() }
+func CurrentTimeMillis() int64 {
+	nondeterministic("System.currentTimeMillis")
+	return time.Now().UnixMilli()
+}
 
 var nanoBase = time.Now()
 
 // NanoTime is System.nanoTime.
-func NanoTime() int64 { return int64(time.Since(nanoBase)) }
+func NanoTime() int64 {
+	nondeterministic("System.nanoTime")
+	return int64(time.Since(nanoBase))
+}
 
 // SystemExit is System.exit.
 func SystemExit(status int32) {
@@ -167,6 +188,7 @@ func LineSeparator() string { return "\n" }
 
 // SystemGetenv is System.getenv(String).
 func SystemGetenv(name string) string {
+	ProcessDefault("an environment variable")
 	v, ok := os.LookupEnv(argString(name))
 	if !ok {
 		return NullString
@@ -177,6 +199,7 @@ func SystemGetenv(name string) string {
 // SystemGetProperty is System.getProperty(String) for the few
 // properties with a fixed meaning here.
 func SystemGetProperty(name string) string {
+	ProcessDefault("a system property")
 	switch argString(name) {
 	case "line.separator":
 		return "\n"
@@ -218,6 +241,9 @@ type Thread struct {
 	// running marks a token made for a goroutine that already runs
 	// (main, a request): such a thread is alive without being started.
 	running bool
+	// workflow marks a thread that runs a Temporal workflow's code
+	// (BindWorkflow): the clock, randomness and new threads fail on it.
+	workflow bool
 	// For threads the program creates.
 	target  Runnable
 	daemon  bool
@@ -287,6 +313,7 @@ func (t *Thread) Interrupted() bool { return t.interrupted.Swap(false) }
 // InterruptedException when the thread is interrupted or its context
 // is cancelled.
 func ThreadSleep(t *Thread, millis int64) {
+	nondeterministic("Thread.sleep")
 	if millis < 0 {
 		panic(NewIllegalArgumentException("timeout value is negative"))
 	}

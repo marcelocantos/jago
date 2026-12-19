@@ -522,6 +522,8 @@ types:
       "getColumnClassName(I)Ljava/lang/String;": {go: GetColumnClassName}
   java/sql/Timestamp:
     go: "*jdbc.Timestamp"
+    widen:
+      java/util/Date: "jdbc.TimestampToUtil($x)"
     members:
       "<init>(J)V": {go: "jdbc.NewTimestamp($0)"}
       "valueOf(Ljava/lang/String;)Ljava/sql/Timestamp;": {go: "jdbc.TimestampValueOf($0)"}
@@ -540,6 +542,8 @@ types:
       "hashCode()I": {go: HashCode}
   java/sql/Date:
     go: "*jdbc.Date"
+    widen:
+      java/util/Date: "jdbc.DateToUtil($x)"
     members:
       "<init>(J)V": {go: "jdbc.NewDate($0)"}
       "valueOf(Ljava/lang/String;)Ljava/sql/Date;": {go: "jdbc.DateValueOf($0)"}
@@ -551,6 +555,8 @@ types:
       "hashCode()I": {go: HashCode}
   java/sql/Time:
     go: "*jdbc.Time"
+    widen:
+      java/util/Date: "jdbc.TimeToUtil($x)"
     members:
       "<init>(J)V": {go: "jdbc.NewTime($0)"}
       "valueOf(Ljava/lang/String;)Ljava/sql/Time;": {go: "jdbc.TimeValueOf($0)"}

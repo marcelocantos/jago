@@ -10,8 +10,8 @@
       "name": "missing-first-name",
       "seqStart": 19,
       "seqEnd": 22,
-      "start": "2026-12-10T01:57:45.532798Z",
-      "end": "2026-12-10T01:57:46.00665Z"
+      "start": "2026-12-17T07:49:37.590697Z",
+      "end": "2026-12-17T07:49:37.813336Z"
     },
     {
       "index": 1,
@@ -19,8 +19,8 @@
       "name": "missing-last-name",
       "seqStart": 22,
       "seqEnd": 24,
-      "start": "2026-12-10T01:57:46.00665Z",
-      "end": "2026-12-10T01:57:46.170464Z"
+      "start": "2026-12-17T07:49:37.813336Z",
+      "end": "2026-12-17T07:49:38.245673Z"
     },
     {
       "index": 2,
@@ -28,8 +28,8 @@
       "name": "missing-address",
       "seqStart": 24,
       "seqEnd": 26,
-      "start": "2026-12-10T01:57:46.170464Z",
-      "end": "2026-12-10T01:57:46.311666Z"
+      "start": "2026-12-17T07:49:38.245673Z",
+      "end": "2026-12-17T07:49:38.488905Z"
     },
     {
       "index": 3,
@@ -37,8 +37,8 @@
       "name": "missing-city",
       "seqStart": 26,
       "seqEnd": 28,
-      "start": "2026-12-10T01:57:46.311666Z",
-      "end": "2026-12-10T01:57:46.469361Z"
+      "start": "2026-12-17T07:49:38.488905Z",
+      "end": "2026-12-17T07:49:38.566267Z"
     },
     {
       "index": 4,
@@ -46,8 +46,8 @@
       "name": "missing-telephone",
       "seqStart": 28,
       "seqEnd": 30,
-      "start": "2026-12-10T01:57:46.469361Z",
-      "end": "2026-12-10T01:57:46.601776Z"
+      "start": "2026-12-17T07:49:38.566267Z",
+      "end": "2026-12-17T07:49:38.641593Z"
     },
     {
       "index": 5,
@@ -55,8 +55,8 @@
       "name": "space-first-name",
       "seqStart": 30,
       "seqEnd": 32,
-      "start": "2026-12-10T01:57:46.601776Z",
-      "end": "2026-12-10T01:57:46.745518Z"
+      "start": "2026-12-17T07:49:38.641593Z",
+      "end": "2026-12-17T07:49:38.718991Z"
     },
     {
       "index": 6,
@@ -64,8 +64,8 @@
       "name": "space-address",
       "seqStart": 32,
       "seqEnd": 34,
-      "start": "2026-12-10T01:57:46.745518Z",
-      "end": "2026-12-10T01:57:46.914675Z"
+      "start": "2026-12-17T07:49:38.718991Z",
+      "end": "2026-12-17T07:49:38.79354Z"
     },
     {
       "index": 7,
@@ -73,8 +73,8 @@
       "name": "digit-first-name",
       "seqStart": 34,
       "seqEnd": 36,
-      "start": "2026-12-10T01:57:46.914675Z",
-      "end": "2026-12-10T01:57:47.064891Z"
+      "start": "2026-12-17T07:49:38.79354Z",
+      "end": "2026-12-17T07:49:38.86818Z"
     },
     {
       "index": 8,
@@ -82,8 +82,8 @@
       "name": "digit-last-name",
       "seqStart": 36,
       "seqEnd": 38,
-      "start": "2026-12-10T01:57:47.064891Z",
-      "end": "2026-12-10T01:57:47.23521Z"
+      "start": "2026-12-17T07:49:38.86818Z",
+      "end": "2026-12-17T07:49:38.943438Z"
     },
     {
       "index": 9,
@@ -91,8 +91,8 @@
       "name": "first-name-too-long",
       "seqStart": 38,
       "seqEnd": 40,
-      "start": "2026-12-10T01:57:47.23521Z",
-      "end": "2026-12-10T01:57:47.379584Z"
+      "start": "2026-12-17T07:49:38.943438Z",
+      "end": "2026-12-17T07:49:39.019445Z"
     },
     {
       "index": 10,
@@ -100,8 +100,8 @@
       "name": "address-too-long",
       "seqStart": 40,
       "seqEnd": 42,
-      "start": "2026-12-10T01:57:47.379584Z",
-      "end": "2026-12-10T01:57:47.547013Z"
+      "start": "2026-12-17T07:49:39.019445Z",
+      "end": "2026-12-17T07:49:39.096184Z"
     },
     {
       "index": 11,
@@ -109,8 +109,8 @@
       "name": "telephone-letters",
       "seqStart": 42,
       "seqEnd": 44,
-      "start": "2026-12-10T01:57:47.547013Z",
-      "end": "2026-12-10T01:57:47.712303Z"
+      "start": "2026-12-17T07:49:39.096184Z",
+      "end": "2026-12-17T07:49:39.170422Z"
     },
     {
       "index": 12,
@@ -118,8 +118,8 @@
       "name": "telephone-plus",
       "seqStart": 44,
       "seqEnd": 46,
-      "start": "2026-12-10T01:57:47.712303Z",
-      "end": "2026-12-10T01:57:47.88265Z"
+      "start": "2026-12-17T07:49:39.170422Z",
+      "end": "2026-12-17T07:49:39.244637Z"
     },
     {
       "index": 13,
@@ -127,8 +127,8 @@
       "name": "telephone-spaces",
       "seqStart": 46,
       "seqEnd": 48,
-      "start": "2026-12-10T01:57:47.88265Z",
-      "end": "2026-12-10T01:57:48.061441Z"
+      "start": "2026-12-17T07:49:39.244637Z",
+      "end": "2026-12-17T07:49:39.318875Z"
     },
     {
       "index": 14,
@@ -136,8 +136,8 @@
       "name": "null-first-name",
       "seqStart": 48,
       "seqEnd": 50,
-      "start": "2026-12-10T01:57:48.061441Z",
-      "end": "2026-12-10T01:57:48.239543Z"
+      "start": "2026-12-17T07:49:39.318875Z",
+      "end": "2026-12-17T07:49:39.39307Z"
     },
     {
       "index": 15,
@@ -145,8 +145,8 @@
       "name": "null-telephone",
       "seqStart": 50,
       "seqEnd": 52,
-      "start": "2026-12-10T01:57:48.239543Z",
-      "end": "2026-12-10T01:57:48.487758Z"
+      "start": "2026-12-17T07:49:39.39307Z",
+      "end": "2026-12-17T07:49:39.468326Z"
     },
     {
       "index": 16,
@@ -154,8 +154,8 @@
       "name": "first-name-number",
       "seqStart": 52,
       "seqEnd": 54,
-      "start": "2026-12-10T01:57:48.487758Z",
-      "end": "2026-12-10T01:57:48.677423Z"
+      "start": "2026-12-17T07:49:39.468326Z",
+      "end": "2026-12-17T07:49:39.543939Z"
     },
     {
       "index": 17,
@@ -163,8 +163,8 @@
       "name": "telephone-number",
       "seqStart": 54,
       "seqEnd": 61,
-      "start": "2026-12-10T01:57:48.677423Z",
-      "end": "2026-12-10T01:57:49.017622Z"
+      "start": "2026-12-17T07:49:39.543939Z",
+      "end": "2026-12-17T07:49:39.66997Z"
     },
     {
       "index": 18,
@@ -172,8 +172,8 @@
       "name": "telephone-object",
       "seqStart": 61,
       "seqEnd": 63,
-      "start": "2026-12-10T01:57:49.017622Z",
-      "end": "2026-12-10T01:57:49.207841Z"
+      "start": "2026-12-17T07:49:39.66997Z",
+      "end": "2026-12-17T07:49:39.743991Z"
     },
     {
       "index": 19,
@@ -181,8 +181,8 @@
       "name": "malformed-json",
       "seqStart": 63,
       "seqEnd": 65,
-      "start": "2026-12-10T01:57:49.207841Z",
-      "end": "2026-12-10T01:57:49.475612Z"
+      "start": "2026-12-17T07:49:39.743991Z",
+      "end": "2026-12-17T07:49:39.817549Z"
     },
     {
       "index": 20,
@@ -190,8 +190,8 @@
       "name": "empty-body",
       "seqStart": 65,
       "seqEnd": 67,
-      "start": "2026-12-10T01:57:49.475612Z",
-      "end": "2026-12-10T01:57:49.653754Z"
+      "start": "2026-12-17T07:49:39.817549Z",
+      "end": "2026-12-17T07:49:39.891179Z"
     },
     {
       "index": 21,
@@ -199,8 +199,8 @@
       "name": "json-array",
       "seqStart": 67,
       "seqEnd": 69,
-      "start": "2026-12-10T01:57:49.653754Z",
-      "end": "2026-12-10T01:57:49.889175Z"
+      "start": "2026-12-17T07:49:39.891179Z",
+      "end": "2026-12-17T07:49:39.965169Z"
     },
     {
       "index": 22,
@@ -208,8 +208,8 @@
       "name": "json-string",
       "seqStart": 69,
       "seqEnd": 71,
-      "start": "2026-12-10T01:57:49.889175Z",
-      "end": "2026-12-10T01:57:50.12016Z"
+      "start": "2026-12-17T07:49:39.965169Z",
+      "end": "2026-12-17T07:49:40.041003Z"
     },
     {
       "index": 23,
@@ -217,8 +217,8 @@
       "name": "no-row-written",
       "seqStart": 71,
       "seqEnd": 71,
-      "start": "2026-12-10T01:57:50.12016Z",
-      "end": "2026-12-10T01:57:50.654448Z"
+      "start": "2026-12-17T07:49:40.041003Z",
+      "end": "2026-12-17T07:49:40.552711Z"
     }
   ],
   "http": [
@@ -244,7 +244,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:46 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:37 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -265,11 +265,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:45.976549Z",
+          "timestamp": "2026-12-17T07:49:37.797255Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:37.590765Z",
+      "received": "2026-12-17T07:49:37.813299Z"
     },
     {
       "step": 1,
@@ -293,7 +295,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:46 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:38 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -314,11 +316,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:46.168457Z",
+          "timestamp": "2026-12-17T07:49:38.244506Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:37.813359Z",
+      "received": "2026-12-17T07:49:38.245631Z"
     },
     {
       "step": 2,
@@ -342,7 +346,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:46 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:38 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -363,11 +367,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:46.306449Z",
+          "timestamp": "2026-12-17T07:49:38.487984Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:38.245692Z",
+      "received": "2026-12-17T07:49:38.488872Z"
     },
     {
       "step": 3,
@@ -391,7 +397,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:46 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:38 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -412,11 +418,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:46.467854Z",
+          "timestamp": "2026-12-17T07:49:38.564809Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:38.488921Z",
+      "received": "2026-12-17T07:49:38.566165Z"
     },
     {
       "step": 4,
@@ -440,7 +448,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:46 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:38 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -461,11 +469,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:46.600145Z",
+          "timestamp": "2026-12-17T07:49:38.640582Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:38.566285Z",
+      "received": "2026-12-17T07:49:38.641549Z"
     },
     {
       "step": 5,
@@ -490,7 +500,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:46 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:38 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -511,11 +521,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:46.743618Z",
+          "timestamp": "2026-12-17T07:49:38.717931Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:38.64162Z",
+      "received": "2026-12-17T07:49:38.71895Z"
     },
     {
       "step": 6,
@@ -540,7 +552,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:46 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:38 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -561,11 +573,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:46.913236Z",
+          "timestamp": "2026-12-17T07:49:38.792641Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:38.719014Z",
+      "received": "2026-12-17T07:49:38.793513Z"
     },
     {
       "step": 7,
@@ -590,7 +604,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:47 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:38 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -611,11 +625,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:47.063005Z",
+          "timestamp": "2026-12-17T07:49:38.867331Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:38.793562Z",
+      "received": "2026-12-17T07:49:38.868145Z"
     },
     {
       "step": 8,
@@ -640,7 +656,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:47 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:38 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -661,11 +677,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:47.233513Z",
+          "timestamp": "2026-12-17T07:49:38.942232Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:38.868196Z",
+      "received": "2026-12-17T07:49:38.943344Z"
     },
     {
       "step": 9,
@@ -690,7 +708,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:47 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -711,11 +729,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:47.378018Z",
+          "timestamp": "2026-12-17T07:49:39.018073Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:38.94347Z",
+      "received": "2026-12-17T07:49:39.019407Z"
     },
     {
       "step": 10,
@@ -740,7 +760,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:47 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -761,11 +781,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:47.546029Z",
+          "timestamp": "2026-12-17T07:49:39.095478Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.019465Z",
+      "received": "2026-12-17T07:49:39.096152Z"
     },
     {
       "step": 11,
@@ -790,7 +812,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:47 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -811,11 +833,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:47.710324Z",
+          "timestamp": "2026-12-17T07:49:39.169642Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.0962Z",
+      "received": "2026-12-17T07:49:39.170388Z"
     },
     {
       "step": 12,
@@ -840,7 +864,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:47 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -861,11 +885,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:47.881145Z",
+          "timestamp": "2026-12-17T07:49:39.243859Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.170439Z",
+      "received": "2026-12-17T07:49:39.244605Z"
     },
     {
       "step": 13,
@@ -890,7 +916,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:48 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -911,11 +937,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:48.059990Z",
+          "timestamp": "2026-12-17T07:49:39.318139Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.244654Z",
+      "received": "2026-12-17T07:49:39.318846Z"
     },
     {
       "step": 14,
@@ -940,7 +968,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:48 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -961,11 +989,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:48.236532Z",
+          "timestamp": "2026-12-17T07:49:39.392359Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.31889Z",
+      "received": "2026-12-17T07:49:39.393038Z"
     },
     {
       "step": 15,
@@ -990,7 +1020,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:48 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -1011,11 +1041,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:48.486141Z",
+          "timestamp": "2026-12-17T07:49:39.467528Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.393086Z",
+      "received": "2026-12-17T07:49:39.468287Z"
     },
     {
       "step": 16,
@@ -1040,7 +1072,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:48 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -1061,11 +1093,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-10T01:57:48.675001Z",
+          "timestamp": "2026-12-17T07:49:39.543251Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.468344Z",
+      "received": "2026-12-17T07:49:39.543909Z"
     },
     {
       "step": 17,
@@ -1090,7 +1124,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/json",
-        "Date": "Thu, 10 Dec 2026 01:57:49 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Location": "/petclinic/api/owners/11",
         "Pragma": "no-cache",
@@ -1110,7 +1144,9 @@
           "pets": [],
           "telephone": "6085551023"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.543958Z",
+      "received": "2026-12-17T07:49:39.669942Z"
     },
     {
       "step": 18,
@@ -1137,7 +1173,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:49 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -1151,11 +1187,13 @@
           "detail": "An unexpected error occurred while processing your request",
           "schemaValidationErrors": [],
           "status": 500,
-          "timestamp": "2026-12-10T01:57:49.206820Z",
+          "timestamp": "2026-12-17T07:49:39.743405Z",
           "title": "HttpMessageNotReadableException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.669988Z",
+      "received": "2026-12-17T07:49:39.743959Z"
     },
     {
       "step": 19,
@@ -1174,7 +1212,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:49 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -1188,11 +1226,13 @@
           "detail": "An unexpected error occurred while processing your request",
           "schemaValidationErrors": [],
           "status": 500,
-          "timestamp": "2026-12-10T01:57:49.473683Z",
+          "timestamp": "2026-12-17T07:49:39.816853Z",
           "title": "HttpMessageNotReadableException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.744005Z",
+      "received": "2026-12-17T07:49:39.817523Z"
     },
     {
       "step": 20,
@@ -1210,7 +1250,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:49 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -1224,11 +1264,13 @@
           "detail": "An unexpected error occurred while processing your request",
           "schemaValidationErrors": [],
           "status": 500,
-          "timestamp": "2026-12-10T01:57:49.652670Z",
+          "timestamp": "2026-12-17T07:49:39.890604Z",
           "title": "HttpMessageNotReadableException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.817555Z",
+      "received": "2026-12-17T07:49:39.891153Z"
     },
     {
       "step": 21,
@@ -1250,7 +1292,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:49 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:39 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -1264,11 +1306,13 @@
           "detail": "An unexpected error occurred while processing your request",
           "schemaValidationErrors": [],
           "status": 500,
-          "timestamp": "2026-12-10T01:57:49.888479Z",
+          "timestamp": "2026-12-17T07:49:39.964633Z",
           "title": "HttpMessageNotReadableException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.891187Z",
+      "received": "2026-12-17T07:49:39.965141Z"
     },
     {
       "step": 22,
@@ -1287,7 +1331,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 10 Dec 2026 01:57:50 GMT",
+        "Date": "Thu, 17 Dec 2026 07:49:40 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -1301,25 +1345,28 @@
           "detail": "An unexpected error occurred while processing your request",
           "schemaValidationErrors": [],
           "status": 500,
-          "timestamp": "2026-12-10T01:57:50.119064Z",
+          "timestamp": "2026-12-17T07:49:40.040106Z",
           "title": "HttpMessageNotReadableException",
-          "type": "http://127.0.0.1:57709/petclinic/api/owners"
+          "type": "http://127.0.0.1:52156/petclinic/api/owners"
         }
-      }
+      },
+      "sent": "2026-12-17T07:49:39.965177Z",
+      "received": "2026-12-17T07:49:40.040977Z"
     }
   ],
   "sql": [
     {
-      "seq": 10,
+      "seq": 6,
       "step": -1,
       "conn": 1,
       "tx": 1,
       "kind": "read",
-      "sql": "select current_catalog",
+      "sql": "select string_agg(word, ',') from pg_catalog.pg_get_keywords() where word <> ALL ('{a,abs,absolute,action,ada,add,admin,after,all,allocate,alter,always,and,any,are,array,as,asc,asensitive,assertion,assignment,asymmetric,at,atomic,attribute,attributes,authorization,avg,before,begin,bernoulli,between,bigint,binary,blob,boolean,both,breadth,by,c,call,called,cardinality,cascade,cascaded,case,cast,catalog,catalog_name,ceil,ceiling,chain,char,char_length,character,character_length,character_set_catalog,character_set_name,character_set_schema,characteristics,characters,check,checked,class_origin,clob,close,coalesce,cobol,code_units,collate,collation,collation_catalog,collation_name,collation_schema,collect,column,column_name,command_function,command_function_code,commit,committed,condition,condition_number,connect,connection_name,constraint,constraint_catalog,constraint_name,constraint_schema,constraints,constructors,contains,continue,convert,corr,corresponding,count,covar_pop,covar_samp,create,cross,cube,cume_dist,current,current_collation,current_date,current_default_transform_group,current_path,current_role,current_time,current_timestamp,current_transform_group_for_type,current_user,cursor,cursor_name,cycle,data,date,datetime_interval_code,datetime_interval_precision,day,deallocate,dec,decimal,declare,default,defaults,deferrable,deferred,defined,definer,degree,delete,dense_rank,depth,deref,derived,desc,describe,descriptor,deterministic,diagnostics,disconnect,dispatch,distinct,domain,double,drop,dynamic,dynamic_function,dynamic_function_code,each,element,else,end,end-exec,equals,escape,every,except,exception,exclude,excluding,exec,execute,exists,exp,external,extract,false,fetch,filter,final,first,float,floor,following,for,foreign,fortran,found,free,from,full,function,fusion,g,general,get,global,go,goto,grant,granted,group,grouping,having,hierarchy,hold,hour,identity,immediate,implementation,in,including,increment,indicator,initially,inner,inout,input,insensitive,insert,instance,instantiable,int,integer,intersect,intersection,interval,into,invoker,is,isolation,join,k,key,key_member,key_type,language,large,last,lateral,leading,left,length,level,like,ln,local,localtime,localtimestamp,locator,lower,m,map,match,matched,max,maxvalue,member,merge,message_length,message_octet_length,message_text,method,min,minute,minvalue,mod,modifies,module,month,more,multiset,mumps,name,names,national,natural,nchar,nclob,nesting,new,next,no,none,normalize,normalized,not,\"null\",nullable,nullif,nulls,number,numeric,object,octet_length,octets,of,old,on,only,open,option,options,or,order,ordering,ordinality,others,out,outer,output,over,overlaps,overlay,overriding,pad,parameter,parameter_mode,parameter_name,parameter_ordinal_position,parameter_specific_catalog,parameter_specific_name,parameter_specific_schema,partial,partition,pascal,path,percent_rank,percentile_cont,percentile_disc,placing,pli,position,power,preceding,precision,prepare,preserve,primary,prior,privileges,procedure,public,range,rank,read,reads,real,recursive,ref,references,referencing,regr_avgx,regr_avgy,regr_count,regr_intercept,regr_r2,regr_slope,regr_sxx,regr_sxy,regr_syy,relative,release,repeatable,restart,result,return,returned_cardinality,returned_length,returned_octet_length,returned_sqlstate,returns,revoke,right,role,rollback,rollup,routine,routine_catalog,routine_name,routine_schema,row,row_count,row_number,rows,savepoint,scale,schema,schema_name,scope_catalog,scope_name,scope_schema,scroll,search,second,section,security,select,self,sensitive,sequence,serializable,server_name,session,session_user,set,sets,similar,simple,size,smallint,some,source,space,specific,specific_name,specifictype,sql,sqlexception,sqlstate,sqlwarning,sqrt,start,state,statement,static,stddev_pop,stddev_samp,structure,style,subclass_origin,submultiset,substring,sum,symmetric,system,system_user,table,table_name,tablesample,temporary,then,ties,time,timestamp,timezone_hour,timezone_minute,to,top_level_count,trailing,transaction,transaction_active,transactions_committed,transactions_rolled_back,transform,transforms,translate,translation,treat,trigger,trigger_catalog,trigger_name,trigger_schema,trim,true,type,uescape,unbounded,uncommitted,under,union,unique,unknown,unnamed,unnest,update,upper,usage,user,user_defined_type_catalog,user_defined_type_code,user_defined_type_name,user_defined_type_schema,using,value,values,var_pop,var_samp,varchar,varying,view,when,whenever,where,width_bucket,window,with,within,without,work,write,year,zone}'::text[])",
       "tags": [
         "SELECT 1"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:34.943092Z"
     },
     {
       "seq": 20,
@@ -1334,7 +1381,8 @@
       "tags": [
         "SELECT 1"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:37.669432Z"
     },
     {
       "seq": 21,
@@ -1349,7 +1397,8 @@
       "tags": [
         "SELECT 3"
       ],
-      "rows": 3
+      "rows": 3,
+      "at": "2026-12-17T07:49:37.672379Z"
     },
     {
       "seq": 22,
@@ -1364,7 +1413,8 @@
       "tags": [
         "SELECT 1"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:37.814523Z"
     },
     {
       "seq": 23,
@@ -1379,7 +1429,8 @@
       "tags": [
         "SELECT 3"
       ],
-      "rows": 3
+      "rows": 3,
+      "at": "2026-12-17T07:49:37.81579Z"
     },
     {
       "seq": 24,
@@ -1394,7 +1445,8 @@
       "tags": [
         "SELECT 1"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:38.246912Z"
     },
     {
       "seq": 25,
@@ -1409,7 +1461,8 @@
       "tags": [
         "SELECT 3"
       ],
-      "rows": 3
+      "rows": 3,
+      "at": "2026-12-17T07:49:38.247803Z"
     },
     {
       "seq": 26,
@@ -1424,7 +1477,8 @@
       "tags": [
         "SELECT 1"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:38.490142Z"
     },
     {
       "seq": 27,
@@ -1439,7 +1493,8 @@
       "tags": [
         "SELECT 3"
       ],
-      "rows": 3
+      "rows": 3,
+      "at": "2026-12-17T07:49:38.491086Z"
     },
     {
       "seq": 28,
@@ -1455,7 +1510,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:38.567555Z"
     },
     {
       "seq": 29,
@@ -1471,7 +1527,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:38.568526Z"
     },
     {
       "seq": 30,
@@ -1487,7 +1544,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:38.642725Z"
     },
     {
       "seq": 31,
@@ -1503,7 +1561,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:38.643915Z"
     },
     {
       "seq": 32,
@@ -1519,7 +1578,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:38.720176Z"
     },
     {
       "seq": 33,
@@ -1535,7 +1595,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:38.721114Z"
     },
     {
       "seq": 34,
@@ -1551,7 +1612,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:38.794647Z"
     },
     {
       "seq": 35,
@@ -1567,7 +1629,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:38.795576Z"
     },
     {
       "seq": 36,
@@ -1583,7 +1646,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:38.869364Z"
     },
     {
       "seq": 37,
@@ -1599,7 +1663,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:38.870496Z"
     },
     {
       "seq": 38,
@@ -1615,7 +1680,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:38.944913Z"
     },
     {
       "seq": 39,
@@ -1631,7 +1697,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:38.945955Z"
     },
     {
       "seq": 40,
@@ -1647,7 +1714,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.020522Z"
     },
     {
       "seq": 41,
@@ -1663,7 +1731,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.02133Z"
     },
     {
       "seq": 42,
@@ -1679,7 +1748,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.097106Z"
     },
     {
       "seq": 43,
@@ -1695,7 +1765,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.098109Z"
     },
     {
       "seq": 44,
@@ -1711,7 +1782,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.171426Z"
     },
     {
       "seq": 45,
@@ -1727,7 +1799,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.172382Z"
     },
     {
       "seq": 46,
@@ -1743,7 +1816,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.245618Z"
     },
     {
       "seq": 47,
@@ -1759,7 +1833,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.246521Z"
     },
     {
       "seq": 48,
@@ -1775,7 +1850,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.319862Z"
     },
     {
       "seq": 49,
@@ -1791,7 +1867,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.320608Z"
     },
     {
       "seq": 50,
@@ -1807,7 +1884,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.393938Z"
     },
     {
       "seq": 51,
@@ -1823,7 +1901,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.394897Z"
     },
     {
       "seq": 52,
@@ -1839,7 +1918,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.469253Z"
     },
     {
       "seq": 53,
@@ -1855,7 +1935,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.470147Z"
     },
     {
       "seq": 54,
@@ -1871,7 +1952,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.544964Z"
     },
     {
       "seq": 55,
@@ -1887,7 +1969,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.545801Z"
     },
     {
       "seq": 56,
@@ -1899,7 +1982,8 @@
       "tags": [
         "BEGIN"
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:39.648526Z"
     },
     {
       "seq": 59,
@@ -1918,7 +2002,8 @@
       "tags": [
         "INSERT 0 1"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:39.658205Z"
     },
     {
       "seq": 60,
@@ -1930,7 +2015,8 @@
       "tags": [
         "COMMIT"
       ],
-      "name": "S_3"
+      "name": "S_3",
+      "at": "2026-12-17T07:49:39.66106Z"
     },
     {
       "seq": 61,
@@ -1946,7 +2032,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.670786Z"
     },
     {
       "seq": 62,
@@ -1962,7 +2049,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.671644Z"
     },
     {
       "seq": 63,
@@ -1978,7 +2066,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.744894Z"
     },
     {
       "seq": 64,
@@ -1994,7 +2083,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.745666Z"
     },
     {
       "seq": 65,
@@ -2010,7 +2100,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.818526Z"
     },
     {
       "seq": 66,
@@ -2026,7 +2117,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.819649Z"
     },
     {
       "seq": 67,
@@ -2042,7 +2134,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.892276Z"
     },
     {
       "seq": 68,
@@ -2058,7 +2151,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.893491Z"
     },
     {
       "seq": 69,
@@ -2074,7 +2168,8 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "name": "S_1"
+      "name": "S_1",
+      "at": "2026-12-17T07:49:39.965986Z"
     },
     {
       "seq": 70,
@@ -2090,7 +2185,8 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "name": "S_2"
+      "name": "S_2",
+      "at": "2026-12-17T07:49:39.966911Z"
     }
   ],
   "tx": [
@@ -2102,7 +2198,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        10
+        6
       ]
     },
     {
@@ -3061,7 +3157,8 @@
         [
           "int:11"
         ]
-      ]
+      ],
+      "time": "2026-12-17T07:49:40.042629Z"
     }
   ],
   "housekeeping": [
@@ -3075,7 +3172,8 @@
       "tags": [
         "SET"
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:34.749974Z"
     },
     {
       "seq": 2,
@@ -3087,7 +3185,8 @@
       "tags": [
         ""
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:34.756098Z"
     },
     {
       "seq": 3,
@@ -3099,7 +3198,8 @@
       "tags": [
         "SHOW"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:34.756844Z"
     },
     {
       "seq": 4,
@@ -3111,7 +3211,8 @@
       "tags": [
         "SET"
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:34.8791Z"
     },
     {
       "seq": 5,
@@ -3123,34 +3224,11 @@
       "tags": [
         "SET"
       ],
-      "simple": true
-    },
-    {
-      "seq": 6,
-      "step": -1,
-      "conn": 4,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
-      "tags": [
-        "SET"
-      ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:34.924525Z"
     },
     {
       "seq": 7,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "select string_agg(word, ',') from pg_catalog.pg_get_keywords() where word <> ALL ('{a,abs,absolute,action,ada,add,admin,after,all,allocate,alter,always,and,any,are,array,as,asc,asensitive,assertion,assignment,asymmetric,at,atomic,attribute,attributes,authorization,avg,before,begin,bernoulli,between,bigint,binary,blob,boolean,both,breadth,by,c,call,called,cardinality,cascade,cascaded,case,cast,catalog,catalog_name,ceil,ceiling,chain,char,char_length,character,character_length,character_set_catalog,character_set_name,character_set_schema,characteristics,characters,check,checked,class_origin,clob,close,coalesce,cobol,code_units,collate,collation,collation_catalog,collation_name,collation_schema,collect,column,column_name,command_function,command_function_code,commit,committed,condition,condition_number,connect,connection_name,constraint,constraint_catalog,constraint_name,constraint_schema,constraints,constructors,contains,continue,convert,corr,corresponding,count,covar_pop,covar_samp,create,cross,cube,cume_dist,current,current_collation,current_date,current_default_transform_group,current_path,current_role,current_time,current_timestamp,current_transform_group_for_type,current_user,cursor,cursor_name,cycle,data,date,datetime_interval_code,datetime_interval_precision,day,deallocate,dec,decimal,declare,default,defaults,deferrable,deferred,defined,definer,degree,delete,dense_rank,depth,deref,derived,desc,describe,descriptor,deterministic,diagnostics,disconnect,dispatch,distinct,domain,double,drop,dynamic,dynamic_function,dynamic_function_code,each,element,else,end,end-exec,equals,escape,every,except,exception,exclude,excluding,exec,execute,exists,exp,external,extract,false,fetch,filter,final,first,float,floor,following,for,foreign,fortran,found,free,from,full,function,fusion,g,general,get,global,go,goto,grant,granted,group,grouping,having,hierarchy,hold,hour,identity,immediate,implementation,in,including,increment,indicator,initially,inner,inout,input,insensitive,insert,instance,instantiable,int,integer,intersect,intersection,interval,into,invoker,is,isolation,join,k,key,key_member,key_type,language,large,last,lateral,leading,left,length,level,like,ln,local,localtime,localtimestamp,locator,lower,m,map,match,matched,max,maxvalue,member,merge,message_length,message_octet_length,message_text,method,min,minute,minvalue,mod,modifies,module,month,more,multiset,mumps,name,names,national,natural,nchar,nclob,nesting,new,next,no,none,normalize,normalized,not,\"null\",nullable,nullif,nulls,number,numeric,object,octet_length,octets,of,old,on,only,open,option,options,or,order,ordering,ordinality,others,out,outer,output,over,overlaps,overlay,overriding,pad,parameter,parameter_mode,parameter_name,parameter_ordinal_position,parameter_specific_catalog,parameter_specific_name,parameter_specific_schema,partial,partition,pascal,path,percent_rank,percentile_cont,percentile_disc,placing,pli,position,power,preceding,precision,prepare,preserve,primary,prior,privileges,procedure,public,range,rank,read,reads,real,recursive,ref,references,referencing,regr_avgx,regr_avgy,regr_count,regr_intercept,regr_r2,regr_slope,regr_sxx,regr_sxy,regr_syy,relative,release,repeatable,restart,result,return,returned_cardinality,returned_length,returned_octet_length,returned_sqlstate,returns,revoke,right,role,rollback,rollup,routine,routine_catalog,routine_name,routine_schema,row,row_count,row_number,rows,savepoint,scale,schema,schema_name,scope_catalog,scope_name,scope_schema,scroll,search,second,section,security,select,self,sensitive,sequence,serializable,server_name,session,session_user,set,sets,similar,simple,size,smallint,some,source,space,specific,specific_name,specifictype,sql,sqlexception,sqlstate,sqlwarning,sqrt,start,state,statement,static,stddev_pop,stddev_samp,structure,style,subclass_origin,submultiset,substring,sum,symmetric,system,system_user,table,table_name,tablesample,temporary,then,ties,time,timestamp,timezone_hour,timezone_minute,to,top_level_count,trailing,transaction,transaction_active,transactions_committed,transactions_rolled_back,transform,transforms,translate,translation,treat,trigger,trigger_catalog,trigger_name,trigger_schema,trim,true,type,uescape,unbounded,uncommitted,under,union,unique,unknown,unnamed,unnest,update,upper,usage,user,user_defined_type_catalog,user_defined_type_code,user_defined_type_name,user_defined_type_schema,using,value,values,var_pop,var_samp,varchar,varying,view,when,whenever,where,width_bucket,window,with,within,without,work,write,year,zone}'::text[])",
-      "tags": [
-        "SELECT 1"
-      ],
-      "rows": 1
-    },
-    {
-      "seq": 8,
       "step": -1,
       "conn": 1,
       "tx": 0,
@@ -3159,10 +3237,11 @@
       "tags": [
         "SELECT 1"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:34.952046Z"
     },
     {
-      "seq": 9,
+      "seq": 8,
       "step": -1,
       "conn": 1,
       "tx": 0,
@@ -3171,10 +3250,24 @@
       "tags": [
         "SELECT 1"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:34.961018Z"
     },
     {
-      "seq": 11,
+      "seq": 9,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select current_catalog",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:49:34.961935Z"
+    },
+    {
+      "seq": 10,
       "step": -1,
       "conn": 1,
       "tx": 0,
@@ -3183,10 +3276,11 @@
       "tags": [
         "SELECT 1"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:34.962861Z"
     },
     {
-      "seq": 12,
+      "seq": 11,
       "step": -1,
       "conn": 1,
       "tx": 0,
@@ -3195,7 +3289,21 @@
       "tags": [
         "SHOW"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:34.965628Z"
+    },
+    {
+      "seq": 12,
+      "step": -1,
+      "conn": 4,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:49:34.970729Z"
     },
     {
       "seq": 13,
@@ -3207,7 +3315,8 @@
       "tags": [
         "SET"
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:35.014252Z"
     },
     {
       "seq": 14,
@@ -3219,7 +3328,8 @@
       "tags": [
         "SET"
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:35.062324Z"
     },
     {
       "seq": 15,
@@ -3231,7 +3341,8 @@
       "tags": [
         "SET"
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:35.112899Z"
     },
     {
       "seq": 16,
@@ -3243,7 +3354,8 @@
       "tags": [
         "SET"
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:35.161559Z"
     },
     {
       "seq": 17,
@@ -3255,7 +3367,8 @@
       "tags": [
         "SET"
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:35.206115Z"
     },
     {
       "seq": 18,
@@ -3267,7 +3380,8 @@
       "tags": [
         "SET"
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:35.254729Z"
     },
     {
       "seq": 19,
@@ -3279,7 +3393,8 @@
       "tags": [
         ""
       ],
-      "simple": true
+      "simple": true,
+      "at": "2026-12-17T07:49:37.665869Z"
     },
     {
       "seq": 57,
@@ -3294,7 +3409,8 @@
       "tags": [
         "SELECT 1"
       ],
-      "rows": 1
+      "rows": 1,
+      "at": "2026-12-17T07:49:39.648538Z"
     },
     {
       "seq": 58,
@@ -3310,7 +3426,8 @@
       "tags": [
         "SELECT 6"
       ],
-      "rows": 6
+      "rows": 6,
+      "at": "2026-12-17T07:49:39.651778Z"
     }
   ],
   "sessions": [
@@ -3395,5 +3512,13 @@
       "user": "petclinic"
     }
   ],
-  "log": "logs/owner-create-invalid.log"
+  "log": "logs/owner-create-invalid.log",
+  "started": "2026-12-17T07:49:32.625912Z",
+  "dumped": "2026-12-17T07:49:40.589715Z",
+  "clock": {
+    "service": "host: listener pid [12048] is in the implementation's process group",
+    "dbOffsetNs": 57990,
+    "dbUncertaintyNs": 87010,
+    "dbSamples": 10
+  }
 }

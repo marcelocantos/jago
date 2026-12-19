@@ -1137,6 +1137,7 @@ func AnyOf(fs []*CompletableFuture) *CompletableFuture {
 
 // OrTimeout is orTimeout(long, TimeUnit).
 func (f *CompletableFuture) OrTimeout(d int64, u *TimeUnit) *CompletableFuture {
+	nondeterministic("CompletableFuture.orTimeout")
 	timer := time.AfterFunc(span(d, u), func() {
 		f.CompleteExceptionally(New0((*TimeoutException).Init0))
 	})
@@ -1146,6 +1147,7 @@ func (f *CompletableFuture) OrTimeout(d int64, u *TimeUnit) *CompletableFuture {
 
 // CompleteOnTimeout is completeOnTimeout(value, long, TimeUnit).
 func (f *CompletableFuture) CompleteOnTimeout(v any, d int64, u *TimeUnit) *CompletableFuture {
+	nondeterministic("CompletableFuture.completeOnTimeout")
 	timer := time.AfterFunc(span(d, u), func() { f.Complete(v) })
 	f.push(func() *CompletableFuture { timer.Stop(); return nil })
 	return f

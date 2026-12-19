@@ -18,7 +18,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-//go:embed catalog.yaml jdk-packages.txt models participants.yaml
+//go:embed catalog.yaml jdk-packages.txt models participants.yaml process_defaults.txt
 var files embed.FS
 
 // Framework is one replaced framework family.
@@ -80,6 +80,31 @@ type Catalog struct {
 	// endpoints: a bean method whose product type belongs to one is not
 	// cross-cutting for the application's operations.
 	SelfContained []string `yaml:"self_contained"`
+	// RouteChecked lists framework families whose auto-configuration
+	// providers are admitted one by one, each only when its own code is
+	// proven not to add a filter, mapping, handler or error dispatch to
+	// the application's routes. Unlike SelfContained it does not change
+	// any operation's closure; it only decides which metadata
+	// registrations the try report refuses by name.
+	RouteChecked []string `yaml:"route_checked"`
+	// EntryProperties maps a route-checked family to the property
+	// prefixes that register entry points into application code by
+	// name. A provider of the family is refused while the reference
+	// configuration sets any key under one (or cannot be read); with no
+	// reference configuration the prefix is named in the run's
+	// configuration gap (internal/spring EntryKeys).
+	EntryProperties map[string][]string `yaml:"entry_properties"`
+}
+
+// IsRouteChecked reports whether a family's providers are admitted
+// when their code is proven not to touch routes.
+func (c *Catalog) IsRouteChecked(family string) bool {
+	for _, f := range c.RouteChecked {
+		if f == family {
+			return true
+		}
+	}
+	return false
 }
 
 // IsSelfContained reports whether a framework family serves only its
@@ -98,6 +123,15 @@ type ModelType struct {
 	// AllMembers models every member of the type (annotations, plain
 	// value types). Otherwise only the members listed are modelled.
 	AllMembers bool `yaml:"all_members"`
+	// BareAnnotation models an annotation only when it carries no
+	// explicit element: a use that sets one (as written in the class
+	// file) is a blocker naming the element.
+	BareAnnotation bool `yaml:"bare_annotation"`
+	// RefusedWith lists classes that, present on the application's class
+	// path, change what the type does and which the model does not
+	// cover: every use of the type is then a blocker naming the class
+	// (a Jackson module that reads the annotation).
+	RefusedWith []string `yaml:"refused_with"`
 	// Go is the Go type that stands for this type in translated code
 	// (docs/design/encoding.md), empty when the type never appears as
 	// a value (an annotation).
@@ -112,6 +146,11 @@ type ModelType struct {
 	// not Go (a concrete class whose static Go type is an interface),
 	// or "fn:pkg.Func" for a predicate func(any) bool.
 	Is string `yaml:"is"`
+	// Widen converts a value of this type, where Java widens it to a
+	// supertype whose Go type differs (a java.sql.Date as a
+	// java.util.Date), by supertype internal name. The template's $x is
+	// the value; it must pass nil through.
+	Widen map[string]string `yaml:"widen"`
 	// Supers are the modelled supertypes of the type, by internal
 	// name. A member that is not listed on a type is looked up on its
 	// supers; for types in dependency jars the class files' own
@@ -120,6 +159,12 @@ type ModelType struct {
 	// Members is keyed by name+descriptor, or by bare name to model
 	// every overload.
 	Members map[string]ModelMember `yaml:"members"`
+	// Workflow is "forbidden" for a type no member of which Temporal
+	// workflow code may use: it does not replay as it ran
+	// (docs/design/temporal.md section 5). An operation of kind
+	// workflow refuses such a use by name; other operations are not
+	// affected.
+	Workflow string `yaml:"workflow"`
 }
 
 // ModelMember is the model entry for one member.
@@ -133,6 +178,14 @@ type ModelMember struct {
 	// Thread marks a member that reads or writes thread-bound state
 	// and so takes the logical-thread token.
 	Thread bool `yaml:"thread"`
+	// Workflow is "forbidden" for a member Temporal workflow code may
+	// not use (the system clock, randomness, threads), as on ModelType.
+	// LoadModel also sets it on every member whose Go reads a process
+	// default (process_defaults.go).
+	Workflow string `yaml:"workflow"`
+	// Reads is what process defaults the member's Go reads (the default
+	// locale, the log level), derived by LoadModel; empty for none.
+	Reads string `yaml:"-"`
 }
 
 // ModelBean says how Go builds a framework bean: a bean candidate
@@ -229,6 +282,14 @@ func LoadModel() (*Model, error) {
 		}
 		for name, t := range mf.Types {
 			name = strings.ReplaceAll(name, ".", "/")
+			if t.Workflow != "" && t.Workflow != "forbidden" {
+				return nil, fmt.Errorf("packs/models/%s: type %s: workflow is %q; the only mark is forbidden", e.Name(), name, t.Workflow)
+			}
+			for mname, mm := range t.Members {
+				if mm.Workflow != "" && mm.Workflow != "forbidden" {
+					return nil, fmt.Errorf("packs/models/%s: %s.%s: workflow is %q; the only mark is forbidden", e.Name(), name, mname, mm.Workflow)
+				}
+			}
 			if prev, dup := m.Pack[name]; dup {
 				return nil, fmt.Errorf("packs/models/%s: type %s already modelled by pack %s", e.Name(), name, prev)
 			}
@@ -236,6 +297,11 @@ func LoadModel() (*Model, error) {
 			m.Pack[name] = mf.Pack
 		}
 	}
+	reads, err := processDefaults()
+	if err != nil {
+		return nil, err
+	}
+	m.markProcessDefaults(reads)
 	return m, nil
 }
 

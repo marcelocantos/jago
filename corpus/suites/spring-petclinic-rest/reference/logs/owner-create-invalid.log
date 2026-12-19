@@ -1,41 +1,41 @@
-# /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java -XX:TieredStopAtLevel=1 -Xshare:auto -jar /Volumes/Storage/worktrees/jago-clerk-pilot/target/spring-petclinic-rest-4.0.2.jar --server.port=57709 --spring.profiles.active=postgres,jdbc --petclinic.security.enable=true --spring.docker.compose.enabled=false --spring.sql.init.mode=never
-12:57:40,072 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found logback-core version 1.6.6
-12:57:40,074 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Here is a list of configurators discovered as a service, by rank: 
-12:57:40,074 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
-12:57:40,074 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
-12:57:40,074 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
-12:57:40,079 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
-12:57:40,079 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
-12:57:40,079 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
-12:57:40,080 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
-12:57:40,080 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:nested:/Volumes/Storage/worktrees/jago-clerk-pilot/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml]
-12:57:40,153 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Scan attribute set to true. Will scan for configuration file changes.
-12:57:40,154 |-INFO in ch.qos.logback.core.joran.spi.ConfigurationWatchList@1613674b - URL [jar:nested:/Volumes/Storage/worktrees/jago-clerk-pilot/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml] is not of type file
-12:57:40,155 |-INFO in ch.qos.logback.classic.model.processor.LoggerContextListenerModelHandler - Adding LoggerContextListener of type [ch.qos.logback.classic.jul.LevelChangePropagator] to the object stack
-12:57:40,163 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@27ff5d15 - Propagating INFO level on Logger[ROOT] onto the JUL framework
-12:57:40,163 |-INFO in ch.qos.logback.classic.model.processor.LoggerContextListenerModelHandler - Starting LoggerContextListener
-12:57:40,164 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
-12:57:40,164 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
-12:57:40,164 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Main configuration file URL: jar:nested:/Volumes/Storage/worktrees/jago-clerk-pilot/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml
-12:57:40,165 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - FileWatchList= {}
-12:57:40,165 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - URLWatchList= {}
-12:57:40,169 |-INFO in ch.qos.logback.classic.model.processor.CallerInstructionLogic@4e096385 - No contradictions in caller extraction instruction were detected
-12:57:40,169 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [console]
-12:57:40,170 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
-12:57:40,173 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
-12:57:40,191 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - NOTE: Writing to the console can be slow. Try to avoid logging to the 
-12:57:40,191 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - console in production environments, especially in high volume systems.
-12:57:40,191 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#slowConsole
-12:57:40,192 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.samples.petclinic] to DEBUG
-12:57:40,192 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@27ff5d15 - Propagating DEBUG level on Logger[org.springframework.samples.petclinic] onto the JUL framework
-12:57:40,192 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
-12:57:40,192 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [console] to Logger[ROOT]
-12:57:40,192 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@649bec2e - End of configuration.
-12:57:40,193 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@693fe6c9 - Registering current configuration as safe fallback point
-12:57:40,193 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 114 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+# /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java -XX:TieredStopAtLevel=1 -Xshare:auto -jar /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar --server.port=52156 --server.address=127.0.0.1 --spring.profiles.active=postgres,jdbc --petclinic.security.enable=true --spring.docker.compose.enabled=false --spring.sql.init.mode=never
+18:49:33,145 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found logback-core version 1.6.6
+18:49:33,146 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Here is a list of configurators discovered as a service, by rank: 
+18:49:33,146 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
+18:49:33,146 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
+18:49:33,146 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
+18:49:33,149 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+18:49:33,149 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+18:49:33,149 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+18:49:33,149 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+18:49:33,150 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:nested:/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml]
+18:49:33,185 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Scan attribute set to true. Will scan for configuration file changes.
+18:49:33,185 |-INFO in ch.qos.logback.core.joran.spi.ConfigurationWatchList@1613674b - URL [jar:nested:/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml] is not of type file
+18:49:33,186 |-INFO in ch.qos.logback.classic.model.processor.LoggerContextListenerModelHandler - Adding LoggerContextListener of type [ch.qos.logback.classic.jul.LevelChangePropagator] to the object stack
+18:49:33,190 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@27ff5d15 - Propagating INFO level on Logger[ROOT] onto the JUL framework
+18:49:33,190 |-INFO in ch.qos.logback.classic.model.processor.LoggerContextListenerModelHandler - Starting LoggerContextListener
+18:49:33,190 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+18:49:33,190 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+18:49:33,190 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Main configuration file URL: jar:nested:/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml
+18:49:33,191 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - FileWatchList= {}
+18:49:33,191 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - URLWatchList= {}
+18:49:33,194 |-INFO in ch.qos.logback.classic.model.processor.CallerInstructionLogic@4e096385 - No contradictions in caller extraction instruction were detected
+18:49:33,194 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [console]
+18:49:33,194 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+18:49:33,196 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+18:49:33,205 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - NOTE: Writing to the console can be slow. Try to avoid logging to the 
+18:49:33,205 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - console in production environments, especially in high volume systems.
+18:49:33,205 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#slowConsole
+18:49:33,206 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.samples.petclinic] to DEBUG
+18:49:33,206 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@27ff5d15 - Propagating DEBUG level on Logger[org.springframework.samples.petclinic] onto the JUL framework
+18:49:33,206 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+18:49:33,206 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [console] to Logger[ROOT]
+18:49:33,206 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@649bec2e - End of configuration.
+18:49:33,206 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@693fe6c9 - Registering current configuration as safe fallback point
+18:49:33,206 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 57 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
 
-12:57:40,419 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
-12:57:40,419 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+18:49:33,336 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+18:49:33,336 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -46,25 +46,25 @@
 
  :: Spring Boot ::                (v4.2.0)
 
-INFO  PetClinicApplication - Starting PetClinicApplication v4.0.2 using Java 21.0.13.1 with PID 7891 (/Volumes/Storage/worktrees/jago-clerk-pilot/target/spring-petclinic-rest-4.0.2.jar started by marcelo in /Users/marcelo/work/github.com/marcelocantos/jago/corpus/pilot)
+INFO  PetClinicApplication - Starting PetClinicApplication v4.0.2 using Java 21.0.13.1 with PID 12048 (/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar started by marcelo in /Volumes/Storage/worktrees/jago-t29-1-rest/corpus/suites/spring-petclinic-rest)
 DEBUG PetClinicApplication - Running with Spring Boot v4.2.0, Spring v7.1.0
 INFO  PetClinicApplication - The following 2 profiles are active: "postgres", "jdbc"
 INFO  Version - HV000001: Hibernate Validator 9.1.6.Final
 INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 17 ms. Found 0 JPA repository interfaces.
-INFO  TomcatWebServer - Tomcat initialized with port 57709 (http)
-INFO  Http11NioProtocol - Initializing ProtocolHandler ["http-nio-57709"]
+INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 7 ms. Found 0 JPA repository interfaces.
+INFO  TomcatWebServer - Tomcat initialized with port 52156 (http)
+INFO  Http11NioProtocol - Initializing ProtocolHandler ["http-nio-127.0.0.1-52156"]
 INFO  StandardService - Starting service [Tomcat]
 INFO  StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
-INFO  WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 1626 ms
+INFO  WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 676 ms
 INFO  HikariDataSource - HikariPool-1 - Starting...
-INFO  HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7d3c22a5
+INFO  HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3e98b933
 INFO  HikariDataSource - HikariPool-1 - Start completed.
 INFO  jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
 INFO  core - HHH000001: Hibernate ORM core version 7.4.15.Final
 INFO  SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
 INFO  pooling - HHH10001005: Database info:
-	Database JDBC URL [jdbc:postgresql://127.0.0.1:57713/case_003]
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:52162/case_003]
 	Database driver: PostgreSQL JDBC Driver
 	Database dialect: PostgreSQLDialect
 	Database version: 18.3
@@ -80,14 +80,14 @@ INFO  LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFact
 WARN  InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
 WARN  UserDetailsServiceAutoConfiguration - 
 
-Using generated security password: 03ecb33f-9918-4cec-a8f1-1bc5effb8740
+Using generated security password: 0de61485-91e2-46d9-8f6c-2b4ec5422715
 
 This generated password is for development use only. Your security configuration must be updated before running your application in production.
 
 INFO  EndpointLinksResolver - Exposing 1 endpoint beneath base path '/actuator'
-INFO  Http11NioProtocol - Starting ProtocolHandler ["http-nio-57709"]
-INFO  TomcatWebServer - Tomcat started on port 57709 (http) with context path '/petclinic'
-INFO  PetClinicApplication - Started PetClinicApplication in 5.08 seconds (process running for 5.621)
+INFO  Http11NioProtocol - Starting ProtocolHandler ["http-nio-127.0.0.1-52156"]
+INFO  TomcatWebServer - Tomcat started on port 52156 (http) with context path '/petclinic'
+INFO  PetClinicApplication - Started PetClinicApplication in 3.259 seconds (process running for 3.86)
 WARN  SpringDocAppInitializer - SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
 WARN  SpringDocAppInitializer - SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
 INFO  [/petclinic] - Initializing Spring DispatcherServlet 'dispatcherServlet'
@@ -98,18 +98,18 @@ DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners
 DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'address': rejected value [null]; codes [NotNull.ownerFieldsDto.address,NotNull.address,NotNull.java.lang.String,NotNull]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.address,address]; arguments []; default message [address]]; default message [must not be null]]
 DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'city': rejected value [null]; codes [NotNull.ownerFieldsDto.city,NotNull.city,NotNull.java.lang.String,NotNull]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.city,city]; arguments []; default message [city]]; default message [must not be null]]
 DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'telephone': rejected value [null]; codes [NotNull.ownerFieldsDto.telephone,NotNull.telephone,NotNull.java.lang.String,NotNull]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.telephone,telephone]; arguments []; default message [telephone]]; default message [must not be null]]
-DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'firstName': rejected value [   ]; codes [Pattern.ownerFieldsDto.firstName,Pattern.firstName,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.firstName,firstName]; arguments []; default message [firstName],[Ljakarta.validation.constraints.Pattern$Flag;@22db1dc8,^[\p{L}]+([ '-][\p{L}]+){0,2}$]; default message [must match "^[\p{L}]+([ '-][\p{L}]+){0,2}$"]]
-DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'address': rejected value [   ]; codes [Pattern.ownerFieldsDto.address,Pattern.address,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.address,address]; arguments []; default message [address],[Ljakarta.validation.constraints.Pattern$Flag;@22db1dc8,[\s\S]*\S[\s\S]*]; default message [must match "[\s\S]*\S[\s\S]*"]]
-DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'firstName': rejected value [George1]; codes [Pattern.ownerFieldsDto.firstName,Pattern.firstName,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.firstName,firstName]; arguments []; default message [firstName],[Ljakarta.validation.constraints.Pattern$Flag;@22db1dc8,^[\p{L}]+([ '-][\p{L}]+){0,2}$]; default message [must match "^[\p{L}]+([ '-][\p{L}]+){0,2}$"]]
-DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'lastName': rejected value [Franklin2]; codes [Pattern.ownerFieldsDto.lastName,Pattern.lastName,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.lastName,lastName]; arguments []; default message [lastName],[Ljakarta.validation.constraints.Pattern$Flag;@22db1dc8,^[\p{L}]+([ '-][\p{L}]+){0,2}\.?$]; default message [must match "^[\p{L}]+([ '-][\p{L}]+){0,2}\.?$"]]
+DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'firstName': rejected value [   ]; codes [Pattern.ownerFieldsDto.firstName,Pattern.firstName,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.firstName,firstName]; arguments []; default message [firstName],[Ljakarta.validation.constraints.Pattern$Flag;@253bb8ec,^[\p{L}]+([ '-][\p{L}]+){0,2}$]; default message [must match "^[\p{L}]+([ '-][\p{L}]+){0,2}$"]]
+DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'address': rejected value [   ]; codes [Pattern.ownerFieldsDto.address,Pattern.address,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.address,address]; arguments []; default message [address],[Ljakarta.validation.constraints.Pattern$Flag;@253bb8ec,[\s\S]*\S[\s\S]*]; default message [must match "[\s\S]*\S[\s\S]*"]]
+DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'firstName': rejected value [George1]; codes [Pattern.ownerFieldsDto.firstName,Pattern.firstName,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.firstName,firstName]; arguments []; default message [firstName],[Ljakarta.validation.constraints.Pattern$Flag;@253bb8ec,^[\p{L}]+([ '-][\p{L}]+){0,2}$]; default message [must match "^[\p{L}]+([ '-][\p{L}]+){0,2}$"]]
+DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'lastName': rejected value [Franklin2]; codes [Pattern.ownerFieldsDto.lastName,Pattern.lastName,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.lastName,lastName]; arguments []; default message [lastName],[Ljakarta.validation.constraints.Pattern$Flag;@253bb8ec,^[\p{L}]+([ '-][\p{L}]+){0,2}\.?$]; default message [must match "^[\p{L}]+([ '-][\p{L}]+){0,2}\.?$"]]
 DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'firstName': rejected value [aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]; codes [Size.ownerFieldsDto.firstName,Size.firstName,Size.java.lang.String,Size]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.firstName,firstName]; arguments []; default message [firstName],30,1]; default message [size must be between 1 and 30]]
 DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'address': rejected value [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]; codes [Size.ownerFieldsDto.address,Size.address,Size.java.lang.String,Size]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.address,address]; arguments []; default message [address],255,1]; default message [size must be between 1 and 255]]
-DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'telephone': rejected value [abcdefghij]; codes [Pattern.ownerFieldsDto.telephone,Pattern.telephone,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.telephone,telephone]; arguments []; default message [telephone],[Ljakarta.validation.constraints.Pattern$Flag;@22db1dc8,^[0-9]{10}$]; default message [must match "^[0-9]{10}$"]]
-DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'telephone': rejected value [+608555102]; codes [Pattern.ownerFieldsDto.telephone,Pattern.telephone,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.telephone,telephone]; arguments []; default message [telephone],[Ljakarta.validation.constraints.Pattern$Flag;@22db1dc8,^[0-9]{10}$]; default message [must match "^[0-9]{10}$"]]
-DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'telephone': rejected value [608 555 10]; codes [Pattern.ownerFieldsDto.telephone,Pattern.telephone,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.telephone,telephone]; arguments []; default message [telephone],[Ljakarta.validation.constraints.Pattern$Flag;@22db1dc8,^[0-9]{10}$]; default message [must match "^[0-9]{10}$"]]
+DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'telephone': rejected value [abcdefghij]; codes [Pattern.ownerFieldsDto.telephone,Pattern.telephone,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.telephone,telephone]; arguments []; default message [telephone],[Ljakarta.validation.constraints.Pattern$Flag;@253bb8ec,^[0-9]{10}$]; default message [must match "^[0-9]{10}$"]]
+DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'telephone': rejected value [+608555102]; codes [Pattern.ownerFieldsDto.telephone,Pattern.telephone,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.telephone,telephone]; arguments []; default message [telephone],[Ljakarta.validation.constraints.Pattern$Flag;@253bb8ec,^[0-9]{10}$]; default message [must match "^[0-9]{10}$"]]
+DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'telephone': rejected value [608 555 10]; codes [Pattern.ownerFieldsDto.telephone,Pattern.telephone,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.telephone,telephone]; arguments []; default message [telephone],[Ljakarta.validation.constraints.Pattern$Flag;@253bb8ec,^[0-9]{10}$]; default message [must match "^[0-9]{10}$"]]
 DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'firstName': rejected value [null]; codes [NotNull.ownerFieldsDto.firstName,NotNull.firstName,NotNull.java.lang.String,NotNull]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.firstName,firstName]; arguments []; default message [firstName]]; default message [must not be null]]
 DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'telephone': rejected value [null]; codes [NotNull.ownerFieldsDto.telephone,NotNull.telephone,NotNull.java.lang.String,NotNull]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.telephone,telephone]; arguments []; default message [telephone]]; default message [must not be null]]
-DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'firstName': rejected value [12]; codes [Pattern.ownerFieldsDto.firstName,Pattern.firstName,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.firstName,firstName]; arguments []; default message [firstName],[Ljakarta.validation.constraints.Pattern$Flag;@22db1dc8,^[\p{L}]+([ '-][\p{L}]+){0,2}$]; default message [must match "^[\p{L}]+([ '-][\p{L}]+){0,2}$"]]
+DEBUG ExceptionControllerAdvice - Validation error at POST /petclinic/api/owners: [Field error in object 'ownerFieldsDto' on field 'firstName': rejected value [12]; codes [Pattern.ownerFieldsDto.firstName,Pattern.firstName,Pattern.java.lang.String,Pattern]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [ownerFieldsDto.firstName,firstName]; arguments []; default message [firstName],[Ljakarta.validation.constraints.Pattern$Flag;@253bb8ec,^[\p{L}]+([ '-][\p{L}]+){0,2}$]; default message [must match "^[\p{L}]+([ '-][\p{L}]+){0,2}$"]]
 ERROR ExceptionControllerAdvice - Unexpected error at POST /petclinic/api/owners
 org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)
 	at org.springframework.http.converter.AbstractJacksonHttpMessageConverter.readJavaType(AbstractJacksonHttpMessageConverter.java:368)

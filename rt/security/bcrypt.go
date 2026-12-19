@@ -6,6 +6,7 @@ package security
 import (
 	"crypto/rand"
 	"crypto/subtle"
+	"io"
 	"regexp"
 	"strconv"
 	"strings"
@@ -211,6 +212,23 @@ func bcryptRaw(password, salt []byte, logRounds int, bug bool, safety uint32, fo
 		// Java indexes an empty array here.
 		panic(java.New1((*java.ArrayIndexOutOfBoundsException).InitM, "Index 0 out of bounds for length 0"))
 	}
+	if bcryptMemo != nil {
+		key := string(password) + "\x00" + string(salt) + "\x00" + strconv.Itoa(logRounds) + strconv.FormatBool(bug) + strconv.FormatUint(uint64(safety), 16)
+		return bcryptMemo(key, func() []byte { return bcryptCompute(password, salt, rounds, bug, safety) })
+	}
+	return bcryptCompute(password, salt, rounds, bug, safety)
+}
+
+// bcryptMemo is a seam for this package's tests and nothing else: when
+// set (export_test.go sets it, so only a test binary has it), a hash
+// already computed with the same password, salt, rounds, revision and
+// safety bits is answered from memory. bcryptCompute is a pure function
+// of those, so the answer is the same bytes; what it saves is the
+// 1<<cost repetitions of two key schedules (about 50 ms at cost 10)
+// each time a replay sends the same Basic credentials again.
+var bcryptMemo func(key string, compute func() []byte) []byte
+
+func bcryptCompute(password []byte, salt []byte, rounds uint64, bug bool, safety uint32) []byte {
 	st := &bcryptState{p: bcryptP, s: bcryptS}
 	st.ekskey(salt, password, bug, safety)
 	for i := uint64(0); i < rounds; i++ {
@@ -313,7 +331,7 @@ func BCryptGensalt(prefix string, logRounds int32) string {
 		panic(illegalArgument("Invalid log_rounds"))
 	}
 	rnd := make([]byte, bcryptSaltLen)
-	if _, err := rand.Read(rnd); err != nil {
+	if _, err := bcryptSaltSource.Read(rnd); err != nil {
 		panic(illegalState("no random source: " + err.Error()))
 	}
 	var b strings.Builder
@@ -328,6 +346,11 @@ func BCryptGensalt(prefix string, logRounds int32) string {
 	bcryptEncode64(rnd, len(rnd), &b)
 	return b.String()
 }
+
+// bcryptSaltSource is where gensalt's 16 random bytes come from. Only
+// this package's tests replace it (export_test.go), with a source that
+// repeats a few salts so bcryptMemo can answer the rest.
+var bcryptSaltSource io.Reader = rand.Reader
 
 // BCryptPasswordEncoder is org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder.
 type BCryptPasswordEncoder struct {

@@ -115,11 +115,22 @@ type Processor struct {
 	// unmodelled (a question).
 	UnlessAppAnnotated  []string `yaml:"unless_app_annotated"`
 	UnlessAppImplements []string `yaml:"unless_app_implements"`
+	// WebHandlersCovered says that unless_app_annotated does not count a
+	// controller, or an interface that only controllers implement: what
+	// the processor does to their handler methods is implemented by
+	// rt/web (the covering statement says how), and only another bean
+	// carrying the annotation makes the processor act where it does not
+	// reach.
+	WebHandlersCovered bool `yaml:"web_handlers_covered"`
 	// UnlessAppMethodAnnotated names annotation attribute values on an
 	// application method ("org.springframework.context.annotation.Bean.bootstrap":
 	// "BACKGROUND", an enum constant's name or a constant's text) that
 	// make the processor act where the covering statement does not reach.
 	UnlessAppMethodAnnotated map[string]string `yaml:"unless_app_method_annotated"`
+	// UnlessAppBeanType names types an application @Bean method may
+	// return (that type or a subtype) that make the processor act where
+	// the covering statement does not reach (KafkaAdmin and NewTopic).
+	UnlessAppBeanType []string `yaml:"unless_app_bean_type"`
 	// UnlessAdvised makes it a question when a converted operation's
 	// wiring proxies a method (an advised method, internal/gen G6): the
 	// processor then changes the proxies those operations go through.
@@ -189,6 +200,7 @@ func LoadParticipants() (*Participants, error) {
 		}
 		v.UnlessAppAnnotated = ins(v.UnlessAppAnnotated)
 		v.UnlessAppImplements = ins(v.UnlessAppImplements)
+		v.UnlessAppBeanType = ins(v.UnlessAppBeanType)
 		methodAnn := map[string]string{}
 		for k, val := range v.UnlessAppMethodAnnotated {
 			i := strings.LastIndexByte(k, '.')

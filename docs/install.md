@@ -5,13 +5,14 @@ brew install marcelocantos/tap/jago
 jago --version
 ```
 
-`--version` prints `jago 0.2.0` and the git revision.
+`--version` prints the installed Jago version and its Git revision.
 
 ## First command for a work jar
 
 The input is a Spring Boot executable jar: the archive that contains
-`BOOT-INF/`. A source checkout or a thin jar is refused, with the
-Maven or Gradle command that builds the executable jar. jago does not
+`BOOT-INF/`. The manifest names the application in its Start-Class entry.
+A source checkout or a thin jar is refused, with the Maven or Gradle
+command that builds the executable jar. jago does not
 run that build unless you pass `--build`. Leave `--build` off. It
 executes the project's build and may use the network. The default
 does neither.
@@ -23,9 +24,28 @@ use Desktop, Documents, Dropbox, or an iCloud folder.
 mkdir -p "$HOME/Library/Application Support/jago/reports"
 jago try \
   -o "$HOME/Library/Application Support/jago/reports/work.json" \
+  --config-dir /path/to/the/directory/the-app/starts/in \
+  --config-arg --spring.profiles.active=prod \
+  --config-env SPRING_APPLICATION_JSON='{"server":{"servlet":{"context-path":"/api"}}}' \
+  --config-sysprop spring.temporal.namespace=prod \
   /path/to/the-app.jar \
   > "$HOME/Library/Application Support/jago/reports/work.txt"
 ```
+
+The `--config-*` flags give jago the configuration the application
+starts with: its working directory, its command-line arguments, its
+environment variables and the `-D` system properties on its `java`
+command line. Use the ones the real deployment uses. `--config-dir` is
+required whenever another `--config-*` flag is given. jago cannot see
+the `java` command line, so the report states its assumption: the
+only `-D` options are those given with `--config-sysprop` and those in
+`JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS` or `_JAVA_OPTIONS` given with
+`--config-env`. A Spring property such as the context path or a
+Temporal namespace can be replaced from any of them, so jago decides
+such a property only against that configuration. Without them, the
+report says once how many operations wait on which properties and
+leaves them unconfirmed. `--config-dir` with an empty directory means
+"no other files". jago never reads its own environment.
 
 The text is the readable report. The JSON is the stable contract
 (`version` 1). Both files stay in that directory. jago does not send
@@ -38,42 +58,68 @@ operations jago will not claim: they depend on configuration, they
 are scheduled, or they are registered in code. Closure claims are
 static. jago did not boot the application.
 
-## Known issues
+An incomplete report identifies missing evidence. An unconfirmed
+operation has no conversion verdict. The assessment assumes Spring
+Boot's standard launcher and the framework providers it models.
+Anything registered or configured beyond that (a custom launcher,
+unmodelled auto-configuration, runtime configuration) comes out
+unconfirmed rather than converting. JPA read support is not in this
+release.
 
-Fixes are in progress for the next release.
+## Build a private copy
 
-- A handler whose class file has no Code attribute can still be reported "would convert".
-- Component scanning set by a composed annotation, `@EnableAutoConfiguration` without a scan, scan exclusions or imported configuration can report the wrong application's routes.
-- Missing framework classes can give a complete report with zero operations.
-- With `--build`, an unreadable file in the build output can defeat the choice of the newly built jar.
-- In incomplete reports the JSON field `closes` can still be true; read `verdict`.
-- `jago ops` and `jago closure` still accept malformed classes. Use `jago try`.
+Run this from a clean checkout with Go installed. Copy **jago**,
+**jago.sha256** and **jago.rev** together from the bin directory.
+Bring the reference reports as well if you want to compare them on
+the receiving Mac.
+
+```sh
+mkdir -p bin &&
+git rev-parse HEAD > bin/jago.rev &&
+GOWORK=off go build -trimpath -o bin/jago ./cmd/jago &&
+(cd bin && shasum -a 256 jago > jago.sha256)
+```
 
 ## A copied binary
 
-Copy `jago`, `jago.sha256`, `jago.rev`, and the reference reports
-`docs/try/petclinic.txt` and `docs/try/fact.txt` into the same folder.
-Check the checksum before the copy is executed, then check that
-`--version` prints the revision in `jago.rev`. A failed checksum does
-not run the binary:
+Run this beside the three copied files. The command checks the revision
+file and checksum before executing Jago, then matches the full revision
+printed by the binary.
 
 ```sh
-shasum -a 256 -c jago.sha256 && chmod +x jago && ./jago --version | grep -F "$(cat jago.rev)"
+expected=$(cat jago.rev) &&
+printf '%s\n' "$expected" | grep -Ex '[0-9a-f]{40}|[0-9a-f]{64}' >/dev/null &&
+shasum -a 256 -c jago.sha256 &&
+chmod +x jago &&
+actual=$(./jago --version) &&
+case "$actual" in
+  "jago "*" $expected") printf '%s\n' "$actual" ;;
+  *) printf 'Unexpected version: %s\n' "$actual" >&2; exit 1 ;;
+esac
 ```
 
 ## Check it against the reference reports
 
 `docs/try/petclinic.txt` and `docs/try/fact.txt` (and the JSON beside
 them) are the reports for the Spring PetClinic jar and the HMCTS FACT
-jar. The `input` line is the path you passed, and `revision` is the
-commit you built. The operation lines, the blocker lines, and the
+jar, run with an empty `--config-dir`. The `input` line is the path you
+passed, `revision` is the commit you built, and the `reference
+configuration` line names your temporary directory; the recipe drops
+all three. The operation lines, the blocker lines, and the
 totals match the reference:
 
 ```sh
-jago try /path/to/spring-petclinic.jar > /tmp/petclinic.txt
-diff -u <(grep -v -e '^input:' -e '^revision:' -e '^tool:' docs/try/petclinic.txt) \
-        <(grep -v -e '^input:' -e '^revision:' -e '^tool:' /tmp/petclinic.txt)
+(
+  set -e
+  reports=$(mktemp -d)
+  trap 'rm -r "$reports"' EXIT
+  ./jago try --config-dir "$(mktemp -d)" /path/to/spring-petclinic.jar > "$reports/actual"
+  sed '/^input:/d; /^revision:/d; /^tool:/d; /^reference configuration:/d' petclinic.txt > "$reports/reference"
+  sed '/^input:/d; /^revision:/d; /^tool:/d; /^reference configuration:/d' "$reports/actual" > "$reports/normalized"
+  diff -u "$reports/reference" "$reports/normalized"
+)
 ```
 
-Repeat with `docs/try/fact.txt` and the FACT jar. PetClinic lists 17
+Run the comparison beside the copied binary and PetClinic report.
+Repeat with the copied FACT report and the FACT jar. PetClinic lists 17
 routes and FACT lists 98 operations. None of them would convert.

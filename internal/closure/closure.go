@@ -57,7 +57,8 @@ type Result struct {
 	// call tree breadth-first, then cross-cutting code.
 	First *Blocker `json:"first_blocker,omitempty"`
 	// Blockers are the distinct blockers, in discovery order.
-	Blockers []Blocker `json:"blockers"`
+	Blockers                   []Blocker `json:"blockers"`
+	ControllerCallbackBlockers []Blocker `json:"controller_callback_blockers,omitempty"`
 	// Methods are the kept methods in the closure, sorted
 	// (class.name+descriptor), and Classes the kept classes whose
 	// declarations are in it.
@@ -69,7 +70,27 @@ type Result struct {
 	Fingerprint string `json:"fingerprint"`
 	// Writes reports whether the closure calls a framework member that
 	// writes to a database or sends a message, as far as names tell.
-	Transactional bool `json:"transactional"`
+	Transactional bool     `json:"transactional"`
+	ScopeNotes    []string `json:"scope_notes,omitempty"`
+	evidence      Attestation
+	unreadable    []string
+}
+
+// Attestation records that Analyze found the entry method and inspected
+// every concrete method reached by its closure walk.
+type Attestation struct {
+	app    *appjar.App
+	op     spring.Operation
+	closes bool
+}
+
+func (r *Result) Attestation() Attestation { return r.evidence }
+
+func (r *Result) Unreadable() []string { return r.unreadable }
+
+func (a Attestation) Covers(app *appjar.App, op spring.Operation) (closes, covered bool) {
+	return a.closes, app != nil && a.app == app && a.op.Name == op.Name &&
+		a.op.Kind == op.Kind && a.op.Class == op.Class && a.op.Method == op.Method
 }
 
 // Analysis holds what every operation's closure shares.
@@ -81,12 +102,15 @@ type Analysis struct {
 	Cat   *packs.Catalog
 	Model *packs.Model
 
-	kept       map[string]bool
-	primitives map[string][]sweep.Primitive // by class + "\x00" + member
-	subclasses map[string][]string          // direct and indirect, app classes only
-	crossHTTP  []root
-	crossAll   []root
-	injectedFw map[string]bool
+	kept                       map[string]bool
+	sweep                      *sweep.Report
+	primitives                 map[string][]sweep.Primitive // by class + "\x00" + member
+	subclasses                 map[string][]string          // direct and indirect, app classes only
+	crossHTTP                  []root
+	crossAll                   []root
+	interceptors               []root
+	injectedFw                 map[string]bool
+	opaqueInterceptorFactories []string
 	// beanClass holds the classes Spring could register as beans
 	// (scanned components, configuration classes), and beanMethod the
 	// bean methods, as class#method.
@@ -98,26 +122,41 @@ type Analysis struct {
 	// refuses a configuration that would register them. Nil means
 	// every bean may be registered.
 	Inactive map[string]bool
+	// Config, when set, is the index that carries the reference
+	// configuration; operation checks that read Spring properties (the
+	// Kafka listener slice) decide against it. Nil means Ix, which has
+	// none, so such keys stay constrained at startup.
+	Config *spring.Index
 }
 
 // SetInactive records the bean sources that the supported region never
 // registers and recomputes the cross-cutting code.
 func (a *Analysis) SetInactive(inactive map[string]bool) {
 	a.Inactive = inactive
-	a.crossHTTP, a.crossAll = nil, nil
+	a.crossHTTP, a.crossAll, a.interceptors = nil, nil, nil
+	a.opaqueInterceptorFactories = nil
 	a.findCrossCutting()
 }
 
 type root struct {
 	class  string
 	method *classfile.Member // nil: the class declaration only
+	advice *spring.Merged
+	filter *spring.FilterRegistration // the registration the root's filter has
 }
 
 // New prepares the analysis of an application.
 func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
+	return NewWithScan(app, cat, model, spring.ScanAttestation{})
+}
+
+// NewWithScan uses the verified application registrations for closure roots.
+// An unavailable scan leaves the candidate-based analysis available for diagnostics.
+func NewWithScan(app *appjar.App, cat *packs.Catalog, model *packs.Model, scan spring.ScanAttestation) *Analysis {
 	a := &Analysis{App: app, Ix: &spring.Index{App: app}, Cat: cat, Model: model,
 		kept: map[string]bool{}, primitives: map[string][]sweep.Primitive{}, subclasses: map[string][]string{}, injectedFw: map[string]bool{}}
 	rep := sweep.Run(app, cat, model)
+	a.sweep = rep
 	for _, n := range app.AppClasses() {
 		a.kept[n] = true
 	}
@@ -125,7 +164,7 @@ func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
 		a.kept[n] = true
 	}
 	for _, p := range rep.Primitives {
-		if p.Status == sweep.StatusOpen {
+		if p.Status == sweep.StatusOpen || p.Category == "class-load" && p.Status == sweep.StatusStatic {
 			k := p.Class + "\x00" + p.Member
 			a.primitives[k] = append(a.primitives[k], p)
 		}
@@ -149,13 +188,32 @@ func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
 			a.beanClass[class] = true
 		}
 	}
+	if scan.Covers(app, "") {
+		for _, name := range app.AppClasses() {
+			if scan.Covers(app, name) {
+				a.beanClass[name] = scan.Registers(app, name)
+			}
+		}
+	}
 	a.findCrossCutting()
 	return a
 }
 
+// Sweep returns the sweep that supplies this analysis's reachability data.
+func (a *Analysis) Sweep() *sweep.Report { return a.sweep }
+
 // directUse lists the extension types whose implementations are used
 // only where code refers to them, so they are not cross-cutting.
+const (
+	handlerInterceptor      = "org/springframework/web/servlet/HandlerInterceptor"
+	interceptorRegistry     = "org/springframework/web/servlet/config/annotation/InterceptorRegistry"
+	mappedInterceptor       = "org/springframework/web/servlet/handler/MappedInterceptor"
+	interceptorRegistration = "org/springframework/web/servlet/config/annotation/InterceptorRegistration"
+)
+
 var directUse = map[string]bool{
+	handlerInterceptor: true,
+	"org/springframework/web/servlet/AsyncHandlerInterceptor":      true,
 	"org/springframework/jdbc/core/RowMapper":                      true,
 	"org/springframework/jdbc/core/ResultSetExtractor":             true,
 	"org/springframework/jdbc/core/RowCallbackHandler":             true,
@@ -207,14 +265,33 @@ func (a *Analysis) findCrossCutting() {
 			continue
 		}
 		anns := a.Ix.ClassAnnotations(n)
-		web, all := false, false
-		if a.Ix.Has(anns, spring.AnnControllerAdv) {
-			web = true
+		advice := a.Ix.Find(anns, spring.AnnControllerAdv)
+		web, all := false, a.Ix.Has(anns, "org/aspectj/lang/annotation/Aspect")
+		registered := a.beanClass[n] && !a.Inactive[n]
+		// Boot installs Filter beans. Resolve inherited callbacks as well as
+		// methods declared on the installed filter class.
+		if registered {
+			for _, filter := range []string{"jakarta/servlet/Filter", "javax/servlet/Filter"} {
+				if e := a.App.Classes[filter]; e != nil && a.Ix.IsA(n, filter) {
+					for _, callback := range e.Class.Methods {
+						if impl := a.findMethod(n, callback.Name, callback.Descriptor, true); impl != nil && impl.class != n {
+							a.crossHTTP = append(a.crossHTTP, root{class: impl.class, method: impl.method})
+						}
+					}
+				}
+			}
 		}
-		if a.Ix.Has(anns, "org/aspectj/lang/annotation/Aspect") {
-			all = true
+		if registered && a.Ix.IsA(n, handlerInterceptor) {
+			for _, m := range c.Methods {
+				if m.Access&classfile.AccSynthetic == 0 {
+					a.interceptors = append(a.interceptors, root{class: n, method: m})
+				}
+			}
 		}
 		for _, s := range a.Ix.Supers(n) {
+			if advice != nil && spring.ScopedMVCAdviceType(s) {
+				continue
+			}
 			kind, ok := extKind[s]
 			if !ok || directUse[s] || kind == "exception" || kind == "data-repository" {
 				continue
@@ -235,15 +312,15 @@ func (a *Analysis) findCrossCutting() {
 		// registers the class as a bean. One that is merely on the
 		// class path (an aspect nobody declares) does nothing; one
 		// built inside a bean method is reached through that method.
-		if (web || all) && (!a.beanClass[n] || a.Inactive[n]) {
-			web, all = false, false
-		}
-		if web || all {
+		if registered && (web || all || advice != nil) {
 			for _, m := range c.Methods {
 				if m.Access&classfile.AccSynthetic != 0 {
 					continue
 				}
-				r := root{n, m}
+				r := root{class: n, method: m}
+				if !web && !all {
+					r.advice = advice
+				}
 				if all {
 					a.crossAll = append(a.crossAll, r)
 				} else {
@@ -259,8 +336,33 @@ func (a *Analysis) findCrossCutting() {
 			if !a.Ix.Has(m.Annotations, spring.AnnBean) || a.Inactive[n] || a.Inactive[n+"#"+m.Name] {
 				continue
 			}
+			if reg, wrapper, refusal := spring.DecideFilterRegistration(a.Ix, n, m); wrapper && refusal == "" {
+				// The filter runs for the requests its registration selects.
+				a.crossHTTP = append(a.crossHTTP, root{class: n, method: m, filter: reg})
+				continue
+			}
 			_, ret := classfile.SplitDescriptor(m.Descriptor)
 			rt := strings.TrimSuffix(strings.TrimPrefix(strings.TrimLeft(ret, "["), "L"), ";")
+			if strings.HasPrefix(ret, "L") {
+				allocated := ""
+				if m.Code != nil && m.Code.Err == nil {
+					allocated = m.Code.ReturnAllocation
+				}
+				switch {
+				case rt == mappedInterceptor || allocated == mappedInterceptor:
+					// Handler mappings discover MappedInterceptor beans.
+					a.crossHTTP = append(a.crossHTTP, root{class: n, method: m})
+					continue
+				case a.Ix.IsA(rt, handlerInterceptor):
+					// Ordinary interceptor beans need a registration.
+					a.interceptors = append(a.interceptors, root{class: n, method: m})
+					if allocated == "" && a.Ix.IsA(mappedInterceptor, rt) {
+						a.opaqueInterceptorFactories = append(a.opaqueInterceptorFactories,
+							n+"."+m.Name+": factory could return a MappedInterceptor")
+					}
+					continue
+				}
+			}
 			if a.kept[rt] || a.Cat.FrameworkOf(rt) == "" || a.injectedFw[rt] {
 				continue
 			}
@@ -277,9 +379,9 @@ func (a *Analysis) findCrossCutting() {
 				}
 			}
 			if isWeb {
-				a.crossHTTP = append(a.crossHTTP, root{n, m})
+				a.crossHTTP = append(a.crossHTTP, root{class: n, method: m})
 			} else {
-				a.crossAll = append(a.crossAll, root{n, m})
+				a.crossAll = append(a.crossAll, root{class: n, method: m})
 			}
 		}
 	}
@@ -308,6 +410,15 @@ type walker struct {
 	cross                                                     bool
 	digest                                                    []string
 	tx                                                        bool
+	unreadable                                                []string
+	unresolved                                                []string
+	scopeNotes                                                map[string]bool
+	unresolvedInterceptors                                    bool
+	// temporalClient is set when the closure uses a Temporal client type.
+	temporalClient bool
+	// workflow is set for an operation of kind workflow: its closure
+	// is held to the determinism profile (workflow.go).
+	workflow bool
 	// writeCalls are the repository members a witnessed write program
 	// calls from its service method (🎯T29.4).
 	writeCalls map[string]bool
@@ -315,7 +426,10 @@ type walker struct {
 
 // Analyze computes the closure of one operation.
 func (a *Analysis) Analyze(op spring.Operation) *Result {
-	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
+	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}, workflow: op.Kind == "workflow"}
+	if w.workflow {
+		w.workflowInstance(op)
+	}
 	if a.JPA != nil && op.HTTPMethod != "GET" {
 		key := op.HTTPMethod + " " + op.Path
 		w.denied = a.JPA.WriteDenied[key]
@@ -405,13 +519,13 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 			}
 			if r.Call != "" {
 				name, desc := splitMember(r.Call)
-				if f := a.findMethod(r.Repository, name, desc); f != nil {
+				if f := a.findMethod(r.Repository, name, desc, true); f != nil {
 					w.enqueue(f.class, f.method)
 				}
 			}
 			if g := r.Graph; g != nil {
 				name, desc := splitMember(g.Factory)
-				if f := a.findMethod(r.Controller, name, desc); f != nil {
+				if f := a.findMethod(r.Controller, name, desc, true); f != nil {
 					w.enqueue(f.class, f.method)
 				} else {
 					w.block(Blocker{Kind: BlockMissing, Name: r.Controller + "." + g.Factory, Where: sweep.Where{Class: r.Controller}})
@@ -432,18 +546,39 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 			}
 		}
 	}
-	if e, ok := a.App.Classes[op.Class]; ok {
-		name, desc := splitMember(op.Method)
-		if m := a.findMethod(e.Class.Name, name, desc); m != nil {
-			w.enqueue(m.class, m.method)
-		} else {
-			w.block(Blocker{Kind: BlockMissing, Name: op.Class + "." + op.Method, Where: sweep.Where{Class: op.Class}})
-		}
+	name, desc := splitMember(op.Method)
+	entry := a.findMethod(op.Class, name, desc, true)
+	if entry != nil && entry.method.Access&classfile.AccAbstract == 0 {
+		w.enqueue(entry.class, entry.method)
+	} else {
+		w.block(Blocker{Kind: BlockMissing, Name: op.Class + "." + op.Method, Where: sweep.Where{Class: op.Class}})
+		w.unreadable = append(w.unreadable, op.Class+"."+op.Method+": concrete entry method not resolved")
 	}
+	// Spring invokes an inherited handler on the concrete controller.
+	// Its own construction and state belong to the operation too.
+	w.class(op.Class)
 	w.drain()
 	w.cross = true
 	if op.Kind == "http" {
+		for _, note := range a.opaqueInterceptorFactories {
+			w.noteScope(note)
+			w.unresolved = append(w.unresolved, note)
+		}
 		for _, r := range a.crossHTTP {
+			if r.filter != nil && !r.filter.MayRun(op.Path) {
+				continue
+			}
+			if r.advice != nil {
+				applies, uncertain := a.Ix.AdviceMatches(r.advice, op.Class)
+				if !applies {
+					continue
+				}
+				if uncertain {
+					note := r.class + ": advice scope could not be resolved"
+					w.noteScope(note)
+					w.unresolved = append(w.unresolved, note)
+				}
+			}
 			if !w.witnessed[r.class+"#"+r.method.Name+r.method.Descriptor] {
 				w.enqueue(r.class, r.method)
 			}
@@ -456,10 +591,59 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	}
 	w.drain()
 
+	if op.Kind == "http" && w.unresolvedInterceptors {
+		if len(a.interceptors) > 0 {
+			w.noteScope("Interceptor registration target is unresolved. Closure includes the application interceptor beans.")
+		}
+		for _, r := range a.interceptors {
+			w.enqueue(r.class, r.method)
+		}
+		w.drain()
+		w.unresolved = append(w.unresolved, "Interceptor registration target is unresolved")
+	}
+	if spring.IsKafkaOperation(op) {
+		w.kafkaBlockers(op)
+	}
+	// A worker (an activity's or a workflow's) polls through the root
+	// namespace's client whether or not its code names one, so the
+	// client's region refusals are the worker's too.
+	if w.temporalClient || op.Kind == "activity" || op.Kind == "workflow" {
+		w.temporalBlockers()
+	}
+	for _, r := range a.Ix.TemporalActivityRefusals(op) {
+		w.block(Blocker{Kind: BlockFeature, Name: r.Name, Framework: "temporal", Where: sweep.Where{Class: r.Class, Member: r.Member}})
+	}
+	baseBlockers := len(w.blockers)
+	if op.Kind == "http" {
+		for _, n := range append([]string{op.Class}, a.Ix.Supers(op.Class)...) {
+			if !a.kept[n] {
+				continue
+			}
+			for _, m := range a.App.Classes[n].Class.Methods {
+				if m.Access&(classfile.AccSynthetic|classfile.AccAbstract) != 0 {
+					continue
+				}
+				if spring.ControllerCallback(a.Ix, a.Ix.MethodAnnotations(n, m)) {
+					resolved := a.findMethod(op.Class, m.Name, m.Descriptor, true)
+					if resolved != nil {
+						w.enqueue(resolved.class, resolved.method)
+					} else {
+						w.enqueue(n, m)
+					}
+				}
+			}
+		}
+		w.drain()
+	}
 	res := &Result{Operation: op, Blockers: w.blockers, Closes: len(w.blockers) == 0, Transactional: w.tx}
 	if len(w.blockers) > 0 {
 		res.First = &w.blockers[0]
 	}
+	for note := range w.scopeNotes {
+		res.ScopeNotes = append(res.ScopeNotes, note)
+	}
+	sort.Strings(res.ScopeNotes)
+	res.ControllerCallbackBlockers = w.blockers[baseBlockers:]
 	if res.Blockers == nil {
 		res.Blockers = []Blocker{}
 	}
@@ -478,6 +662,29 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 		h.Write([]byte{'\n'})
 	}
 	res.Fingerprint = hex.EncodeToString(h.Sum(nil))
+	res.unreadable = w.unreadable
+	var shadowing []string
+	for class := range w.seenC {
+		if issue := a.App.ClassIssue(class); issue != "" {
+			res.unreadable = append(res.unreadable, class+": no ordinary class definition for closure: "+issue)
+		} else {
+			shadowing = append(shadowing, class)
+		}
+	}
+	// The body the class path loads first is the one walked; the shadowed
+	// copies stay visible.
+	res.ScopeNotes = append(res.ScopeNotes, a.App.ClassConflicts(shadowing)...)
+	sort.Strings(res.ScopeNotes)
+	sort.Strings(res.unreadable)
+	// The sweep can reach optional library paths on platforms other
+	// than this application's. An established blocker decides the
+	// negative verdict, but unresolved dispatch cannot prove closure.
+	if res.Closes {
+		res.unreadable = append(res.unreadable, w.unresolved...)
+	}
+	if entry != nil && len(res.unreadable) == 0 {
+		res.evidence = Attestation{app: a.App, op: op, closes: res.Closes}
+	}
 	return res
 }
 
@@ -504,20 +711,70 @@ type found struct {
 	method *classfile.Member
 }
 
-// findMethod resolves a method by name and descriptor in a kept class
-// or its kept supertypes.
-func (a *Analysis) findMethod(class, name, desc string) *found {
-	for _, n := range append([]string{class}, a.Ix.Supers(class)...) {
+// findMethod follows class precedence and then the most specific
+// interface declarations. Walking all supertypes in class-file order
+// can stop at an abstract ancestor of the actual default method.
+func (a *Analysis) findMethod(class, name, desc string, instance bool) *found {
+	declared := func(n string) *classfile.Member {
 		if !a.kept[n] {
-			continue
+			return nil
 		}
 		for _, m := range a.App.Classes[n].Class.Methods {
-			if m.Name == name && m.Descriptor == desc {
-				return &found{n, m}
+			if m.Name == name && m.Descriptor == desc &&
+				(!instance || m.Access&classfile.AccStatic == 0 && (n == class || m.Access&classfile.AccPrivate == 0)) {
+				return m
 			}
 		}
+		return nil
 	}
-	return nil
+	seen := map[string]bool{}
+	for n := class; !seen[n]; {
+		seen[n] = true
+		e := a.App.Classes[n]
+		if e == nil {
+			break
+		}
+		if m := declared(n); m != nil {
+			return &found{n, m}
+		}
+		n = e.Class.Super
+	}
+	var interfaces []found
+	for _, n := range a.Ix.Supers(class) {
+		e := a.App.Classes[n]
+		if e == nil || e.Class.Access&classfile.AccInterface == 0 {
+			continue
+		}
+		if m := declared(n); m != nil && m.Access&(classfile.AccPrivate|classfile.AccStatic) == 0 {
+			interfaces = append(interfaces, found{n, m})
+		}
+	}
+	var concrete, abstract *found
+	for i := range interfaces {
+		candidate := &interfaces[i]
+		shadowed := false
+		for _, other := range interfaces {
+			if other.class != candidate.class && a.Ix.IsA(other.class, candidate.class) {
+				shadowed = true
+				break
+			}
+		}
+		if shadowed {
+			continue
+		}
+		if candidate.method.Access&classfile.AccAbstract != 0 {
+			abstract = candidate
+			continue
+		}
+		if concrete != nil {
+			return nil // no unique most-specific default
+		}
+		concrete = candidate
+	}
+	if concrete != nil {
+		return concrete
+	}
+	return abstract
 }
 
 // declaringSuper returns the first supertype outside kept code that
@@ -534,6 +791,23 @@ func (a *Analysis) declaringSuper(class, name, desc string) string {
 		}
 		for _, m := range e.Class.Methods {
 			if m.Name == name && m.Descriptor == desc {
+				return n
+			}
+		}
+	}
+	return ""
+}
+
+// platformSuper is the nearest JDK supertype of class whose model
+// declares name+desc (Object last), or "". declaringSuper sees only
+// supertypes in the jar; the JDK's are known by their model entries.
+func (a *Analysis) platformSuper(class, name, desc string) string {
+	for _, n := range append(a.Ix.Supers(class), "java/lang/Object") {
+		if !classfile.IsPlatformType(n) {
+			continue
+		}
+		if mt, ok := a.Model.Types[n]; ok {
+			if _, ok := mt.Members[name+desc]; ok {
 				return n
 			}
 		}
@@ -562,7 +836,7 @@ func (w *walker) enqueue(class string, m *classfile.Member) {
 	if m != nil {
 		w.seenM[k] = true
 	}
-	w.queue = append(w.queue, root{class, m})
+	w.queue = append(w.queue, root{class: class, method: m})
 }
 
 func (w *walker) drain() {
@@ -599,6 +873,9 @@ func (w *walker) useType(name string, at sweep.Where) {
 	if name == "" || len(name) == 1 {
 		return
 	}
+	if strings.HasPrefix(name, temporalClientPrefix) {
+		w.temporalClient = true
+	}
 	if w.a.kept[name] {
 		// Constructor wiring mentions every injected repository. A sibling
 		// field is not a call. Actual invocations still enter member.
@@ -617,7 +894,7 @@ func (w *walker) useType(name string, at sweep.Where) {
 	if fw == "" {
 		return
 	}
-	if _, onPath := w.a.App.Classes[name]; !onPath && isJDKName(name) {
+	if _, onPath := w.a.App.Classes[name]; !onPath && classfile.IsPlatformType(name) {
 		return
 	}
 	if _, ok := w.a.Model.Types[name]; !ok {
@@ -658,10 +935,6 @@ func (w *walker) reloading(at sweep.Where) bool {
 	return w.reload && !w.cross && at.Class == w.controller && at.Member == w.handler
 }
 
-func isJDKName(name string) bool {
-	return strings.HasPrefix(name, "java/") || strings.HasPrefix(name, "javax/sql/") || strings.HasPrefix(name, "javax/naming/") || strings.HasPrefix(name, "javax/crypto/") || strings.HasPrefix(name, "javax/net/") || strings.HasPrefix(name, "javax/xml/") || strings.HasPrefix(name, "javax/security/")
-}
-
 func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 	for _, an := range as {
 		// A verified plan discharges only the annotation at its exact
@@ -675,6 +948,7 @@ func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 			(w.batchOwner != "" && at.Class == w.batchOwner && at.Member == w.batchField && an.TypeName() == "org/hibernate/annotations/BatchSize"))
 		if !handled {
 			w.useType(an.TypeName(), at)
+			w.checkAnnotationModel(an, at)
 		}
 		if an.TypeName() == spring.AnnTransactional {
 			w.tx = true
@@ -689,6 +963,28 @@ func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 		}
 		for _, el := range an.Elements {
 			w.element(el.Value, at)
+		}
+	}
+}
+
+// checkAnnotationModel applies the limits a model puts on an
+// annotation it covers: only a bare use (BareAnnotation), and not with
+// a class on the class path that reads the annotation (RefusedWith).
+func (w *walker) checkAnnotationModel(an *classfile.Annotation, at sweep.Where) {
+	name := an.TypeName()
+	mt, ok := w.a.Model.Types[name]
+	if !ok {
+		return
+	}
+	fw := w.a.Cat.FrameworkOf(name)
+	if mt.BareAnnotation {
+		for _, el := range an.Elements {
+			w.block(Blocker{Kind: BlockSeamMember, Name: name + "." + el.Name, Framework: fw, Where: at})
+		}
+	}
+	for _, c := range mt.RefusedWith {
+		if _, onPath := w.a.App.Classes[c]; onPath {
+			w.block(Blocker{Kind: BlockSeamType, Name: c, Framework: fw, Where: at})
 		}
 	}
 }
@@ -766,7 +1062,7 @@ func (w *walker) class(name string) {
 		// framework (binding, serialisation), so they come too.
 		// A proven @InitBinder method can look like a JavaBean setter.
 		accessor := isAccessor(m) && !(name == w.controller && w.witnessed[name+"#"+m.Name+m.Descriptor])
-		if m.Name == "<init>" || m.Name == "<clinit>" || accessor || (callback && m.Access&classfile.AccSynthetic == 0 && m.Code != nil) {
+		if m.Name == "<init>" || m.Name == "<clinit>" || accessor || (callback && m.Access&(classfile.AccSynthetic|classfile.AccAbstract) == 0) {
 			w.enqueue(name, m)
 		}
 	}
@@ -830,6 +1126,9 @@ func (w *walker) method(class string, m *classfile.Member) {
 		h.Write(m.Code.Digest[:])
 	}
 	w.digest = append(w.digest, "M "+class+"."+m.Name+m.Descriptor+" "+hex.EncodeToString(h.Sum(nil)))
+	if w.workflow {
+		w.workflowMethod(class, m, at)
+	}
 
 	for _, t := range classfile.DescriptorClasses(m.Descriptor) {
 		w.useType(t, at)
@@ -842,7 +1141,25 @@ func (w *walker) method(class string, m *classfile.Member) {
 		w.annotations(pa, at)
 	}
 	for _, p := range w.a.primitives[class+"\x00"+m.Name+m.Descriptor] {
-		w.block(Blocker{Kind: BlockPrimitive, Name: p.Primitive, Where: p.Where})
+		if p.Status == sweep.StatusOpen {
+			w.block(Blocker{Kind: BlockPrimitive, Name: p.Primitive, Where: p.Where})
+			continue
+		}
+		// The sweep established the name, not the effect of loading it.
+		// Class.forName in particular can execute <clinit> before it
+		// returns. The closure must inspect that class like a direct use.
+		target := strings.ReplaceAll(p.Value, ".", "/")
+		if w.a.kept[target] {
+			w.class(target)
+		} else {
+			w.unresolved = append(w.unresolved, p.Primitive+" loads "+p.Value+" without an analyzed class definition")
+		}
+	}
+	if err := m.BodyError(); err != nil {
+		name := class + "." + m.Name + m.Descriptor
+		w.unreadable = append(w.unreadable, name+": "+err.Error())
+		w.block(Blocker{Kind: BlockMissing, Name: name, Where: at})
+		return
 	}
 	if m.Code == nil {
 		return
@@ -853,7 +1170,13 @@ func (w *walker) method(class string, m *classfile.Member) {
 	}
 	for i := range m.Code.Refs {
 		r := &m.Code.Refs[i]
+		if w.cross {
+			w.interceptorCall(r)
+		}
 		rat := sweep.Where{Class: class, Member: m.Name + m.Descriptor, Line: r.Line, PC: r.PC}
+		if w.workflow {
+			w.workflowConverts(c, r, rat)
+		}
 		switch {
 		case r.Class != "":
 			w.useType(r.Class, rat)
@@ -865,13 +1188,59 @@ func (w *walker) method(class string, m *classfile.Member) {
 			if r.Dynamic.Bootstrap < len(c.Bootstrap) {
 				for _, arg := range c.Bootstrap[r.Dynamic.Bootstrap].Args {
 					if mh, ok := arg.(classfile.MethodHandle); ok {
-						w.member(mh.Ref, true, rat)
+						w.member(mh.Ref, mh.Virtual(), rat)
 					}
 				}
 			}
+		case w.workflow && w.workflowRef(class, m, r, rat):
+		case r.Op == classfile.OpIfacmpeq || r.Op == classfile.OpIfacmpne:
+			w.stringIdentity(r, rat)
+		case r.RecvCall != nil && w.remoteStub(r, rat):
 		case r.Member.Owner != "":
+			w.untracedStub(r, rat)
 			w.member(r.Member, r.Op == classfile.OpInvokevirtual || r.Op == classfile.OpInvokeinterface, rat)
 		}
+	}
+}
+
+func (w *walker) noteScope(note string) {
+	if w.scopeNotes == nil {
+		w.scopeNotes = map[string]bool{}
+	}
+	w.scopeNotes[note] = true
+}
+
+// Direct allocations already enter the closure through the caller.
+// An opaque registry argument keeps all possible interceptor beans.
+func (w *walker) interceptorCall(ref *classfile.Ref) {
+	if ref.Member.Owner == interceptorRegistration &&
+		(ref.Member.Name == "addPathPatterns" || ref.Member.Name == "excludePathPatterns" || ref.Member.Name == "pathMatcher") {
+		w.noteScope("Interceptor path selectors are assessed conservatively")
+	}
+	mapped := ref.Member.Owner == mappedInterceptor && ref.Member.Name == "<init>"
+	add := ref.Member.Owner == interceptorRegistry && ref.Member.Name == "addInterceptor"
+	if !mapped && !add {
+		return
+	}
+	params, _ := classfile.SplitDescriptor(ref.Member.Descriptor)
+	for i, param := range params {
+		if param != "L"+handlerInterceptor+";" {
+			continue
+		}
+		if i >= len(ref.Args) {
+			w.unresolvedInterceptors = true
+			return
+		}
+		object, known := ref.Args[i].(classfile.NewObject)
+		if !known {
+			w.unresolvedInterceptors = true
+		} else if mapped && w.a.kept[object.Class] {
+			w.noteScope(object.Class + ": MappedInterceptor path selectors are assessed conservatively")
+		}
+		return
+	}
+	if mapped {
+		w.unresolvedInterceptors = true
 	}
 }
 
@@ -906,16 +1275,23 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		if !strings.HasPrefix(ref.Descriptor, "(") {
 			return // a field
 		}
-		f := w.a.findMethod(owner, ref.Name, ref.Descriptor)
+		f := w.a.findMethod(owner, ref.Name, ref.Descriptor, virtual)
+		concrete := f != nil && f.method.Access&classfile.AccAbstract == 0
 		if f != nil {
 			w.enqueue(f.class, f.method)
-		}
-		if f == nil {
+		} else {
 			// The kept type inherits the method from a framework type
 			// (an application repository interface extending Spring
 			// Data's): the use is of that framework member.
 			if real := w.a.declaringSuper(owner, ref.Name, ref.Descriptor); real != "" {
 				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, at)
+				concrete = true // the framework/JDK side decides this call
+			} else if real := w.a.platformSuper(owner, ref.Name, ref.Descriptor); real != "" {
+				// Inherited from a JDK type (an enum's ordinal, a class's
+				// default hashCode): that type's model entry is the use,
+				// with its marks.
+				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, at)
+				concrete = true
 			}
 		}
 		if virtual {
@@ -925,14 +1301,26 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 					// A bean the supported region never registers.
 					continue
 				}
-				for _, sm := range w.a.App.Classes[sub].Class.Methods {
-					if sm.Name == ref.Name && sm.Descriptor == ref.Descriptor && sm.Code != nil {
-						w.enqueue(sub, sm)
-					}
+				if selected := w.a.findMethod(sub, ref.Name, ref.Descriptor, true); selected != nil &&
+					selected.method.Access&(classfile.AccAbstract|classfile.AccPrivate) == 0 {
+					w.enqueue(selected.class, selected.method)
+					concrete = true
 				}
 			}
 		}
+		if !concrete && !objectMethod(ref) {
+			w.unresolved = append(w.unresolved, ref.String()+": no concrete declaration was resolved")
+		}
 		return
+	}
+	if w.workflow && w.workflowMember(owner, ref, at) {
+		return
+	}
+	if strings.HasPrefix(owner, temporalClientPrefix) {
+		w.temporalClient = true
+	}
+	if w.a.App.Classes[owner] == nil && !classfile.IsPlatformType(owner) && !strings.HasPrefix(ref.Owner, "[") {
+		w.unresolved = append(w.unresolved, ref.String()+": reference owner is missing")
 	}
 	fw := w.a.Cat.FrameworkOf(owner)
 	if fw == "" {
@@ -941,7 +1329,7 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		}
 		return
 	}
-	if _, onPath := w.a.App.Classes[owner]; !onPath && isJDKName(owner) {
+	if _, onPath := w.a.App.Classes[owner]; !onPath && classfile.IsPlatformType(owner) {
 		return
 	}
 	mt, ok := w.a.Model.Types[owner]
@@ -964,6 +1352,18 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 	w.block(Blocker{Kind: BlockSeamMember, Name: ref.String(), Framework: fw, Where: at})
 }
 
+// These inherited JVM declarations may be referenced using the
+// application's subclass as the symbolic owner.
+func objectMethod(ref classfile.MemberRef) bool {
+	switch ref.Name + ref.Descriptor {
+	case "equals(Ljava/lang/Object;)Z", "hashCode()I", "toString()Ljava/lang/String;",
+		"getClass()Ljava/lang/Class;", "clone()Ljava/lang/Object;", "finalize()V",
+		"notify()V", "notifyAll()V", "wait()V", "wait(J)V", "wait(JI)V":
+		return true
+	}
+	return false
+}
+
 // modelled reports whether a framework member is modelled on its type
 // or, as the translator resolves members, on a modelled supertype (the
 // model's supers, then the class files' own) or a JDK supertype, which
@@ -984,7 +1384,7 @@ func (a *Analysis) modelled(owner, name, desc string, seen map[string]bool) bool
 		if _, ok := mt.Members[name]; ok {
 			return true
 		}
-	} else if _, onPath := a.App.Classes[owner]; !onPath && isJDKName(owner) {
+	} else if _, onPath := a.App.Classes[owner]; !onPath && classfile.IsPlatformType(owner) {
 		return strings.HasPrefix(owner, "java/")
 	}
 	supers := append([]string{}, mt.Supers...)
@@ -1022,7 +1422,7 @@ func (a *Analysis) AnalyzeRoots(name string, roots []Root) *Result {
 			continue
 		}
 		mname, desc := splitMember(r.Method)
-		if f := a.findMethod(r.Class, mname, desc); f != nil {
+		if f := a.findMethod(r.Class, mname, desc, false); f != nil {
 			w.enqueue(f.class, f.method)
 		} else {
 			w.block(Blocker{Kind: BlockMissing, Name: r.Class + "." + r.Method, Where: sweep.Where{Class: r.Class}})
@@ -1053,4 +1453,102 @@ func (a *Analysis) AnalyzeRoots(name string, roots []Root) *Result {
 	}
 	res.Fingerprint = hex.EncodeToString(h.Sum(nil))
 	return res
+}
+
+// stringHolders are the reference types a String can have at run time.
+var stringHolders = map[string]bool{
+	"java/lang/String":                true,
+	"java/lang/Object":                true,
+	"java/lang/CharSequence":          true,
+	"java/lang/Comparable":            true,
+	"java/io/Serializable":            true,
+	"java/lang/constant/Constable":    true,
+	"java/lang/constant/ConstantDesc": true,
+}
+
+// stringIdentity refuses if_acmpeq/if_acmpne where both operands can
+// be a String and the JVM's identity answer is not fixed by the
+// program (🎯T47). Compile-time constants are interned globally, so
+// two of them, or one operand null, convert; a computed String
+// against a constant or another computed one is refused at the place.
+func (w *walker) stringIdentity(r *classfile.Ref, at sweep.Where) {
+	if len(r.ArgTypes) < 2 {
+		return
+	}
+	if !w.acmpCanHoldString(r, 0) || !w.acmpCanHoldString(r, 1) {
+		return
+	}
+	if w.acmpNull(r, 0) || w.acmpNull(r, 1) {
+		return
+	}
+	if w.acmpInterned(r, 0) && w.acmpInterned(r, 1) {
+		return
+	}
+	w.block(Blocker{Kind: BlockFeature, Name: "== on String values compares references, which Go strings do not have", Where: at})
+}
+
+func (w *walker) acmpCanHoldString(r *classfile.Ref, i int) bool {
+	if w.acmpNull(r, i) || w.acmpInterned(r, i) {
+		return true
+	}
+	// "" is unknown (a local forgotten at a join) or Object, which
+	// bounds nothing. The closure refuses only when both types are
+	// known to hold a String; the translator's source-typed
+	// string-identity diagnostic covers the rest (🎯T47 review B1).
+	t := r.ArgTypes[i]
+	return t != "" && stringHolders[t]
+}
+
+func (w *walker) acmpOnStack(r *classfile.Ref, i int) bool {
+	return i >= len(r.ArgLocal) || !r.ArgLocal[i]
+}
+
+func (w *walker) acmpNull(r *classfile.Ref, i int) bool {
+	if !w.acmpOnStack(r, i) {
+		return false
+	}
+	if i < len(r.Args) {
+		if _, ok := r.Args[i].(classfile.Null); ok {
+			return true
+		}
+	}
+	if i < len(r.Values) {
+		if _, ok := r.Values[i].(classfile.Null); ok {
+			return true
+		}
+	}
+	return false
+}
+
+func (w *walker) acmpInterned(r *classfile.Ref, i int) bool {
+	// ldc counts only when it sits directly on the stack. A string
+	// carried through a local is not a compile-time constant to the
+	// translator (🎯T47 review B2).
+	if w.acmpOnStack(r, i) && i < len(r.Args) {
+		if _, ok := r.Args[i].(string); ok {
+			return true
+		}
+	}
+	var sf classfile.StaticField
+	ok := false
+	if i < len(r.Values) {
+		sf, ok = r.Values[i].(classfile.StaticField)
+	}
+	if !ok && i < len(r.Args) {
+		sf, ok = r.Args[i].(classfile.StaticField)
+	}
+	if !ok {
+		return false
+	}
+	e := w.a.App.Classes[sf.Owner]
+	if e == nil {
+		return false
+	}
+	for _, f := range e.Class.Fields {
+		if f.Name == sf.Name {
+			_, is := f.ConstantValue.(string)
+			return is
+		}
+	}
+	return false
 }

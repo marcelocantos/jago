@@ -27,4 +27,6 @@ done
 
 "$jago" build ${JAGO_BUILD_FLAGS:-} "$here/jago.yaml" || exit 1
 "$jago" wiringcheck -bin "$JAGO_INPUTS/jago-out/petclinic/bin/petclinic" -o "$here/reports/t8-wiring.json" "$here/jago.yaml" "${facts[@]}"
-echo "reference build: wiringcheck exit $?"
+status=$?
+echo "reference build: wiringcheck exit $status"
+exit "$status"

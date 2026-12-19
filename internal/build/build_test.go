@@ -23,6 +23,7 @@ import (
 	"testing/fstest"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/internal/gen"
 	"github.com/marcelocantos/jago/internal/gradletest"
@@ -421,6 +422,11 @@ func walk(t *testing.T, dir string) map[string][]byte {
 func TestT9ByteIdenticalBuilds(t *testing.T) {
 	seedApp(t)
 	fingerprints(t)
+	// This serial test must exercise the real loader independently in
+	// each environment, including parsing the archive from scratch.
+	previous := loadApp
+	loadApp = appjar.Load
+	t.Cleanup(func() { loadApp = previous })
 	m, dir := manifest(t, seed.jar, decisionsFile(""))
 	a, err := Build(m, &Options{Version: "test", Provisional: true, Output: filepath.Join(dir, "a")})
 	if err != nil {

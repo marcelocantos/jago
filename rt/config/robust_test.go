@@ -12,17 +12,21 @@ import (
 )
 
 // exercise loads the inputs and reads everything it can, failing the
-// test on a panic. Whatever the input, Load answers or fails, and so
-// does every read. Work is bounded by the input sizes in these tests,
-// by maxPlaceholderNesting (1000), and by the YAML composer's nesting,
-// alias and code-point limits. A wall-clock hang check failed under
-// load (cv 6102: "long placeholder chain: took longer than 5s") without
-// bounding any of that work. A true hang fails the package test timeout.
+// test on a panic or when the call uses more than inputCPUBound of CPU.
+// Whatever the input, Load answers or fails, and so does every read.
+// Boot's YAML loader lifts the alias and code-point limits, so those
+// limits do not bound this path; a quadratic scan shows up as CPU time.
+// A wall-clock hang check failed under load (cv 6102: "long placeholder
+// chain: took longer than 5s").
 func exercise(t *testing.T, what string, args *Args, files map[string]string, extra ...string) {
 	t.Helper()
+	start := cpuNow(t)
 	defer func() {
 		if r := recover(); r != nil {
 			t.Errorf("%s: panicked: %v", what, r)
+		}
+		if d := cpuNow(t) - start; d > inputCPUBound {
+			t.Fatalf("%s: used %v CPU", what, d)
 		}
 	}()
 	fsys := fstest.MapFS{}

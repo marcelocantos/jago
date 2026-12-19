@@ -32,6 +32,8 @@ func multiModule(t fatalT) {
 	t.Helper()
 	seedApp(t)
 	mm.once.Do(func() {
+		fixtureBuildMu.Lock()
+		defer fixtureBuildMu.Unlock()
 		mm.err = func() error {
 			home, err := java21()
 			if err != nil {

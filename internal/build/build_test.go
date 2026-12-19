@@ -105,14 +105,17 @@ func fullRun() bool {
 // minute under load), and the tests used to wait for them one at a
 // time as each first needed one: about nine of them end to end. They
 // share nothing but the seed's scratch directory and gradle home, and
-// each has its own project cache. At most four run at once.
+// each has its own project cache. They run one at a time: concurrent
+// witness boots made TestT9UnmodelledParticipantIsAQuestion accept a
+// registrar measurement that omitted only stampFilter. The builds still
+// overlap the tests.
 func prebuildFixtures() {
 	var t prebuildT
 	seedApp(t)
 	if seed.err != nil {
 		return
 	}
-	sem := make(chan struct{}, 4)
+	sem := make(chan struct{}, 1)
 	var wg sync.WaitGroup
 	run := func(f func()) {
 		wg.Add(1)
@@ -150,11 +153,19 @@ func java21() (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
+// fixtureBuildMu keeps gradle and the witness boot of one fixture from
+// overlapping another's. Concurrent witness boots made
+// TestT9UnmodelledParticipantIsAQuestion accept a registrar measurement
+// that omitted only stampFilter.
+var fixtureBuildMu sync.Mutex
+
 // seedApp builds the seeded application (both variants) and records its
 // witness facts, once per test binary, under the scratch root.
 func seedApp(t fatalT) {
 	t.Helper()
 	seed.once.Do(func() {
+		fixtureBuildMu.Lock()
+		defer fixtureBuildMu.Unlock()
 		seed.err = func() error {
 			home, err := java21()
 			if err != nil {
@@ -734,6 +745,8 @@ func registrarApp(t fatalT) {
 	t.Helper()
 	seedApp(t)
 	registrarSeed.once.Do(func() {
+		fixtureBuildMu.Lock()
+		defer fixtureBuildMu.Unlock()
 		registrarSeed.err = func() error {
 			home, err := java21()
 			if err != nil {
@@ -1018,6 +1031,8 @@ var bootstrapSeed, independentSeed, backgroundSeed seedVariant
 func (v *seedVariant) build(t fatalT, variant string) {
 	t.Helper()
 	v.once.Do(func() {
+		fixtureBuildMu.Lock()
+		defer fixtureBuildMu.Unlock()
 		v.err = func() error {
 			home, err := java21()
 			if err != nil {

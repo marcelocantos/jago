@@ -36,7 +36,7 @@ func cachedLoad(path string, extra []string) (*appjar.App, error) {
 	if err != nil {
 		return appjar.Load(path, extra)
 	}
-	key := path + "\x00" + info.ModTime().String() + "\x00" + strings.Join(extra, "\x00") + "\x00" + info.Mode().String() + strconv.FormatInt(info.Size(), 10)
+	key := path + "\x00" + info.ModTime().String() + "\x00" + strings.Join(extra, "\x00") + "\x00" + info.Mode().String() + "\x00" + strconv.FormatInt(info.Size(), 10)
 	loaded.mu.Lock()
 	e := loaded.m[key]
 	if e == nil {

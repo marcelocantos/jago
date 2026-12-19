@@ -19,16 +19,20 @@ var robustOptions = []Options{
 }
 
 // composeChecked runs ComposeAll under every option set and checks what must
-// hold whatever the input: no internal failure, and results shaped as
-// documented. Work is bounded by the input size (about a megabyte in
-// the pathological cases), NestingDepthLimit, MaxAliasesForCollections
-// and CodePointLimit. A wall-clock bound is load-sensitive and does not
-// measure that work. A true hang fails the package test timeout.
+// hold whatever the input: no internal failure, results shaped as
+// documented, and the CPU-time bound. Boot's option set lifts the alias
+// and code-point limits (yamlparse.go), so those limits do not bound
+// Boot inputs; NestingDepthLimit still does, and a quadratic scan shows
+// up as CPU time. A wall-clock bound is load-sensitive.
 func composeChecked(t testing.TB, name string, data []byte) {
 	t.Helper()
 	for i := range robustOptions {
 		opts := robustOptions[i]
+		start := cpuNow(t)
 		docs, err := ComposeAll(data, &opts)
+		if d := cpuNow(t) - start; d > inputCPUBound {
+			t.Fatalf("%s (options %d, %d bytes): used %v CPU", name, i, len(data), d)
+		}
 		if err != nil {
 			e, ok := err.(*Error)
 			if !ok {

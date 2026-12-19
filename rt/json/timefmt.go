@@ -45,6 +45,9 @@ func dtErr(format string, args ...any) *DateTimeError {
 const (
 	minYear = -999999999
 	maxYear = 999999999
+	// LocalDate's EPOCH_DAY range (MIN.toEpochDay, MAX.toEpochDay).
+	minEpochDay = -365243219162
+	maxEpochDay = 365241780471
 )
 
 func isLeapYear(y int64) bool { return y%4 == 0 && (y%100 != 0 || y%400 == 0) }
@@ -156,6 +159,19 @@ func DateTimeOfEpochSecond(sec int64, nano int, offset int) DateTimeParts {
 	day := floorDiv(local, 86400)
 	s := int(floorMod(local, 86400))
 	return DateTimeParts{DateOfEpochDay(day), TimeParts{Hour: s / 3600, Minute: s % 3600 / 60, Second: s % 60, Nano: nano}}
+}
+
+// checkLocalDateTime reports a local date-time LocalDate.of would throw
+// on: a year or epoch day outside LocalDate's range. Offset adjustment
+// can land here from a date that itself was in range.
+func checkLocalDateTime(dt DateTimeParts) *DateTimeError {
+	if y := int64(dt.Year); y < minYear || y > maxYear {
+		return dtErr("Invalid value for Year (valid values -999999999 - 999999999): %d", y)
+	}
+	if day := dt.EpochDay(); day < minEpochDay || day > maxEpochDay {
+		return dtErr("Invalid value for EpochDay (valid values -365243219162 - 365241780471): %d", day)
+	}
+	return nil
 }
 
 // normInstant is Instant.ofEpochSecond(seconds, nanoAdjustment).
@@ -465,6 +481,12 @@ func (e *numberElem) parse(p *parsed, text string, position int) int {
 	if total > limit {
 		total /= 10
 		pos--
+	}
+	// SimpleDateFormat reads a whole number; this pack's lenient cap is
+	// nine digits. A longer run is a field Calendar stores as an int,
+	// which this pack does not emulate, so the parse is refused.
+	if !p.strict && pos < length && text[pos] >= '0' && text[pos] <= '9' {
+		return ^position
 	}
 	value := int64(total)
 	if negative {
@@ -1430,6 +1452,12 @@ func (f *Formatter) resolve(parsedFields *parsed) (*Resolved, *DateTimeError) {
 		}
 		r.Instant, r.HasInst = InstantParts{Seconds: DateTimeParts{r.Date, r.Time}.EpochSecond(r.Offset), Nanos: r.Time.Nano}, true
 	case r.HasDate && r.HasTime && (r.Zone != "" || f.zone != nil):
+		if regionZone(r.Zone, f.zone) && (f.clockHourOrAmPm() || f.repeatedYear() || r.Date.Year < 1 || r.Date.Year > 9999) {
+			// Go's zone rules are not shown to match the JDK for a
+			// clock hour or AM/PM (gap and overlap), a repeated year,
+			// or a year outside 1–9999. Refuse rather than guess.
+			return nil, dtErr("Unable to obtain Instant from TemporalAccessor")
+		}
 		loc := f.zone
 		if r.Zone != "" {
 			loc, _, _ = resolveZone(r.Zone)
@@ -1505,6 +1533,65 @@ func formatLocalDate(d DateParts) string {
 	}
 	fmt.Fprintf(&b, "-%02d-%02d", d.Month, d.Day)
 	return b.String()
+}
+
+func walkElems(elems []dtElem, fn func(dtElem)) {
+	for _, e := range elems {
+		fn(e)
+		if o, ok := e.(*optionalElem); ok {
+			walkElems(o.elems, fn)
+		}
+	}
+}
+
+func (f *Formatter) clockHourOrAmPm() bool {
+	found := false
+	walkElems(f.elems, func(e dtElem) {
+		switch x := e.(type) {
+		case *numberElem:
+			if x.field == fClockHourAmPm {
+				found = true
+			}
+		case *textElem:
+			if x.field == fAmPm {
+				found = true
+			}
+		}
+	})
+	return found
+}
+
+func (f *Formatter) repeatedYear() bool {
+	full, reduced := false, false
+	walkElems(f.elems, func(e dtElem) {
+		switch x := e.(type) {
+		case *reducedElem:
+			reduced = true
+		case *numberElem:
+			if x.field == fYear || x.field == fYearOfEra {
+				full = true
+			}
+		}
+	})
+	return full && reduced
+}
+
+// regionZone reports a named TZDB region, whose gap, overlap and
+// local-mean-time rules this pack does not claim to match.
+func regionZone(id string, override *time.Location) bool {
+	if id != "" {
+		_, fixed, ok := resolveZone(id)
+		return ok && !fixed
+	}
+	if override == nil {
+		return false
+	}
+	name := override.String()
+	_, fixed, ok := resolveZone(name)
+	if ok {
+		return !fixed
+	}
+	return strings.Contains(name, "/")
 }
 
 // CompilePattern is DateTimeFormatter.ofPattern for the pattern letters

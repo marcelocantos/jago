@@ -196,13 +196,52 @@ var paddedCount = regexp.MustCompile(`^\{(?:\d+,)?0\d`)
 
 // checkPaddedCounts refuses an expression that Go is to read as written
 // and that holds a count Java reads as a number and Go as literal text.
+// Braces inside an escape (\x{…}, \p{…}, \Q…\E) or a character class
+// are not counts.
 func checkPaddedCounts(expr string) error {
+	inClass := false
 	for i := 0; i < len(expr); i++ {
 		switch expr[i] {
 		case '\\':
-			i++
+			if i+1 >= len(expr) {
+				return nil
+			}
+			switch expr[i+1] {
+			case 'Q':
+				i += 2
+				for i < len(expr) {
+					if expr[i] == '\\' && i+1 < len(expr) && expr[i+1] == 'E' {
+						i++
+						break
+					}
+					i++
+				}
+			case 'x', 'p', 'P':
+				i += 2
+				if i < len(expr) && expr[i] == '{' {
+					for i < len(expr) && expr[i] != '}' {
+						i++
+					}
+				} else {
+					i--
+				}
+			default:
+				i++
+			}
+		case '[':
+			if !inClass {
+				inClass = true
+				if i+1 < len(expr) && expr[i+1] == '^' {
+					i++
+				}
+				if i+1 < len(expr) && expr[i+1] == ']' {
+					i++
+				}
+			}
+		case ']':
+			inClass = false
 		case '{':
-			if paddedCount.MatchString(expr[i:]) {
+			if !inClass && paddedCount.MatchString(expr[i:]) {
 				return fmt.Errorf("regular expression %q uses syntax this pack does not implement: a repetition count with a leading zero", expr)
 			}
 		}

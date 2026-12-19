@@ -35,3 +35,30 @@ func TestPaddedRepetitionRefused(t *testing.T) {
 		t.Errorf("[0-9]{010}: %v", err)
 	}
 }
+
+// {01} inside \x{…}, a character class or \Q…\E is not a repetition.
+// Spring compiles those expressions; refusing them drops valid routes.
+func TestPaddedCountIgnoresEscapesAndClasses(t *testing.T) {
+	for _, c := range []struct{ pattern, path string }{
+		{`/{x:\x{0041}+}`, "/A"},
+		{`/{x:[{01}]+}`, "/{01}"},
+		{`/{x:\Q{01}\E}`, "/{01}"},
+	} {
+		p, err := ParsePattern(c.pattern)
+		if err != nil {
+			t.Errorf("%s: %v", c.pattern, err)
+			continue
+		}
+		path, ok := parsePath(c.path)
+		if !ok {
+			t.Errorf("parsePath %s", c.path)
+			continue
+		}
+		if _, matched := p.match(path); !matched {
+			t.Errorf("%s did not match %s", c.pattern, c.path)
+		}
+	}
+	if _, err := ParsePattern(`/{x:a{01}}`); err == nil || !strings.Contains(err.Error(), "leading zero") {
+		t.Errorf("a real padded quantifier: %v", err)
+	}
+}

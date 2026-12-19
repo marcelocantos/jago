@@ -210,9 +210,8 @@ positions.
 A `java.time` text is resolved as JDK 21's `Parsed.resolve` does it under
 STRICT and SMART: every field is range-checked and cross-checked
 (`resolve_table_test.go`). Two gaps remain. A `VV` zone followed by
-characters a zone id may hold is not parsed (`VV-MM`), and a region zone's
-offset in a year before 1 is taken from 2000 rather than the zone's local
-mean time.
+characters a zone id may hold is not parsed (`VV-MM`), and a region zone
+with a repeated year, or a year outside 1–9999, is refused.
 
 ## Beans are constructed by the translated constructor
 

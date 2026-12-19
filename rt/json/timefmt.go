@@ -186,7 +186,13 @@ func zoneOffsetAt(loc *time.Location, sec int64) int {
 }
 
 // zoneOffsetLocal is ZoneRules.getOffset(LocalDateTime): the offset in
-// force at a local date-time (the earlier one in an overlap).
+// force at a local date-time. A gap and an overlap both take the offset
+// before the transition.
+//
+// The two-day window is safe for IANA zones: the closest pair of real
+// transitions is 167 hours apart (America/Boa_Vista, October 2000), and
+// the largest single jump is 24 hours (Pacific/Kwajalein, 1993), so two
+// days sees both sides of one transition and never two.
 func zoneOffsetLocal(loc *time.Location, dt DateTimeParts) int {
 	// Go's time cannot represent every year java.time can; outside its
 	// range the rules are those of the nearest representable year.
@@ -194,17 +200,14 @@ func zoneOffsetLocal(loc *time.Location, dt DateTimeParts) int {
 	if y < 1 || y > 9999 {
 		y = 2000
 	}
-	t := time.Date(y, time.Month(dt.Month), dt.Day, dt.Hour, dt.Minute, dt.Second, 0, loc)
-	_, off := t.Zone()
-	// time.Date picks the later offset in an overlap; Java the earlier.
-	earlier := t.Add(-time.Hour)
-	if _, o2 := earlier.Zone(); o2 != off {
-		alt := time.Date(y, time.Month(dt.Month), dt.Day, dt.Hour, dt.Minute, dt.Second, 0, time.FixedZone("", o2))
-		if _, o3 := alt.In(loc).Zone(); o3 == o2 {
-			return o2
-		}
+	local := time.Date(y, time.Month(dt.Month), dt.Day, dt.Hour, dt.Minute, dt.Second, 0, time.UTC).Unix()
+	before := zoneOffsetAt(loc, local-2*86400)
+	after := zoneOffsetAt(loc, local+2*86400)
+	// Gap and overlap both take the offset before the transition.
+	if zoneOffsetAt(loc, local-int64(before)) != before && zoneOffsetAt(loc, local-int64(after)) == after {
+		return after
 	}
-	return off
+	return before
 }
 
 // ---- fields
@@ -1452,10 +1455,10 @@ func (f *Formatter) resolve(parsedFields *parsed) (*Resolved, *DateTimeError) {
 		}
 		r.Instant, r.HasInst = InstantParts{Seconds: DateTimeParts{r.Date, r.Time}.EpochSecond(r.Offset), Nanos: r.Time.Nano}, true
 	case r.HasDate && r.HasTime && (r.Zone != "" || f.zone != nil):
-		if regionZone(r.Zone, f.zone) && (f.clockHourOrAmPm() || f.repeatedYear() || r.Date.Year < 1 || r.Date.Year > 9999) {
+		if regionZone(r.Zone, f.zone) && (f.repeatedYear() || r.Date.Year < 1 || r.Date.Year > 9999) {
 			// Go's zone rules are not shown to match the JDK for a
-			// clock hour or AM/PM (gap and overlap), a repeated year,
-			// or a year outside 1–9999. Refuse rather than guess.
+			// repeated year, or a year outside 1–9999. Refuse rather
+			// than guess.
 			return nil, dtErr("Unable to obtain Instant from TemporalAccessor")
 		}
 		loc := f.zone
@@ -1542,23 +1545,6 @@ func walkElems(elems []dtElem, fn func(dtElem)) {
 			walkElems(o.elems, fn)
 		}
 	}
-}
-
-func (f *Formatter) clockHourOrAmPm() bool {
-	found := false
-	walkElems(f.elems, func(e dtElem) {
-		switch x := e.(type) {
-		case *numberElem:
-			if x.field == fClockHourAmPm {
-				found = true
-			}
-		case *textElem:
-			if x.field == fAmPm {
-				found = true
-			}
-		}
-	})
-	return found
 }
 
 func (f *Formatter) repeatedYear() bool {

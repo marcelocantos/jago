@@ -31,14 +31,6 @@ func (m *Mapper) Read(t *Type, data []byte) (v any, err error) {
 	defer func() {
 		if r := recover(); r == ErrInvalidMemberName || r == ErrCreatorFallback || r == ErrExtendedYear {
 			v, err = nil, r.(error)
-		} else if e, ok := r.(error); ok {
-			// A JDK constructor that still throws is a conversion
-			// failure, not a panic out of Read.
-			v, err = nil, &Error{
-				Class: ClassInvalidFormat, TargetType: t.Java,
-				Original:  fmt.Sprintf("Cannot deserialize value of type `%s`: %s", t.Java, e.Error()),
-				RootClass: "java.time.DateTimeException", RootMessage: e.Error(),
-			}
 		} else if r != nil {
 			panic(r)
 		}

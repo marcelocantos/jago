@@ -18,5 +18,33 @@ check timed-out 1 "FAIL github.com/x/a took 600.4s" "FAIL	github.com/x/a	600.4s"
 check one-of-many 1 "FAIL github.com/x/b" "ok  	github.com/x/a	1.0s
 ok  	github.com/x/b	500.0s
 ok  	github.com/x/c	2.0s"
+# Exercise the actual recipe without building fixtures. A broken package
+# can leave go list with both usable stdout and a nonzero exit status.
+tmp=$(mktemp -d "$(scratch-root)/jago-list.XXXXXXXX") || exit 1
+trap 'rm -rf "$tmp"' EXIT
+cat >"$tmp/go" <<'EOF'
+#!/bin/sh
+case "$1" in
+list) echo example/partial; exit "$LIST_STATUS" ;;
+test) echo "$*" >>"$CALLS" ;;
+*) exit 2 ;;
+esac
+EOF
+chmod +x "$tmp/go" || exit 1
+recipe() {
+	PATH="$tmp:$PATH" LIST_STATUS="$1" CALLS="$tmp/calls" \
+		make -s -o apt-libs -o starter-classpaths test >"$tmp/log" 2>&1
+}
+if ! recipe 0 || ! grep -q 'example/partial' "$tmp/calls"; then
+	cat "$tmp/log" >&2
+	echo "selftest: complete list did not run the suite" >&2
+	fail=1
+fi
+: >"$tmp/calls"
+if recipe 1 || grep -q 'example/partial' "$tmp/calls"; then
+	cat "$tmp/log" >&2
+	echo "selftest: accepted a partial package list" >&2
+	fail=1
+fi
 [ "$fail" = 0 ] && echo "check-test-times selftest ok"
 exit $fail

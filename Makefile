@@ -41,7 +41,7 @@ test: apt-libs starter-classpaths
 		run() { logf=$$1; shift; ( "$$@"; echo $$? > "$$logf.rc" ) 2>&1 | tee -a "$$logf"; return $$(cat "$$logf.rc"); }; \
 		run "$$sec" go test -count=1 -timeout $(GATE_SECURITY_TIMEOUT) ./rt/security || rc=$$?; \
 		if [ $$rc = 0 ]; then \
-			rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...); \
+			rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...) && \
 			test -n "$$rest" && run "$$log" env JAGO_APT_LIBS=$(APT_LIBS) $(STARTER_ENV) go test -timeout $(GATE_TEST_TIMEOUT) $$rest || rc=$$?; \
 		fi; \
 		scripts/check-test-times $(GATE_SECURITY_TIMEOUT_SECONDS) < "$$sec" || rc=$$?; \

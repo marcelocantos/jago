@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/rt/wiring"
 )
@@ -20,7 +19,8 @@ import (
 // Logging code is not followed (it records an outcome, it does not
 // decide it).
 func TestConditionReadsFollowLambdas(t *testing.T) {
-	app, err := appjar.Load(pilotJar(t, "spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar"), nil)
+	t.Parallel()
+	app, err := loadApp(pilotJar(t, "spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar"), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,8 @@ func TestConditionReadsFollowLambdas(t *testing.T) {
 // the class path (DECISIONS.md G27): on spring-petclinic-rest none of
 // the three is left opaque.
 func TestNestedAndJndiConditionsAreRead(t *testing.T) {
-	app, err := appjar.Load(pilotJar(t, "spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar"), nil)
+	t.Parallel()
+	app, err := loadApp(pilotJar(t, "spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar"), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

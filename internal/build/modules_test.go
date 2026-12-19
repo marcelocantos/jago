@@ -32,6 +32,8 @@ func multiModule(t *testing.T) {
 	t.Helper()
 	seedApp(t)
 	mm.once.Do(func() {
+		fixtureBuildMu.Lock()
+		defer fixtureBuildMu.Unlock()
 		mm.err = func() error {
 			home, err := java21()
 			if err != nil {
@@ -92,6 +94,7 @@ facts: %s
 // its service is the application's code in the closure and the wiring,
 // and both operations convert and compile.
 func TestModulesAreTheApplicationsCode(t *testing.T) {
+	t.Parallel()
 	multiModule(t)
 	lanes := func(st *State) map[string]string {
 		out := map[string]string{}

@@ -16,6 +16,7 @@ import (
 // logging configuration stands in for a supplier the archive cannot
 // positively account for.
 func TestTryTelemetryProvidersAgainstJVM(t *testing.T) {
+	t.Parallel()
 	fixture, libs := publicStarterFixture(t, "JAGO_OTEL_FIXTURE_CLASSPATH", "opentelemetry-")
 	logging := fixtureModule(t, fixture, "public-logging.jar", map[string]string{
 		"logging/PublicLogging.java": `package logging;

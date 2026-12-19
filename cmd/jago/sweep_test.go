@@ -20,6 +20,7 @@ import (
 )
 
 func TestLifecycleRequiresRecordedJarIdentity(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	jar, facts := filepath.Join(dir, "app.jar"), filepath.Join(dir, "boot.json")
 	if err := os.WriteFile(jar, []byte("jar input"), 0o600); err != nil {
@@ -37,6 +38,7 @@ func TestLifecycleRequiresRecordedJarIdentity(t *testing.T) {
 }
 
 func TestLifecycleSummaryAndExit(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	facts := filepath.Join(dir, "legacy.json")
 	out := filepath.Join(dir, "summary.json")

@@ -261,6 +261,7 @@ func firstDivergence(want, got []byte) (line int, op, w, g string, ok bool) {
 }
 
 func TestGenerators(t *testing.T) {
+	overlap(t)
 	families := genFamilyNames(t)
 	if len(families) == 0 {
 		t.Skip("no generator families selected")
@@ -296,6 +297,7 @@ func TestGenerators(t *testing.T) {
 	for _, fam := range families {
 		fam := fam
 		t.Run(fam, func(t *testing.T) {
+			overlap(t) // each family is its own binary
 			res := results[fam]
 			if len(res.Diagnostics) > 0 {
 				var b strings.Builder

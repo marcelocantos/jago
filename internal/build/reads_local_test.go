@@ -21,6 +21,7 @@ import (
 // known. The Environment is a stub of the one interface the reader
 // recognises.
 func TestConditionKeyHeldInALocalVariable(t *testing.T) {
+	t.Parallel()
 	javac, err := jdk.Tool("javac")
 	if err != nil {
 		t.Fatal(err)

@@ -2,7 +2,17 @@
 # A go.work in the parent directory does not list this module.
 export GOWORK := off
 
-.PHONY: all build test vet gate closure-check release-cross-build confidential-check
+.PHONY: all build test vet gate closure-check release-cross-build confidential-check test-times-selftest
+
+# rt/security keeps Go's default 10 minute package timeout. The rest keep
+# master's 30 minutes: cmd/jago compiles and boots Spring fixtures, about
+# 8.6 minutes under a shared load near 100. The time check warns from half
+# of each limit and fails from four fifths (scripts/check-test-times).
+# Raising a timeout is not the answer to a slow package.
+GATE_SECURITY_TIMEOUT := 10m
+GATE_SECURITY_TIMEOUT_SECONDS := 600
+GATE_TEST_TIMEOUT := 30m
+GATE_TEST_TIMEOUT_SECONDS := 1800
 
 all: build
 
@@ -21,10 +31,26 @@ vet:
 # witnesses among them: about 3 minutes on an idle machine, 8.6 under a
 # shared load near 100, and over Go's default 10 minutes in a full run
 # at that load (18 Dec 2026). The timeout is for that, not a budget.
+#
+# The output is kept, and scripts/check-test-times reads it after the run:
+# a package whose test time is half the timeout is a warning in the gate's
+# output, four fifths fails the gate. It runs even when a test failed, so a
+# timeout is reported as the share of the limit it was.
 test: apt-libs starter-classpaths
-	go test -count=1 ./rt/security
-	@rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...) && \
-		test -n "$$rest" && JAGO_APT_LIBS=$(APT_LIBS) $(STARTER_ENV) go test -timeout 30m $$rest
+	@sec=$$(mktemp); log=$$(mktemp); trap 'rm -f "$$sec" "$$sec.rc" "$$log" "$$log.rc"' EXIT; rc=0; \
+		run() { logf=$$1; shift; ( "$$@"; echo $$? > "$$logf.rc" ) 2>&1 | tee -a "$$logf"; return $$(cat "$$logf.rc"); }; \
+		run "$$sec" go test -count=1 -timeout $(GATE_SECURITY_TIMEOUT) ./rt/security || rc=$$?; \
+		if [ $$rc = 0 ]; then \
+			rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...) && \
+			test -n "$$rest" && run "$$log" env JAGO_APT_LIBS=$(APT_LIBS) $(STARTER_ENV) go test -timeout $(GATE_TEST_TIMEOUT) $$rest || rc=$$?; \
+		fi; \
+		scripts/check-test-times $(GATE_SECURITY_TIMEOUT_SECONDS) < "$$sec" || rc=$$?; \
+		scripts/check-test-times $(GATE_TEST_TIMEOUT_SECONDS) < "$$log" || rc=$$?; \
+		exit $$rc
+
+# The check's own test, in the gate ahead of the suite.
+test-times-selftest:
+	scripts/check-test-times.selftest
 
 # The public starter witnesses (cmd/jago/testdata/try-starters): their
 # class paths, resolved with Maven from the POMs into the scratch root
@@ -87,7 +113,7 @@ gate:
 		test -z "$$JAGO_SECURITY_CONFIG$$JAGO_SECURITY_BOOT$$JAGO_SECURITY_DIFF_BOOT$$JAGO_SECURITY_DIFF_PAIRS$$JAGO_SECURITY_PROBE_BOOTS$$JAGO_SECURITY_TRACK_ONLY$$JAGO_SECURITY_WRITE_REFUSALS" || \
 			{ echo "remove security test selectors before gating" >&2; exit 1; }; \
 		$(MAKE) confidential-check; \
-		$(MAKE) release-cross-build closure-check vet oracle-fixture test; \
+		$(MAKE) test-times-selftest release-cross-build closure-check vet oracle-fixture test; \
 		cv -baseline-check; \
 		test "$$(git rev-parse HEAD)" = "$$head" && test -z "$$(git status --porcelain)" || \
 			{ echo "gate checkout changed" >&2; exit 1; }; \

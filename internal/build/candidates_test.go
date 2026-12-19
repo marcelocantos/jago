@@ -14,7 +14,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/packs"
@@ -134,13 +133,14 @@ var participantFixtures = []participantFixture{
 // candidate but what unmodelled participants register). The counts
 // are the measurement of docs/pilot/reitti-wiring.md.
 func TestParticipantsAgainstWitness(t *testing.T) {
+	t.Parallel()
 	parts, err := packs.LoadParticipants()
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, fx := range participantFixtures {
 		t.Run(fx.name, func(t *testing.T) {
-			app, err := appjar.Load(pilotJar(t, fx.jar), nil)
+			app, err := loadApp(pilotJar(t, fx.jar), nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -232,6 +232,7 @@ func TestParticipantsAgainstWitness(t *testing.T) {
 // property changed. The negative control must lose the importing class
 // and the infrastructure, and retain every other definition.
 func TestRedisRepositoriesDisabled(t *testing.T) {
+	t.Parallel()
 	if os.Getenv("JAGO_REDIS_CONTROL") != "1" {
 		t.Skip("cv reitti-registrar supplies the census inputs, JDK 25 and containers")
 	}
@@ -280,7 +281,7 @@ func TestRedisRepositoriesDisabled(t *testing.T) {
 			t.Errorf("control added %s", name)
 		}
 	}
-	app, err := appjar.Load(jar, nil)
+	app, err := loadApp(jar, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -309,11 +310,12 @@ func TestRedisRepositoriesDisabled(t *testing.T) {
 // (🎯T29.1: methodValidationPostProcessor on petclinic's @Validated
 // OpenAPI interfaces).
 func TestWebHandlersCoveredExcusesOnlyHandlers(t *testing.T) {
+	t.Parallel()
 	parts, err := packs.LoadParticipants()
 	if err != nil {
 		t.Fatal(err)
 	}
-	app, err := appjar.Load(pilotJar(t, "spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar"), nil)
+	app, err := loadApp(pilotJar(t, "spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar"), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

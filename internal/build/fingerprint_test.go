@@ -188,6 +188,7 @@ func variantJar(t *testing.T, name string, subst map[string]string, resource str
 // must change for the code it covers and is documented not to change
 // for the rest (internal/gen/DECISIONS.md G18).
 func TestT9FingerprintCoverage(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fp := func(name string, subst map[string]string, resource string) string {
 		jar := variantJar(t, name, subst, resource)
@@ -236,6 +237,7 @@ func TestT9FingerprintCoverage(t *testing.T) {
 // in another method (greet), and checks that a resource change, which
 // voids operation decisions, leaves the key's fingerprint alone.
 func TestT9KeyDecisionCoversTheCodeThatUsesTheValue(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	fingerprints(t)
 	keyFP := func(name string, subst map[string]string, resource string) string {

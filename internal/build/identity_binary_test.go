@@ -26,6 +26,7 @@ import (
 // nothing but what it embeds can tell the copies apart, and the copies
 // share Go's build cache.
 func TestEditedConverterHasAnotherBuildIdentity(t *testing.T) {
+	t.Parallel()
 	seedApp(t)
 	_, dir := manifest(t, seed.jar, "")
 	repo, err := filepath.Abs("../..")

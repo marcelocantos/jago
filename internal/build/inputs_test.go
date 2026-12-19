@@ -65,6 +65,7 @@ func zipped(t *testing.T, name, body string) string {
 // then what was hashed, the conversion stops and names it (🎯T25
 // review).
 func TestIdentityInputsAreUnchangedThroughConversion(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, want string
 		change     func(t *testing.T, dir string)
@@ -176,6 +177,7 @@ func TestIdentityRefusesUnknownJavacInputs(t *testing.T) {
 // TestIdentityHashesFilesJavacReads: the files javac reads without the
 // manifest listing them move the identity (🎯T25 review).
 func TestIdentityHashesFilesJavacReads(t *testing.T) {
+	t.Parallel()
 	m, dir := identityProject(t)
 	options := filepath.Join(t.TempDir(), "metadata")
 	option := filepath.Join(options, "META-INF", "additional-spring-configuration-metadata.json")
@@ -216,6 +218,7 @@ func TestIdentityHashesFilesJavacReads(t *testing.T) {
 // name configuration files the identity does not hash; such a build is
 // refused, naming the file (🎯T25 review).
 func TestIdentityCoversImportedConfiguration(t *testing.T) {
+	t.Parallel()
 	m, dir := tinyProject(t)
 	outside := filepath.Join(t.TempDir(), "outside.properties")
 	put(t, outside, "server.port=1\n")

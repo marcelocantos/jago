@@ -140,6 +140,7 @@ import org.springframework.web.bind.annotation.*;
 // read). The JVM takes the body of the first jar in classpath.idx, and so
 // does jago: the operation is decided, and the report names both copies.
 func TestTryDuplicateLibraryClassesAgainstJVM(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	asm97, asm94 := publicASM(t, "9.7"), publicASM(t, "9.4")
 	for _, tc := range []struct {
@@ -180,6 +181,7 @@ func TestTryDuplicateLibraryClassesAgainstJVM(t *testing.T) {
 // the jar of the class is no longer the whole story: that stays refused,
 // naming both jars.
 func TestTryDuplicateScannedClassesAgainstJVM(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	const handler = `package example.feature;
 import org.springframework.web.bind.annotation.*;
@@ -232,6 +234,7 @@ import org.springframework.web.bind.annotation.*;
 // without the directory record is not read, so the directory-record rule of
 // classpathScanCanSee matches the JVM; the class-file name alone does not.)
 func TestTryDuplicateScannedClassesWithoutDirectoryRecords(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	const handler = `package example.feature;
 import org.springframework.web.bind.annotation.*;

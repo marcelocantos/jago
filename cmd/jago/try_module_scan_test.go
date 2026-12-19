@@ -76,6 +76,7 @@ func moduleWitness(request, annotations string) string {
 }
 
 func TestTryModuleScanAgainstJVM(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	t.Run("nested_module", func(t *testing.T) {
 		t.Parallel()
@@ -252,6 +253,7 @@ func checkModuleFixture(t *testing.T, fixture springFixture, jar string, libs []
 }
 
 func TestTryScanFiltersAgainstJVM(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	t.Run("named_filter", func(t *testing.T) {
 		t.Parallel()

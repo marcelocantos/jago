@@ -60,6 +60,7 @@ func identityOf(t *testing.T, m *Manifest) string {
 // whether it is a jar or a class directory, reached directly or through
 // a link. The same files at another machine's paths do not.
 func TestIdentityCoversEveryOutputInput(t *testing.T) {
+	t.Parallel()
 	m, dir := identityProject(t)
 	last := identityOf(t, m)
 	changed := func(what string) {
@@ -117,6 +118,7 @@ func TestIdentityCoversEveryOutputInput(t *testing.T) {
 // that javac would read differently from the identity, stops the build
 // by name. It never becomes a placeholder that two builds share.
 func TestIdentityRefusesUnreadableInputs(t *testing.T) {
+	t.Parallel()
 	if os.Geteuid() == 0 {
 		t.Skip("root reads everything")
 	}
@@ -181,6 +183,7 @@ func TestIdentityRefusesUnreadableInputs(t *testing.T) {
 // change to each one of those files changes the converter digest. A new
 // package or go:embed outside jago.ConverterSources fails here.
 func TestConverterSourcesCoverTheBinary(t *testing.T) {
+	t.Parallel()
 	cmd := exec.Command("go", "list", "-deps", "-json=ImportPath,Dir,Module,GoFiles,CgoFiles,CFiles,HFiles,SFiles,SysoFiles,EmbedFiles,IgnoredGoFiles,IgnoredOtherFiles", "./cmd/jago")
 	cmd.Dir = "../.."
 	cmd.Env = append(os.Environ(), "GOWORK=off")

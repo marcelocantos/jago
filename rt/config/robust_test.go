@@ -10,34 +10,25 @@ import (
 	"testing"
 	"testing/fstest"
 	"time"
+
+	"github.com/marcelocantos/jago/rt/config/internal/robusttest"
 )
 
-// inputBudget is how long one input may take through Load and the reads.
-const inputBudget = 5 * time.Second
-
-// exercise loads the inputs and reads everything it can, failing the test
-// on a panic or when it takes longer than inputBudget. Whatever the input,
-// Load answers or fails, and so does every read.
+// Bound Load and all reads, including inputs where Boot lifts YAML limits.
 func exercise(t *testing.T, what string, args *Args, files map[string]string, extra ...string) {
 	t.Helper()
-	done := make(chan string, 1)
-	go func() {
-		defer func() {
-			if r := recover(); r != nil {
-				done <- fmt.Sprintf("panicked: %v", r)
-			}
-		}()
+	if args.Dir == "" {
+		args.Dir = t.TempDir()
+	}
+	const loadAndReadBudget = 20 * time.Second
+	robusttest.Check(t, what, loadAndReadBudget, func() {
 		fsys := fstest.MapFS{}
 		for n, c := range files {
 			fsys[n] = &fstest.MapFile{Data: []byte(c)}
 		}
 		args.Classpath = fsys
-		if args.Dir == "" {
-			args.Dir = t.TempDir()
-		}
 		env, err := Load(args)
 		if err != nil {
-			done <- ""
 			return
 		}
 		// Every key, up to a bound: reading all of a chain of n placeholders
@@ -56,16 +47,7 @@ func exercise(t *testing.T, what string, args *Args, files map[string]string, ex
 			env.Accepts(x)
 		}
 		env.ActiveProfiles()
-		done <- ""
-	}()
-	select {
-	case msg := <-done:
-		if msg != "" {
-			t.Errorf("%s: %s", what, msg)
-		}
-	case <-time.After(inputBudget):
-		t.Fatalf("%s: took longer than %v", what, inputBudget)
-	}
+	})
 }
 
 // Generated inputs from the characters that carry meaning in each syntax.

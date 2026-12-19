@@ -18,6 +18,7 @@ import (
 )
 
 func TestUnreadableHandlerIsNotConvertible(t *testing.T) {
+	t.Parallel()
 	jar := springJar(t, map[string]string{
 		"example/Ok.java": `package example;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -49,6 +50,7 @@ public class Ok {
 }
 
 func TestTruncatedControllerIsIncomplete(t *testing.T) {
+	t.Parallel()
 	src := petclinicJar(t)
 	jar := filepath.Join(t.TempDir(), "truncated.jar")
 	if err := truncateEntry(src, jar, "BOOT-INF/classes/org/springframework/samples/petclinic/owner/OwnerController.class", 60); err != nil {
@@ -69,6 +71,7 @@ func TestTruncatedControllerIsIncomplete(t *testing.T) {
 }
 
 func TestMissingStartClassDoesNotPanic(t *testing.T) {
+	t.Parallel()
 	jar := filepath.Join(t.TempDir(), "missing.jar")
 	manifest := "Manifest-Version: 1.0\nStart-Class: missing.App\nMain-Class: org.springframework.boot.loader.launch.JarLauncher\n"
 	if err := writeZip(jar, map[string]string{
@@ -99,6 +102,7 @@ func TestMissingStartClassDoesNotPanic(t *testing.T) {
 }
 
 func TestArchiveIsNotASilentEmptySuccess(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name  string
 		files map[string]string
@@ -126,6 +130,7 @@ func TestArchiveIsNotASilentEmptySuccess(t *testing.T) {
 }
 
 func TestInvalidNestedJarDoesNotClaimAnalyses(t *testing.T) {
+	t.Parallel()
 	jar := filepath.Join(t.TempDir(), "app.jar")
 	if err := writeZip(jar, map[string]string{
 		"BOOT-INF/classes/example/A.class": string(plainClass(t)),
@@ -143,6 +148,7 @@ func TestInvalidNestedJarDoesNotClaimAnalyses(t *testing.T) {
 }
 
 func TestSpringAppWithNoRoutesIsComplete(t *testing.T) {
+	t.Parallel()
 	jar := springJar(t, map[string]string{
 		"example/Quiet.java": `package example;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -162,6 +168,7 @@ public class Quiet {
 }
 
 func TestUnknownsMatchTheJVM(t *testing.T) {
+	t.Parallel()
 	jar := springJar(t, map[string]string{
 		"example/App.java": `package example;
 import java.lang.reflect.Method;
@@ -248,6 +255,7 @@ class Api {
 }
 
 func TestTwoBootClassesWithoutStartClassAreUncertain(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	classes := filepath.Join(dir, "classes")
 	compileSources(t, classes, map[string]string{
@@ -286,6 +294,7 @@ public class Other { public static void main(String[] args) {} }
 }
 
 func TestNestedControllerWithoutPackageDirectoryAgainstJVM(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	dir := t.TempDir()
 	classes := filepath.Join(dir, "classes")
@@ -317,6 +326,7 @@ public class Extra {
 }
 
 func TestSecondApplicationIsNotConvertible(t *testing.T) {
+	t.Parallel()
 	jar := springJar(t, map[string]string{
 		"example/App.java": `package example;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -349,6 +359,7 @@ class Theirs { @GetMapping("/other") public String get() { return "ok"; } }
 }
 
 func TestBuildUsesTheProducedJar(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	target := filepath.Join(root, "target")
 	if err := os.MkdirAll(target, 0o755); err != nil {
@@ -457,6 +468,7 @@ public class Quiet { public static void main(String[] args) {} }
 }
 
 func TestBuildThatDoesNotStartIsNotARun(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "pom.xml"), []byte("<project/>\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -474,6 +486,7 @@ func TestBuildThatDoesNotStartIsNotARun(t *testing.T) {
 }
 
 func TestInstallGuideStopsAfterChecksumFailure(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile(filepath.Join("..", "..", "docs", "install.md"))
 	if err != nil {
 		t.Fatal(err)

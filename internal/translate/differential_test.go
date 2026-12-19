@@ -335,13 +335,15 @@ func rewriteImports(t testing.TB, dir string) {
 
 // emitCase translates one case into the module and returns the
 // diagnostics.
-// emitCaseCover makes emitCase translate with Args.Cover (TestJDKCoverage).
-var emitCaseCover bool
-
 func emitCase(t testing.TB, m *model.Model, pm *packs.Model, root, name string) *Result {
+	return emitCaseCover(t, m, pm, root, name, false)
+}
+
+// emitCaseCover is emitCase with Args.Cover (TestJDKCoverage's programs).
+func emitCaseCover(t testing.TB, m *model.Model, pm *packs.Model, root, name string, cover bool) *Result {
 	t.Helper()
 	pkg := "cases/" + name
-	args := &Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, pkg), Cover: emitCaseCover}
+	args := &Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, pkg), Cover: cover}
 	caseDir := filepath.Join("testdata", "cases", name)
 	// advised.txt lists the methods a case treats as advised, one per
 	// line; the proxies the generators would write are in *.go.txt
@@ -433,10 +435,15 @@ func emitCase(t testing.TB, m *model.Model, pm *packs.Model, root, name string) 
 	return res
 }
 
+// goCmd runs the go tool in a generated module under a test's temporary
+// directory. -trimpath keeps that directory out of what the compiler
+// records, so the runtime package, which every generated module carries a
+// copy of, compiles to the same cache entry on every run; without it each
+// run left about 1.6 GB of entries nothing could reuse.
 func goCmd(dir string, args ...string) *exec.Cmd {
 	cmd := exec.Command("go", args...)
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
+	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod -trimpath")
 	return cmd
 }
 
@@ -478,6 +485,16 @@ func releaseGroups(kind string, names []string) (map[int][]string, []int) {
 	return groups, rels
 }
 
+// Each test needs a private module directory and a stable environment.
+// JAGO_KEEP reuses one directory, and exportCorpusAt changes the JDK
+// environment when JAGO_JAVA25_HOME is set. Serialize in either case.
+func overlap(t *testing.T) {
+	t.Helper()
+	if os.Getenv(java25EnvVar) == "" && os.Getenv("JAGO_KEEP") == "" {
+		t.Parallel()
+	}
+}
+
 // jdkFor is the JDK home the group of a release compiles with, and
 // whether it is available. The base release uses the JDK internal/jdk
 // finds; a newer one needs JAGO_JAVA25_HOME.
@@ -500,6 +517,7 @@ func skipNeedsJDK(release int) string {
 }
 
 func TestDifferential(t *testing.T) {
+	overlap(t)
 	names := caseNames(t)
 	if len(names) == 0 {
 		t.Skip("no cases selected")
@@ -560,6 +578,7 @@ func TestDifferential(t *testing.T) {
 	for _, name := range names {
 		name := name
 		t.Run(name, func(t *testing.T) {
+			overlap(t) // each case is its own binary
 			if rel, skip := skipped[name]; skip {
 				t.Skip(skipNeedsJDK(rel))
 			}

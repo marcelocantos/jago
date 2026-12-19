@@ -189,6 +189,7 @@ func attributesFromLiteral(t *testing.T, lit string) (*tx.Attributes, string) {
 // wins, the visibilities a proxy can intercept, and the rollback and
 // propagation values the generated Go literal carries.
 func TestTransactionPlacementFollowsSpring(t *testing.T) {
+	t.Parallel()
 	rec := loadPlacementRecording(t)
 	ix := placementIndex(t)
 	intercepted := map[string]bool{}

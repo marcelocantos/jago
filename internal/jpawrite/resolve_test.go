@@ -4,6 +4,7 @@
 package jpawrite
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/rt/jpa"
@@ -30,6 +31,27 @@ func TestStatementsMatchHibernate(t *testing.T) {
 	} {
 		if got != want {
 			t.Errorf("got %q, want %q", got, want)
+		}
+	}
+}
+
+// IDENTITY persist keeps every insertable column, including a null one.
+// Hibernate 7.4 takes doDynamicInserts only when generatedOnExecution &&
+// id != null; IDENTITY persist passes a null id, so the static insert is
+// used. The stock copy write saves with qty still null, and the JVM sent
+// insert into items (name,qty) values ($1,$2) RETURNING * with binds
+// (name, null) under sqlMode exact.
+func TestIdentityInsertKeepsNullColumns(t *testing.T) {
+	_, insert, _, _, err := Statements(items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if insert != "insert into items (name,qty) values (?,?)" {
+		t.Fatalf("IDENTITY insert = %q, want every insertable column", insert)
+	}
+	for _, col := range items.Columns[1:] {
+		if !strings.Contains(insert, col.SQL) {
+			t.Errorf("insert %q omitted column %s", insert, col.SQL)
 		}
 	}
 }
@@ -72,6 +94,27 @@ func TestCheck(t *testing.T) {
 		},
 		"unhandled integrity failure": func(w *jpa.Write) bool {
 			delete(w.Failures, "integrity")
+			return false
+		},
+		"unhandled missing failure": func(w *jpa.Write) bool {
+			delete(w.Failures, "missing")
+			return false
+		},
+		"unhandled stale failure": func(w *jpa.Write) bool {
+			w.Method, w.Path = "PUT", "/items/{id}"
+			w.Params = []jpa.Param{
+				{Name: "id", Type: "java.lang.Integer", Required: true, Path: true},
+				{Name: "name", Type: "java.lang.String", Required: true},
+				{Name: "qty", Type: "java.lang.Long", Required: true},
+			}
+			w.Program = jpa.WriteProgram{Steps: []jpa.WriteStep{
+				{Op: "new", Local: 0, Arg: -1, Result: -1},
+				{Op: "set", Local: 0, Arg: -1, Property: "id", Value: &jpa.WriteValue{Kind: "arg", Index: 0}, Result: -1},
+				{Op: "set", Local: 0, Arg: -1, Property: "name", Value: &jpa.WriteValue{Kind: "arg", Index: 1}, Result: -1},
+				{Op: "set", Local: 0, Arg: -1, Property: "qty", Value: &jpa.WriteValue{Kind: "arg", Index: 2}, Result: -1},
+				{Op: "save", Local: 0, Arg: -1, Result: 1},
+			}, Result: 1}
+			w.Failures = map[string]int{"integrity": 409}
 			return false
 		},
 		"invalid program result": func(w *jpa.Write) bool {

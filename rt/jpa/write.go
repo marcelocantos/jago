@@ -93,6 +93,7 @@ const (
 	failMissing   failure = "missing"
 	failIntegrity failure = "integrity"
 	failStale     failure = "stale"
+	failDeleted   failure = "deleted"
 )
 
 type instance struct {
@@ -232,7 +233,10 @@ func (c *writeContext) mutate(sql string, set func(ps *jdbc.PreparedStatement)) 
 type writeFailure struct{ state string }
 
 // persist inserts at once, as an IDENTITY key requires, and reads the
-// generated key back.
+// generated key back. Hibernate 7.4's coordinateInsert takes the static
+// insert here: forceIdentifierBinding is generatedOnExecution && id !=
+// null, and IDENTITY persist passes a null id. Null columns stay in the
+// statement and are bound as null.
 func (c *writeContext) persist(e *instance) {
 	w := c.w
 	cols := w.Entity.Columns
@@ -261,7 +265,9 @@ func (c *writeContext) merge(e *instance) *instance {
 	id := e.values[0].(int32)
 	target, ok := c.byID[id]
 	if ok && target.removed {
-		panic("merge of a removed entity")
+		// Hibernate's merge of a removed instance throws
+		// ObjectDeletedException; the controller has no handler for it.
+		panic(failDeleted)
 	}
 	if !ok {
 		target = c.load(id)
@@ -445,6 +451,12 @@ func (w *writeRoute) serve(rw http.ResponseWriter, c *web.Ctx) {
 	}
 	if failed != "" {
 		status, handled := w.Failures[string(failed)]
+		if failed == failDeleted {
+			log.Printf("%s %s: merge of a removed entity", w.Method, w.Path)
+			_, response := c.Servlet()
+			response.SendError(http.StatusInternalServerError, "")
+			return
+		}
 		if !handled {
 			log.Printf("%s %s: unhandled %s", w.Method, w.Path, failed)
 			_, response := c.Servlet()

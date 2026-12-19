@@ -320,6 +320,10 @@ final class WriteWitness {
                         var attr = interceptor.getTransactionAttributeSource().getTransactionAttribute(m, info.getRepositoryBaseClass());
                         require(attr != null && attr.getPropagationBehavior() == TransactionAttribute.PROPAGATION_REQUIRED,
                             "unsupported repository transaction on "+m.getName());
+                        // save and delete join the service's read-write
+                        // transaction; a read-only attribute would skip the flush.
+                        if (m.getName().equals("save") || m.getName().equals("delete") || m.getName().equals("deleteById"))
+                            require(!attr.isReadOnly(), "read-only repository write on "+m.getName());
                     }
                 }
             }

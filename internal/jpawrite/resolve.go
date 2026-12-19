@@ -197,6 +197,31 @@ func check(w *jpa.Write, legacy bool) string {
 	if w.Failures["integrity"] == 0 {
 		return "unhandled integrity failure"
 	}
+	raisesMissing, raisesStale := false, false
+	identified := map[int]bool{}
+	idProp := ""
+	if len(w.Entity.Columns) > 0 {
+		idProp = w.Entity.Columns[0].Property
+	}
+	for _, s := range w.Program.Steps {
+		if s.Op == "find" {
+			raisesMissing = true
+		}
+		if s.Op == "set" && s.Property == idProp {
+			identified[s.Local] = true
+		}
+	}
+	for _, s := range w.Program.Steps {
+		if s.Op == "save" && identified[s.Local] {
+			raisesStale = true
+		}
+	}
+	if raisesMissing && w.Failures["missing"] == 0 {
+		return "unhandled missing failure"
+	}
+	if raisesStale && w.Failures["stale"] == 0 {
+		return "unhandled stale failure"
+	}
 	for kind, status := range w.Failures {
 		if status < 400 || status > 499 || !slices.Contains([]string{"integrity", "missing", "stale"}, kind) {
 			return "unsupported failure mapping"

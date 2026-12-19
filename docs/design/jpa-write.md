@@ -67,9 +67,13 @@ Hibernate 7.4.15); the Boot 3.5 line is refused.
 * `save` of an entity without an identifier persists it. An `IDENTITY`
   key makes Hibernate insert at once, through pgjdbc's
   `getGeneratedKeys` (`insert ... RETURNING *`), and read the key back.
+  Hibernate 7.4's `coordinateInsert` takes that static insert: the
+  dynamic path is `generatedOnExecution && id != null`, and IDENTITY
+  persist passes a null id. Null columns stay in the statement.
 * `save` of a detached state merges it onto the managed instance, or a
   fresh load. When the row is absent, Hibernate's transient check loads
-  it a second time (the same statement) and the merge is stale.
+  it a second time (the same statement) and the merge is stale. Merge
+  of a removed instance is Hibernate's `ObjectDeletedException`.
 * `findById` returns the managed instance without a statement; a
   removed one is absent.
 * `delete` does nothing for a new entity or an absent row, and removes a

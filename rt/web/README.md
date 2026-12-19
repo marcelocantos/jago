@@ -636,7 +636,9 @@ answers 501 with `X-Jago-Not-Converted` (without one):
   default flags, and exactly as Java matches it within the subset of
   [javaregexp.go](javaregexp.go); outside it, as Go reads it, which can
   differ (`\p{L}` follows Go's Unicode version, `[[:alpha:]]` is POSIX in
-  Go and a union in Java);
+  Go and a union in Java). A repetition count with a leading zero
+  (`a{01}`) is rewritten within the subset and refused outside it, and in
+  a path pattern: Go would read it as literal text;
 - `@CrossOrigin(originPatterns)`, a headers condition this package
   cannot express, an upstream with a path prefix;
 - Boot lines other than 3.5, 4.0, 4.1 and 4.2 (`Config.Boot` takes the

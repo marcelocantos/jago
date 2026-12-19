@@ -26,6 +26,10 @@ import (
 //   - (...), (?:...), "|", "*", "+", "?", {n}, {n,}, {n,m}, lazy or not
 //   - "^" first and "$" last
 //
+// Nothing is copied through in the spelling it was parsed from where Go
+// could read that spelling otherwise: a count is written from its value,
+// since Go reads {01} as five literal characters.
+//
 // Everything else is outside the subset: Unicode classes (the two
 // runtimes carry different Unicode versions), \b, flags, look-around,
 // back-references, possessive quantifiers, class intersection and union,
@@ -38,12 +42,15 @@ const (
 
 // constraintRegexp compiles a constraint's expression. exact reports
 // that it is within the subset above; one outside it is compiled as Go
-// reads it, with Java's default flags.
+// reads it, with Java's default flags, unless it holds a padded count.
 func constraintRegexp(expr string) (re *regexp.Regexp, exact bool, err error) {
 	if out, ok := exactRegexp(expr); ok {
 		if re, err := regexp.Compile(out); err == nil {
 			return re, true, nil
 		}
+	}
+	if err := checkPaddedCounts(expr); err != nil {
+		return nil, false, err
 	}
 	re, err = regexp.Compile(`^(?:` + expr + `)$`)
 	if err != nil {
@@ -126,11 +133,11 @@ func exactRegexp(expr string) (out string, ok bool) {
 				return "", false
 			}
 			if c == '{' {
-				end, ok := repetition(s, i)
+				end, count, ok := repetition(s, i)
 				if !ok {
 					return "", false
 				}
-				b.WriteString(string(s[i : end+1]))
+				b.WriteString(count)
 				i = end
 			} else {
 				b.WriteRune(c)
@@ -159,12 +166,12 @@ func asciiPunct(r rune) bool {
 }
 
 // repetition reads {n}, {n,} or {n,m} at s[i], returning the index of
-// its brace. Go takes at most 1000.
-func repetition(s []rune, i int) (end int, ok bool) {
+// its brace and the count as Go reads it. Go takes at most 1000.
+func repetition(s []rune, i int) (end int, count string, ok bool) {
 	for end = i + 1; end < len(s) && s[end] != '}'; end++ {
 	}
 	if end == len(s) {
-		return 0, false
+		return 0, "", false
 	}
 	lo, hi, comma := strings.Cut(string(s[i+1:end]), ",")
 	number := func(t string) (int, bool) {
@@ -172,11 +179,35 @@ func repetition(s []rune, i int) (end int, ok bool) {
 		return n, err == nil && n <= 1000 && strings.Trim(t, "0123456789") == ""
 	}
 	n, ok := number(lo)
-	if ok && comma && hi != "" {
-		m, good := number(hi)
-		ok = good && n <= m
+	count = "{" + strconv.Itoa(n)
+	if ok && comma {
+		count += ","
+		if hi != "" {
+			m, good := number(hi)
+			ok = good && n <= m
+			count += strconv.Itoa(m)
+		}
 	}
-	return end, ok
+	return end, count + "}", ok
+}
+
+// paddedCount is a count whose bound has a leading zero.
+var paddedCount = regexp.MustCompile(`^\{(?:\d+,)?0\d`)
+
+// checkPaddedCounts refuses an expression that Go is to read as written
+// and that holds a count Java reads as a number and Go as literal text.
+func checkPaddedCounts(expr string) error {
+	for i := 0; i < len(expr); i++ {
+		switch expr[i] {
+		case '\\':
+			i++
+		case '{':
+			if paddedCount.MatchString(expr[i:]) {
+				return fmt.Errorf("regular expression %q uses syntax this pack does not implement: a repetition count with a leading zero", expr)
+			}
+		}
+	}
+	return nil
 }
 
 // exactClass writes the class opening at s[i] and returns the index of

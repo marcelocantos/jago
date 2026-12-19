@@ -126,6 +126,9 @@ func (p *PathPattern) String() string { return p.text }
 // syntax covers the constructs path patterns use; one it does not
 // (look-around, back-references, possessive quantifiers) is an error.
 func javaRegexp(expr string) (*regexp.Regexp, error) {
+	if err := checkPaddedCounts(expr); err != nil {
+		return nil, err
+	}
 	re, err := regexp.Compile(`^(?s:` + expr + `)$`)
 	if err != nil {
 		return nil, fmt.Errorf("regular expression %q uses syntax this pack does not implement: %v", expr, err)

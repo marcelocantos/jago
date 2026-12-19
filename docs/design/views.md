@@ -224,14 +224,14 @@ with links cannot pass replay; cases with an established session can.
 
 ## 5. Slices
 
-Slice 1 is done. Slices 2 to 5 depend only on slice 1 and on nothing
+Slices 1 and 2 are done. Slices 2 to 5 depend only on slice 1 and on nothing
 in the JPA streams, own separate files, and can run as four workers at
 once. Slice 6 joins them to generated code.
 
 | # | Slice | Shows | Size (judgement) |
 |---|---|---|---|
 | 1 | Render core: layout, fragments with parameters, messages, links, switch, escaping | Welcome and error pages equal the JVM's in every locale and session state | built |
-| 2 | View recorder; the other 7 views' constructs (`th:each`, `th:object`, `th:field`, `th:errors`, `#fields`, `#temporals`, `#numbers`, `#strings`, `[[...]]`, minimized tags, property access); the parser check of 4.3 | All 12 templates equal the JVM's on recorded models | 1 day |
+| 2 | View recorder; the other 7 views' constructs (`th:each`, `th:object`, `th:field`, `th:errors`, `#fields`, `#temporals`, `#numbers`, `#strings`, `[[...]]`, minimized tags, property access); the parser check of 4.3 | All 12 templates equal the JVM's on recorded models | built |
 | 3 | Form binding and validation (4.4) | Every recorded `BindingResult` equal, every form error page equal | 1 day |
 | 4 | Session, flash, locale, `encodeURL`, redirects (4.5) | A recorded multi-step session equal at each step | 1 day |
 | 5 | Static files and webjars (4.6) | Every linked file equal with its cache headers | half a day |
@@ -244,14 +244,20 @@ on JPA, sub-second loops); templates are interpreted, so there is no
 template-to-Go generator to build; validation messages and webjar
 versions are read from the jar, not ported.
 
+**Slice 2** (measured): 108 JVM pages of all 9 views, in three
+locales, rendered byte-identical from recorded models, and all 12
+templates read as Thymeleaf's parser reads them. Not done: `jago
+build` does not run the parser check, because it has no view stage
+until slice 6.
+
 **The smallest first slice** was the two pages that need no model
 object: `GET /` and the error page. It is built, as the rendering
-function only. Evidence (measured): 47 JVM responses (welcome, `/oups`
-and a missing page; 10 locales, an unknown one and none; new session
-and established session) rendered byte-identical by
-`TestPetClinicPagesMatchTheJVM`; five seeded changes each make the
-page differ; the other nine templates are refused with construct and
-line, and render nothing. It is not yet an oracle replay of a
+function only. Evidence (measured): 69 JVM responses (23 each of the
+welcome page, `/oups` and a missing page: no session, and a new and an
+established one for 10 locales and an unknown one) rendered
+byte-identical by `TestPetClinicPagesMatchTheJVM`; four seeded changes
+each make the page differ; the other nine templates are refused with construct and
+line, and render nothing (as of slice 1). It is not yet an oracle replay of a
 generated binary: PetClinic cannot start on Go until the JPA wiring
 does, and the URL encoder is supplied by the test from the recording
 (slice 4 builds it). `rt/view`'s escaping rule is measured on the

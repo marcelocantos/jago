@@ -5,6 +5,10 @@ package view
 
 import (
 	"fmt"
+	"html"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -12,18 +16,23 @@ import (
 // part of a template it does not process: tag text, the whitespace
 // inside tags, quoting, comments and the DOCTYPE come out as written.
 // So a node keeps its source text, and an attribute keeps the
-// whitespace before it and its own text.
+// whitespace before it, its name, the text around "=", its quotes and
+// its value as written.
 
 type nodeKind int
 
 const (
-	nText nodeKind = iota // text, comment or DOCTYPE: written as is
+	nText  nodeKind = iota // a text event: written as is
+	nOther                 // a comment or declaration: written as is
 	nElem
 )
 
 type node struct {
-	kind nodeKind
-	text string // nText: the source text
+	kind   nodeKind
+	text   string       // nText, nOther: the source text
+	inline []inlinePart // nText with [[...]] in it; nil otherwise
+
+	unmatched bool // nOther: a close tag that closes nothing
 
 	// nElem
 	tpl       *template
@@ -38,15 +47,25 @@ type node struct {
 	children  []*node
 
 	// Filled by compile.
-	proc *processing
+	procs    []*processor // in the order they apply
+	block    bool         // th:block: the tag is not written
+	fragment *fragSig
 }
 
 type attr struct {
-	pre   string // whitespace before the attribute
-	name  string
-	raw   string // the attribute's source text, name included
-	value string // unescaped; "" when the attribute has no value
-	quote byte   // '"', '\'' or 0
+	pre      string // whitespace before the attribute
+	name     string // as written
+	hasValue bool
+	op       string // "=" with the whitespace around it
+	quote    string // `"`, `'` or ""
+	value    string // as written, between the quotes
+}
+
+func (a attr) String() string {
+	if !a.hasValue {
+		return a.name
+	}
+	return a.name + a.op + a.quote + a.value + a.quote
 }
 
 // voidElements are HTML's void elements, which AttoParser's HTML
@@ -78,6 +97,12 @@ func (p *parser) advance(n int) string {
 	return s
 }
 
+// inlined reports whether s holds the start of an inlined expression,
+// which Thymeleaf evaluates in text, comments and script bodies.
+func inlined(s string) bool {
+	return strings.Contains(s, "[[") || strings.Contains(s, "[(")
+}
+
 // parseTemplate reads a whole template into a tree. Markup that is not
 // balanced is an error: what Thymeleaf does with it is not modelled.
 func parseTemplate(tpl *template, src string) ([]*node, error) {
@@ -85,16 +110,11 @@ func parseTemplate(tpl *template, src string) ([]*node, error) {
 	root := &node{}
 	stack := []*node{root}
 	top := func() *node { return stack[len(stack)-1] }
-	addText := func(s string) {
+	add := func(kind nodeKind, s string) {
 		if s == "" {
 			return
 		}
-		kids := top().children
-		if n := len(kids); n > 0 && kids[n-1].kind == nText {
-			kids[n-1].text += s
-			return
-		}
-		top().children = append(top().children, &node{kind: nText, text: s})
+		top().children = append(top().children, &node{kind: kind, text: s})
 	}
 	for p.pos < len(p.src) {
 		rest := p.src[p.pos:]
@@ -105,10 +125,15 @@ func parseTemplate(tpl *template, src string) ([]*node, error) {
 				return nil, p.errorf("unterminated comment")
 			}
 			c := rest[:end+3]
-			if strings.HasPrefix(c, "<!--/*") {
+			switch {
+			case strings.HasPrefix(c, "<!--/*"):
 				return nil, p.errorf("Thymeleaf parser-level or prototype-only comment is not supported")
+			case inlined(c):
+				return nil, p.errorf("inlined expression in a comment is not supported")
+			case strings.HasPrefix(c, "<!--[") && strings.Contains(strings.ToLower(c), "th:"):
+				return nil, p.errorf("processed conditional comment is not supported")
 			}
-			addText(p.advance(len(c)))
+			add(nOther, p.advance(len(c)))
 		case strings.HasPrefix(rest, "<![CDATA["):
 			return nil, p.errorf("CDATA section is not supported")
 		case strings.HasPrefix(rest, "<!"), strings.HasPrefix(rest, "<?"):
@@ -116,18 +141,28 @@ func parseTemplate(tpl *template, src string) ([]*node, error) {
 			if end < 0 {
 				return nil, p.errorf("unterminated declaration")
 			}
-			addText(p.advance(end + 1))
+			if strings.Contains(strings.ToLower(rest[:end]), "thymeleaf") {
+				return nil, p.errorf("a Thymeleaf DOCTYPE, which is translated, is not supported")
+			}
+			add(nOther, p.advance(end+1))
 		case strings.HasPrefix(rest, "</") && len(rest) > 2 && isNameStart(rest[2]):
 			end := strings.IndexByte(rest, '>')
 			if end < 0 {
 				return nil, p.errorf("unterminated close tag")
 			}
 			name := strings.TrimSpace(rest[2:end])
-			if len(stack) == 1 || top().name != name {
+			switch {
+			case len(stack) > 1 && top().name == name:
+				top().closeRaw = p.advance(end + 1)
+				stack = stack[:len(stack)-1]
+			case slices.ContainsFunc(stack[1:], func(n *node) bool { return strings.EqualFold(n.name, name) }):
 				return nil, p.errorf("close tag </%s> does not match the open element: unbalanced markup is not supported", name)
+			default:
+				// A close tag that closes nothing is written as it
+				// stands.
+				add(nOther, p.advance(end+1))
+				top().children[len(top().children)-1].unmatched = true
 			}
-			top().closeRaw = p.advance(end + 1)
-			stack = stack[:len(stack)-1]
 		case rest[0] == '<' && len(rest) > 1 && isNameStart(rest[1]):
 			n, err := p.openTag()
 			if err != nil {
@@ -137,13 +172,13 @@ func parseTemplate(tpl *template, src string) ([]*node, error) {
 			if n.void || n.selfClose {
 				break
 			}
-			if rawTextElements[n.name] {
-				end := strings.Index(p.src[p.pos:], "</"+n.name)
+			if lower := strings.ToLower(n.name); rawTextElements[lower] {
+				end := strings.Index(strings.ToLower(p.src[p.pos:]), "</"+lower)
 				if end < 0 {
 					return nil, p.errorf("unterminated <%s>", n.name)
 				}
 				if body := p.advance(end); body != "" {
-					if strings.Contains(body, "[[") || strings.Contains(body, "[(") {
+					if inlined(body) {
 						return nil, p.errorf("inlined expression in <%s> is not supported", n.name)
 					}
 					n.children = append(n.children, &node{kind: nText, text: body})
@@ -151,15 +186,16 @@ func parseTemplate(tpl *template, src string) ([]*node, error) {
 			}
 			stack = append(stack, n)
 		default:
-			end := strings.IndexByte(rest[1:], '<')
-			if end < 0 {
-				end = len(rest) - 1
+			// Text runs to the next thing that is markup: a "<" that
+			// starts no tag is part of the text.
+			end := 1
+			for end < len(rest) && !markupAt(rest[end:]) {
+				end++
 			}
-			text := p.advance(end + 1)
-			if strings.Contains(text, "[[") || strings.Contains(text, "[(") {
-				return nil, p.errorf("inlined expression [[...]] is not supported")
-			}
-			addText(text)
+			line := p.line
+			add(nText, p.advance(end))
+			t := top().children[len(top().children)-1]
+			t.tpl, t.line = tpl, line
 		}
 	}
 	if len(stack) != 1 {
@@ -168,11 +204,26 @@ func parseTemplate(tpl *template, src string) ([]*node, error) {
 	return root.children, nil
 }
 
+func markupAt(s string) bool {
+	if len(s) < 2 || s[0] != '<' {
+		return false
+	}
+	return isNameStart(s[1]) || s[1] == '!' || s[1] == '?' || s[1] == '/' && len(s) > 2 && isNameStart(s[2])
+}
+
 func isNameStart(c byte) bool {
 	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
 }
 
 func isSpace(c byte) bool { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' }
+
+func (p *parser) spaces() string {
+	i := p.pos
+	for i < len(p.src) && isSpace(p.src[i]) {
+		i++
+	}
+	return p.advance(i - p.pos)
+}
 
 func (p *parser) openTag() (*node, error) {
 	start := p.pos
@@ -183,12 +234,9 @@ func (p *parser) openTag() (*node, error) {
 		i++
 	}
 	n.name = p.advance(i - p.pos)
+	seen := map[string]bool{}
 	for {
-		i = p.pos
-		for i < len(p.src) && isSpace(p.src[i]) {
-			i++
-		}
-		ws := p.advance(i - p.pos)
+		ws := p.spaces()
 		if p.pos >= len(p.src) {
 			return nil, p.errorf("unterminated <%s> tag", n.name)
 		}
@@ -203,18 +251,22 @@ func (p *parser) openTag() (*node, error) {
 			p.advance(2)
 			break
 		}
-		if ws == "" && len(n.attrs) > 0 {
+		if ws == "" {
 			return nil, p.errorf("attributes of <%s> are not separated by whitespace", n.name)
 		}
 		a := attr{pre: ws}
-		astart := p.pos
 		i = p.pos
 		for i < len(p.src) && !isSpace(p.src[i]) && p.src[i] != '=' && p.src[i] != '>' && !strings.HasPrefix(p.src[i:], "/>") {
 			i++
 		}
 		a.name = p.advance(i - p.pos)
-		if a.name == "" {
+		if a.name == "" || strings.ContainsAny(a.name, "\"'<") {
 			return nil, p.errorf("malformed <%s> tag", n.name)
+		}
+		if lower := strings.ToLower(a.name); seen[lower] {
+			return nil, p.errorf("<%s> has the attribute %s twice", n.name, a.name)
+		} else {
+			seen[lower] = true
 		}
 		// A value follows "=", with optional whitespace around it.
 		j := p.pos
@@ -229,24 +281,28 @@ func (p *parser) openTag() (*node, error) {
 			if j >= len(p.src) {
 				return nil, p.errorf("unterminated <%s> tag", n.name)
 			}
-			p.advance(j - p.pos)
+			a.hasValue = true
+			a.op = p.advance(j - p.pos)
 			if q := p.src[p.pos]; q == '"' || q == '\'' {
 				end := strings.IndexByte(p.src[p.pos+1:], q)
 				if end < 0 {
 					return nil, p.errorf("unterminated value of %s", a.name)
 				}
-				a.quote = q
-				a.value = unescapeAttr(p.src[p.pos+1 : p.pos+1+end])
-				p.advance(end + 2)
+				a.quote = string(q)
+				p.advance(1)
+				a.value = p.advance(end)
+				p.advance(1)
 			} else {
 				k := p.pos
 				for k < len(p.src) && !isSpace(p.src[k]) && p.src[k] != '>' {
 					k++
 				}
-				a.value = unescapeAttr(p.advance(k - p.pos))
+				a.value = p.advance(k - p.pos)
+				if a.value == "" || strings.ContainsAny(a.value, "\"'<=`") || strings.HasSuffix(a.value, "/") {
+					return nil, p.errorf("unquoted value of %s is not supported", a.name)
+				}
 			}
 		}
-		a.raw = p.src[astart:p.pos]
 		n.attrs = append(n.attrs, a)
 	}
 	n.rawOpen = p.src[start:p.pos]
@@ -254,13 +310,61 @@ func (p *parser) openTag() (*node, error) {
 	return n, nil
 }
 
-var attrUnescaper = strings.NewReplacer("&lt;", "<", "&gt;", ">", "&quot;", `"`, "&#39;", "'", "&apos;", "'", "&amp;", "&")
+var entityName = regexp.MustCompile(`^(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*)`)
 
-func unescapeAttr(s string) string {
-	if !strings.Contains(s, "&") {
-		return s
+// decodeAttr is the text of a processed attribute's value: its
+// character references decoded. Only references that end in ";" are
+// decoded; one that a lenient HTML reader might or might not decode is
+// refused.
+func decodeAttr(s string) (string, error) {
+	var b strings.Builder
+	for {
+		i := strings.IndexByte(s, '&')
+		if i < 0 {
+			b.WriteString(s)
+			return b.String(), nil
+		}
+		b.WriteString(s[:i])
+		s = s[i+1:]
+		name := entityName.FindString(s)
+		if name == "" {
+			if strings.HasPrefix(s, "#") {
+				return "", unsupported("character reference &%s", s)
+			}
+			b.WriteByte('&')
+			continue
+		}
+		semi := strings.HasPrefix(s[len(name):], ";")
+		ref := "&" + name + ";"
+		switch {
+		case !semi:
+			if name[0] == '#' || html.UnescapeString("&"+name) != "&"+name {
+				return "", unsupported("character reference &%s without \";\"", name)
+			}
+			b.WriteByte('&')
+			continue
+		case name[0] == '#':
+			digits, base := name[1:], 10
+			if digits[0] == 'x' || digits[0] == 'X' {
+				digits, base = digits[1:], 16
+			}
+			c, err := strconv.ParseInt(digits, base, 32)
+			if err != nil || c > 0x10FFFF || c < 0x20 && c != '\t' && c != '\n' && c != '\r' ||
+				c >= 0x7F && c <= 0x9F || c >= 0xD800 && c <= 0xDFFF {
+				return "", unsupported("character reference %s", ref)
+			}
+			b.WriteRune(rune(c))
+		default:
+			v := html.UnescapeString(ref)
+			// A name the table does not hold may still decode by a
+			// prefix that needs no ";" ("&ampx;").
+			if v == ref || strings.HasSuffix(v, ";") && name != "semi" {
+				return "", unsupported("character reference %s", ref)
+			}
+			b.WriteString(v)
+		}
+		s = s[len(name)+1:]
 	}
-	return attrUnescaper.Replace(s)
 }
 
 // escapeHTML is Thymeleaf's escaping of text and attribute values

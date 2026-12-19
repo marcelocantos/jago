@@ -5,292 +5,35 @@ package view
 
 import (
 	"fmt"
+	"slices"
 	"strings"
-	"sync"
 )
 
-// processing is what an element's th: attributes ask for, in the order
-// the standard dialect applies them.
-type processing struct {
-	block    bool // th:block: the tag is not written
-	replace  *lazyExpr
-	insert   *lazyExpr
-	conds    []cond
-	switchOn *lazyExpr
-	caseOf   *lazyExpr
-	caseAny  bool // th:case="*"
-	with     []assign
-	sets     []attrSet
-	text     *lazyExpr
-	fragment *fragSig
-	remove   bool     // th:remove="all"
-	strip    []string // attributes that are only removed
-}
-
-type cond struct {
-	e      *lazyExpr
-	unless bool
-}
-
-type assign struct {
-	name string
-	e    *lazyExpr
-}
-
-type attrSet struct {
-	from, to string
-	e        *lazyExpr
-}
-
-type fragSig struct {
-	name   string
-	params []string
-}
-
-// lazyExpr is an attribute's expression. One with preprocessing
-// (__...__) is parsed at render time, after its inner expressions are
-// evaluated and spliced in.
-type lazyExpr struct {
-	tpl   *template
-	e     expr
-	parts []prePart // preprocessing: literal text and inner expressions
-}
-
-type prePart struct {
-	text string
-	e    expr
-}
-
-var preCache sync.Map // "template\x00source" → expr or error
-
-func (l *lazyExpr) eval(sc *scope) (any, error) {
-	if l.parts == nil {
-		return l.e.eval(sc)
-	}
-	var b strings.Builder
-	for _, p := range l.parts {
-		if p.e == nil {
-			b.WriteString(p.text)
-			continue
-		}
-		v, err := p.e.eval(sc)
-		if err != nil {
-			return nil, err
-		}
-		if v != nil {
-			b.WriteString(toString(v))
-		}
-	}
-	key := l.tpl.name + "\x00" + b.String()
-	cached, ok := preCache.Load(key)
-	if !ok {
-		e, err := parseExpr(l.tpl, b.String())
-		if err != nil {
-			cached = err
-		} else {
-			cached = e
-		}
-		preCache.Store(key, cached)
-	}
-	if err, ok := cached.(error); ok {
-		return nil, fmt.Errorf("after preprocessing: %w", err)
-	}
-	return cached.(expr).eval(sc)
-}
-
-func (t *template) lazy(src string) (*lazyExpr, error) {
-	if !strings.Contains(src, "__") {
-		e, err := parseExpr(t, src)
-		if err != nil {
-			return nil, err
-		}
-		return &lazyExpr{tpl: t, e: e}, nil
-	}
-	l := &lazyExpr{tpl: t}
-	for rest := src; rest != ""; {
-		i := strings.Index(rest, "__")
-		if i < 0 {
-			l.parts = append(l.parts, prePart{text: rest})
-			break
-		}
-		j := strings.Index(rest[i+2:], "__")
-		if j < 0 {
-			return nil, unsupported("unterminated preprocessing in %q", src)
-		}
-		if i > 0 {
-			l.parts = append(l.parts, prePart{text: rest[:i]})
-		}
-		e, err := parseExpr(t, rest[i+2:i+2+j])
-		if err != nil {
-			return nil, err
-		}
-		l.parts = append(l.parts, prePart{e: e})
-		rest = rest[i+2+j+2:]
-	}
-	return l, nil
-}
-
-// setters are the attribute modifiers this pack implements: th:X sets
-// X to the expression's value.
-var setters = map[string]bool{
-	"href": true, "src": true, "class": true, "title": true,
-}
-
-func (t *template) refuse(n *node, err error) {
-	t.errs = append(t.errs, fmt.Errorf("%s:%d: <%s>: %w", t.name, n.line, n.name, err))
-}
-
-// compile reads the th: attributes of every element. What it cannot
-// honour refuses the template.
-func (t *template) compile(nodes []*node) {
-	for _, n := range nodes {
-		if n.kind != nElem {
-			continue
-		}
-		t.compileElem(n)
-		t.compile(n.children)
-	}
-}
-
-func (t *template) compileElem(n *node) {
-	p := &processing{block: n.name == "th:block"}
-	used := p.block
-	if strings.HasPrefix(n.name, "th:") && !p.block {
-		t.refuse(n, unsupported("element <%s>", n.name))
-	}
-	for _, a := range n.attrs {
-		if a.name == "xmlns:th" {
-			p.strip = append(p.strip, a.name)
-			used = true
-			continue
-		}
-		if strings.HasPrefix(a.name, "data-th-") {
-			t.refuse(n, unsupported("attribute %s", a.name))
-			continue
-		}
-		if !strings.HasPrefix(a.name, "th:") {
-			continue
-		}
-		used = true
-		name := a.name[3:]
-		parse := func() *lazyExpr {
-			l, err := t.lazy(a.value)
-			if err != nil {
-				t.refuse(n, fmt.Errorf("%s=%q: %w", a.name, a.value, err))
-				return nil
-			}
-			return l
-		}
-		switch {
-		case name == "fragment":
-			sig, err := parseSignature(a.value)
-			if err != nil {
-				t.refuse(n, err)
-			}
-			p.fragment = sig
-			p.strip = append(p.strip, a.name)
-		case name == "replace":
-			p.replace = parse()
-		case name == "insert":
-			p.insert = parse()
-			p.strip = append(p.strip, a.name)
-		case name == "if", name == "unless":
-			p.conds = append(p.conds, cond{parse(), name == "unless"})
-			p.strip = append(p.strip, a.name)
-		case name == "switch":
-			p.switchOn = parse()
-			p.strip = append(p.strip, a.name)
-		case name == "case":
-			if strings.TrimSpace(a.value) == "*" {
-				p.caseAny = true
-			} else {
-				p.caseOf = parse()
-			}
-			p.strip = append(p.strip, a.name)
-		case name == "with":
-			parts, err := splitArgs(a.value)
-			if err != nil {
-				t.refuse(n, err)
-			}
-			for _, part := range parts {
-				eq := strings.IndexByte(part, '=')
-				if eq <= 0 {
-					t.refuse(n, unsupported("th:with=%q", a.value))
-					continue
-				}
-				l, err := t.lazy(strings.TrimSpace(part[eq+1:]))
-				if err != nil {
-					t.refuse(n, fmt.Errorf("%s=%q: %w", a.name, a.value, err))
-					continue
-				}
-				p.with = append(p.with, assign{strings.TrimSpace(part[:eq]), l})
-			}
-			p.strip = append(p.strip, a.name)
-		case name == "text":
-			p.text = parse()
-			p.strip = append(p.strip, a.name)
-		case name == "remove":
-			if strings.TrimSpace(a.value) != "all" {
-				t.refuse(n, unsupported("th:remove=%q", a.value))
-			}
-			p.remove = true
-		case setters[name]:
-			p.sets = append(p.sets, attrSet{a.name, name, parse()})
-		default:
-			t.refuse(n, unsupported("attribute %s", a.name))
-		}
-	}
-	if !used {
-		return
-	}
-	if (p.text != nil || p.insert != nil) && (n.void || n.selfClose) && !p.block {
-		t.refuse(n, unsupported("a body written into a void or minimized element"))
-	}
-	if p.text != nil && p.insert != nil {
-		t.refuse(n, unsupported("th:text with th:insert"))
-	}
-	n.proc = p
-}
-
-// parseSignature parses th:fragment: "name" or "name (p1, p2)".
-func parseSignature(s string) (*fragSig, error) {
-	s = strings.TrimSpace(s)
-	sig := &fragSig{name: s}
-	if open := strings.IndexByte(s, '('); open >= 0 {
-		if !strings.HasSuffix(s, ")") {
-			return sig, unsupported("th:fragment=%q", s)
-		}
-		sig.name = strings.TrimSpace(s[:open])
-		for _, p := range strings.Split(s[open+1:len(s)-1], ",") {
-			if p = strings.TrimSpace(p); p != "" {
-				sig.params = append(sig.params, p)
-			}
-		}
-	}
-	if sig.name == "" || strings.ContainsAny(sig.name, " ${}'=") {
-		return sig, unsupported("th:fragment=%q", s)
-	}
-	return sig, nil
-}
-
-// Rendering.
+// Rendering walks the compiled tree. It parses nothing.
 
 type render struct {
-	eng *Engine
-	rc  RequestContext
-	out strings.Builder
+	eng   *Engine
+	rc    RequestContext
+	out   strings.Builder
+	depth int // fragments inside fragments
 }
+
+// maxDepth bounds fragment nesting. Compile refuses every recursion it
+// can see; this stops one it cannot.
+const maxDepth = 64
 
 type scope struct {
 	r      *render
 	vars   map[string]any
 	parent *scope
-	sw     *switchState
+	sw     *switchState // the th:switch this scope opened
+	sel    *selection   // the th:object this scope selected
+	bound  *bound       // the field of the <select> this scope is in
 }
 
 type switchState struct {
-	value any
-	done  bool
+	e    expr
+	done bool
 }
 
 func (sc *scope) lookup(name string) (any, bool) {
@@ -303,15 +46,48 @@ func (sc *scope) lookup(name string) (any, bool) {
 }
 
 func (sc *scope) child() *scope {
-	return &scope{r: sc.r, vars: map[string]any{}, parent: sc, sw: nil}
+	return &scope{r: sc.r, vars: map[string]any{}, parent: sc}
 }
 
-// link is Thymeleaf's StandardLinkBuilder for a context-relative URL.
-func (r *render) link(url string) (string, error) {
-	if !strings.HasPrefix(url, "/") || strings.HasPrefix(url, "//") {
-		return "", fmt.Errorf("link %q is not context-relative: not supported", url)
+// local reports whether name is a variable a template declared, not one
+// of the model's.
+func (sc *scope) local(name string) bool {
+	for s := sc; s.parent != nil; s = s.parent {
+		if _, ok := s.vars[name]; ok {
+			return true
+		}
 	}
-	url = r.rc.ContextPath + url
+	return false
+}
+
+func (sc *scope) selectField() *bound {
+	for s := sc; s != nil; s = s.parent {
+		if s.bound != nil {
+			return s.bound
+		}
+	}
+	return nil
+}
+
+func (sc *scope) switching() *switchState {
+	for s := sc; s != nil; s = s.parent {
+		if s.sw != nil {
+			return s.sw
+		}
+	}
+	return nil
+}
+
+// link is Thymeleaf's StandardLinkBuilder: a context-relative URL gets
+// the context path, a page-relative one does not, and both pass
+// through encodeURL.
+func (r *render) link(url string) (string, error) {
+	switch {
+	case url == "" || strings.HasPrefix(url, "//") || strings.HasPrefix(url, "~") || strings.Contains(url, ":"):
+		return "", unsupported("link %q", url)
+	case strings.HasPrefix(url, "/"):
+		url = r.rc.ContextPath + url
+	}
 	if r.rc.EncodeURL != nil {
 		url = r.rc.EncodeURL(url)
 	}
@@ -319,14 +95,283 @@ func (r *render) link(url string) (string, error) {
 }
 
 func (r *render) nodes(nodes []*node, sc *scope) error {
+	var previous *node
 	for _, n := range nodes {
-		if n.kind == nText {
+		switch {
+		case n.kind == nElem:
+			if err := r.elem(n, previous, sc); err != nil {
+				return err
+			}
+		case n.inline != nil:
+			if err := r.inline(n, sc); err != nil {
+				return err
+			}
+		default:
 			r.out.WriteString(n.text)
+		}
+		previous = n
+	}
+	return nil
+}
+
+// inline writes text with [[...]] in it.
+func (r *render) inline(n *node, sc *scope) error {
+	for _, p := range n.inline {
+		if p.e == nil {
+			r.out.WriteString(p.text)
 			continue
 		}
-		if err := r.elem(n, sc); err != nil {
+		v, err := p.e.eval(sc)
+		if err == nil && v != nil {
+			var s string
+			if s, err = toString(v); err == nil {
+				r.out.WriteString(escapeHTML(s))
+			}
+		}
+		if err != nil {
+			return fmt.Errorf("%s:%d: inlined expression: %w", n.tpl.name, n.line, err)
+		}
+	}
+	return nil
+}
+
+// iterationSpaced are the elements before whose second and later
+// iterations Thymeleaf repeats the whitespace that precedes them
+// (TemplateModelController's list).
+var iterationSpaced = map[string]bool{
+	"address": true, "article": true, "aside": true, "audio": true, "blockquote": true, "canvas": true,
+	"dd": true, "div": true, "dl": true, "dt": true, "fieldset": true, "figcaption": true, "figure": true,
+	"footer": true, "form": true, "h1": true, "h2": true, "h3": true, "h4": true, "h5": true, "h6": true,
+	"header": true, "hgroup": true, "hr": true, "li": true, "main": true, "nav": true, "noscript": true,
+	"ol": true, "option": true, "output": true, "p": true, "pre": true, "section": true, "table": true,
+	"tbody": true, "td": true, "tfoot": true, "th": true, "tr": true, "ul": true, "video": true,
+}
+
+// pending is an element as its processors have left it so far.
+type pending struct {
+	tag    tagBuf
+	sc     *scope
+	body   *string // a body that replaces the children
+	insert *Fragment
+}
+
+// elem writes an element; previous is the node before it.
+func (r *render) elem(n *node, previous *node, sc *scope) error {
+	option := sc.selectField() != nil && strings.EqualFold(n.name, "option")
+	if n.procs == nil && !n.block && !option {
+		r.out.WriteString(n.rawOpen)
+		if err := r.nodes(n.children, sc); err != nil {
 			return err
 		}
+		r.out.WriteString(n.closeRaw)
+		return nil
+	}
+	space := ""
+	if previous != nil && previous.kind == nText && previous.inline == nil &&
+		strings.TrimLeft(previous.text, " \t\r\n\f") == "" && iterationSpaced[strings.ToLower(n.name)] {
+		space = previous.text
+	}
+	return r.apply(n, pending{tag: tagBuf(slices.Clone(n.attrs)), sc: sc}, n.procs, space)
+}
+
+// apply runs an element's processors, in precedence order, and writes
+// what they leave.
+func (r *render) apply(n *node, el pending, procs []*processor, space string) error {
+	sc := el.sc
+	for i, p := range procs {
+		var v any
+		var err error
+		switch p.kind {
+		case pSwitch, pField, pErrors, pEach:
+			// Evaluated below, or (the switch) by each case.
+		default:
+			if p.e != nil {
+				if v, err = p.e.eval(sc); err != nil {
+					return r.fail(n, p.attr, err)
+				}
+			}
+		}
+		switch p.kind {
+		case pReplace:
+			return r.fragment(n, p.attr, v, sc)
+		case pInsert:
+			f, ok := v.(*Fragment)
+			if !ok {
+				return r.fail(n, p.attr, fmt.Errorf("value is not a fragment"))
+			}
+			el.insert = f
+		case pEach:
+			items, err := p.e.eval(sc)
+			if err != nil {
+				return r.fail(n, p.attr, err)
+			}
+			var list []any
+			switch items := items.(type) {
+			case nil:
+			case []any:
+				list = items
+			default:
+				return r.fail(n, p.attr, unsupported("iteration over %s", kind(items)))
+			}
+			el.tag.remove(p.attr)
+			for j, item := range list {
+				if j > 0 {
+					r.out.WriteString(space)
+				}
+				item, err := value(item)
+				if err != nil {
+					return r.fail(n, p.attr, err)
+				}
+				next := el
+				next.tag = slices.Clone(el.tag)
+				next.sc = sc.child()
+				next.sc.vars[p.to] = item
+				if err := r.apply(n, next, procs[i+1:], ""); err != nil {
+					return err
+				}
+			}
+			return nil
+		case pSwitch:
+			sc = sc.child()
+			sc.sw = &switchState{e: p.e}
+		case pCase:
+			sw := sc.switching()
+			if sw == nil {
+				return r.fail(n, p.attr, fmt.Errorf("no enclosing th:switch"))
+			}
+			if sw.done {
+				return nil
+			}
+			if !p.anyCase {
+				on, err := sw.e.eval(sc)
+				if err != nil {
+					return r.fail(n, "th:switch", err)
+				}
+				same, err := thymeleafEquals(on, v)
+				if err != nil {
+					return r.fail(n, p.attr, err)
+				}
+				if !same {
+					return nil
+				}
+			}
+			sw.done = true
+		case pIf, pUnless:
+			if toBool(v) == (p.kind == pUnless) {
+				return nil
+			}
+		case pObject:
+			if v == nil {
+				return r.fail(n, p.attr, unsupported("selecting null"))
+			}
+			local := sc.local(p.to)
+			sc = sc.child()
+			sc.sel = &selection{name: p.to, value: v, local: local}
+		case pWith:
+			sc = sc.child()
+			for _, a := range p.with {
+				v, err := a.e.eval(sc)
+				if err != nil {
+					return r.fail(n, p.attr, err)
+				}
+				sc.vars[a.name] = v
+			}
+		case pSet:
+			s := ""
+			if v != nil {
+				if s, err = toString(v); err != nil {
+					return r.fail(n, p.attr, err)
+				}
+			}
+			if s == "" && p.removeEmpty {
+				el.tag.remove(p.to)
+				break
+			}
+			el.tag.replace(p.attr, p.to, escapeHTML(s))
+			continue
+		case pText:
+			s := ""
+			if v != nil {
+				if s, err = toString(v); err != nil {
+					return r.fail(n, p.attr, err)
+				}
+			}
+			s = escapeHTML(s)
+			el.body = &s
+		case pField:
+			field, err := p.e.(fieldExpr).field(sc)
+			if err != nil {
+				return r.fail(n, p.attr, err)
+			}
+			el.tag.remove(p.attr)
+			if p.to == "select" {
+				b, err := sc.bind(field)
+				if err != nil {
+					return r.fail(n, p.attr, err)
+				}
+				el.tag.identify(field)
+				el.tag.set("name", field)
+				sc = sc.child()
+				sc.bound = b
+			} else if err := r.inputField(&el.tag, field, sc); err != nil {
+				return r.fail(n, p.attr, err)
+			}
+			continue
+		case pErrors:
+			field, err := p.e.(fieldExpr).field(sc)
+			if err != nil {
+				return r.fail(n, p.attr, err)
+			}
+			body, some, err := r.fieldErrors(field, sc)
+			if err != nil {
+				return r.fail(n, p.attr, err)
+			}
+			if !some {
+				return nil
+			}
+			el.body = &body
+		case pRemove:
+			return nil
+		}
+		el.tag.remove(p.attr)
+	}
+	if b := sc.selectField(); b != nil && strings.EqualFold(n.name, "option") {
+		if err := r.option(&el.tag, b); err != nil {
+			return r.fail(n, "th:field", err)
+		}
+	}
+	// A minimized element given a body becomes a pair of tags.
+	opened := n.selfClose && el.body != nil
+	if !n.block {
+		r.out.WriteString("<" + n.name)
+		for _, a := range el.tag {
+			r.out.WriteString(a.pre + a.String())
+		}
+		r.out.WriteString(n.trail)
+		if n.selfClose && !opened {
+			r.out.WriteString("/>")
+		} else {
+			r.out.WriteString(">")
+		}
+	}
+	switch {
+	case el.body != nil:
+		r.out.WriteString(*el.body)
+	case el.insert != nil:
+		if err := r.fragment(n, "th:insert", el.insert, sc); err != nil {
+			return err
+		}
+	default:
+		if err := r.nodes(n.children, sc); err != nil {
+			return err
+		}
+	}
+	switch {
+	case n.block:
+	case opened:
+		r.out.WriteString("</" + n.name + ">")
+	default:
+		r.out.WriteString(n.closeRaw)
 	}
 	return nil
 }
@@ -335,21 +380,20 @@ func (r *render) fail(n *node, attr string, err error) error {
 	return fmt.Errorf("%s:%d: <%s> %s: %w", n.tpl.name, n.line, n.name, attr, err)
 }
 
-func (r *render) fragment(n *node, attr string, l *lazyExpr, sc *scope) error {
-	v, err := l.eval(sc)
-	if err != nil {
-		return r.fail(n, attr, err)
-	}
+// fragment writes the fragment v in the place of, or inside, n.
+func (r *render) fragment(n *node, attr string, v any, sc *scope) error {
 	f, ok := v.(*Fragment)
 	if !ok {
 		return r.fail(n, attr, fmt.Errorf("value is not a fragment"))
 	}
+	if r.depth >= maxDepth {
+		return r.fail(n, attr, fmt.Errorf("fragments nested more than %d deep", maxDepth))
+	}
+	r.depth++
+	defer func() { r.depth-- }()
 	for _, root := range f.nodes {
 		fsc := sc
-		var sig *fragSig
-		if root.proc != nil {
-			sig = root.proc.fragment
-		}
+		sig := root.fragment
 		switch {
 		case sig != nil && len(sig.params) != len(f.args):
 			return r.fail(n, attr, fmt.Errorf("fragment %q takes %d arguments, given %d", sig.name, len(sig.params), len(f.args)))
@@ -361,144 +405,23 @@ func (r *render) fragment(n *node, attr string, l *lazyExpr, sc *scope) error {
 				fsc.vars[name] = f.args[i]
 			}
 		}
-		if err := r.elem(root, fsc); err != nil {
+		if err := r.elem(root, nil, fsc); err != nil {
 			return err
 		}
-	}
-	return nil
-}
-
-func (r *render) elem(n *node, sc *scope) error {
-	p := n.proc
-	if p == nil {
-		r.out.WriteString(n.rawOpen)
-		if err := r.nodes(n.children, sc); err != nil {
-			return err
-		}
-		r.out.WriteString(n.closeRaw)
-		return nil
-	}
-	if p.replace != nil {
-		return r.fragment(n, "th:replace", p.replace, sc)
-	}
-	for _, c := range p.conds {
-		v, err := c.e.eval(sc)
-		if err != nil {
-			return r.fail(n, "th:if", err)
-		}
-		if toBool(v) == c.unless {
-			return nil
-		}
-	}
-	if p.caseAny || p.caseOf != nil {
-		if sc.sw == nil {
-			return r.fail(n, "th:case", fmt.Errorf("no enclosing th:switch"))
-		}
-		if sc.sw.done {
-			return nil
-		}
-		if p.caseOf != nil {
-			v, err := p.caseOf.eval(sc)
-			if err != nil {
-				return r.fail(n, "th:case", err)
-			}
-			if !valuesEqual(sc.sw.value, v) {
-				return nil
-			}
-		}
-		sc.sw.done = true
-	}
-	if p.remove {
-		return nil
-	}
-	if len(p.with) > 0 {
-		sc = sc.child()
-		sc.sw = sc.parent.sw
-		for _, a := range p.with {
-			v, err := a.e.eval(sc)
-			if err != nil {
-				return r.fail(n, "th:with", err)
-			}
-			sc.vars[a.name] = v
-		}
-	}
-	// The element's own th:case has been decided; a switch state
-	// reaches direct children only.
-	inner := sc
-	if p.switchOn != nil {
-		v, err := p.switchOn.eval(sc)
-		if err != nil {
-			return r.fail(n, "th:switch", err)
-		}
-		inner = sc.child()
-		inner.sw = &switchState{value: v}
-	} else if sc.sw != nil {
-		inner = sc.child()
-	}
-
-	tag := tagBuf{attrs: append([]attr(nil), n.attrs...)}
-	for _, name := range p.strip {
-		tag.remove(name)
-	}
-	for _, s := range p.sets {
-		v, err := s.e.eval(sc)
-		if err != nil {
-			return r.fail(n, s.from, err)
-		}
-		if v == nil || v == "" {
-			return r.fail(n, s.from, fmt.Errorf("the value is empty: what Thymeleaf writes then is not recorded, so not supported"))
-		}
-		if err := tag.set(s.from, s.to, toString(v)); err != nil {
-			return r.fail(n, s.from, err)
-		}
-	}
-	if !p.block {
-		r.out.WriteString("<" + n.name)
-		for _, a := range tag.attrs {
-			r.out.WriteString(a.pre + a.raw)
-		}
-		r.out.WriteString(n.trail)
-		if n.selfClose {
-			r.out.WriteString("/>")
-		} else {
-			r.out.WriteString(">")
-		}
-	}
-	switch {
-	case p.text != nil:
-		v, err := p.text.eval(sc)
-		if err != nil {
-			return r.fail(n, "th:text", err)
-		}
-		if _, ok := v.(*Fragment); ok {
-			return r.fail(n, "th:text", fmt.Errorf("a fragment as text is not supported"))
-		}
-		if v != nil {
-			r.out.WriteString(escapeHTML(toString(v)))
-		}
-	case p.insert != nil:
-		if err := r.fragment(n, "th:insert", p.insert, sc); err != nil {
-			return err
-		}
-	default:
-		if err := r.nodes(n.children, inner); err != nil {
-			return err
-		}
-	}
-	if !p.block {
-		r.out.WriteString(n.closeRaw)
 	}
 	return nil
 }
 
 // tagBuf is an open tag's attributes while processors change them, as
-// Thymeleaf's Attributes does: an attribute that is removed takes the
-// whitespace after it, and the last attribute the whitespace before.
-type tagBuf struct{ attrs []attr }
+// Thymeleaf's Attributes does. Names match whatever their case. An
+// attribute that is removed takes the whitespace after it, and the
+// last attribute the whitespace before; a changed one keeps its "="
+// and quotes.
+type tagBuf []attr
 
-func (t *tagBuf) index(name string) int {
-	for i, a := range t.attrs {
-		if a.name == name {
+func (t tagBuf) index(name string) int {
+	for i, a := range t {
+		if strings.EqualFold(a.name, name) {
 			return i
 		}
 	}
@@ -510,25 +433,41 @@ func (t *tagBuf) remove(name string) {
 	if i < 0 {
 		return
 	}
-	if i+1 < len(t.attrs) {
-		t.attrs[i+1].pre = t.attrs[i].pre
+	if i+1 < len(*t) {
+		(*t)[i+1].pre = (*t)[i].pre
 	}
-	t.attrs = append(t.attrs[:i], t.attrs[i+1:]...)
+	*t = slices.Delete(*t, i, i+1)
 }
 
-// set gives attribute to the value: an existing attribute keeps its
-// place, otherwise the new one takes the place of from.
-func (t *tagBuf) set(from, to, value string) error {
-	written := to + `="` + escapeHTML(value) + `"`
+// set writes an attribute a processor adds or overwrites: in place,
+// or after the others.
+func (t *tagBuf) set(name, value string) {
+	if i := t.index(name); i >= 0 {
+		(*t)[i].assign(name, value)
+		return
+	}
+	*t = append(*t, attr{pre: " ", name: name, hasValue: true, op: "=", quote: `"`, value: value})
+}
+
+func (a *attr) assign(name, value string) {
+	a.name, a.value = name, value
+	if !a.hasValue {
+		a.hasValue, a.op, a.quote = true, "=", `"`
+	}
+	if a.quote == "" && value == "" {
+		a.quote = `"`
+	}
+}
+
+// replace gives attribute to the (already escaped) value: an existing
+// attribute keeps its place, otherwise the new one takes the place of
+// from, which goes either way.
+func (t *tagBuf) replace(from, to, value string) {
 	if j := t.index(to); j >= 0 {
-		if t.attrs[j].quote != '"' {
-			return fmt.Errorf("replacing %s written without double quotes is not recorded, so not supported", to)
-		}
-		t.attrs[j].raw, t.attrs[j].value = written, value
 		t.remove(from)
-		return nil
+		(*t)[t.index(to)].assign(to, value)
+		return
 	}
 	i := t.index(from)
-	t.attrs[i] = attr{pre: t.attrs[i].pre, name: to, raw: written, value: value, quote: '"'}
-	return nil
+	(*t)[i].assign(to, value)
 }

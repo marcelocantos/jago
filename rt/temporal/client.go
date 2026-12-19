@@ -226,10 +226,14 @@ func javaRequests(ctx context.Context, method string, req, reply any, cc *grpc.C
 	if err := invoker(ctx, method, req, reply, cc, opts...); err != nil {
 		return err
 	}
-	timerIDs.incoming(req, reply)
-	// After the RPC, so a retry still finds the run and its drawn ids.
-	timerIDs.consumePending(req)
+	// Commit and evict before incoming. The response may carry the next
+	// task, and registering its token abandons the previous task's
+	// queue. That must not drop ids this RPC just accepted, and a
+	// closing completion must still find its token. A failed RPC
+	// returns above, so a retry still has the queue.
+	timerIDs.commitPending(req)
 	timerIDs.evictClosed(req)
+	timerIDs.incoming(req, reply)
 	return nil
 }
 

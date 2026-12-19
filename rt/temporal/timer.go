@@ -62,7 +62,10 @@ func NewTimer(th *java.Thread, d *java.Duration) *TimerPromise {
 	// it is not called. The id is still drawn: the next command takes
 	// the next slot.
 	id := s.randomUUID()
-	if s.ctx.Err() != nil {
+	// Only a cancellation drops the command. A deadline is not one:
+	// Java's scope cancel is a CanceledFailure, and a timed-out
+	// context still has its commands collected.
+	if temporal.IsCanceledError(s.ctx.Err()) {
 		p.canceled = true
 		return p
 	}

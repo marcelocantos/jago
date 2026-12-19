@@ -16,6 +16,8 @@ import (
 	enumspb "go.temporal.io/api/enums/v1"
 	historypb "go.temporal.io/api/history/v1"
 	"go.temporal.io/api/workflowservice/v1"
+	"go.temporal.io/sdk/testsuite"
+	"go.temporal.io/sdk/workflow"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -549,6 +551,181 @@ func TestJavaRequestsKeepsTheRunWhenCompletionFails(t *testing.T) {
 	if _, ok := timerIDs.byRun[runID]; ok {
 		t.Fatal("a successful closing completion left the run registered")
 	}
+}
+
+// TestTimerAbandonedTaskUsesTheNextDraw drives the queue through
+// NewTimer. The first task draws a timer and never completes. The
+// next task's timer must get the second slot, not the stale head.
+func TestTimerAbandonedTaskUsesTheNextDraw(t *testing.T) {
+	token1 := t.Name() + "-1"
+	token2 := t.Name() + "-2"
+	var current string
+	var poisoned bool
+	t.Cleanup(func() {
+		timerIDs.mu.Lock()
+		defer timerIDs.mu.Unlock()
+		if current != "" {
+			delete(timerIDs.byRun, current)
+		}
+		delete(timerIDs.byToken, token1)
+		delete(timerIDs.byToken, token2)
+	})
+	var suite testsuite.WorkflowTestSuite
+	env := suite.NewTestWorkflowEnvironment()
+	env.ExecuteWorkflow(func(ctx workflow.Context) (string, error) {
+		s, th, unbind := bindTimerWorkflow(ctx)
+		defer unbind()
+		current = workflow.GetInfo(ctx).WorkflowExecution.RunID
+		// The task that draws the first timer never completes. The
+		// retry's history is still only the start.
+		pollTimerTask(current, token1, s.runID)
+		NewTimer(th, java.DurationOfMillis(1))
+		if n := queuedTimers(current); n != 1 {
+			return "", fmt.Errorf("first draw queued %d ids", n)
+		}
+		// The same token is a redelivery, not a new task.
+		pollTimerTask(current, token1, s.runID)
+		if n := queuedTimers(current); n != 1 {
+			return "", fmt.Errorf("same task token left %d ids queued", n)
+		}
+		// The abandoned task rewrote a command. That mapping goes
+		// with the queue.
+		if err := rewriteRun(current, startTimer("5")); err != nil {
+			return "", err
+		}
+		pollTimerTask(current, token2, s.runID)
+		timerIDs.mu.Lock()
+		if run := timerIDs.byRun[current]; run != nil {
+			_, poisoned = run.goToJava["5"]
+		}
+		timerIDs.mu.Unlock()
+		NewTimer(th, java.DurationOfMillis(1))
+		timer := startTimer("7")
+		if err := rewriteRun(current, timer); err != nil {
+			return "", err
+		}
+		if s.ids != 2 {
+			return "", fmt.Errorf("counter %d, want 2 draws", s.ids)
+		}
+		return timer.GetStartTimerCommandAttributes().GetTimerId(), nil
+	})
+	if !env.IsWorkflowCompleted() {
+		t.Fatal("workflow did not complete")
+	}
+	if err := env.GetWorkflowError(); err != nil {
+		t.Fatal(err)
+	}
+	var got string
+	if err := env.GetWorkflowResult(&got); err != nil {
+		t.Fatal(err)
+	}
+	timerIDs.mu.Lock()
+	original := ""
+	if run := timerIDs.byRun[current]; run != nil {
+		original = run.originalRunID
+	}
+	timerIDs.mu.Unlock()
+	want := javaTimerID(original, 1)
+	if got != want {
+		t.Fatalf("timer id %s, want the second draw %s", got, want)
+	}
+	if poisoned {
+		t.Fatal("abandoned command id is still mapped")
+	}
+}
+
+func TestTimerDrawnAfterCancelIsNotQueued(t *testing.T) {
+	token := t.Name()
+	var current string
+	t.Cleanup(func() {
+		timerIDs.mu.Lock()
+		defer timerIDs.mu.Unlock()
+		if current != "" {
+			delete(timerIDs.byRun, current)
+		}
+		delete(timerIDs.byToken, token)
+	})
+	var suite testsuite.WorkflowTestSuite
+	env := suite.NewTestWorkflowEnvironment()
+	env.ExecuteWorkflow(func(ctx workflow.Context) error {
+		current = workflow.GetInfo(ctx).WorkflowExecution.RunID
+		runID := workflow.GetInfo(ctx).OriginalRunID
+		if runID == "" {
+			runID = current
+		}
+		pollTimerTask(current, token, runID)
+		cancelled, cancel := workflow.WithCancel(ctx)
+		cancel()
+		s, th, unbind := bindTimerWorkflow(cancelled)
+		defer unbind()
+		NewTimer(th, java.DurationOfMillis(1))
+		if s.ids != 1 {
+			return fmt.Errorf("counter %d, want the cancelled draw to consume a slot", s.ids)
+		}
+		if n := queuedTimers(current); n != 0 {
+			return fmt.Errorf("timer drawn after cancel queued %d ids", n)
+		}
+		return nil
+	})
+	if !env.IsWorkflowCompleted() {
+		t.Fatal("workflow did not complete")
+	}
+	if err := env.GetWorkflowError(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTimerStaleDrawnIDFailsTheFold(t *testing.T) {
+	r := &timerRun{
+		originalRunID: timerFixtureRun,
+		goToJava:      map[string]string{"5": timerUUID0, "7": timerUUID0},
+	}
+	err := r.fold([]*historypb.HistoryEvent{
+		timerStarted(5, timerUUID0),
+		timerStarted(7, timerUUID0),
+	})
+	if err == nil || !strings.Contains(err.Error(), timerUUID0) || !strings.Contains(err.Error(), timerUUID1) {
+		t.Fatalf("stale drawn id error %v, want %s and %s", err, timerUUID0, timerUUID1)
+	}
+}
+
+func bindTimerWorkflow(ctx workflow.Context) (*workflowState, *java.Thread, func()) {
+	info := workflow.GetInfo(ctx)
+	runID := info.OriginalRunID
+	if runID == "" {
+		runID = info.WorkflowExecution.RunID
+	}
+	s := &workflowState{ctx: ctx, runID: runID}
+	th := java.NewThread(context.WithValue(context.Background(), workflowKey{}, s), "timer-"+info.WorkflowExecution.RunID)
+	return s, th, java.BindWorkflow(th)
+}
+
+func pollTimerTask(current, token, original string) {
+	timerIDs.notePoll(&workflowservice.PollWorkflowTaskQueueResponse{
+		TaskToken:         []byte(token),
+		WorkflowExecution: &commonpb.WorkflowExecution{RunId: current},
+		History:           &historypb.History{Events: []*historypb.HistoryEvent{executionStarted(original)}},
+	})
+}
+
+func queuedTimers(current string) int {
+	timerIDs.mu.Lock()
+	defer timerIDs.mu.Unlock()
+	run := timerIDs.byRun[current]
+	if run == nil {
+		return 0
+	}
+	return len(run.pending)
+}
+
+func rewriteRun(current string, cmds ...*commandpb.Command) error {
+	timerIDs.mu.Lock()
+	run := timerIDs.byRun[current]
+	timerIDs.mu.Unlock()
+	if run == nil {
+		return fmt.Errorf("no timer run %s", current)
+	}
+	return run.rewriteCommands(cmds)
 }
 
 func TestJavaDurationOverflow(t *testing.T) {

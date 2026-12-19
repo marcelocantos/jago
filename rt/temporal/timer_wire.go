@@ -58,11 +58,20 @@ type timerRun struct {
 	// goToJava maps the Go SDK's timer id (the start event's id, in
 	// decimal) to the Java UUID written for it.
 	goToJava map[string]string
-	// pending is the Java ids of timers the workflow has drawn and is
-	// about to send, oldest first. A draw that sends no command is not
-	// queued. rewriteCommands reads them and leaves them; they are
-	// dropped once the completion RPC has succeeded, so a retry of that
-	// RPC still has them.
+	// taskToken is the workflow task pending belongs to. Empty until
+	// the first poll. A different token abandons the task.
+	taskToken string
+	// uncommitted is the Go timer ids of StartTimer commands this task
+	// has rewritten and the server has not accepted. Abandoning the
+	// task drops their goToJava entries. Accepting the completion
+	// clears the set and keeps the entries.
+	uncommitted map[string]bool
+	// pending is the Java ids of timers the current task has drawn and
+	// is about to send, oldest first. Draw order is command order. A
+	// draw that sends no command is not queued. rewriteCommands reads
+	// them and leaves them; they are dropped once the completion RPC
+	// has succeeded, so a retry of that RPC still has them. A new task
+	// token drops them with the task that drew them.
 	pending []string
 }
 
@@ -127,10 +136,11 @@ func (w *timerWire) pushTimerID(runID, id string) {
 	r.pending = append(r.pending, id)
 }
 
-// consumePending drops one queued id per StartTimer of a completion
-// the server accepted. A retry has not called this, so its rewrite
-// still reads the same ids.
-func (w *timerWire) consumePending(req any) {
+// commitPending drops one queued id per StartTimer of a completion
+// the server accepted, and forgets which command ids that completion
+// wrote. The goToJava entries stay: the history fold matches them.
+// A retry has not called this, so its rewrite still reads the same ids.
+func (w *timerWire) commitPending(req any) {
 	completed, ok := req.(*workflowservice.RespondWorkflowTaskCompletedRequest)
 	if !ok {
 		return
@@ -141,13 +151,14 @@ func (w *timerWire) consumePending(req any) {
 			n++
 		}
 	}
-	if n == 0 {
-		return
-	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	run := w.byToken[string(completed.GetTaskToken())]
-	if run == nil || len(run.pending) == 0 {
+	if run == nil {
+		return
+	}
+	run.uncommitted = nil
+	if n == 0 || len(run.pending) == 0 {
 		return
 	}
 	if n > len(run.pending) {
@@ -217,14 +228,37 @@ func (w *timerWire) notePoll(resp *workflowservice.PollWorkflowTaskQueueResponse
 	if run == nil {
 		return
 	}
-	events := resp.GetHistory().GetEvents()
-	run.fold(events)
+	// A new task token means the previous task was abandoned: its
+	// completion never succeeded (the workflow task failed, the
+	// completion was rejected, or the sticky cache was evicted).
+	// Drop that task's queue before folding, so a stale id is not
+	// what the new history is checked against. The first token only
+	// registers the run. The same token is a retry of a completion
+	// the server has not accepted, and its queue stays.
 	if token != "" {
+		if run.taskToken != "" && token != run.taskToken {
+			w.abandonTask(run)
+		}
+		run.taskToken = token
 		w.byToken[token] = run
 	}
+	events := resp.GetHistory().GetEvents()
+	run.fold(events)
 	if historyTerminal(events) {
 		w.evict(run)
 	}
+}
+
+// abandonTask drops a task's unaccepted draws. goToJava entries a
+// history fold or an accepted completion put there are not in
+// uncommitted, and stay. The caller holds w.mu.
+func (w *timerWire) abandonTask(run *timerRun) {
+	for id := range run.uncommitted {
+		delete(run.goToJava, id)
+	}
+	run.uncommitted = nil
+	run.pending = nil
+	delete(w.byToken, run.taskToken)
 }
 
 func (w *timerWire) noteGet(runID string, resp *workflowservice.GetWorkflowExecutionHistoryResponse) {
@@ -323,7 +357,14 @@ func (r *timerRun) rewriteCommands(cmds []*commandpb.Command) error {
 				id = r.pending[drawn]
 				drawn++
 			}
-			r.goToJava[a.GetTimerId()] = id
+			// The Go id, before it is overwritten. An abandoned task
+			// drops this entry; an accepted completion keeps it.
+			goID := a.GetTimerId()
+			if r.uncommitted == nil {
+				r.uncommitted = map[string]bool{}
+			}
+			r.uncommitted[goID] = true
+			r.goToJava[goID] = id
 			a.TimerId = id
 			n++
 		case c.GetCancelTimerCommandAttributes() != nil:
@@ -440,11 +481,18 @@ func (r *timerRun) timerStarted(e *historypb.HistoryEvent, a *historypb.TimerSta
 	}
 	// The rewrite already chose this timer's id, from the workflow's
 	// draw when it had one. A history file has no draw to consult, so
-	// it requires the id the events count.
-	want := r.goToJava[goID]
-	if want == "" {
-		want = javaTimerID(r.originalRunID, n)
+	// it requires the id the events count. An id taken from the
+	// rewrite has to be that same UUID: the rewrite stored it, so
+	// comparing the event only to the map would let a stale queue id
+	// match itself. A strictly later slot is a draw that was dropped
+	// and never sent.
+	counted := javaTimerID(r.originalRunID, n)
+	want, fromDraw := r.goToJava[goID]
+	if !fromDraw || want == "" {
+		want = counted
 		r.goToJava[goID] = want
+	} else if want != counted && !laterTimerSlot(r.originalRunID, want, n) {
+		return fmt.Errorf("rt/temporal: timer id %q is not the Java SDK's id %q (%s:%d)", want, counted, r.originalRunID, n)
 	}
 	got := a.GetTimerId()
 	if got != want {
@@ -452,6 +500,22 @@ func (r *timerRun) timerStarted(e *historypb.HistoryEvent, a *historypb.TimerSta
 	}
 	a.TimerId = goID
 	return nil
+}
+
+// maxDroppedTimerSlots bounds how far ahead of the event count a
+// started timer's id may be. One skipped slot is a draw that was
+// cancelled before send. No timer is sent after that skip: root
+// cancellation is irreversible and detached scopes are not modelled.
+// The bound is that one slot, with room for a few.
+const maxDroppedTimerSlots = 8
+
+func laterTimerSlot(runID, id string, n int64) bool {
+	for k := n + 1; k <= n+maxDroppedTimerSlots; k++ {
+		if javaTimerID(runID, k) == id {
+			return true
+		}
+	}
+	return false
 }
 
 // timerRef translates a fired or cancelled timer's id, or a started

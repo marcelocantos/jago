@@ -302,10 +302,26 @@ drops the command (`TimerStateMachine.cancelStartTimerCommand`)
 before the task's commands are collected. The Go SDK would send
 `StartTimer` and `CancelTimer` for that call, so `NewTimer` does not
 call it: it draws the id, and `Promise.get` throws `CanceledFailure`
-("Canceled by request") at once. The dropped draw is not an event, so
-a counter taken from the history cannot see it. A timer that is sent
-takes the id the workflow drew. An activity scheduled after that draw
-takes the next id, because the stub draws from the same counter.
+("Canceled by request") at once. Only a cancellation drops it; a
+deadline does not. The dropped draw is not queued and is not an
+event, so a counter taken from the history cannot see it. A timer
+that is sent takes the id the workflow drew. The queue is that
+task's sent draws, and draw order is command order. An activity
+scheduled after that draw takes the next id, because the stub draws
+from the same counter.
+
+No timer is sent after a skipped slot. Root cancellation is
+irreversible, and detached scopes are not modelled, so a cancelled
+draw ends the task's timer commands. A timer drawn after that
+cancellation is not queued. The queue belongs to the current task
+token. A poll or a completion response that registers a new token
+drops it, and drops the ids of commands that task rewrote but the
+server never accepted. A retried completion of the same token keeps
+both. A started event's id must be the UUID for the slot the events
+count. The one exception is a strictly later slot, a draw that was
+dropped and never sent. Any other difference fails by name: trusting
+the id the rewrite just stored would let a stale queue id match
+itself.
 
 **The rule: provenance.** A value workflow code reads must come from
 the workflow's history: its arguments, its activities' results and

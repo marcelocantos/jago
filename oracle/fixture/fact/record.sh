@@ -21,7 +21,16 @@ git -C "$src" -c advice.detachedHead=false checkout -q --detach FETCH_HEAD
 # Flyway can run the upstream COPY migrations over a direct PostgreSQL
 # connection. Dump the migrated database as SQL statements the oracle can
 # execute when it creates the template for its per-case databases.
+# Sweep leftover labelled containers whose owner has gone, then start
+# one `jago-oracle clean` can find.
+docker ps -aq --filter label=jago-oracle --format '{{.ID}} {{.Label "jago-oracle.pid"}}' |
+    while read -r id pid; do
+        if [ -n "$id" ] && { [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; }; then
+            docker rm -f -v "$id" >/dev/null
+        fi
+    done
 container="$(docker run --rm -d -p 127.0.0.1::5432 \
+    --label jago-oracle --label "jago-oracle.pid=$$" \
     -e POSTGRES_USER=fact -e POSTGRES_PASSWORD=fact -e POSTGRES_DB=fact postgres:16)"
 trap 'docker stop "$container" >/dev/null' EXIT
 port="$(docker port "$container" 5432/tcp)"

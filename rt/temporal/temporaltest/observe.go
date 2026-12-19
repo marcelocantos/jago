@@ -9,6 +9,7 @@ import (
 	"sort"
 	"time"
 
+	enumspb "go.temporal.io/api/enums/v1"
 	workflowpb "go.temporal.io/api/workflow/v1"
 	"go.temporal.io/api/workflowservice/v1"
 	"go.temporal.io/sdk/client"
@@ -97,10 +98,22 @@ func (s *Server) WaitClosed(ctx context.Context, namespace string) error {
 	}
 }
 
-// Executions lists every execution in the namespace in start order and
-// reads each history. The server is the case's own, so the list is the
-// case's.
-func (s *Server) Executions(ctx context.Context, namespace string) ([]Execution, error) {
+// Counts is how many executions the namespace holds, and how many of
+// those are still running. Histories are not read.
+func (s *Server) Counts(ctx context.Context, namespace string) (total, running int, err error) {
+	infos, err := s.list(ctx, namespace)
+	if err != nil {
+		return 0, 0, err
+	}
+	for _, info := range infos {
+		if info.GetStatus() == enumspb.WORKFLOW_EXECUTION_STATUS_RUNNING {
+			running++
+		}
+	}
+	return len(infos), running, nil
+}
+
+func (s *Server) list(ctx context.Context, namespace string) ([]*workflowpb.WorkflowExecutionInfo, error) {
 	c, err := client.DialContext(ctx, client.Options{HostPort: s.Target, Namespace: namespace, Logger: quiet{}})
 	if err != nil {
 		return nil, err
@@ -122,6 +135,17 @@ func (s *Server) Executions(ctx context.Context, namespace string) ([]Execution,
 			break
 		}
 		page = resp.NextPageToken
+	}
+	return infos, nil
+}
+
+// Executions lists every execution in the namespace in start order and
+// reads each history. The server is the case's own, so the list is the
+// case's.
+func (s *Server) Executions(ctx context.Context, namespace string) ([]Execution, error) {
+	infos, err := s.list(ctx, namespace)
+	if err != nil {
+		return nil, err
 	}
 	sort.Slice(infos, func(i, j int) bool {
 		a, b := startOf(infos[i]), startOf(infos[j])

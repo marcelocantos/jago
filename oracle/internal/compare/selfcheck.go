@@ -77,6 +77,35 @@ func SelfCheck(ref map[string]*model.Case, order []string, noise *model.Noise, o
 				out = append(out, m)
 			}
 		}
+		if len(c.Workflow) > 0 {
+			for _, kind := range []string{"leaf", "drop", "duplicate"} {
+				m := Mutation{Case: name, Channel: model.ChanWorkflow, What: kind}
+				mutant, what, ok := mutateWorkflow(c, kind)
+				if !ok {
+					m.What = kind + ": nothing to mutate"
+					m.NA = true
+					out = append(out, m)
+					continue
+				}
+				m.What = what
+				rep := CompareCase(c, mutant, n, o)
+				for _, d := range rep.Differences {
+					if d.Channel == model.ChanWorkflow {
+						m.Noticed, m.On = true, model.ChanWorkflow
+						break
+					}
+				}
+				if !m.Noticed && (len(rep.Differences) > 0 || rep.Result == model.ResultError) {
+					if len(rep.Differences) > 0 {
+						m.On = rep.Differences[0].Channel
+					} else {
+						m.On = "error"
+					}
+					m.Noticed = true
+				}
+				out = append(out, m)
+			}
+		}
 		out = append(out, semantic(name, c, n, o)...)
 	}
 	return out
@@ -687,6 +716,41 @@ func dropOrDup[T any](s []T, dup bool) []T {
 		return append(s, s[len(s)-1])
 	}
 	return s[:len(s)-1]
+}
+
+// mutateWorkflow changes a copy of the case on the workflow channel:
+// a behavioural leaf, a dropped execution, or a duplicated one.
+func mutateWorkflow(c *model.Case, kind string) (*model.Case, string, bool) {
+	cp := deepCopy(c)
+	if len(cp.Workflow) == 0 {
+		return nil, "", false
+	}
+	switch kind {
+	case "drop":
+		cp.Workflow = cp.Workflow[:len(cp.Workflow)-1]
+		return cp, "drop the last workflow execution", true
+	case "duplicate":
+		cp.Workflow = append(cp.Workflow, cp.Workflow[len(cp.Workflow)-1])
+		return cp, "duplicate the last workflow execution", true
+	}
+	e := &cp.Workflow[0]
+	for i, ev := range e.Events {
+		attrs, _ := ev["workflowExecutionStartedEventAttributes"].(map[string]any)
+		if attrs == nil {
+			continue
+		}
+		q, _ := attrs["taskQueue"].(map[string]any)
+		if q == nil {
+			continue
+		}
+		name, _ := q["name"].(string)
+		if name == "" {
+			continue
+		}
+		q["name"] = name + "~mutated"
+		return cp, fmt.Sprintf("workflow execution 0 event %d taskQueue.name", i), true
+	}
+	return nil, "", false
 }
 
 func deepCopy(c *model.Case) *model.Case {

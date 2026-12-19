@@ -4,7 +4,9 @@
 package compare
 
 import (
+	"crypto/md5"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,6 +16,13 @@ import (
 	"github.com/marcelocantos/jago/oracle/internal/model"
 	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
 )
+
+func javaActivityIDForTest(run string, n int) string {
+	h := md5.Sum([]byte(fmt.Sprintf("%s:%d", run, n)))
+	h[6] = h[6]&0x0f | 0x30
+	h[8] = h[8]&0x3f | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", h[0:4], h[4:6], h[6:8], h[8:10], h[10:16])
+}
 
 // The histories were recorded on 18 Dec 2026 between these times
 // (rt/temporal/temporaltest). That is each run's window here.
@@ -104,6 +113,17 @@ func diffText(ds []model.Difference) string {
 	return b.String()
 }
 
+func TestNoWorkflowRecorded(t *testing.T) {
+	ref := histCase("start")
+	ref.Temporal = true
+	cand := histCase("start")
+	cand.Temporal = true
+	_, _, err := WorkflowReport(ref, cand, &model.CaseNoise{})
+	if err != "no workflow recorded" {
+		t.Fatalf("empty Temporal case: %q", err)
+	}
+}
+
 func TestWorkflowRecordedHistoriesMatch(t *testing.T) {
 	ref := loadHist(t, "JVM-reference")
 	control := loadHist(t, "JVM-control")
@@ -162,6 +182,10 @@ func TestWorkflowSeedsAreNamed(t *testing.T) {
 	}, "taskQueue/kind")
 	caught("activity id form", func(e model.WorkflowExecution) {
 		setHist(e, 4, "activityTaskScheduledEventAttributes.activityId", "1")
+	}, "activityId")
+	caught("activity id counter", func(e model.WorkflowExecution) {
+		run, _ := e.Events[0]["workflowExecutionStartedEventAttributes"].(map[string]any)["originalExecutionRunId"].(string)
+		setHist(e, 4, "activityTaskScheduledEventAttributes.activityId", javaActivityIDForTest(run, 1))
 	}, "activityId")
 	caught("worker identity form", func(e model.WorkflowExecution) {
 		setHist(e, 5, "activityTaskStartedEventAttributes.identity", "not-a-worker")

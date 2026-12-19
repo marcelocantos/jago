@@ -118,9 +118,11 @@ The reasons are in `oracle/DECISIONS.md` (D4, D5, D17).
 - Message, outbound, state, peer: exact after noise masking.
 - Workflow: the event type sequence and every behavioural attribute
   exactly, payload bytes included, after noise. Run and event ids,
-  timestamps and the client identity are noise with form checks; sticky
-  task-queue names and the SDK name and flags in `WorkflowTaskCompleted`
-  are set aside and listed as not compared.
+  timestamps and the client identity are noise with form checks;
+  activity ids keep the Java SDK's form and the counter that made them
+  is compared exactly; sticky task-queue names and the SDK name and
+  flags in `WorkflowTaskCompleted` are set aside and listed as not
+  compared.
 - Noise masks only leaf values that varied between identical runs. A
   structural difference between them (an item present in one and absent
   in another, a different status or outcome) is not noise: noise

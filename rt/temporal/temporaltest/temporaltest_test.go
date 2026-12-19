@@ -230,6 +230,18 @@ func TestNoiseThatCoincides(t *testing.T) {
 	}
 }
 
+// An activity id's counter is compared exactly: the same form with
+// another counter is a difference (cv 6154: 0,1 against 1,0 and 1,2).
+func TestJavaActivityIDCounters(t *testing.T) {
+	ref, control, cand := load(t, "JVM-reference"), load(t, "JVM-control"), load(t, "generated-Go")
+	run, _ := cand.Events[0]["workflowExecutionStartedEventAttributes"].(map[string]any)["originalExecutionRunId"].(string)
+	set(cand, 4, "activityTaskScheduledEventAttributes.activityId", javaActivityID(run, 1))
+	d := Compare(ref, control, cand).Diffs
+	if len(d) == 0 || !strings.Contains(strings.Join(d, "\n"), "activity id counter") {
+		t.Fatalf("an activity id of counter 1 where the reference drew 0 passed: %v", d)
+	}
+}
+
 // An activity id must be the Java SDK's for the run: a version 3 UUID
 // of another string has the form and is still a difference (🎯T39: a
 // Go workflow that counts otherwise could not replay the JVM's

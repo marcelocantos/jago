@@ -1148,19 +1148,21 @@ targets:
     achieved: 2026-12-19
   T42:
     name: The oracle records and compares a Temporal history channel, and GET /start replays green against the JVM with its history
-    status: identified
+    status: converging
     value: 0.0
     cost: 0.0
     acceptance:
     - The oracle starts a Temporal server per case bound to 127.0.0.1 on a port chosen at run time and gives stands ${TEMPORAL_TARGET} and ${TEMPORAL_NAMESPACE}.
-    - After each step it reads every execution started in the case with GetWorkflowExecutionHistory and records, per execution, the event type sequence and the behavioural attributes listed in docs/design/oracle.md, payload bytes included.
-    - Noise is derived from control runs as on the other channels; identities keep their form; sticky task queue names and SDK metadata are listed as not compared.
-    - A replay of the fixture with GET /start served by the generated binary behind jago hybrid, the worker on the JVM, passes with HTTP and history compared; a seeded difference in the start request (the task queue kind) fails it naming the workflow channel, the event and the field.
+    - After each step it reads every execution started in the case with GetWorkflowExecutionHistory and records, per execution, the event type sequence and the behavioural attributes listed in docs/design/oracle.md, payload bytes included. Settle watches the case's executions, histories are read once more before the service stops, and an execution that appears after that final read fails the case. A Temporal case that records none reports "no workflow recorded".
+    - Noise is derived from control runs as on the other channels; identities keep their form; activity ids keep the Java SDK form and their counters are compared exactly; sticky task queue names and SDK metadata are listed as not compared.
+    - A replay of the fixture with GET /start served by the generated binary behind jago hybrid, both task queues cut to Go, passes with HTTP and history compared; a live seeded difference in the start request (the task queue kind set to STICKY) fails it naming the workflow channel, the event and the field. Server 1.33.0 records NORMAL whether the start request sent NORMAL or left the kind unset, so removing the Java-form rewrite is not a history difference.
     - Owned by the oracle maker; the converter side does not edit oracle/.
     context: |-
       docs/design/temporal.md section 7. The Java temporal-test-server launcher in rt/temporal/testdata/recorder is the dependency until the owner admits the Temporal CLI (temporal server start-dev --ip 127.0.0.1).
 
       Restored from git revision 15be5205b31a0c94c5ac78881a5b1e9c860ba24d on 2026-12-19: Temporal client branch: T37-T42 from jago/ledger-integration (15be5205), as T43/T44 were restored
+
+      Reopened 2026-12-19: Claude review found late workflow starts unread, activity ids matched by form only, and bullet 4 evidence that is unit-level rather than a live task-queue-kind seed. Rebased onto local master b5a4beaf; the earlier achieved mark was dropped because it did not match bullet 4.
     depends_on:
     - T38
     tags:

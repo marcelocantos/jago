@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -23,7 +24,7 @@ import (
 
 // TestOracleTemporalReplay is 🎯T42's replay and the check 🎯T40 asked
 // the oracle for. GET /start is served by the generated binary behind
-// jago hybrid, the activity queue is cut to Go, and the history is
+// jago hybrid, both task queues are cut to Go, and the history is
 // compared with the JVM's. Seeded one-line differences in the Go
 // worker are each caught on the workflow channel and then reverted.
 func TestOracleTemporalReplay(t *testing.T) {
@@ -155,7 +156,7 @@ facts: %s
 	if !strings.Contains(string(log), "fixture-activities") || !strings.Contains(string(log), cutLine) {
 		t.Errorf("the JVM did not log the cut of the activity queue:\n%s", tailText(string(log), 40))
 	}
-	rep := readReport(t, report)
+	rep := readTemporalReport(t, report)
 	joined := strings.Join(rep.Cases[0].Lenient, "\n")
 	for _, want := range []string{"sdkMetadata", "sticky", "pid@host"} {
 		if !strings.Contains(joined, want) {
@@ -163,81 +164,147 @@ facts: %s
 		}
 	}
 
-	origWorkflow, err := os.ReadFile(filepath.Join(res.Dir, "rt", "temporal", "workflow.go"))
-	if err != nil {
-		t.Fatal(err)
+	type seedCase struct {
+		name, event, field string
+		patch              func(gen, act string) string
 	}
-	origClient, err := os.ReadFile(filepath.Join(res.Dir, "rt", "temporal", "client.go"))
-	if err != nil {
-		t.Fatal(err)
+	seeds := []seedCase{
+		{"activity-id", "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED", "activityId", func(gen, act string) string {
+			return replaceOnce(filepath.Join(gen, "rt", "temporal", "workflow.go"), "ActivityID:          s.state.randomUUID(),", `ActivityID:          "1",`)
+		}},
+		{"identity", "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED", "identity", func(gen, act string) string {
+			return replaceOnce(filepath.Join(gen, "rt", "temporal", "client.go"), "Identity:         JavaIdentity(),", `Identity:         "not-a-worker",`)
+		}},
+		{"retry", "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED", "maximumAttempts", func(gen, act string) string {
+			return replaceOnce(filepath.Join(gen, "rt", "temporal", "workflow.go"),
+				"if o.Retry != nil {\n\t\tao.RetryPolicy = &temporal.RetryPolicy{MaximumAttempts: o.Retry.MaximumAttempts}\n\t}",
+				"ao.RetryPolicy = &temporal.RetryPolicy{MaximumAttempts: 2}")
+		}},
+		{"start-to-close", "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED", "startToCloseTimeout", func(gen, act string) string {
+			return replaceOnce(filepath.Join(gen, "rt", "temporal", "workflow.go"),
+				"StartToCloseTimeout: o.StartToClose,",
+				"StartToCloseTimeout: 9 * time.Second,")
+		}},
+		{"task-queue-kind", "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED", "taskQueue.kind", func(gen, act string) string {
+			// Server 1.33.0 records NORMAL whether the start request
+			// sent NORMAL or left the kind unset, so removing
+			// javaTaskQueue is not a history difference. STICKY is.
+			return replaceOnce(filepath.Join(gen, "rt", "temporal", "client.go"),
+				"r.TaskQueue = javaTaskQueue(r.TaskQueue)",
+				"r.TaskQueue = javaTaskQueue(r.TaskQueue); r.TaskQueue.Kind = enumspb.TASK_QUEUE_KIND_STICKY")
+		}},
+		{"error-type", "EVENT_TYPE_ACTIVITY_TASK_FAILED", "applicationFailureInfo", func(gen, act string) string {
+			if why := replaceOnce(filepath.Join(gen, "rt", "temporal", "workflow.go"),
+				"if o.Retry != nil {\n\t\tao.RetryPolicy = &temporal.RetryPolicy{MaximumAttempts: o.Retry.MaximumAttempts}\n\t}",
+				"ao.RetryPolicy = &temporal.RetryPolicy{MaximumAttempts: 1}"); why != "" {
+				return why
+			}
+			return patchActivityPanic(act)
+		}},
+		{"error-message", "EVENT_TYPE_ACTIVITY_TASK_FAILED", "failure.message", func(gen, act string) string {
+			if why := replaceOnce(filepath.Join(gen, "rt", "temporal", "workflow.go"),
+				"if o.Retry != nil {\n\t\tao.RetryPolicy = &temporal.RetryPolicy{MaximumAttempts: o.Retry.MaximumAttempts}\n\t}",
+				"ao.RetryPolicy = &temporal.RetryPolicy{MaximumAttempts: 1}"); why != "" {
+				return why
+			}
+			return patchActivityPanicMsg(act, "seeded-message")
+		}},
 	}
-	actPath := filepath.Join(res.Dir, "app", "jago_temporal.go")
-	origAct, err := os.ReadFile(actPath)
-	if err != nil {
-		t.Fatal(err)
+	var wg sync.WaitGroup
+	errc := make(chan string, len(seeds))
+	for _, s := range seeds {
+		s := s
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			gen := filepath.Join(dir, "seed-"+s.name+"-src")
+			if err := copyDir(res.Dir, gen); err != nil {
+				errc <- s.name + ": " + err.Error()
+				return
+			}
+			bin := filepath.Join(dir, "seed-"+s.name+"-bin")
+			act := filepath.Join(gen, "app", "jago_temporal.go")
+			if why := s.patch(gen, act); why != "" {
+				errc <- s.name + ": " + why
+				return
+			}
+			cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-tags", cut.ProbeTags, "-o", bin, ".")
+			cmd.Dir = gen
+			cmd.Env = reproducibleEnv()
+			if out, err := cmd.CombinedOutput(); err != nil {
+				errc <- fmt.Sprintf("%s rebuild: %v\n%s", s.name, err, out)
+				return
+			}
+			st, err := hybridStand(home, jar, bin, filepath.Join(dir, "cut-"+s.name))
+			if err != nil {
+				errc <- s.name + ": " + err.Error()
+				return
+			}
+			stand := filepath.Join(dir, "stand-"+s.name+".yaml")
+			if err := os.WriteFile(stand, []byte(st), 0o644); err != nil {
+				errc <- s.name + ": " + err.Error()
+				return
+			}
+			srep := filepath.Join(dir, "seed-"+s.name+".json")
+			srec := filepath.Join(dir, "seed-"+s.name)
+			out, err := run("replay", "--suite", suite, "--stand", stand, "--ref", ref, "--noise", filepath.Join(ref, "noise.json"),
+				"--report", srep, "--recording", srec, "--repeat=false")
+			if err == nil {
+				errc <- "seed " + s.name + " was not caught\n" + out
+				return
+			}
+			rep, rerr := loadReport(srep)
+			if rerr != nil {
+				errc <- s.name + ": " + rerr.Error() + "\n" + out
+				return
+			}
+			if !seedNamed(rep, s.event, s.field) {
+				errc <- fmt.Sprintf("seed %s: no workflow difference names event %s and field %s (exit %v)\n%s", s.name, s.event, s.field, err, out)
+				return
+			}
+			t.Logf("seed %s caught on %s %s", s.name, s.event, s.field)
+		}()
 	}
-	restore := func() {
-		os.WriteFile(filepath.Join(res.Dir, "rt", "temporal", "workflow.go"), origWorkflow, 0o644)
-		os.WriteFile(filepath.Join(res.Dir, "rt", "temporal", "client.go"), origClient, 0o644)
-		os.WriteFile(actPath, origAct, 0o644)
+	wg.Wait()
+	close(errc)
+	for msg := range errc {
+		t.Error(msg)
 	}
-	t.Cleanup(restore)
-	rebuild := func() {
-		t.Helper()
-		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-tags", cut.ProbeTags, "-o", res.Binary, ".")
-		cmd.Dir = res.Dir
-		cmd.Env = reproducibleEnv()
-		if out, err := cmd.CombinedOutput(); err != nil {
-			t.Fatalf("rebuild: %v\n%s", err, out)
+}
+
+func seedNamed(rep temporalOracleReport, event, field string) bool {
+	if len(rep.Cases) == 0 {
+		return false
+	}
+	for _, d := range rep.Cases[0].Differences {
+		text := d.Note + " " + d.Path
+		slash := strings.ReplaceAll(field, ".", "/")
+		if d.Channel == "workflow" && strings.Contains(text, event) && (strings.Contains(text, field) || strings.Contains(text, slash)) {
+			return true
 		}
 	}
-	seed := func(name, field string, patch func() string) {
-		t.Helper()
-		restore()
-		if why := patch(); why != "" {
-			t.Fatal(why)
+	return false
+}
+
+func copyDir(src, dst string) error {
+	return filepath.Walk(src, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
 		}
-		rebuild()
-		srep := filepath.Join(dir, "seed-"+name+".json")
-		srec := filepath.Join(dir, "seed-"+name)
-		out, err := run("replay", "--suite", suite, "--stand", hybrid, "--ref", ref, "--noise", filepath.Join(ref, "noise.json"),
-			"--report", srep, "--recording", srec, "--repeat=false")
-		text := out
-		if b, rerr := os.ReadFile(srep); rerr == nil {
-			text += "\n" + string(b)
+		rel, err := filepath.Rel(src, path)
+		if err != nil {
+			return err
 		}
-		if err == nil {
-			t.Errorf("seed %s was not caught\n%s", name, text)
-			return
+		to := filepath.Join(dst, rel)
+		if info.IsDir() {
+			return os.MkdirAll(to, 0o755)
 		}
-		if !strings.Contains(text, `"channel": "workflow"`) || !strings.Contains(text, field) {
-			t.Errorf("seed %s: the report does not name the workflow channel and %s (exit %v)\n%s", name, field, err, text)
-		} else {
-			t.Logf("seed %s caught on %s", name, field)
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
 		}
-	}
-	seed("activity-id", "activityId", func() string {
-		return replaceOnce(filepath.Join(res.Dir, "rt", "temporal", "workflow.go"), "ActivityID:          s.state.randomUUID(),", `ActivityID:          "1",`)
+		return os.WriteFile(to, b, info.Mode())
 	})
-	seed("identity", "identity", func() string {
-		return replaceOnce(filepath.Join(res.Dir, "rt", "temporal", "client.go"), "Identity:         JavaIdentity(),", `Identity:         "not-a-worker",`)
-	})
-	seed("retry", "maximumAttempts", func() string {
-		return replaceOnce(filepath.Join(res.Dir, "rt", "temporal", "workflow.go"),
-			"if o.Retry != nil {\n\t\tao.RetryPolicy = &temporal.RetryPolicy{MaximumAttempts: o.Retry.MaximumAttempts}\n\t}",
-			"ao.RetryPolicy = &temporal.RetryPolicy{MaximumAttempts: 2}")
-	})
-	seed("error-type", "applicationFailureInfo", func() string {
-		// One attempt, or the default retry holds GET /start open until
-		// the request times out and no closed history is recorded.
-		if why := replaceOnce(filepath.Join(res.Dir, "rt", "temporal", "workflow.go"),
-			"if o.Retry != nil {\n\t\tao.RetryPolicy = &temporal.RetryPolicy{MaximumAttempts: o.Retry.MaximumAttempts}\n\t}",
-			"ao.RetryPolicy = &temporal.RetryPolicy{MaximumAttempts: 1}"); why != "" {
-			return why
-		}
-		return patchActivityPanic(actPath)
-	})
-	restore()
 }
 
 func moduleRoot(t *testing.T) string {
@@ -288,6 +355,10 @@ func replaceOnce(path, old, new string) string {
 }
 
 func patchActivityPanic(path string) string {
+	return patchActivityPanicMsg(path, "seeded")
+}
+
+func patchActivityPanicMsg(path, msg string) string {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return err.Error()
@@ -304,7 +375,7 @@ func patchActivityPanic(path string) string {
 	}
 	indent := rest[:strings.Index(rest[:nl], "return")]
 	// The return stays, so its bean is still used; the panic is what runs.
-	patched := string(b)[:i+len(start)] + indent + "if true { panic(java.New1((*java.IllegalStateException).InitM, \"seeded\")) }\n" + rest
+	patched := string(b)[:i+len(start)] + indent + "if true { panic(java.New1((*java.IllegalStateException).InitM, \"" + msg + "\")) }\n" + rest
 	return writeErr(os.WriteFile(path, []byte(patched), 0o644))
 }
 
@@ -329,22 +400,30 @@ type temporalOracleReport struct {
 	} `json:"cases"`
 }
 
-func readReport(t *testing.T, path string) temporalOracleReport {
+func readTemporalReport(t *testing.T, path string) temporalOracleReport {
 	t.Helper()
-	var rep temporalOracleReport
-	data, err := os.ReadFile(path)
+	rep, err := loadReport(path)
 	if err != nil {
-		t.Fatal(err)
-	}
-	if err := json.Unmarshal(data, &rep); err != nil {
 		t.Fatal(err)
 	}
 	return rep
 }
 
+func loadReport(path string) (temporalOracleReport, error) {
+	var rep temporalOracleReport
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return rep, err
+	}
+	if err := json.Unmarshal(data, &rep); err != nil {
+		return rep, err
+	}
+	return rep, nil
+}
+
 func assertPass(t *testing.T, path string) {
 	t.Helper()
-	rep := readReport(t, path)
+	rep := readTemporalReport(t, path)
 	if rep.Result != "pass" {
 		t.Fatalf("report %s: %+v", path, rep)
 	}

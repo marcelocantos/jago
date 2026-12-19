@@ -9,6 +9,6 @@ stand is given `${TEMPORAL_TARGET}` and `${TEMPORAL_NAMESPACE}`.
 workers. The hybrid stand is written by
 `internal/build`'s `TestOracleTemporalReplay`, because `jago hybrid`'s
 Java arguments depend on the binary just built. That test records the
-JVM, derives noise, replays the generated binary with the activity
-queue cut to Go, and checks that seeded one-line differences are named
+JVM, derives noise, replays the generated binary with both task
+queues cut to Go, and checks that seeded one-line differences are named
 on the workflow channel. It opts in with `JAGO_TEMPORAL_E2E=1`.

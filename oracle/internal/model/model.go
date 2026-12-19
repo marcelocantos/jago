@@ -252,6 +252,9 @@ type Case struct {
 	// Workflow is every execution the case started, in start order.
 	// Empty when the suite has no Temporal server.
 	Workflow []WorkflowExecution `json:"workflow,omitempty"`
+	// Temporal is set when the suite declared a Temporal server, so an
+	// empty workflow list is a declared channel that recorded nothing.
+	Temporal bool `json:"temporal,omitempty"`
 	// Induced lists the failures and holds the oracle armed, and whether
 	// each caught its moment. Compared with the transaction channel.
 	Induced []Induced `json:"induced,omitempty"`

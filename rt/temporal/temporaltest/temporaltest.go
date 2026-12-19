@@ -15,10 +15,13 @@ import (
 	stdjson "encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	enumspb "go.temporal.io/api/enums/v1"
@@ -47,11 +50,21 @@ type Server struct {
 	container string
 }
 
+// Label marks every container this package starts, so `jago-oracle clean`
+// finds a server left by a process that has gone.
+const Label = "jago-oracle"
+
+// LabelPID carries the pid of the process that started the container.
+const LabelPID = "jago-oracle.pid"
+
 // Start runs a fresh dev server in Docker and waits until its frontend
 // answers. Each case gets its own, so histories never share a server.
 func Start(ctx context.Context) (*Server, error) {
+	sweepStale(ctx)
 	started := time.Now()
-	out, err := exec.CommandContext(ctx, "docker", "run", "-d", "--rm", "-p", "127.0.0.1::7233", Image,
+	out, err := exec.CommandContext(ctx, "docker", "run", "-d", "--rm",
+		"--label", Label, "--label", LabelPID+"="+strconv.Itoa(os.Getpid()),
+		"-p", "127.0.0.1::7233", Image,
 		"server", "start-dev", "--ip", "0.0.0.0", "--headless", "--log-level", "error").Output()
 	if err != nil {
 		var ee *exec.ExitError
@@ -99,6 +112,37 @@ func (s *Server) Stop() {
 		return
 	}
 	exec.Command("docker", "rm", "-f", s.container).Run()
+}
+
+// sweepStale removes labelled servers whose owner process has gone.
+func sweepStale(ctx context.Context) {
+	out, err := exec.CommandContext(ctx, "docker", "ps", "-a", "--filter", "label="+Label,
+		"--format", `{{.ID}} {{.Label "`+LabelPID+`"}}`).Output()
+	if err != nil {
+		return
+	}
+	var dead []string
+	for _, line := range strings.Split(string(out), "\n") {
+		f := strings.Fields(line)
+		if len(f) != 2 {
+			continue
+		}
+		if pid, err := strconv.Atoi(f[1]); err == nil && !processAlive(pid) {
+			dead = append(dead, f[0])
+		}
+	}
+	if len(dead) > 0 {
+		exec.CommandContext(ctx, "docker", append([]string{"rm", "-f", "-v"}, dead...)...).Run()
+	}
+}
+
+func processAlive(pid int) bool {
+	proc, err := os.FindProcess(pid)
+	if err != nil {
+		return false
+	}
+	err = proc.Signal(syscall.Signal(0))
+	return err == nil || errors.Is(err, syscall.EPERM)
 }
 
 type quiet struct{}
@@ -268,6 +312,7 @@ func Compare(ref, control, cand Run) Comparison {
 			out.Diffs = append(out.Diffs, fmt.Sprintf("%s: JVM %s, Go %s", k, a[k], cv))
 		}
 	}
+	out.Diffs = append(out.Diffs, activityCounters(ref, control, cand, a, b, c)...)
 	out.Noise = sortedKeys(noise)
 	sort.Strings(out.Diffs)
 	return out
@@ -415,7 +460,7 @@ func forms(r Run, h map[string]string) []string {
 		}
 		var v string
 		stdjson.Unmarshal([]byte(h[k]), &v)
-		if !javaIDs[v] {
+		if _, ok := javaIDs[v]; !ok {
 			out = append(out, fmt.Sprintf("%s: %s is not the Java SDK's id for this run (a name UUID of the original run id and a counter)", k, h[k]))
 		}
 	}
@@ -427,10 +472,11 @@ func forms(r Run, h map[string]string) []string {
 	return out
 }
 
-// javaActivityIDs are the ids the Java SDK can make in the run: one per
-// counter value up to the number of events, each call taking one.
-func javaActivityIDs(r Run) map[string]bool {
-	out := map[string]bool{}
+// javaActivityIDs maps each Java SDK activity id the run can make to
+// the counter n that made it: one per counter value up to the number
+// of events, each call taking one.
+func javaActivityIDs(r Run) map[string]int {
+	out := map[string]int{}
 	if len(r.Events) == 0 {
 		return out
 	}
@@ -440,10 +486,47 @@ func javaActivityIDs(r Run) map[string]bool {
 		return out
 	}
 	for n := range len(r.Events) {
-		h := md5.Sum([]byte(fmt.Sprintf("%s:%d", run, n)))
-		h[6] = h[6]&0x0f | 0x30
-		h[8] = h[8]&0x3f | 0x80
-		out[fmt.Sprintf("%x-%x-%x-%x-%x", h[0:4], h[4:6], h[6:8], h[8:10], h[10:16])] = true
+		out[javaActivityID(run, n)] = n
+	}
+	return out
+}
+
+func javaActivityID(run string, n int) string {
+	h := md5.Sum([]byte(fmt.Sprintf("%s:%d", run, n)))
+	h[6] = h[6]&0x0f | 0x30
+	h[8] = h[8]&0x3f | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", h[0:4], h[4:6], h[6:8], h[8:10], h[10:16])
+}
+
+// activityCounters holds each run's Java activity-id counter n to the
+// others'. The ids themselves differ with the run id, so they are
+// noise; n is the workflow's own draw and must match.
+func activityCounters(ref, control, cand Run, a, b, c map[string]string) []string {
+	ids := []map[string]int{javaActivityIDs(ref), javaActivityIDs(control), javaActivityIDs(cand)}
+	hs := []map[string]string{a, b, c}
+	var out []string
+	for _, k := range sortedKeys(a) {
+		if noiseByPath[fieldPath(k)].Form != FormJavaActivityID {
+			continue
+		}
+		var ns [3]int
+		ok := true
+		for i := range hs {
+			var v string
+			stdjson.Unmarshal([]byte(hs[i][k]), &v)
+			n, found := ids[i][v]
+			if !found {
+				ok = false
+				break
+			}
+			ns[i] = n
+		}
+		if !ok {
+			continue
+		}
+		if ns[0] != ns[1] || ns[0] != ns[2] {
+			out = append(out, fmt.Sprintf("%s: activity id counter JVM reference %d, JVM control %d, Go %d", k, ns[0], ns[1], ns[2]))
+		}
 	}
 	return out
 }

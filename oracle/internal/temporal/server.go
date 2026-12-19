@@ -79,6 +79,12 @@ func (s *Server) Stop() {
 	}
 }
 
+// Counts is how many executions the namespace holds, and how many of
+// those are still running.
+func (s *Server) Counts(ctx context.Context) (total, running int, err error) {
+	return s.inner.Counts(ctx, s.Namespace)
+}
+
 // WaitClosed waits until every execution in the namespace has closed.
 func (s *Server) WaitClosed(ctx context.Context) error {
 	return s.inner.WaitClosed(ctx, s.Namespace)

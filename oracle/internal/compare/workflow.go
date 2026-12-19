@@ -19,6 +19,9 @@ import (
 // A suite with no workflow channel returns nil, nil.
 func WorkflowControl(ref *model.Case, controls []*model.Case) ([]model.WorkflowExecution, []string) {
 	if ref == nil || (len(ref.Workflow) == 0 && !anyWorkflow(controls)) {
+		if workflowDeclared(ref, controls...) {
+			return nil, []string{"no workflow recorded"}
+		}
 		return nil, nil
 	}
 	var errs []string
@@ -43,11 +46,26 @@ func anyWorkflow(cs []*model.Case) bool {
 	return false
 }
 
+func workflowDeclared(ref *model.Case, more ...*model.Case) bool {
+	if ref != nil && ref.Temporal {
+		return true
+	}
+	for _, c := range more {
+		if c != nil && c.Temporal {
+			return true
+		}
+	}
+	return false
+}
+
 // WorkflowReport is the workflow channel's differences and the list of
 // what that comparison did not compare. err is set when the case cannot
 // be judged.
 func WorkflowReport(ref, cand *model.Case, noise *model.CaseNoise) (diffs []model.Difference, lenient []string, err string) {
 	if ref == nil || (len(ref.Workflow) == 0 && (cand == nil || len(cand.Workflow) == 0)) {
+		if workflowDeclared(ref, cand) {
+			return nil, nil, "no workflow recorded"
+		}
 		return nil, nil, ""
 	}
 	if cand == nil {
@@ -126,7 +144,9 @@ func workflowLenient() []string {
 	var out []string
 	for _, f := range temporaltest.NoiseFields {
 		switch f.Form {
-		case temporaltest.FormStickyQueue, temporaltest.FormIdentity, temporaltest.FormJavaActivityID:
+		case temporaltest.FormJavaActivityID:
+			out = append(out, fmt.Sprintf("workflow: %s is not compared by value (%s); its form is %s and its Java SDK counter is compared", f.Path, f.Why, f.Form))
+		case temporaltest.FormStickyQueue, temporaltest.FormIdentity:
 			out = append(out, fmt.Sprintf("workflow: %s is not compared by value (%s); its form is %s", f.Path, f.Why, f.Form))
 		}
 	}

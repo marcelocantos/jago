@@ -75,6 +75,13 @@ func Record(ctx context.Context, args *Args) (*model.Manifest, error) {
 			fmt.Fprintf(logw, "jago-oracle: "+format+"\n", a...)
 		},
 	}
+	if ids, err := deps.Orphans(ctx); err != nil {
+		e.logf("sweeping leftover containers: %v", err)
+	} else if len(ids) > 0 {
+		if err := deps.Remove(ctx, ids); err != nil {
+			e.logf("removing leftover containers: %v", err)
+		}
+	}
 	for _, sub := range []string{"cases", "logs"} {
 		if err := os.RemoveAll(filepath.Join(args.Out, sub)); err != nil {
 			return nil, err
@@ -363,6 +370,7 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 			return fmt.Errorf("temporal: %w", err)
 		}
 		r.temporal = srv
+		r.rec.Temporal = true
 		defer srv.Stop()
 		vars["TEMPORAL_TARGET"] = srv.Target
 		vars["TEMPORAL_NAMESPACE"] = srv.Namespace
@@ -532,6 +540,9 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 			time.Duration(s.RequestTimeout), pending))
 	} else {
 		settleErr = r.settle(ctx)
+		if settleErr == nil && r.temporal != nil {
+			settleErr = r.finishWorkflows(ctx)
+		}
 	}
 	end := r.seq()
 	endTime := stamp(time.Now())
@@ -556,6 +567,14 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 	}
 	if settleErr != nil {
 		return settleErr
+	}
+	if r.temporal != nil && !r.hung.Load() && r.rec.TxStopStep == nil {
+		if err := r.failLateWorkflows(ctx); err != nil {
+			return err
+		}
+		if len(r.rec.Workflow) == 0 {
+			return fmt.Errorf("no workflow recorded")
+		}
 	}
 	if killed && (r.hung.Load() || r.rec.TxStopStep != nil) {
 		r.rec.Notes = append(r.rec.Notes, fmt.Sprintf("the implementation did not stop within %s of SIGTERM and was killed", time.Duration(e.args.Stand.Stop.Timeout)))
@@ -680,6 +699,45 @@ func (r *caseRun) readWorkflows(ctx context.Context, step int) error {
 	return nil
 }
 
+// finishWorkflows reads the histories once more after settle, before
+// the service is stopped.
+func (r *caseRun) finishWorkflows(ctx context.Context) error {
+	step := 0
+	if n := len(r.rec.Steps); n > 0 {
+		step = n - 1
+	}
+	return r.readWorkflows(ctx, step)
+}
+
+// failLateWorkflows fails the case when an execution appears, or a
+// recorded history grows, after the final read and the service stop.
+func (r *caseRun) failLateWorkflows(ctx context.Context) error {
+	execs, err := r.temporal.Executions(ctx)
+	if err != nil {
+		return fmt.Errorf("workflow history after stop: %w", err)
+	}
+	prev := map[string]int{}
+	for _, e := range r.rec.Workflow {
+		prev[e.WorkflowID+"\x00"+e.RunID] = len(e.Events)
+	}
+	var late []string
+	for _, e := range execs {
+		key := e.WorkflowID + "\x00" + e.RunID
+		n, ok := prev[key]
+		if !ok {
+			late = append(late, e.WorkflowID)
+			continue
+		}
+		if len(e.History.Events) != n {
+			late = append(late, e.WorkflowID)
+		}
+	}
+	if len(late) > 0 {
+		return fmt.Errorf("workflow: execution appeared after the final read: %s", strings.Join(late, ", "))
+	}
+	return nil
+}
+
 // seq is the proxy's next statement number (0 without a database).
 func (r *caseRun) seq() int {
 	if r.proxy == nil {
@@ -692,16 +750,18 @@ func (r *caseRun) seq() int {
 func stamp(t time.Time) string { return t.UTC().Format(time.RFC3339Nano) }
 
 // settle waits until the service has been quiet for timeouts.settleQuiet:
-// no statement in flight, no new statement, no stub call and no new
-// broker record. Still active at timeouts.settleMax is an error naming
-// what was still moving.
+// no statement in flight, no new statement, no stub call, no new
+// broker record, and no running or newly started Temporal execution.
+// Still active at timeouts.settleMax is an error naming what was still
+// moving.
 func (r *caseRun) settle(ctx context.Context) error {
 	t := r.e.args.Suite.Timeouts
 	quiet, limit := time.Duration(t.SettleQuiet), time.Now().Add(time.Duration(t.SettleMax))
 	type snapshot struct {
-		seq, pending int
-		call         time.Time
-		broker       int64
+		seq, pending       int
+		call               time.Time
+		broker             int64
+		workflows, running int
 	}
 	read := func() (snapshot, error) {
 		var s snapshot
@@ -716,6 +776,13 @@ func (r *caseRun) settle(ctx context.Context) error {
 			}
 			s.broker = ends.Total()
 		}
+		if r.temporal != nil {
+			total, running, err := r.temporal.Counts(ctx)
+			if err != nil {
+				return s, fmt.Errorf("temporal executions while settling: %w", err)
+			}
+			s.workflows, s.running = total, running
+		}
 		return s, nil
 	}
 	last, err := read()
@@ -729,7 +796,7 @@ func (r *caseRun) settle(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		if cur != last || cur.pending > 0 {
+		if cur != last || cur.pending > 0 || cur.running > 0 {
 			var moving []string
 			switch {
 			case cur.pending > 0:
@@ -742,6 +809,9 @@ func (r *caseRun) settle(ctx context.Context) error {
 			}
 			if cur.broker != last.broker {
 				moving = append(moving, "new broker records")
+			}
+			if cur.workflows != last.workflows || cur.running > 0 {
+				moving = append(moving, "Temporal executions")
 			}
 			last = cur
 			stableSince = time.Now()

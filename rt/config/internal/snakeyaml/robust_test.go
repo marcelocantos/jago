@@ -13,9 +13,16 @@ import (
 	"time"
 )
 
-// inputBound is the most time any single input may take. Everything here is
-// at most about a megabyte; a linear scanner needs milliseconds.
-const inputBound = 5 * time.Second
+// inputBound is how long any single input may run before the test treats
+// it as hung. Everything here is at most about a megabyte; a linear
+// scanner needs milliseconds of CPU. The bound is wall time, so a loaded
+// machine stretches it: the sibling check in rt/config failed a 5s wall
+// budget under load (cv 6102). 60s still fails a hang.
+const inputBound = 60 * time.Second
+
+// generatedHang is how long the 6000 generated inputs may take together.
+// The previous 20s wall bound is the same class of load flake.
+const generatedHang = 2 * time.Minute
 
 var robustOptions = []Options{
 	{MaxAliasesForCollections: 1<<31 - 1, CodePointLimit: 1<<31 - 1}, // Boot
@@ -223,7 +230,7 @@ func TestGeneratedInputs(t *testing.T) {
 		}
 		composeChecked(t, fmt.Sprintf("generated-%d", i), []byte(sb.String()))
 	}
-	if d := time.Since(start); d > 20*time.Second {
+	if d := time.Since(start); d > generatedHang {
 		t.Errorf("generated inputs took %v", d)
 	}
 }

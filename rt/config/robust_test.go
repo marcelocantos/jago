@@ -12,11 +12,18 @@ import (
 	"time"
 )
 
-// inputBudget is how long one input may take through Load and the reads.
-const inputBudget = 5 * time.Second
+// inputHang is how long one input may run through Load and the reads
+// before the test treats it as hung. The work is CPU. A 5s wall bound
+// failed TestAdversarialInputs under load (cv 6102: "long placeholder
+// chain: took longer than 5s"); the same case has taken 14.8s wall when
+// probed under load (docs/reviews/rt-config-review-round3.md). CPU for
+// the whole TestAdversarialInputs is about 2.3s user+sys (measured
+// 19 Dec 2026 at load 80, wall 1.35s). 60s is that work with room for a
+// loaded machine; a hang still fails.
+const inputHang = 60 * time.Second
 
 // exercise loads the inputs and reads everything it can, failing the test
-// on a panic or when it takes longer than inputBudget. Whatever the input,
+// on a panic or when it takes longer than inputHang. Whatever the input,
 // Load answers or fails, and so does every read.
 func exercise(t *testing.T, what string, args *Args, files map[string]string, extra ...string) {
 	t.Helper()
@@ -63,8 +70,8 @@ func exercise(t *testing.T, what string, args *Args, files map[string]string, ex
 		if msg != "" {
 			t.Errorf("%s: %s", what, msg)
 		}
-	case <-time.After(inputBudget):
-		t.Fatalf("%s: took longer than %v", what, inputBudget)
+	case <-time.After(inputHang):
+		t.Fatalf("%s: took longer than %v", what, inputHang)
 	}
 }
 

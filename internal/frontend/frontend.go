@@ -151,9 +151,6 @@ func Export(args *Args) (*Summary, error) {
 		"-implicit:none", "-sourcepath", empty,
 		"-d", classes,
 		"-cp", strings.Join(cp, string(os.PathListSeparator)),
-		// MapStruct stamps the time and its version into what it
-		// generates; without these the export differs between runs.
-		"-Amapstruct.suppressGeneratorTimestamp=true", "-Amapstruct.suppressGeneratorVersionInfoComment=true",
 	}
 	plugin := "-Xplugin:JagoExport " + out
 	for _, root := range args.SourceRoots {
@@ -168,6 +165,10 @@ func Export(args *Args) (*Summary, error) {
 	}
 	argv = append(argv, plugin)
 	argv = append(argv, args.JavacArgs...)
+	// MapStruct stamps the time and its version into what it
+	// generates; without these the export differs between runs.
+	// javac takes the last -A, so these follow javac_args.
+	argv = append(argv, "-Amapstruct.suppressGeneratorTimestamp=true", "-Amapstruct.suppressGeneratorVersionInfoComment=true")
 	if args.Release != "" {
 		argv = append(argv, "--release", args.Release)
 	}

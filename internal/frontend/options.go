@@ -89,7 +89,7 @@ func CheckJavacArgs(args []string) ([]OptionFile, error) {
 			key, value, ok := strings.Cut(a[2:], "=")
 			kind, known := processorOptions[key]
 			if !known {
-				return nil, fmt.Errorf("javac_args: %s: jago does not know whether the processor option %s names files, so the build identity cannot cover what a processor would read; it passes on %s", a, key, strings.Join(slices.Sorted(maps.Keys(processorOptions)), ", "))
+				return nil, fmt.Errorf("javac_args: %s: jago does not know whether the processor option %s names files, so the build identity cannot cover what a processor would read; add it to the processorOptions table to pass it on (jago currently passes on %s)", a, key, strings.Join(slices.Sorted(maps.Keys(processorOptions)), ", "))
 			}
 			if kind == scalarOption {
 				continue

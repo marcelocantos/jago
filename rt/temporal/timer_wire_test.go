@@ -5,6 +5,7 @@ package temporal
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -419,12 +420,134 @@ func TestTimerRunEvictedWhenTheWorkflowCloses(t *testing.T) {
 		t.Fatalf("timer id %s, want %s", got, timerUUID0)
 	}
 	w.mu.Lock()
+	if _, ok := w.byRun[runID]; !ok {
+		w.mu.Unlock()
+		t.Fatal("outgoing evicted the run before the completion RPC")
+	}
+	w.mu.Unlock()
+	w.evictClosed(req)
+	w.mu.Lock()
 	defer w.mu.Unlock()
 	if _, ok := w.byRun[runID]; ok {
 		t.Fatal("the run is still registered after the workflow completed")
 	}
 	if _, ok := w.byToken[token]; ok {
 		t.Fatal("the task token is still registered after the workflow completed")
+	}
+}
+
+func TestRewriteUsesADrawnTimerIDAheadOfTheEventCount(t *testing.T) {
+	slot2 := javaTimerID(timerFixtureRun, 2)
+	r := &timerRun{
+		originalRunID: timerFixtureRun,
+		goToJava:      map[string]string{},
+		// Slot 1 was drawn and dropped. It is not queued, and it is not an event.
+		pending: []string{timerUUID0, slot2},
+	}
+	first := startTimer("5")
+	second := startTimer("7")
+	rewrite(t, r, []*commandpb.Command{first, second})
+	if got := first.GetStartTimerCommandAttributes().GetTimerId(); got != timerUUID0 {
+		t.Fatalf("first timer %s, want %s", got, timerUUID0)
+	}
+	if got := second.GetStartTimerCommandAttributes().GetTimerId(); got != slot2 {
+		t.Fatalf("second timer %s, want the drawn id %s", got, slot2)
+	}
+	if len(r.pending) != 2 {
+		t.Fatalf("rewrite consumed %d drawn ids before the completion succeeded", 2-len(r.pending))
+	}
+	if r.next != 0 {
+		t.Fatalf("rewrite stored the counter (%d)", r.next)
+	}
+	started := timerStarted(5, timerUUID0)
+	skipped := timerStarted(7, slot2)
+	if err := r.fold([]*historypb.HistoryEvent{started, skipped}); err != nil {
+		t.Fatal(err)
+	}
+	if got := skipped.GetTimerStartedEventAttributes().GetTimerId(); got != "7" {
+		t.Fatalf("drawn id translated to %s, want the event id", got)
+	}
+	// A history file has no draw. The second event's id is one slot
+	// ahead of the events, and replay must say so.
+	cold := &timerRun{originalRunID: timerFixtureRun, goToJava: map[string]string{}}
+	err := cold.fold([]*historypb.HistoryEvent{timerStarted(5, timerUUID0), timerStarted(7, slot2)})
+	if err == nil || !strings.Contains(err.Error(), slot2) || !strings.Contains(err.Error(), timerUUID1) {
+		t.Fatalf("cold replay error %v, want the stored id %s and the event-count id %s", err, slot2, timerUUID1)
+	}
+	// The Go-form id is still not a Java id, even when a draw was queued.
+	bad := &timerRun{
+		originalRunID: timerFixtureRun,
+		goToJava:      map[string]string{"5": timerUUID0, "7": slot2},
+	}
+	err = bad.fold([]*historypb.HistoryEvent{timerStarted(5, timerUUID0), timerStarted(7, "7")})
+	if err == nil || !strings.Contains(err.Error(), `"7"`) || !strings.Contains(err.Error(), slot2) {
+		t.Fatalf("Go-form id error %v, want it named against %s", err, slot2)
+	}
+}
+
+func TestJavaRequestsKeepsTheRunWhenCompletionFails(t *testing.T) {
+	const runID = "timer-retry-run"
+	const token = "timer-retry-token"
+	t.Cleanup(func() {
+		timerIDs.mu.Lock()
+		delete(timerIDs.byRun, runID)
+		delete(timerIDs.byToken, token)
+		timerIDs.mu.Unlock()
+	})
+	poll := &workflowservice.PollWorkflowTaskQueueResponse{
+		TaskToken:         []byte(token),
+		WorkflowExecution: &commonpb.WorkflowExecution{RunId: runID},
+		History:           &historypb.History{Events: []*historypb.HistoryEvent{executionStarted(timerFixtureRun)}},
+	}
+	fail := func(context.Context, string, any, any, *grpc.ClientConn, ...grpc.CallOption) error {
+		return fmt.Errorf("completion rpc failed")
+	}
+	okInvoke := func(context.Context, string, any, any, *grpc.ClientConn, ...grpc.CallOption) error { return nil }
+	if err := javaRequests(context.Background(), "/Poll", &workflowservice.PollWorkflowTaskQueueRequest{}, poll, nil, okInvoke); err != nil {
+		t.Fatal(err)
+	}
+	timerIDs.mu.Lock()
+	timerIDs.byRun[runID].pending = []string{javaTimerID(timerFixtureRun, 2)}
+	timerIDs.mu.Unlock()
+	timer := startTimer("5")
+	completed := &workflowservice.RespondWorkflowTaskCompletedRequest{
+		TaskToken: []byte(token),
+		Commands: []*commandpb.Command{timer, {
+			Attributes: &commandpb.Command_CompleteWorkflowExecutionCommandAttributes{
+				CompleteWorkflowExecutionCommandAttributes: &commandpb.CompleteWorkflowExecutionCommandAttributes{},
+			},
+		}},
+	}
+	err := javaRequests(context.Background(), "/Respond", completed, &workflowservice.RespondWorkflowTaskCompletedResponse{}, nil, fail)
+	if err == nil || !strings.Contains(err.Error(), "completion rpc failed") {
+		t.Fatalf("failed completion: %v", err)
+	}
+	if got := timer.GetStartTimerCommandAttributes().GetTimerId(); got != javaTimerID(timerFixtureRun, 2) {
+		t.Fatalf("timer id %s, want the drawn id", got)
+	}
+	timerIDs.mu.Lock()
+	run, ok := timerIDs.byRun[runID]
+	pending := 0
+	if ok {
+		pending = len(run.pending)
+	}
+	timerIDs.mu.Unlock()
+	if !ok {
+		t.Fatal("a failed completion evicted the run")
+	}
+	if pending != 1 {
+		t.Fatalf("a failed completion consumed the drawn id (%d left)", pending)
+	}
+	if err := javaRequests(context.Background(), "/Respond", completed, &workflowservice.RespondWorkflowTaskCompletedResponse{}, nil, okInvoke); err != nil {
+		t.Fatal(err)
+	}
+	if got := timer.GetStartTimerCommandAttributes().GetTimerId(); got != javaTimerID(timerFixtureRun, 2) {
+		t.Fatalf("retried timer id %s, want the same drawn id", got)
+	}
+	timerIDs.mu.Lock()
+	defer timerIDs.mu.Unlock()
+	if _, ok := timerIDs.byRun[runID]; ok {
+		t.Fatal("a successful closing completion left the run registered")
 	}
 }
 

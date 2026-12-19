@@ -58,6 +58,12 @@ type timerRun struct {
 	// goToJava maps the Go SDK's timer id (the start event's id, in
 	// decimal) to the Java UUID written for it.
 	goToJava map[string]string
+	// pending is the Java ids of timers the workflow has drawn and is
+	// about to send, oldest first. A draw that sends no command is not
+	// queued. rewriteCommands reads them and leaves them; they are
+	// dropped once the completion RPC has succeeded, so a retry of that
+	// RPC still has them.
+	pending []string
 }
 
 func (w *timerWire) run(id string) *timerRun {
@@ -102,14 +108,69 @@ func (w *timerWire) outgoing(req any) error {
 	if err := run.rewriteCommands(cmds); err != nil {
 		return err
 	}
-	// A workflow-closing command is the last use of this run. An
-	// in-flight task keeps the run: the next history still has to
-	// translate the ids this rewrite assigned. A failed rewrite keeps
-	// it too, so the task can be retried against the same mapping.
-	if commandsClose(cmds) {
-		w.evict(run)
-	}
+	// The run stays until the completion RPC succeeds. Evicting here
+	// would make a retry of that RPC fail the task: the token would
+	// have no run, and a StartTimer would be refused.
 	return nil
+}
+
+// pushTimerID queues a timer id the workflow drew for a command it is
+// sending. runID is the current execution's run id, which is how a
+// poll records the run. A dropped timer is not queued.
+func (w *timerWire) pushTimerID(runID, id string) {
+	if runID == "" || id == "" {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	r := w.run(runID)
+	r.pending = append(r.pending, id)
+}
+
+// consumePending drops one queued id per StartTimer of a completion
+// the server accepted. A retry has not called this, so its rewrite
+// still reads the same ids.
+func (w *timerWire) consumePending(req any) {
+	completed, ok := req.(*workflowservice.RespondWorkflowTaskCompletedRequest)
+	if !ok {
+		return
+	}
+	n := 0
+	for _, c := range completed.GetCommands() {
+		if c.GetStartTimerCommandAttributes() != nil {
+			n++
+		}
+	}
+	if n == 0 {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	run := w.byToken[string(completed.GetTaskToken())]
+	if run == nil || len(run.pending) == 0 {
+		return
+	}
+	if n > len(run.pending) {
+		n = len(run.pending)
+	}
+	run.pending = append([]string(nil), run.pending[n:]...)
+}
+
+// evictClosed drops a run whose completion closes the workflow, after
+// that completion has succeeded. A failed rewrite never reaches it, and
+// neither does a completion RPC that failed.
+func (w *timerWire) evictClosed(req any) {
+	completed, ok := req.(*workflowservice.RespondWorkflowTaskCompletedRequest)
+	if !ok || !commandsClose(completed.GetCommands()) {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	run := w.byToken[string(completed.GetTaskToken())]
+	if run == nil {
+		return
+	}
+	w.evict(run)
 }
 
 // incoming translates timer ids in a history the SDK is about to match
@@ -231,11 +292,14 @@ func translateTimerIDs(h *historypb.History) error {
 	return r.fold(h.GetEvents())
 }
 
-// rewriteCommands assigns each StartTimer the Java id of its counter
-// slot and each CancelTimer the id its start was given. next is not
-// stored: the history that comes back counts the same commands. A
-// StartTimer with no original run id fails; without one the Java id
-// cannot be derived, and sending the command would record the Go id.
+// rewriteCommands assigns each StartTimer the Java id the workflow
+// drew for it, or, when none was queued, the id of its counter slot,
+// and each CancelTimer the id its start was given. The queue is not
+// consumed here, and next is not stored: the history that comes back
+// counts the same commands, and a retry of this completion must assign
+// the same ids. A StartTimer with no original run id fails; without
+// one the Java id cannot be derived, and sending the command would
+// record the Go id.
 func (r *timerRun) rewriteCommands(cmds []*commandpb.Command) error {
 	if r.originalRunID == "" {
 		if commandsStartTimer(cmds) {
@@ -247,6 +311,7 @@ func (r *timerRun) rewriteCommands(cmds []*commandpb.Command) error {
 		r.goToJava = map[string]string{}
 	}
 	n := r.next
+	drawn := 0
 	for _, c := range cmds {
 		switch {
 		case c.GetScheduleActivityTaskCommandAttributes() != nil:
@@ -254,6 +319,10 @@ func (r *timerRun) rewriteCommands(cmds []*commandpb.Command) error {
 		case c.GetStartTimerCommandAttributes() != nil:
 			a := c.GetStartTimerCommandAttributes()
 			id := javaTimerID(r.originalRunID, n)
+			if drawn < len(r.pending) {
+				id = r.pending[drawn]
+				drawn++
+			}
 			r.goToJava[a.GetTimerId()] = id
 			a.TimerId = id
 			n++
@@ -369,8 +438,14 @@ func (r *timerRun) timerStarted(e *historypb.HistoryEvent, a *historypb.TimerSta
 	if r.originalRunID == "" {
 		return fmt.Errorf("rt/temporal: timer id %q but the history has no original execution run id", a.GetTimerId())
 	}
-	want := javaTimerID(r.originalRunID, n)
-	r.goToJava[goID] = want
+	// The rewrite already chose this timer's id, from the workflow's
+	// draw when it had one. A history file has no draw to consult, so
+	// it requires the id the events count.
+	want := r.goToJava[goID]
+	if want == "" {
+		want = javaTimerID(r.originalRunID, n)
+		r.goToJava[goID] = want
+	}
 	got := a.GetTimerId()
 	if got != want {
 		return fmt.Errorf("rt/temporal: timer id %q is not the Java SDK's id %q (%s:%d)", got, want, r.originalRunID, n)

@@ -44,6 +44,8 @@ import io.temporal.activity.ActivityMethod;
 import io.temporal.activity.ActivityOptions;
 import io.temporal.api.common.v1.Payload;
 import io.temporal.client.WorkflowClient;
+import io.temporal.failure.ApplicationFailure;
+import io.temporal.failure.CanceledFailure;
 import io.temporal.client.WorkflowOptions;
 import io.temporal.common.RetryOptions;
 import io.temporal.common.converter.DefaultDataConverter;
@@ -130,6 +132,33 @@ public class Recorder {
       if (value.equals("cancel")) {
         Workflow.sleep(Duration.ofHours(1));
         return "cancelled";
+      }
+      // The client cancels during the first sleep. The second sleep
+      // draws a timer id and, because the scope is already cancelled,
+      // drops the command. Its CanceledFailure is not caught.
+      if (value.equals("cancel-continue")) {
+        try {
+          Workflow.sleep(Duration.ofHours(1));
+        } catch (CanceledFailure e) {
+          Workflow.sleep(Duration.ofMillis(1));
+        }
+        return "continued";
+      }
+      if (value.equals("cancel-cause")) {
+        try {
+          Workflow.sleep(Duration.ofHours(1));
+        } catch (CanceledFailure e) {
+          throw ApplicationFailure.newFailureWithCause("wrapped", "wrapped", e);
+        }
+        return "wrapped";
+      }
+      // No client cancel. The execution fails, it does not cancel.
+      if (value.equals("throw-cancel")) {
+        throw new CanceledFailure("not requested");
+      }
+      if (value.equals("throw-wrapped")) {
+        throw ApplicationFailure.newFailureWithCause(
+            "wrapped", "wrapped", new CanceledFailure("not requested"));
       }
       ActivityOptions.Builder options = ActivityOptions.newBuilder().setStartToCloseTimeout(Duration.ofSeconds(5));
       if (activityQueue != null) {

@@ -32,6 +32,10 @@ import (
 type TimerPromise struct {
 	state *workflowState
 	fut   workflow.Future // nil when the timer already completed
+	// canceled is a positive timer drawn after the workflow context was
+	// already cancelled. Java completes that promise locally and sends
+	// no command; fut stays nil, which is also the zero-duration case.
+	canceled bool
 }
 
 // Sleep is Workflow.sleep(Duration).
@@ -48,10 +52,25 @@ func NewTimer(th *java.Thread, d *java.Duration) *TimerPromise {
 	if dur <= 0 {
 		return p
 	}
-	// The string is discarded: the Go SDK names the timer itself.
-	// Consuming the counter here is what keeps a later activity's id
-	// in the slot the Java SDK would give it.
-	s.randomUUID()
+	// Java's ReplayWorkflowContextImpl.newTimer calls randomUUID before
+	// WorkflowStateMachines.newTimer (temporal-sdk 1.38.0, offset 37).
+	// An already-cancelled scope then drops the command
+	// (TimerStateMachine.cancelStartTimerCommand) and completes the
+	// promise with CanceledFailure, in this task, before the commands
+	// are collected. The Go SDK would emit StartTimer and CancelTimer
+	// for that call (CanceledBeforeSent still has a start command), so
+	// it is not called. The id is still drawn: the next command takes
+	// the next slot.
+	id := s.randomUUID()
+	if s.ctx.Err() != nil {
+		p.canceled = true
+		return p
+	}
+	// Replay re-runs this draw. The id was queued when the command was
+	// first sent; queueing it again would give the next timer that slot.
+	if !workflow.IsReplaying(s.ctx) {
+		timerIDs.pushTimerID(workflow.GetInfo(s.ctx).WorkflowExecution.RunID, id)
+	}
 	p.fut = workflow.NewTimer(s.ctx, dur)
 	return p
 }
@@ -69,6 +88,9 @@ func NewTimer(th *java.Thread, d *java.Duration) *TimerPromise {
 // match: the server does not schedule another workflow task for that
 // event alone.
 func (p *TimerPromise) Get(th *java.Thread) any {
+	if p.canceled {
+		panic(canceledByRequest())
+	}
 	if p.fut == nil {
 		return nil
 	}

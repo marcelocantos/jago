@@ -227,6 +227,9 @@ func javaRequests(ctx context.Context, method string, req, reply any, cc *grpc.C
 		return err
 	}
 	timerIDs.incoming(req, reply)
+	// After the RPC, so a retry still finds the run and its drawn ids.
+	timerIDs.consumePending(req)
+	timerIDs.evictClosed(req)
 	return nil
 }
 

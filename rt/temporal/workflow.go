@@ -75,8 +75,7 @@ type workflowState struct {
 // ids are set on the command. A timer id is not: the Go SDK names a
 // timer with the command's event id, and javaRequests rewrites that
 // to this UUID on the way out. Sleep and NewTimer call randomUUID for
-// a positive duration so the counter stays aligned, and discard the
-// string.
+// a positive duration, including one whose command is then dropped.
 func (s *workflowState) randomUUID() string {
 	id := s.runID + ":" + strconv.FormatInt(s.ids, 10)
 	s.ids++
@@ -134,13 +133,31 @@ func Run[R any](ctx workflow.Context, body func(th *java.Thread) R) (r R, err er
 			// A CanceledFailure while the workflow was not cancelled
 			// fails the workflow, as Java does when isCancelRequested
 			// is false.
-			if _, isCancel := caught.(*CanceledFailure); isCancel && temporal.IsCanceledError(ctx.Err()) {
+			// isCanceledCause walks getCause. A CanceledFailure wrapped in
+			// another TemporalFailure is still a cancel, and one thrown
+			// while the workflow was not cancelled fails it.
+			if canceledInChain(caught) && temporal.IsCanceledError(ctx.Err()) {
 				je.cause = temporal.NewCanceledError()
 			}
 			err = je
 		}
 	}()
 	return body(th), nil
+}
+
+// canceledInChain is WorkflowExecutionHandler.isCanceledCause
+// (temporal-sdk 1.38.0): true when t or any cause is a CanceledFailure.
+// A cause that points at an earlier throwable is not followed twice.
+func canceledInChain(t java.Throwable) bool {
+	seen := map[java.Throwable]bool{}
+	for t != nil && !seen[t] {
+		if _, ok := t.(*CanceledFailure); ok {
+			return true
+		}
+		seen[t] = true
+		t = t.GetCause()
+	}
+	return false
 }
 
 // Replay replays each history file (Temporal's JSON form, as the server

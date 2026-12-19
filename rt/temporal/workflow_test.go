@@ -125,11 +125,68 @@ func flowBody(th *java.Thread, value string) string {
 		Sleep(th, java.DurationOfHours(1))
 		return "cancelled"
 	}
+	// The client cancels during the first sleep. The catch runs with
+	// the workflow context already cancelled. The second sleep draws a
+	// timer id and sends nothing; its CanceledFailure is not caught,
+	// so the execution cancels. Returning a value here would complete
+	// on the Go SDK and cancel on the JVM.
+	if value == "cancel-continue" {
+		catchCancel(func() { Sleep(th, java.DurationOfHours(1)) })
+		Sleep(th, java.DurationOfMillis(1))
+		return "continued"
+	}
+	// The caught cancel's cause is wrapped and thrown again. Java
+	// cancels whenever the client asked, whatever the exception is.
+	// The Go side cancels because the cause chain holds a
+	// CanceledFailure and the context is cancelled.
+	if value == "cancel-cause" {
+		rethrowWrapped(func() { Sleep(th, java.DurationOfHours(1)) })
+		return "wrapped"
+	}
+	// No client cancel. A CanceledFailure the workflow throws itself
+	// fails the execution, and so does one that is only a cause.
+	if value == "throw-cancel" {
+		panic(canceledFailure("not requested"))
+	}
+	if value == "throw-wrapped" {
+		panic(applicationFailure("wrapped", "wrapped", canceledFailure("not requested")))
+	}
 	greeted := flowGreet(th, value)
 	if value == "then-sleep" || value == "timer-act-timer" {
 		Sleep(th, java.DurationOfMillis(1))
 	}
 	return greeted
+}
+
+// catchCancel swallows a CanceledFailure from fn and re-panics anything else.
+func catchCancel(fn func()) {
+	defer func() {
+		p := recover()
+		if p == nil {
+			return
+		}
+		if _, ok := java.Caught(p).(*CanceledFailure); !ok {
+			panic(p)
+		}
+	}()
+	fn()
+}
+
+// rethrowWrapped catches a CanceledFailure from fn and throws it as the
+// cause of an ApplicationFailure. Any other panic is left as it was.
+func rethrowWrapped(fn func()) {
+	defer func() {
+		p := recover()
+		if p == nil {
+			return
+		}
+		caught := java.Caught(p)
+		if _, ok := caught.(*CanceledFailure); !ok {
+			panic(p)
+		}
+		panic(applicationFailure("wrapped", "wrapped", caught))
+	}()
+	fn()
 }
 
 func flowGreet(th *java.Thread, value string) string {
@@ -742,6 +799,145 @@ func cancelSleep(t *testing.T, ctx context.Context, cp, id string, goes bool) te
 		t.Fatal(err)
 	}
 	return h
+}
+
+func TestCanceledInChainWalksTheCause(t *testing.T) {
+	if !canceledInChain(canceledByRequest()) {
+		t.Fatal("a CanceledFailure is a cancel cause")
+	}
+	wrapped := applicationFailure("wrapped", "wrapped", canceledByRequest())
+	if !canceledInChain(wrapped) {
+		t.Fatal("a CanceledFailure cause was not walked")
+	}
+	if canceledInChain(applicationFailure("wrapped", "wrapped", nil)) {
+		t.Fatal("an application failure with no cause is a cancel")
+	}
+}
+
+// TestCancelContinueMatchesJVM sleeps, takes a client cancel, catches
+// it, and sleeps again. The second sleep's CanceledFailure is not
+// caught. Java draws an id for that timer and sends no command; the
+// execution cancels with one timer. A seeded id fails both replayers.
+func TestCancelContinueMatchesJVM(t *testing.T) {
+	matchClosed(t, "cancel-continue", "EVENT_TYPE_WORKFLOW_EXECUTION_CANCELED", true, true, 1)
+}
+
+// TestCancelCauseMatchesJVM wraps the caught cancel and throws that.
+// The client did ask, so both SDKs cancel. The cause walk is what makes
+// the Go side a cancellation rather than an application failure.
+func TestCancelCauseMatchesJVM(t *testing.T) {
+	matchClosed(t, "cancel-cause", "EVENT_TYPE_WORKFLOW_EXECUTION_CANCELED", true, true, 1)
+}
+
+// TestThrownCancelFailsTheWorkflow is a CanceledFailure the workflow
+// throws with no client cancel. The execution fails.
+func TestThrownCancelFailsTheWorkflow(t *testing.T) {
+	matchClosed(t, "throw-cancel", "EVENT_TYPE_WORKFLOW_EXECUTION_FAILED", false, false, 0)
+}
+
+// TestUnsolicitedCancelCauseFailsTheWorkflow is an ApplicationFailure
+// whose cause is a CanceledFailure, with no client cancel. Walking the
+// cause must not turn that into a cancellation.
+func TestUnsolicitedCancelCauseFailsTheWorkflow(t *testing.T) {
+	matchClosed(t, "throw-wrapped", "EVENT_TYPE_WORKFLOW_EXECUTION_FAILED", false, false, 0)
+}
+
+func matchClosed(t *testing.T, input, terminal string, cancel, seed bool, timers int) {
+	t.Helper()
+	cp := fixtureClasspath(t)
+	ctx, stop := context.WithTimeout(context.Background(), 8*time.Minute)
+	defer stop()
+	jvm1 := runFlow(t, ctx, cp, input, input, false, cancel, terminal)
+	jvm2 := runFlow(t, ctx, cp, input, input, false, cancel, terminal)
+	got := runFlow(t, ctx, cp, input, input, true, cancel, terminal)
+	if n := countEvents(jvm1, "EVENT_TYPE_TIMER_STARTED"); n != timers {
+		t.Errorf("%s JVM started %d timers, want %d", input, n, timers)
+	}
+	if n := countEvents(got, "EVENT_TYPE_TIMER_STARTED"); n != timers {
+		t.Errorf("%s Go started %d timers, want %d", input, n, timers)
+	}
+	cmp := temporaltest.Compare(jvm1, jvm2, got)
+	for _, d := range cmp.Diffs {
+		t.Errorf("%s: %s", input, d)
+	}
+	if len(cmp.Diffs) > 0 {
+		t.Logf("jvm: %s", eventTypes(jvm1))
+		t.Logf("go:  %s", eventTypes(got))
+	}
+	t.Logf("%s: %d events, %d fields compared exactly, %d noise, %d set aside", input, cmp.Events, cmp.Compared, len(cmp.Noise), len(cmp.SetAside))
+	if err := replayFlow(t, jvm1, flowBody); err != nil {
+		t.Errorf("the Go workflow does not replay the JVM's %s history: %v", input, err)
+	}
+	out, err := replayOnJVM(t, cp, got)
+	if err != nil || !strings.Contains(out, "REPLAY ok") {
+		t.Errorf("the JVM does not replay the Go %s history: %v\n%s", input, err, out)
+	}
+	if !seed {
+		return
+	}
+	if err := replayFlow(t, plantTimerIDs(t, jvm1), flowBody); err == nil || !strings.Contains(err.Error(), "seeded-timer-id") {
+		t.Errorf("seed: a %s JVM history with a changed timer id: %v", input, err)
+	}
+	if out, err := replayOnJVM(t, cp, plantTimerIDs(t, got)); err == nil || !strings.Contains(out, "seeded-timer-id") {
+		t.Errorf("seed: a %s Go history with a changed timer id: %v\n%s", input, err, out)
+	}
+}
+
+func runFlow(t *testing.T, ctx context.Context, cp, id, input string, goes, cancel bool, terminal string) temporaltest.Run {
+	t.Helper()
+	server, err := temporaltest.Start(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer server.Stop()
+	c, err := Dial(ctx, &ClientOptions{Target: server.Target, JDK: webjava.JDK()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	if goes {
+		w := c.NewWorker("fixture")
+		w.RegisterWorkflow("PublicFlow", flow(flowBody))
+		if err := w.Start(); err != nil {
+			t.Fatal(err)
+		}
+		defer w.Stop()
+	} else {
+		j, err := startJVM(cp, "workflow-worker", server.Target, activityQueue)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.stop()
+		if _, err := j.await("WORKER ready"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := c.SDK().ExecuteWorkflow(ctx, client.StartWorkflowOptions{ID: id, TaskQueue: "fixture"}, "PublicFlow", input); err != nil {
+		t.Fatal(err)
+	}
+	if cancel {
+		if _, err := waitForEvent(ctx, server, id, "EVENT_TYPE_TIMER_STARTED"); err != nil {
+			t.Fatal(err)
+		}
+		if err := c.SDK().CancelWorkflow(ctx, id, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h, err := waitForEvent(ctx, server, id, terminal)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h
+}
+
+func countEvents(h temporaltest.Run, typ string) int {
+	n := 0
+	for _, ev := range h.Events {
+		if ev["eventType"] == typ {
+			n++
+		}
+	}
+	return n
 }
 
 func waitForEvent(ctx context.Context, server *temporaltest.Server, id, want string) (temporaltest.Run, error) {

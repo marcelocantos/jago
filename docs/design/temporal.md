@@ -271,13 +271,15 @@ gives no way to set it. `javaRequests`, the worker's gRPC interceptor,
 rewrites an outgoing `StartTimer` and `CancelTimer` to the Java UUID
 and translates `TimerStarted`, `TimerFired` and `TimerCanceled` back
 to the event-id string before the SDK matches them. The counter is
-counted from the history, not stored with the command: storing it
-would count the same command twice when those events come back.
-Replay does the same translation in process (`translateTimerIDs`),
-because `WorkflowReplayer` does not go through gRPC. It checks the
-stored id against the Java UUID first and leaves a different id
-untranslated, so a seeded change fails naming that id. The JVM's
-`WorkflowReplayer` checks the same equality.
+not stored with the command: storing it would count the same command
+twice when those events come back. A timer the workflow sends is
+given the id it drew. Replay does the same translation in process
+(`translateTimerIDs`), because `WorkflowReplayer` does not go through
+gRPC. A history file has no record of a draw that never became an
+event, so replay requires each stored id to be the UUID for the slot
+the events count, and leaves a different id untranslated. A seeded
+change fails naming that id. The JVM's `WorkflowReplayer` checks the
+same equality.
 
 `newTimer(Duration, TimerOptions)` stays unmodelled: a summary is
 user metadata the one-argument call does not write.
@@ -292,13 +294,18 @@ history against that derivation. The set is every counter value up to
 the number of events, not the slot; a timer in the wrong slot still
 has the form, and replay is what rejects it.
 
-A timer or an activity that workflow code draws and then cancels
-before its command is sent does not consume a counter slot: the
-command never reaches the server, and the next id takes that slot.
-Sending the command anyway, or skipping one the other SDK sent,
-shifts every later id. Replay catches it. The stored id is not the
-UUID for the slot the history counted, and the replayer names the
-stored id.
+A timer drawn while the workflow context is already cancelled
+consumes a counter slot and sends no command. Java's `newTimer`
+calls `WorkflowStateMachines.randomUUID` before
+`WorkflowStateMachines.newTimer`, and an already-cancelled scope
+drops the command (`TimerStateMachine.cancelStartTimerCommand`)
+before the task's commands are collected. The Go SDK would send
+`StartTimer` and `CancelTimer` for that call, so `NewTimer` does not
+call it: it draws the id, and `Promise.get` throws `CanceledFailure`
+("Canceled by request") at once. The dropped draw is not an event, so
+a counter taken from the history cannot see it. A timer that is sent
+takes the id the workflow drew. An activity scheduled after that draw
+takes the next id, because the stub draws from the same counter.
 
 **The rule: provenance.** A value workflow code reads must come from
 the workflow's history: its arguments, its activities' results and

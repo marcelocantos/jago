@@ -6,7 +6,9 @@ package temporal
 import (
 	"fmt"
 
+	commonpb "go.temporal.io/api/common/v1"
 	failurepb "go.temporal.io/api/failure/v1"
+	"go.temporal.io/sdk/converter"
 
 	"github.com/marcelocantos/jago/rt/java"
 )
@@ -109,6 +111,50 @@ func canceledByRequest() java.Throwable {
 			CanceledFailureInfo: &failurepb.CanceledFailureInfo{},
 		},
 	})
+}
+
+// canceledFailure is CanceledFailure(String). The one-argument
+// constructor stores a null detail (temporal-sdk 1.38.0), which
+// exceptionToFailure writes as one binary/null payload, with source
+// JavaSDK. A timer cancelled by request does not use this: its failure
+// carries no details and is not the workflow's failure.
+func canceledFailure(message string) java.Throwable {
+	return failureThrowable(&failurepb.Failure{
+		Message: message,
+		Source:  "JavaSDK",
+		FailureInfo: &failurepb.Failure_CanceledFailureInfo{
+			CanceledFailureInfo: &failurepb.CanceledFailureInfo{Details: nullPayloads()},
+		},
+	})
+}
+
+// applicationFailure is ApplicationFailure.newFailureWithCause with no
+// detail values: type and message, source JavaSDK, no details payload.
+// cause may be nil.
+func applicationFailure(message, typeName string, cause java.Throwable) java.Throwable {
+	var causeProto *failurepb.Failure
+	if cause != nil {
+		tf, ok := cause.(temporalFailure)
+		if !ok || tf.As_TemporalFailure().failure == nil {
+			panic(fmt.Sprintf("rt/temporal: application failure cause %T has no failure", cause))
+		}
+		causeProto = tf.As_TemporalFailure().failure
+	}
+	return failureThrowable(&failurepb.Failure{
+		Message: message,
+		Source:  "JavaSDK",
+		Cause:   causeProto,
+		FailureInfo: &failurepb.Failure_ApplicationFailureInfo{
+			ApplicationFailureInfo: &failurepb.ApplicationFailureInfo{Type: typeName},
+		},
+	})
+}
+
+// nullPayloads is one NullPayloadConverter payload: binary/null, no data.
+func nullPayloads() *commonpb.Payloads {
+	return &commonpb.Payloads{Payloads: []*commonpb.Payload{{
+		Metadata: map[string][]byte{converter.MetadataEncoding: []byte(encodingNull)},
+	}}}
 }
 
 // failureThrowable is the Java SDK's DefaultFailureConverter.

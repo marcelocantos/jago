@@ -1,9 +1,9 @@
 # Kafka: converting spring-kafka `@KafkaListener` operations
 
-Written on 18 December 2026 for 🎯T45. The owner's work service has one
-Kafka entry point, a `@KafkaListener`; without this note's pack it would
-be "would not convert" once the rest of its report completes (work-report
-ledger, E9). Evidence is marked by kind: **measured** (run here),
+Written on 18 December 2026 for 🎯T45. A production Spring/Kafka service
+may have a `@KafkaListener` entry point; without this note's pack it
+would be "would not convert" once the rest of its report completes.
+Evidence is marked by kind: **measured** (run here),
 **sourced** (read from a jar, a licence or documentation), **judgement**.
 
 ## 1. The library

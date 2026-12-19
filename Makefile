@@ -2,7 +2,7 @@
 # A go.work in the parent directory does not list this module.
 export GOWORK := off
 
-.PHONY: all build test vet gate closure-check release-cross-build
+.PHONY: all build test vet gate closure-check release-cross-build confidential-check
 
 all: build
 
@@ -50,7 +50,7 @@ closure-check:
 	go test ./internal/closure ./internal/classfile
 
 # Binaries this release ships. darwin/amd64 is the Intel half of the
-# work-laptop universal binary; the other three are the release
+# macOS universal binary; the other three are the release
 # platforms. blake2b's amd64 file imports golang.org/x/sys/cpu, which
 # an arm64 tidy never records, so go.sum can miss it until one of
 # these builds. -mod=readonly fails instead of filling the sum in.
@@ -66,10 +66,17 @@ release-cross-build:
 			go build -mod=readonly -o /dev/null ./cmd/jago; \
 	done
 
+# Cheap confidentiality scan: tracked files against the local term list
+# at ~/.config/jago/confidential-terms (mode 600). The list is never
+# committed. Runs first so a leak fails in seconds, before the suite.
+confidential-check:
+	scripts/confidential-check.sh
+
 # The standing gate: everything that can be checked without the
 # corpus. Long; run it detached (cv -d -pool default -label gate gate).
-# The cross-build is first: a missing sum fails in seconds, before
-# the suite. baseline-check refuses a floor, a typical time or a
+# confidential-check is first: a leak fails in seconds, before the
+# suite. The cross-build is next: a missing sum fails in seconds.
+# baseline-check refuses a floor, a typical time or a
 # volume counter that was loosened without a logged reason
 # (cvfile.baseline.json).
 gate:
@@ -79,6 +86,7 @@ gate:
 		test -z "$$(git status --porcelain)" || { echo "gate needs a clean checkout" >&2; exit 1; }; \
 		test -z "$$JAGO_SECURITY_CONFIG$$JAGO_SECURITY_BOOT$$JAGO_SECURITY_DIFF_BOOT$$JAGO_SECURITY_DIFF_PAIRS$$JAGO_SECURITY_PROBE_BOOTS$$JAGO_SECURITY_TRACK_ONLY$$JAGO_SECURITY_WRITE_REFUSALS" || \
 			{ echo "remove security test selectors before gating" >&2; exit 1; }; \
+		$(MAKE) confidential-check; \
 		$(MAKE) release-cross-build closure-check vet oracle-fixture test; \
 		cv -baseline-check; \
 		test "$$(git rev-parse HEAD)" = "$$head" && test -z "$$(git status --porcelain)" || \

@@ -173,7 +173,35 @@ func TestNamesSpringMatchesRefused(t *testing.T) {
 	refusedNaming(t, a, "UTF-8", binding{nil, form.Input{URIVars: map[string]string{"city": "\xff"}}})
 }
 
-// getSuppressedFields, where the names are plain.
+// setAllowedFields canonicalises its own list, so a list that quotes a
+// key permits every spelling of it: Spring 7.1 binds each of these.
+func TestQuotedAllowedFields(t *testing.T) {
+	_, today := load(t)
+	a := newApp(t, config(newJDK()), today)
+	for _, list := range []string{"address['city']", `address["city"]`, "address[city]"} {
+		allowed := []string{"firstName", list}
+		for _, name := range []string{"address[city]", "address['city']", `address["city"]`, "!address[city]"} {
+			refusedNaming(t, a, "address[city]", binding{allowed, param(name)})
+		}
+	}
+	// Spring strips one [] and binds the path that is left.
+	for _, list := range []string{"address[]", "address['']"} {
+		refusedNaming(t, a, "address[]", binding{[]string{list}, param("address[][]")})
+		dropped(t, a, binding{[]string{"firstName"}, param("address[][]")})
+	}
+	// Spring keeps a quote that is part of the key, so these are two
+	// fields to it, and neither permits the other.
+	dropped(t, a, binding{[]string{"address['ci]ty']"}, param("address[ci]")})
+	// The caller's list is not rewritten under it.
+	list := []string{"address['city']"}
+	bindOwner(a, binding{list, param("x")})
+	if list[0] != "address['city']" {
+		t.Errorf("the caller's list became %q", list)
+	}
+}
+
+// getSuppressedFields: the canonical name, and nothing for a name that is
+// no property path (Spring 7.1's WebDataBinder, allowing only firstName).
 func TestSuppressedFields(t *testing.T) {
 	_, today := load(t)
 	a := newApp(t, config(newJDK()), today)
@@ -185,28 +213,31 @@ func TestSuppressedFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := res.SuppressedFields()
-	if want := []string{"", "FirstName", "o'b", "ownerId", "userAgent", "zip"}; err != nil || !slices.Equal(got, want) {
-		t.Errorf("suppressed %q, %v; Spring %q", got, err, want)
+	if got, want := res.SuppressedFields(), []string{"", "FirstName", "o'b", "ownerId", "userAgent", "zip"}; !slices.Equal(got, want) {
+		t.Errorf("suppressed %q, Spring %q", got, want)
 	}
-	// A well-formed path is recorded as sent.
-	_, res, err = bindOwner(a, binding{[]string{"firstName"}, form.Input{Params: url.Values{"pets[0].name": {""}, "firstName.x": {""}}}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	got, err = res.SuppressedFields()
-	if want := []string{"firstName.x", "pets[0].name"}; err != nil || !slices.Equal(got, want) {
-		t.Errorf("suppressed %q, %v; Spring %q", got, err, want)
-	}
-	// Spring rewrites or omits other paths; that is not modelled.
-	_, res, err = bindOwner(a, binding{[]string{"firstName"}, param("address['city']")})
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = res.SuppressedFields()
-	var n *form.NotImplementedError
-	if !errors.As(err, &n) || !strings.Contains(err.Error(), "address['city']") {
-		t.Errorf("suppressed path: %v", err)
+	for name, want := range map[string]string{
+		"pets[0].name": "pets[0].name", "firstName.x": "firstName.x", "address[city]": "address[city]",
+		"address['city']": "address[city]", `address["city"]`: "address[city]", "address['']": "address[]",
+		"address['a']['b']": "address[a][b]", "x['a'].y['b']": "x[a].y[b]", "['city']": "[city]",
+		"address['a]b']": "address['a]b']", "a[x[y]]": "a[x[y]]",
+		// No property path: dropped, and not recorded.
+		"address['city']x": "-", "address['city]": "-", "address[city']": "-", "address[']": "-",
+		"a['b'": "-", "a['b']]": "-", "a.": "-", "a[": "-", "city.": "-", "a..b": "-", ".a": "-", "a]": "-",
+		"!address[city]": "-", "!address['city']": "-", "_address['city']": "-",
+	} {
+		_, res, err := bindOwner(a, binding{[]string{"firstName"}, param(name)})
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		got := "-"
+		if s := res.SuppressedFields(); len(s) > 0 {
+			got = strings.Join(s, ",")
+		}
+		if got != want {
+			t.Errorf("%s: suppressed %s, Spring %s", name, got, want)
+		}
 	}
 }
 

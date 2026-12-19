@@ -293,13 +293,21 @@ func values(in Input) pvs {
 
 // special applies one of WebDataBinder's three spellings: a name that
 // match recognises stands for field when field is allowed, writable and
-// not otherwise present; the special name itself is dropped.
-func (b *Binder) special(in pvs, match func(string) (string, bool), value func(pv) pv) pvs {
+// not otherwise present; the special name itself is dropped. Spring asks
+// the allowed fields here about the field as sent, not its canonical
+// form, and so does this.
+//
+// What is left of a name may be a property path ("address[][]" leaves
+// "address[]"), which Spring would bind where it is allowed: refused.
+func (b *Binder) special(in pvs, match func(string) (string, bool), value func(pv) pv) (pvs, error) {
 	out := slices.Clone(in)
 	for _, v := range in {
 		field, ok := match(v.name)
 		if !ok {
 			continue
+		}
+		if isPath(field) && b.allows(field) {
+			return nil, notImplemented("binding the nested property %q of %s (sent as %q)", field, b.Class.Name, v.name)
 		}
 		if p := b.Class.property(field); b.allows(field) && p != nil && p.Set != nil && !out.has(field) {
 			n := value(v)
@@ -308,7 +316,7 @@ func (b *Binder) special(in pvs, match func(string) (string, bool), value func(p
 		}
 		out = slices.DeleteFunc(out, func(o pv) bool { return o.name == v.name })
 	}
-	return out
+	return out, nil
 }
 
 func (b *Binder) allows(name string) bool {
@@ -339,8 +347,8 @@ func (b *Binder) screen(name string) error {
 		core = bare
 	}
 	if isPath(core) {
-		if b.allows(canonical(core)) {
-			return notImplemented("binding the nested property %q of %s (sent as %q)", canonical(core), b.Class.Name, name)
+		if path := canonicalName(core); b.allows(path) {
+			return notImplemented("binding the nested property %q of %s (sent as %q)", path, b.Class.Name, name)
 		}
 		return nil
 	}
@@ -359,10 +367,6 @@ func (b *Binder) screen(name string) error {
 // isPath reports a name Spring reads as more than one property's name.
 func isPath(name string) bool { return strings.ContainsAny(name, ".[]") }
 
-// canonical is Spring's canonical property name: the quotes of a key
-// removed.
-var canonical = strings.NewReplacer("['", "[", "']", "]", `["`, "[", `"]`, "]").Replace
-
 // get is a property's value with either spelling of null as nil.
 func (e *Env) get(get func(any) any, bean any) any {
 	v := get(bean)
@@ -380,11 +384,16 @@ func (e *Env) Bind(b Binder, target any, in Input, locale string) (*Result, erro
 	if strings.HasPrefix(strings.ToLower(in.ContentType), "multipart/") {
 		return nil, notImplemented("binding a %s request", in.ContentType)
 	}
-	for _, a := range b.Allowed {
+	// As setAllowedFields does: what is compared with a canonical name
+	// must be canonical too.
+	allowed := make([]string, len(b.Allowed))
+	for i, a := range b.Allowed {
 		if strings.Contains(a, "*") {
 			return nil, notImplemented("the allowed-fields pattern %q", a)
 		}
+		allowed[i] = canonicalName(a)
 	}
+	b.Allowed = allowed
 	for name, value := range in.URIVars {
 		if !utf8.ValidString(value) {
 			return nil, notImplemented("binding path variable %q, which is not valid UTF-8", name)
@@ -406,15 +415,32 @@ func (e *Env) Bind(b Binder, target any, in Input, locale string) (*Result, erro
 			return nil, err
 		}
 	}
-	all = b.special(all, func(n string) (string, bool) { return strings.CutPrefix(n, "!") }, asIs)
-	// A field marker without its field stands for the empty value, which
-	// for the types converted here is null.
-	all = b.special(all, func(n string) (string, bool) { return strings.CutPrefix(n, "_") }, func(pv) pv { return pv{} })
-	all = b.special(all, func(n string) (string, bool) { return strings.CutSuffix(n, "[]") }, asIs)
+	// checkFieldDefaults, checkFieldMarkers, adaptEmptyArrayIndices.
+	for _, rewrite := range []struct {
+		match func(string) (string, bool)
+		value func(pv) pv
+	}{
+		{func(n string) (string, bool) { return strings.CutPrefix(n, "!") }, asIs},
+		// A field marker without its field stands for the empty value,
+		// which for the types converted here is null.
+		{func(n string) (string, bool) { return strings.CutPrefix(n, "_") }, func(pv) pv { return pv{} }},
+		{func(n string) (string, bool) { return strings.CutSuffix(n, "[]") }, asIs},
+	} {
+		var err error
+		if all, err = b.special(all, rewrite.match, rewrite.value); err != nil {
+			return nil, err
+		}
+	}
 
 	for _, v := range all {
-		if !b.allows(v.name) {
-			r.suppressed = append(r.suppressed, v.name) // neither bound nor an error
+		// checkAllowedFields compares, and records, the canonical name;
+		// what is no property path it drops unrecorded.
+		path, ok := propertyPath(v.name)
+		if !ok {
+			continue
+		}
+		if !b.allows(path) {
+			r.suppressed = append(r.suppressed, path) // neither bound nor an error
 			continue
 		}
 		p := b.Class.property(v.name)

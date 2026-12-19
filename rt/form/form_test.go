@@ -307,11 +307,6 @@ func (a *app) compareErrors(res *form.Result, want []jvmError) error {
 	return nil
 }
 
-// oddPaths are the recorded requests with a disallowed name Spring
-// rewrites or omits in getSuppressedFields, which rt/form refuses.
-var oddPaths = []string{"owner-new-name-b", "owner-new-name-c", "owner-new-name-d",
-	"owner-new-name-j", "owner-new-name-k", "owner-new-name-l"}
-
 // bound is one request replayed: the model objects and their results.
 type bound struct {
 	results []*form.Result
@@ -419,22 +414,13 @@ func (a *app) replay(t testing.TB, r *recording) (*bound, error) {
 			if err := a.compareErrors(res, e.BindingResults[0].Errors); err != nil {
 				return fmt.Errorf("%s: %w", at, err)
 			}
-			got, err := res.SuppressedFields()
+			got := res.SuppressedFields()
 			jvm := slices.Clone(e.BindingResults[0].Suppressed)
 			slices.Sort(jvm)
-			var refusal *form.NotImplementedError
-			switch odd := slices.Contains(oddPaths, r.Name); {
-			case odd && errors.As(err, &refusal):
-				a.tally[at+": suppressed fields refused"]++
-			case err != nil:
-				return fmt.Errorf("%s: %w", at, err)
-			case odd:
-				return fmt.Errorf("%s: suppressed fields of an odd path not refused: %q", at, got)
-			case !slices.Equal(got, jvm):
+			if !slices.Equal(got, jvm) {
 				return fmt.Errorf("%s: suppressed fields: go %q, jvm %q", at, got, jvm)
-			default:
-				a.tally[at+": suppressed lists compared"]++
 			}
+			a.tally[at+": suppressed lists compared"]++
 		} else if strings.Contains(path, "/pets/new") && r.Request.Method == "POST" {
 			return fmt.Errorf("%s: no BindingResult recorded", at)
 		}

@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Command mutate seeds one fault at a time into rt/form (and what it
-// relies on) and requires the named test to fail for each. It builds
-// through go test -overlay, so the tree is never edited. Run it from the
-// module root:
+// relies on) and requires the named test to fail for each. Every named
+// test must first pass on the tree as it is. A fault is caught only by
+// that test's own failure: a timeout, a build that fails, another test's
+// failure or a test that did not run is an error. It builds through go
+// test -overlay, so the tree is never edited. Run it from the module
+// root:
 //
 //	make form-mutate
 //
@@ -14,21 +17,38 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"sync"
 )
 
 type mutation struct {
 	name, file, old, new string
-	// test is the -run pattern that must fail; "" is the replay of the
-	// JVM's recording.
-	test string
+	// test is the test, or subtest, that must fail; "" is the replay of
+	// the JVM's recording. pkg is its package, rt/form where empty.
+	test, pkg string
 }
+
+func (m mutation) target() target {
+	t := target{m.pkg, m.test}
+	if t.pkg == "" {
+		t.pkg = "./rt/form"
+	}
+	if t.test == "" {
+		t.test = replay
+	}
+	return t
+}
+
+// target is one test of one package.
+type target struct{ pkg, test string }
 
 const replay = "TestPetClinicFormsMatchTheJVM/null_String_as_nil"
 
@@ -57,7 +77,7 @@ var mutations = []mutation{
 	{name: "repeated String takes the first", file: formGo, old: "if p.Convert.text && len(v.values) > 1 {", new: "if false {"},
 	{name: "repeated date takes all", file: formGo, old: "if p.Convert.text && len(v.values) > 1 {", new: "if len(v.values) > 1 {"},
 	{name: "long rejected value not cut", file: formGo, old: "if len(u) <= 100 {", new: "if len(u) <= 100000 {"},
-	{name: "allowed fields not enforced", file: formGo, old: "if !b.allows(v.name) {", new: "if false {"},
+	{name: "allowed fields not enforced", file: formGo, old: "if !b.allows(path) {", new: "if false {"},
 	{name: "blank is a conversion failure", file: formGo, old: "case null:\n\t\t\t\treturn nil, true",
 		new: "case null:\n\t\t\t\treturn nil, false"},
 	{name: "@Valid ignored: always validate", file: formGo, old: "if b.Valid {", new: "if true {"},
@@ -76,7 +96,7 @@ var mutations = []mutation{
 	{name: "header bytes read as UTF-8", file: formGo, old: "v.values = append(v.values, latin1(o.Value))",
 		new: "v.values = append(v.values, o.Value)"},
 	{name: "invalid UTF-8 parameter bound", file: formGo, old: "if !utf8.ValidString(name) || ", new: "if false && "},
-	{name: "suppressed fields not recorded", file: formGo, old: "r.suppressed = append(r.suppressed, v.name)", new: "_ = r"},
+	{name: "suppressed fields not recorded", file: formGo, old: "r.suppressed = append(r.suppressed, path)", new: "_ = r"},
 	{name: "hidden id shows nothing", file: result, old: "return fmt.Sprint(v)", new: `return ""`},
 
 	// Against the refusals and the JVM's tables.
@@ -92,40 +112,85 @@ var mutations = []mutation{
 	{name: "markers not stripped before the nested check", file: formGo, test: "TestNestedPathsRefused",
 		old: `bare := strings.TrimSuffix(strings.TrimLeft(core, "!_"), "[]")`, new: "bare := core"},
 	{name: "an allowed-fields list skips the nested check", file: formGo, test: "TestNestedPathsRefused",
-		old: "if b.allows(canonical(core)) {", new: "if len(b.Allowed) == 0 {"},
+		old: "if path := canonicalName(core); b.allows(path) {", new: "if path := canonicalName(core); len(b.Allowed) == 0 {"},
 	{name: "first-letter case variants dropped", file: formGo, test: "TestNamesSpringMatchesRefused",
 		old: "p != nil && p.Set != nil {\n\t\t\treturn", new: "p != nil && false {\n\t\t\treturn"},
 	{name: "a year cut at 18 digits", file: timefmt, test: "TestLongSignedYear",
 		old: "total = total*10 + uint64(ch-'0')",
 		new: "if pos-position > 18 {\n\t\t\t\tpos--\n\t\t\t\tbreak\n\t\t\t}\n\t\t\ttotal = total*10 + uint64(ch-'0')"},
+	{name: "a padded count written as spelled", file: javaRE, test: "TestPatternsAsHibernate",
+		old: "b.WriteString(count)", new: "_ = count\n\t\t\t\tb.WriteString(string(s[i : end+1]))"},
+	{name: "the allowed-fields list compared as spelled", file: formGo, test: "TestQuotedAllowedFields",
+		old: "allowed[i] = canonicalName(a)", new: "allowed[i] = a"},
+	{name: "a path left by one marker dropped", file: formGo, test: "TestQuotedAllowedFields",
+		old: "if isPath(field) && b.allows(field) {", new: "if false {"},
+	{name: "a parsed field that makes no time not range-checked", file: timefmt, pkg: "./rt/json", test: "TestResolveAsJDK",
+		old: "if err := check(field, p.val[field]); err != nil {", new: "if err := (*DateTimeError)(nil); err != nil {"},
+	{name: "a parsed weekday not compared", file: timefmt, pkg: "./rt/json", test: "TestResolveAsJDK",
+		old: "conflict(fDayOfWeek, floorMod(r.Date.EpochDay()+3, 7)+1,", new: "conflict(fDayOfWeek, p.val[fDayOfWeek],"},
+}
+
+// parallel runs f over 0..n-1, a few at a time: each run is a build and
+// a short test, and they share only the build cache.
+func parallel(n int, f func(int)) {
+	slots := make(chan struct{}, 4)
+	var wg sync.WaitGroup
+	for i := range n {
+		wg.Add(1)
+		slots <- struct{}{}
+		go func() {
+			defer func() { <-slots; wg.Done() }()
+			f(i)
+		}()
+	}
+	wg.Wait()
+}
+
+// baseline runs every test the mutations name on the tree as it is, and
+// returns what stops any of them from being evidence.
+func baseline() []string {
+	var targets []target
+	for _, m := range mutations {
+		if t := m.target(); !slices.Contains(targets, t) {
+			targets = append(targets, t)
+		}
+	}
+	problems := make([]string, len(targets))
+	parallel(len(targets), func(i int) {
+		t := targets[i]
+		if got, err := goTest("", t.pkg, t.test); err != nil {
+			problems[i] = fmt.Sprintf("%s %s: %v", t.pkg, t.test, err)
+		} else if got != passed {
+			problems[i] = fmt.Sprintf("%s %s fails with no fault seeded", t.pkg, t.test)
+		}
+	})
+	return slices.DeleteFunc(problems, func(p string) bool { return p == "" })
 }
 
 func main() {
+	if problems := baseline(); len(problems) > 0 {
+		for _, p := range problems {
+			fmt.Println("BASELINE", p)
+		}
+		fmt.Println("no fault seeded: the unmutated tests must pass first")
+		os.Exit(1)
+	}
 	work, err := os.MkdirTemp("", "jago-formmutate-")
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer os.RemoveAll(work)
-	// Each run is a build and a short test; they share only the build
-	// cache.
-	slots := make(chan struct{}, 4)
 	out := make([]string, len(mutations))
 	missed := make([]bool, len(mutations))
-	var wg sync.WaitGroup
-	for i, m := range mutations {
-		wg.Add(1)
-		slots <- struct{}{}
-		go func() {
-			defer func() { <-slots; wg.Done() }()
-			verdict, err := run(filepath.Join(work, fmt.Sprint(i)), m)
-			if err != nil {
-				verdict = "ERROR " + err.Error()
-			}
-			missed[i] = verdict != "caught"
-			out[i] = fmt.Sprintf("%-7s %s", verdict, m.name)
-		}()
-	}
-	wg.Wait()
+	parallel(len(mutations), func(i int) {
+		m := mutations[i]
+		verdict, err := run(filepath.Join(work, fmt.Sprint(i)), m)
+		if err != nil {
+			verdict = "ERROR " + err.Error()
+		}
+		missed[i] = verdict != "caught"
+		out[i] = fmt.Sprintf("%-7s %s", verdict, m.name)
+	})
 	n := 0
 	for i, line := range out {
 		fmt.Println(line)
@@ -137,6 +202,59 @@ func main() {
 	if n != len(mutations) {
 		os.RemoveAll(work)
 		os.Exit(1)
+	}
+}
+
+// What a named test did.
+const (
+	passed = "passed"
+	failed = "failed"
+)
+
+// goTest runs one test of pkg, in dir, and reports what it did. Anything
+// short of its own pass or fail is an error: a timeout, a build or setup
+// that failed, a killed process, a failure elsewhere, or no such run.
+func goTest(dir, pkg, test string, flags ...string) (string, error) {
+	// -run takes one anchored pattern for each level of subtest.
+	parts := strings.Split(test, "/")
+	for i, p := range parts {
+		parts[i] = "^" + regexp.QuoteMeta(p) + "$"
+	}
+	args := append([]string{"test", "-json", "-vet=off", "-count=1", "-run", strings.Join(parts, "/")}, flags...)
+	cmd := exec.Command("go", append(args, pkg)...)
+	cmd.Dir = dir
+	out, runErr := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if runErr != nil && (!errors.As(runErr, &exit) || !exit.Exited()) {
+		return "", fmt.Errorf("go test did not finish: %w", runErr)
+	}
+	var text strings.Builder
+	verdict := ""
+	for line := range strings.Lines(string(out)) {
+		var e struct{ Action, Test, Output string }
+		if json.Unmarshal([]byte(line), &e) != nil {
+			text.WriteString(line) // not an event: the go command's own
+			continue
+		}
+		text.WriteString(e.Output)
+		if e.Test == test {
+			switch e.Action {
+			case "pass":
+				verdict = passed
+			case "fail":
+				verdict = failed
+			}
+		}
+	}
+	switch log := text.String(); {
+	case strings.Contains(log, "panic: test timed out"):
+		return "", fmt.Errorf("timed out:\n%s", log)
+	case strings.Contains(log, "[build failed]") || strings.Contains(log, "[setup failed]"):
+		return "", fmt.Errorf("does not build:\n%s", log)
+	case verdict == failed && runErr != nil, verdict == passed && runErr == nil:
+		return verdict, nil
+	default:
+		return "", fmt.Errorf("%s neither passed nor failed:\n%s", test, log)
 	}
 }
 
@@ -166,18 +284,13 @@ func run(dir string, m mutation) (string, error) {
 	if err := os.WriteFile(overlay, data, 0o644); err != nil {
 		return "", err
 	}
-	test := m.test
-	if test == "" {
-		test = replay
-	}
-	log, err := exec.Command("go", "test", "-overlay", overlay, "-vet=off", "-count=1", "-run", test, "./rt/form").CombinedOutput()
+	t := m.target()
+	got, err := goTest("", t.pkg, t.test, "-overlay", overlay)
 	switch {
-	case strings.Contains(string(log), "[build failed]"):
-		return "", fmt.Errorf("does not build:\n%s", log)
-	case err == nil:
+	case err != nil:
+		return "", err
+	case got == passed:
 		return "MISSED", nil
-	case !strings.Contains(string(log), "--- FAIL: "+strings.SplitN(test, "/", 2)[0]) && !strings.Contains(string(log), "panic:"):
-		return "", fmt.Errorf("%s did not report a failure:\n%s", test, log)
 	}
 	return "caught", nil
 }

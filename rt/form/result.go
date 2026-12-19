@@ -5,7 +5,6 @@ package form
 
 import (
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 )
@@ -73,22 +72,12 @@ func (r *Result) property(field string) *Property {
 	return p
 }
 
-// plainPath is a property path Spring records as sent: names joined by
-// dots, each with plain indexes.
-var plainPath = regexp.MustCompile(`^\w+(\[\w+\])*(\.\w+(\[\w+\])*)*$`)
-
 // SuppressedFields is BindingResult.getSuppressedFields, sorted (Spring's
-// order is a hash set's). A dropped path of another shape is refused:
-// Spring rewrites some (['a'] to [a]) and omits others (a. or a[).
-func (r *Result) SuppressedFields() ([]string, error) {
-	for _, n := range r.suppressed {
-		if isPath(n) && !plainPath.MatchString(n) {
-			return nil, notImplemented("the suppressed field %q of %s", n, r.class.Name)
-		}
-	}
+// order is a hash set's).
+func (r *Result) SuppressedFields() []string {
 	out := slices.Clone(r.suppressed)
 	slices.Sort(out)
-	return slices.Compact(out), nil
+	return slices.Compact(out)
 }
 
 // Rejected is the value the field's first error rejected, as rt/view asks

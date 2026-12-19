@@ -70,10 +70,16 @@ Hibernate 7.4.15); the Boot 3.5 line is refused.
   Hibernate 7.4's `coordinateInsert` takes that static insert: the
   dynamic path is `generatedOnExecution && id != null`, and IDENTITY
   persist passes a null id. Null columns stay in the statement.
-* `save` of a detached state merges it onto the managed instance, or a
-  fresh load. When the row is absent, Hibernate's transient check loads
-  it a second time (the same statement) and the merge is stale. Merge
-  of a removed instance is Hibernate's `ObjectDeletedException`.
+* `save` of a managed instance returns it, unless it was removed:
+  Spring Data `save` merges a non-new entity, and Hibernate's merge of
+  that same removed instance is `ObjectDeletedException`. Spring maps
+  that to `InvalidDataAccessApiUsageException`, which the controller
+  does not handle. `save` of a detached state merges it onto the
+  managed instance, or a fresh load. When that managed instance was
+  removed, Hibernate's detached merge is `StaleObjectStateException`;
+  Spring maps that to `ObjectOptimisticLockingFailureException`. When
+  the row is absent, Hibernate's transient check loads it a second
+  time (the same statement) and the merge is stale.
 * `findById` returns the managed instance without a statement; a
   removed one is absent.
 * `delete` does nothing for a new entity or an absent row, and removes a

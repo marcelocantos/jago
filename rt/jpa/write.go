@@ -23,9 +23,14 @@ import (
 //   - save on an entity without an identifier persists it, and an IDENTITY
 //     key makes Hibernate insert at once, reading the key back through
 //     pgjdbc's getGeneratedKeys (RETURNING *);
+//   - save on a managed instance returns it, unless it was removed:
+//     Spring Data save then merges that instance, and Hibernate throws
+//     ObjectDeletedException;
 //   - save on a detached state merges it: the managed copy, or a load by
-//     identifier; a row that is absent is loaded a second time (the
-//     transient check's snapshot) and the merge fails as stale;
+//     identifier; a managed copy that was removed is stale
+//     (StaleObjectStateException); a row that is absent is loaded a
+//     second time (the transient check's snapshot) and the merge fails
+//     as stale;
 //   - findById returns the managed instance without a statement;
 //   - delete and deleteById follow SimpleJpaRepository: nothing for a new
 //     entity or an absent row, remove for a managed one;
@@ -265,9 +270,11 @@ func (c *writeContext) merge(e *instance) *instance {
 	id := e.values[0].(int32)
 	target, ok := c.byID[id]
 	if ok && target.removed {
-		// Hibernate's merge of a removed instance throws
-		// ObjectDeletedException; the controller has no handler for it.
-		panic(failDeleted)
+		// Hibernate's merge of a detached copy looks the identifier up
+		// with a MERGE fetch. A removed instance is absent, isTransient
+		// is false, and entityIsDetached throws StaleObjectStateException.
+		// Spring maps that to ObjectOptimisticLockingFailureException.
+		panic(failStale)
 	}
 	if !ok {
 		target = c.load(id)
@@ -292,6 +299,12 @@ func (c *writeContext) save(e *instance) *instance {
 		return e
 	}
 	if e.managed {
+		if e.removed {
+			// SimpleJpaRepository.save merges a non-new entity.
+			// Hibernate's merge of that same removed instance throws
+			// ObjectDeletedException; the controller has no handler.
+			panic(failDeleted)
+		}
 		return e
 	}
 	return c.merge(e)
@@ -451,12 +464,6 @@ func (w *writeRoute) serve(rw http.ResponseWriter, c *web.Ctx) {
 	}
 	if failed != "" {
 		status, handled := w.Failures[string(failed)]
-		if failed == failDeleted {
-			log.Printf("%s %s: merge of a removed entity", w.Method, w.Path)
-			_, response := c.Servlet()
-			response.SendError(http.StatusInternalServerError, "")
-			return
-		}
 		if !handled {
 			log.Printf("%s %s: unhandled %s", w.Method, w.Path, failed)
 			_, response := c.Servlet()

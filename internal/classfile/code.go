@@ -144,6 +144,8 @@ const (
 	OpAnewarray       = 0xbd
 	OpCheckcast       = 0xc0
 	OpInstanceof      = 0xc1
+	OpIfacmpeq        = 0xa5
+	OpIfacmpne        = 0xa6
 	OpMultianewarray  = 0xc5
 )
 
@@ -646,7 +648,16 @@ func (c *Class) code(r *reader, m *Member) *Code {
 			st.push(sval{})
 		case op >= 0x99 && op <= 0x9e, op == 0xc6, op == 0xc7:
 			st.pop()
-		case op >= 0x9f && op <= 0xa6:
+		case op == 0xa5, op == 0xa6:
+			// if_acmpeq / if_acmpne: recorded so a closure can see a
+			// reference comparison of two Strings (🎯T47).
+			right, left := st.pop(), st.pop()
+			ref.Op = op
+			ref.Args = []any{left.c, right.c}
+			ref.Values = []any{left.value(), right.value()}
+			ref.ArgTypes = []string{left.t, right.t}
+			emit = true
+		case op >= 0x9f && op <= 0xa4:
 			st.popN(2)
 		case op == 0xa7, op == 0xc8:
 			st.clear()

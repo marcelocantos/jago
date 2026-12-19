@@ -64,6 +64,8 @@ func TestWorkflowConvertsOperandTypes(t *testing.T) {
 		{"String.valueOf of an Object", nil, valueOf("java/lang/Object"), objectRefusal},
 		{"String.valueOf of an Integer", nil, valueOf("java/lang/Integer"), ""},
 		{"String.valueOf of an unknown class", nil, valueOf(""), ""},
+		{"String.valueOf of a Serializable", nil, valueOf("java/io/Serializable"), ""},
+		{"String.valueOf of a File", nil, valueOf("java/io/File"), "java/io/File"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

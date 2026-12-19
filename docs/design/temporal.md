@@ -373,7 +373,9 @@ with one case per rule, each seeded out and caught):
 - the platform list in the profile, modelled or not: the packages
   `java.io`, `java.nio`, `java.net`, `java.sql`, `javax.sql`,
   `java.rmi`, `javax.net` and `java.lang.management` (but
-  `java.nio.charset`: charsets are values); `System` (but
+  `java.nio.charset`: charsets are values; and `java.io.Serializable`,
+  `java.io.ObjectStreamConstants` and `java.io.Serial`, which name no
+  I/O: 🎯T50); `System` (but
   `arraycopy`), `Runtime`, processes, `Timer`, `Random`,
   `SplittableRandom`, `ThreadLocalRandom`, `Calendar`, `TimeZone`;
   `Math.random`, `new Date()`, `TimeUnit.sleep`, and the system-property

@@ -175,6 +175,17 @@ var (
 		"java/util/Locale.getDefault(Ljava/util/Locale$Category;)Ljava/util/Locale;": "the process's default locale",
 		"java/nio/charset/Charset.defaultCharset()Ljava/nio/charset/Charset;":        "the process's default charset",
 	}
+	// workflowIOExempt are java.io types the package refusal does not
+	// treat as I/O (🎯T50). Holding a value by one of these is not a
+	// read or a write: Serializable is a marker with no methods,
+	// ObjectStreamConstants holds serialization protocol constants,
+	// and Serial is an annotation. File, streams, readers and writers
+	// stay refused by the package list.
+	workflowIOExempt = map[string]string{
+		"java/io/Serializable":          "a marker interface with no methods",
+		"java/io/ObjectStreamConstants": "serialization protocol constants, no I/O methods",
+		"java/io/Serial":                "an annotation, no I/O methods",
+	}
 )
 
 // workflowPlatform is why the profile refuses a platform member in
@@ -185,6 +196,9 @@ func workflowPlatform(owner, name, desc string) string {
 	}
 	if why, ok := workflowPlatformMembers[owner+"."+name+desc]; ok {
 		return why
+	}
+	if _, ok := workflowIOExempt[owner]; ok {
+		return ""
 	}
 	if why, ok := workflowPlatformTypes[owner]; ok {
 		return why

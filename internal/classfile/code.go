@@ -88,6 +88,9 @@ type Ref struct {
 	// or the bound a cast, a field or a call declares (Object, which
 	// bounds nothing, is not recorded); "" when not known.
 	ArgTypes []string
+	// ArgLocal[i] is set on if_acmpeq/if_acmpne when operand i was
+	// loaded from a local rather than sitting on the stack.
+	ArgLocal []bool
 	// RecvCall is set on an invoke whose receiver is known to be what an
 	// earlier call in the same straight-line run returned (through local
 	// variables and casts). It is not a constant, so Args, Values and
@@ -144,6 +147,8 @@ const (
 	OpAnewarray       = 0xbd
 	OpCheckcast       = 0xc0
 	OpInstanceof      = 0xc1
+	OpIfacmpeq        = 0xa5
+	OpIfacmpne        = 0xa6
 	OpMultianewarray  = 0xc5
 )
 
@@ -226,6 +231,10 @@ type sval struct {
 	// bound a declaration gives.
 	t     string
 	exact bool
+	// fromLocal is set when the value was loaded from a local
+	// variable. A string constant carried through a store and load
+	// is not an ldc sitting on the stack (🎯T47 review B2).
+	fromLocal bool
 }
 
 // value is what Ref.Values reports for a stack entry.
@@ -412,20 +421,26 @@ func (c *Class) code(r *reader, m *Member) *Code {
 	// the value read is always the one stored. A method with a
 	// subroutine (jsr, ret) follows no local variable.
 	locals := map[int]sval{}
-	// A parameter's slot that no instruction stores to holds the
-	// parameter throughout: its declared class (and the receiver's)
-	// is known at every instruction, a join point included.
+	// A parameter's declared class is known until its slot is stored
+	// to. A slot no instruction stores to keeps that class at a join
+	// as well; a slot that is stored to is forgotten at the join.
 	params := map[int]sval{}
 	if m != nil {
 		slot := 0
 		if m.Access&AccStatic == 0 {
-			params[0] = sval{t: c.Name}
+			locals[0] = sval{t: c.Name}
+			if !stored[0] {
+				params[0] = locals[0]
+			}
 			slot = 1
 		}
 		ps, _ := SplitDescriptor(m.Descriptor)
 		for _, p := range ps {
-			if t := boundOf(p); t != "" && !stored[slot] {
-				params[slot] = sval{t: t}
+			if t := boundOf(p); t != "" {
+				locals[slot] = sval{t: t}
+				if !stored[slot] {
+					params[slot] = locals[slot]
+				}
 			}
 			slot++
 			if p == "J" || p == "D" {
@@ -433,7 +448,6 @@ func (c *Class) code(r *reader, m *Member) *Code {
 			}
 		}
 	}
-	maps.Copy(locals, params)
 	localIndex := func(op uint8, operand []byte) int {
 		switch {
 		case op >= 0x15 && op <= 0x19 || op >= 0x36 && op <= 0x3a:
@@ -528,7 +542,9 @@ func (c *Class) code(r *reader, m *Member) *Code {
 			}
 			st.push(sval{wide: true})
 		case op == 0x19, op >= 0x2a && op <= 0x2d:
-			st.push(locals[localIndex(op, operand)])
+			v := locals[localIndex(op, operand)]
+			v.fromLocal = true
+			st.push(v)
 		case op == 0x3a, op >= 0x4b && op <= 0x4e:
 			v := st.pop()
 			idx := localIndex(op, operand)
@@ -646,7 +662,17 @@ func (c *Class) code(r *reader, m *Member) *Code {
 			st.push(sval{})
 		case op >= 0x99 && op <= 0x9e, op == 0xc6, op == 0xc7:
 			st.pop()
-		case op >= 0x9f && op <= 0xa6:
+		case op == 0xa5, op == 0xa6:
+			// if_acmpeq / if_acmpne: recorded so a closure can see a
+			// reference comparison of two Strings (🎯T47).
+			right, left := st.pop(), st.pop()
+			ref.Op = op
+			ref.Args = []any{left.c, right.c}
+			ref.Values = []any{left.value(), right.value()}
+			ref.ArgTypes = []string{left.t, right.t}
+			ref.ArgLocal = []bool{left.fromLocal, right.fromLocal}
+			emit = true
+		case op >= 0x9f && op <= 0xa4:
 			st.popN(2)
 		case op == 0xa7, op == 0xc8:
 			st.clear()

@@ -630,7 +630,7 @@ starts with the construct, as in the second.
 
 | Construct | What |
 | --- | --- |
-| `string-identity` | `==` or `!=` where both operands can be a String at run time: `String`, `Object`, `CharSequence`, `Comparable`, `Serializable`, a type variable, a wildcard, or a ternary of them (D27). Go strings have no identity, so the result cannot be reproduced. `equals`, comparison with `null`, comparison of two compile-time constants, and `==` where either side cannot be a String (an application class, a box, an array) are unaffected |
+| `string-identity` | `==` or `!=` where both operands can be a String at run time: `String`, `Object`, `CharSequence`, `Comparable`, `Serializable`, a type variable, a wildcard, or a ternary of them (D27, 🎯T47). Go strings have no identity, so the result cannot be reproduced. `equals`, comparison with `null`, comparison of two compile-time constants (the JVM interns those globally, including across classes), and `==` where either side cannot be a String (an application class, a box, an array) are unaffected |
 | `array-covariance` | an array used as an array of a supertype (`String[]` as `Object[]`, a `String[]` passed for a generic `T[]` or to an application method's varargs), where a copy would lose write-through and `ArrayStoreException` (D37). A JDK member that only reads its varargs is given a copy |
 | `time-zone` | `ZoneId.of` of a constant region id the JDK has and the runtime does not accept: the 13 `SystemV/*` aliases (D46). Fixed offsets and the 591 verified region ids are fine |
 | `fair-lock` | `new ReentrantLock(b)`, `ReentrantReadWriteLock(b)` or `Semaphore(n, b)` where `b` is not the constant `false`: the runtime does not grant in arrival order (D60) |

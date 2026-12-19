@@ -456,7 +456,11 @@ amended by D27.
   other JDK type) the comparison is encoded as reference equality as
   before: a String cannot be identical to a non-String, and the other
   operand's identity is a pointer. Comparison with `null`, and
-  comparison of two compile-time constants, are unchanged. A cast, a
+  comparison of two compile-time constants, are unchanged. The JVM
+  interns those constants globally, including the same literal in two
+  classes (measured on Temurin 21: `A.lit() == "…"` in B is true;
+  🎯T47). A computed String against a constant or another computed
+  one is refused by name at the place. A cast, a
   parenthesis, the branches of a conditional, and a local assigned only
   where it is declared are looked through (`Object o = Integer.valueOf(1)`
   never holds a String); a parameter, a field or a reassigned local is

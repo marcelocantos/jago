@@ -969,6 +969,8 @@ func (w *walker) method(class string, m *classfile.Member) {
 				}
 			}
 		case w.workflow && w.workflowRef(class, m, r, rat):
+		case r.Op == classfile.OpIfacmpeq || r.Op == classfile.OpIfacmpne:
+			w.stringIdentity(r, rat)
 		case r.RecvCall != nil && w.remoteStub(r, rat):
 		case r.Member.Owner != "":
 			w.untracedStub(r, rat)
@@ -1207,4 +1209,102 @@ func (a *Analysis) AnalyzeRoots(name string, roots []Root) *Result {
 	}
 	res.Fingerprint = hex.EncodeToString(h.Sum(nil))
 	return res
+}
+
+// stringHolders are the reference types a String can have at run time.
+var stringHolders = map[string]bool{
+	"java/lang/String":                true,
+	"java/lang/Object":                true,
+	"java/lang/CharSequence":          true,
+	"java/lang/Comparable":            true,
+	"java/io/Serializable":            true,
+	"java/lang/constant/Constable":    true,
+	"java/lang/constant/ConstantDesc": true,
+}
+
+// stringIdentity refuses if_acmpeq/if_acmpne where both operands can
+// be a String and the JVM's identity answer is not fixed by the
+// program (🎯T47). Compile-time constants are interned globally, so
+// two of them, or one operand null, convert; a computed String
+// against a constant or another computed one is refused at the place.
+func (w *walker) stringIdentity(r *classfile.Ref, at sweep.Where) {
+	if len(r.ArgTypes) < 2 {
+		return
+	}
+	if !w.acmpCanHoldString(r, 0) || !w.acmpCanHoldString(r, 1) {
+		return
+	}
+	if w.acmpNull(r, 0) || w.acmpNull(r, 1) {
+		return
+	}
+	if w.acmpInterned(r, 0) && w.acmpInterned(r, 1) {
+		return
+	}
+	w.block(Blocker{Kind: BlockFeature, Name: "== on String values compares references, which Go strings do not have", Where: at})
+}
+
+func (w *walker) acmpCanHoldString(r *classfile.Ref, i int) bool {
+	if w.acmpNull(r, i) || w.acmpInterned(r, i) {
+		return true
+	}
+	// "" is unknown (a local forgotten at a join) or Object, which
+	// bounds nothing. The closure refuses only when both types are
+	// known to hold a String; the translator's source-typed
+	// string-identity diagnostic covers the rest (🎯T47 review B1).
+	t := r.ArgTypes[i]
+	return t != "" && stringHolders[t]
+}
+
+func (w *walker) acmpOnStack(r *classfile.Ref, i int) bool {
+	return i >= len(r.ArgLocal) || !r.ArgLocal[i]
+}
+
+func (w *walker) acmpNull(r *classfile.Ref, i int) bool {
+	if !w.acmpOnStack(r, i) {
+		return false
+	}
+	if i < len(r.Args) {
+		if _, ok := r.Args[i].(classfile.Null); ok {
+			return true
+		}
+	}
+	if i < len(r.Values) {
+		if _, ok := r.Values[i].(classfile.Null); ok {
+			return true
+		}
+	}
+	return false
+}
+
+func (w *walker) acmpInterned(r *classfile.Ref, i int) bool {
+	// ldc counts only when it sits directly on the stack. A string
+	// carried through a local is not a compile-time constant to the
+	// translator (🎯T47 review B2).
+	if w.acmpOnStack(r, i) && i < len(r.Args) {
+		if _, ok := r.Args[i].(string); ok {
+			return true
+		}
+	}
+	var sf classfile.StaticField
+	ok := false
+	if i < len(r.Values) {
+		sf, ok = r.Values[i].(classfile.StaticField)
+	}
+	if !ok && i < len(r.Args) {
+		sf, ok = r.Args[i].(classfile.StaticField)
+	}
+	if !ok {
+		return false
+	}
+	e := w.a.App.Classes[sf.Owner]
+	if e == nil {
+		return false
+	}
+	for _, f := range e.Class.Fields {
+		if f.Name == sf.Name {
+			_, is := f.ConstantValue.(string)
+			return is
+		}
+	}
+	return false
 }

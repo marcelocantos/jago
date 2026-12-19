@@ -858,9 +858,13 @@ func (f *fn) equality(n *frontend.Node, negate bool) string {
 	ra, rb := tr.repOf(at), tr.repOf(bt)
 	switch {
 	case ra == rStr && rb == rStr:
-		_, c1 := f.constOf(l)
-		_, c2 := f.constOf(r)
-		if !(c1 && c2) {
+		// 🎯T47: convert only where the JVM's identity answer is fixed
+		// by the program. Compile-time constants are interned globally
+		// (JVMS 5.1; measured: the same literal in two classes is one
+		// reference), so identity and value agree. A computed String
+		// against a constant or another computed one is refused: Go
+		// strings have no identity.
+		if !f.stringIdentityAgrees(l, r) {
 			f.unsupported(n, "string-identity", "== on two String values compares references, which Go strings do not have")
 		}
 		return "(" + a + " " + op + " " + b + ")"
@@ -880,6 +884,16 @@ func (f *fn) equality(n *frontend.Node, negate bool) string {
 		}
 	}
 	return not("java.Same(" + f.toAnyValue(a, at) + ", " + f.toAnyValue(b, bt) + ")")
+}
+
+// stringIdentityAgrees reports whether == on two String operands has
+// the JVM's answer fixed by the program: both compile-time constants
+// (interned, including across classes) or, handled before this, one
+// operand null.
+func (f *fn) stringIdentityAgrees(l, r *frontend.Node) bool {
+	_, c1 := f.constOf(l)
+	_, c2 := f.constOf(r)
+	return c1 && c2
 }
 
 // stringTypes are the reference types a String value can have at run

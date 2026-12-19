@@ -7,7 +7,9 @@ import (
 	"context"
 	stdjson "encoding/json"
 	"fmt"
+	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -74,7 +76,8 @@ var flowLog = GetLoggerClass(flowClass)
 // flowBody is what jago build generates for Recorder's FlowImpl.run on
 // the activity test's queue: the options built through the modelled
 // builders, the stub made by Workflow.newActivityStub, its method
-// called.
+// called. The timer branches are Workflow.sleep and Workflow.newTimer
+// (🎯T46), in the same order as Recorder.FlowImpl.
 func flowBody(th *java.Thread, value string) string {
 	flowLog.Log(log.Info, "flow {}", []any{GetInfo(th).GetRunId()})
 	if value == "time" {
@@ -86,6 +89,30 @@ func flowBody(th *java.Thread, value string) string {
 			"|" + strconv.Itoa(int(i.GetAttempt())) + "|" + strconv.FormatBool(i.GetRunId() == i.GetFirstExecutionRunId()) +
 			"|" + strconv.FormatBool(i.GetRunId() == i.GetOriginalExecutionRunId())
 	}
+	// A positive duration consumes one id from the run's UUID counter,
+	// shared with the activity below. A zero duration writes no timer.
+	if value == "sleep" {
+		Sleep(th, java.DurationOfMillis(1))
+		return "slept"
+	}
+	if value == "timer" {
+		NewTimer(th, java.DurationOfMillis(1)).Get(th)
+		return "timer"
+	}
+	if value == "sleep-then" {
+		Sleep(th, java.DurationOfMillis(1))
+	}
+	if value == "sleep0" {
+		Sleep(th, java.DurationOfSeconds(0))
+	}
+	greeted := flowGreet(th, value)
+	if value == "then-sleep" {
+		Sleep(th, java.DurationOfMillis(1))
+	}
+	return greeted
+}
+
+func flowGreet(th *java.Thread, value string) string {
 	o := NewActivityOptionsBuilder().SetStartToCloseTimeout(java.DurationOfSeconds(5))
 	o.SetTaskQueue(activityQueue).SetRetryOptions(NewRetryOptionsBuilder().SetMaximumAttempts(1).Build())
 	return NewActivityStub(th, tasksClass, o.Build()).(*tasksStub).Greet(value)
@@ -110,7 +137,11 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 	cp := fixtureClasspath(t)
 	// "time" returns Workflow.currentTimeMillis, which differs between
 	// runs, so its history is not compared; it is held below instead.
-	inputs := []string{"sample", "fail:boom", "failcause:boom", "failnull", "info", "time"}
+	// Timers are a second wave. The first already starts one server per
+	// run; another fifteen at the same time would pile onto that.
+	core := []string{"sample", "fail:boom", "failcause:boom", "failnull", "info", "time"}
+	timers := []string{"sleep", "timer", "sleep-then", "then-sleep", "sleep0"}
+	inputs := append(append([]string{}, core...), timers...)
 	// FlowImpl's replay-aware logger writes here: once per Go execution,
 	// never while the replayer replays.
 	logs := &syncBuffer{}
@@ -149,7 +180,7 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 	base := make([][3]run, len(inputs))
 	seeded := make([]run, len(seeds))
 	var wg sync.WaitGroup
-	for i, in := range inputs {
+	for i, in := range core {
 		for k := range 3 {
 			wg.Go(func() {
 				r := &base[i][k]
@@ -174,6 +205,17 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 	if want := "Thu Jan 01 00:00:00 UTC 1970"; date.result != want {
 		t.Errorf("the JVM's Date(0).toString() is %q (%v), want %q: its default zone is not pinned to the Go runtime's", date.result, date.err, want)
 	}
+	var wave sync.WaitGroup
+	for i, in := range timers {
+		for k := range 3 {
+			wave.Go(func() {
+				idx := len(core) + i
+				r := &base[idx][k]
+				r.result, r.history, r.err = recordWorkflow(cp, fmt.Sprintf("workflow-timer-%d", i), in, k == 2, workflowSeed{})
+			})
+		}
+	}
+	wave.Wait()
 	for i, in := range inputs {
 		ref, control, cand := base[i][0], base[i][1], base[i][2]
 		for k, r := range base[i] {
@@ -252,6 +294,29 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 				t.Errorf("%s: the Go workflow does not replay JVM run %d: %v", in, k, err)
 			}
 		}
+	}
+	// The other direction (🎯T46): a JVM worker handed a Go history that
+	// holds a timer. sleep0 has none; it is here because a zero sleep
+	// that consumed an id would name the activity wrong.
+	for _, in := range timers {
+		out, err := replayOnJVM(t, cp, base[indexOf(inputs, in)][2].history)
+		if err != nil || !strings.Contains(out, "REPLAY ok") {
+			t.Errorf("%s: the JVM does not replay the Go history: %v\n%s", in, err, out)
+		}
+	}
+	// A timer id that is not the Java SDK's fails both replayers, and
+	// the error names the id that was stored. Rewriting by position
+	// would let this succeed.
+	sleep := indexOf(inputs, "sleep")
+	if err := replay("seeded timer id", plantTimerIDs(t, base[sleep][0].history), flowBody); err == nil || !strings.Contains(err.Error(), "seeded-timer-id") {
+		t.Errorf("seed: a JVM history with a changed timer id: replay error %v, want the stored id named", err)
+	} else {
+		t.Logf("seeded timer id caught by the Go replayer: %.240s", err)
+	}
+	if out, err := replayOnJVM(t, cp, plantTimerIDs(t, base[sleep][2].history)); err == nil || !strings.Contains(out, "seeded-timer-id") {
+		t.Errorf("seed: a Go history with a changed timer id: JVM replay %v\n%s, want the stored id named", err, out)
+	} else {
+		t.Logf("seeded timer id caught by the JVM replayer: %.240s", out)
 	}
 	// The Go SDK matches a scheduled activity by id and type alone; an
 	// activity input computed from the namespace the history file does
@@ -400,6 +465,66 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 	} else {
 		t.Logf("seeded nondeterministic change caught by the replayer: %v", err)
 	}
+}
+
+// replayOnJVM runs Recorder's replay command: the JVM's
+// WorkflowReplayer against one history file, one shot. startJVM is not
+// used; that waits on standard input.
+func replayOnJVM(t *testing.T, cp string, h temporaltest.Run) (string, error) {
+	t.Helper()
+	hist, err := h.Proto()
+	if err != nil {
+		return "", err
+	}
+	data, err := protojson.Marshal(hist)
+	if err != nil {
+		return "", err
+	}
+	f := filepath.Join(t.TempDir(), "history.json")
+	if err := os.WriteFile(f, data, 0o644); err != nil {
+		return "", err
+	}
+	dir, err := filepath.Abs("testdata/recorder")
+	if err != nil {
+		return "", err
+	}
+	javaBin := "java"
+	if home := os.Getenv("JAVA_HOME"); home != "" {
+		javaBin = filepath.Join(home, "bin", "java")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, javaBin, append(append([]string{}, pinnedJVM...), "-cp", cp, "Recorder.java", "replay", f)...)
+	cmd.Dir = dir
+	out, err := cmd.CombinedOutput()
+	return string(out), err
+}
+
+// plantTimerIDs copies a history and writes a timer id neither SDK
+// would produce. The copy keeps the later checks on the original.
+func plantTimerIDs(t *testing.T, h temporaltest.Run) temporaltest.Run {
+	t.Helper()
+	out := h
+	out.Events = make([]map[string]any, len(h.Events))
+	n := 0
+	for i, ev := range h.Events {
+		cp := maps.Clone(ev)
+		for _, key := range []string{"timerStartedEventAttributes", "timerFiredEventAttributes", "timerCanceledEventAttributes"} {
+			attrs, ok := cp[key].(map[string]any)
+			if !ok {
+				continue
+			}
+			attrs = maps.Clone(attrs)
+			attrs["timerId"] = "seeded-timer-id"
+			cp[key] = attrs
+			n++
+		}
+		out.Events[i] = cp
+	}
+	if n < 2 {
+		t.Fatalf("planted %d timer ids, want at least a start and its fire", n)
+	}
+	return out
 }
 
 // recordWorkflow runs one case on a fresh dev server: the JVM activity

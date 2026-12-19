@@ -247,22 +247,46 @@ namespace, workflow id, run ids, type, task queue and attempt);
 `Workflow.getLogger`, replay-aware as the Java SDK's
 `ReplayAwareLogger` is: silent while the workflow replays, asked of the
 calling thread at each call, so a logger made in a static initialiser
-works. `Async` and `Promise` are 🎯T41's.
+works. `Workflow.sleep(Duration)`, `Workflow.sleep(long)` and
+`Workflow.newTimer(Duration)` (🎯T46), recorded the same way, including
+a timer before an activity, an activity before a timer, and a zero
+sleep. `Async` and `Promise` are 🎯T41's, except `Promise.get`, which
+is the wait on a timer.
+
+**Timers.** Both sleep overloads and the one-argument `newTimer` run
+on `workflow.NewTimer`. `workflow.Sleep` is not used: it starts the
+timer with summary `"Sleep"`, and the Java SDK's sleep writes no user
+metadata (a fresh `TimerOptions` builder leaves summary null, and
+`makeUserMetadata` returns null when both summary and details are
+null). A non-positive duration completes immediately and consumes no
+id, as the Java SDK's `newTimer` does. A positive duration consumes
+one id from the same counter as activity ids.
+
+The Go SDK (v1.53.0) names a timer with the command's event id and
+gives no way to set it. `javaRequests`, the worker's gRPC interceptor,
+rewrites an outgoing `StartTimer` and `CancelTimer` to the Java UUID
+and translates `TimerStarted`, `TimerFired` and `TimerCanceled` back
+to the event-id string before the SDK matches them. The counter is
+counted from the history, not stored with the command: storing it
+would count the same command twice when those events come back.
+Replay does the same translation in process (`translateTimerIDs`),
+because `WorkflowReplayer` does not go through gRPC. It checks the
+stored id against the Java UUID first and leaves a different id
+untranslated, so a seeded change fails naming that id. The JVM's
+`WorkflowReplayer` checks the same equality.
+
+`newTimer(Duration, TimerOptions)` stays unmodelled: a summary is
+user metadata the one-argument call does not write.
 
 **Activity ids.** The Go SDK matches a replayed command to its history
 event by activity id, so a Go workflow must name its activities as the
 JVM does: `WorkflowStateMachines.randomUUID`, a name-based (version 3)
 UUID of `<originalExecutionRunId>:<counter>`, one counter per
-execution. `rt/temporal`'s stub does the same, and `temporaltest`
-checks every activity id in a recorded history against that derivation.
-
-**Not modelled, by design: timers.** The Java SDK names each timer with
-the same counter; the Go SDK numbers timers itself and offers no way to
-set the id. A Go worker therefore could not replay a JVM history that
-holds a timer, nor the JVM a Go one, so `Workflow.sleep` and
-`Workflow.newTimer` are refused by name (an unmodelled member). Lifting
-this needs a Go SDK that takes a timer id, or rewriting timer ids in an
-interceptor; neither is done.
+execution, shared with timers. `rt/temporal`'s stub does the same, and
+`temporaltest` checks every activity id and timer id in a recorded
+history against that derivation. The set is every counter value up to
+the number of events, not the slot; a timer in the wrong slot still
+has the form, and replay is what rejects it.
 
 **The rule: provenance.** A value workflow code reads must come from
 the workflow's history: its arguments, its activities' results and
@@ -394,10 +418,11 @@ with one case per rule, each seeded out and caught):
   readers `Integer.getInteger`, `Long.getLong` and `Boolean.getBoolean`;
   `Locale.getDefault` and `Charset.defaultCharset`;
 - the Temporal workflow API jago does not model, each with its reason
-  (🎯T41, `workflowTemporal`): `Async`, `Promise`; child and external
+  (🎯T41, `workflowTemporal`): `Async`, `Promise` except `Promise.get`;
+  child and external
   workflow stubs; search attributes and memos; `Workflow.await`;
-  dynamic handlers (`registerListener`); local activities; timers
-  (`sleep`, `newTimer`); `Workflow.randomUUID` and `newRandom`, until
+  dynamic handlers (`registerListener`); local activities;
+  `newTimer(Duration, TimerOptions)`; `Workflow.randomUUID` and `newRandom`, until
   Java's seeding is reproduced and recorded; continue-as-new; side
   effects and version markers;
 - a signal, query or update handler, or an update validator, on the
@@ -514,11 +539,11 @@ plus what the Temporal server recorded. The oracle gains a channel,
 - **Compare.** Exactly, after noise. Noise is a field on which two JVM
   runs differ, and it must be on the pinned list
   `temporaltest.NoiseFields` (event times, run ids, request ids,
-  identities, sticky queue names, the Java activity id), or the
+  identities, sticky queue names, the Java activity id and timer id), or the
   comparison fails: a flaky run cannot hide a payload or a timeout.
   Each noise field keeps its form in every run (an identity is
   `pid@host`; request ids and sticky queue suffixes are random UUIDs;
-  the activity id is the Java SDK's name-based UUID; event times are in
+  an activity id and a timer id are the Java SDK's name-based UUID; event times are in
   order and inside the run's window, from before its server started to
   after its history was read). Sticky task-queue names are noise of
   that kind: each is checked to be `<identity>:<uuid>`, not compared.

@@ -38,8 +38,8 @@ import (
 // workflow method runs on the Go SDK's workflow coroutine, on a Java
 // thread bound to the workflow's context: rt/java's clock, random and
 // thread start fail loudly on such a thread (java.BindWorkflow), and
-// what Workflow offers (activity stubs, the workflow clock, the
-// workflow's info) is reached through the thread.
+// what Workflow offers (activity stubs, the workflow clock, timers,
+// the workflow's info) is reached through the thread.
 
 // WorkflowContext is the Go SDK's workflow context, which a generated
 // workflow function receives.
@@ -70,9 +70,12 @@ type workflowState struct {
 // randomUUID is WorkflowStateMachines.randomUUID: a name-based (MD5,
 // version 3) UUID of "<originalExecutionRunId>:<counter>", the counter
 // counting every call in the execution. The Java SDK names each
-// activity it schedules with one, so a Go workflow that does the same
-// writes the ids the JVM writes and replays the JVM's histories, whose
-// commands the Go SDK matches by these ids.
+// activity it schedules and each timer it starts with one. Activity
+// ids are set on the command. A timer id is not: the Go SDK names a
+// timer with the command's event id, and javaRequests rewrites that
+// to this UUID on the way out. Sleep and NewTimer call randomUUID for
+// a positive duration so the counter stays aligned, and discard the
+// string.
 func (s *workflowState) randomUUID() string {
 	id := s.runID + ":" + strconv.FormatInt(s.ids, 10)
 	s.ids++
@@ -171,6 +174,12 @@ func Replay(jdk *json.JDK, workflows map[string]any, histories []History) error 
 		f := hf.File
 		h, err := readHistory(f)
 		if err != nil {
+			return fmt.Errorf("%s: %w", f, err)
+		}
+		// The replayer matches a timer command to its event by the Go
+		// SDK's id. A history the JVM wrote carries the Java UUID;
+		// translate it, and refuse one that is not that UUID.
+		if err := translateTimerIDs(h); err != nil {
 			return fmt.Errorf("%s: %w", f, err)
 		}
 		*out = replayOutcome{namespace: hf.Namespace, workflowID: hf.WorkflowID}

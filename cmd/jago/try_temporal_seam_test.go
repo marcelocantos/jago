@@ -80,9 +80,9 @@ import io.temporal.workflow.Workflow;
 import java.time.Duration;
 @WorkflowImpl(taskQueues="fixture") public class FlowImpl implements Flow {
   public String run(String value) {
-    // Unmodelled by design (packs/models/temporal.yaml): the marker of
-    // the workflow's own code in a closure.
-    Workflow.sleep(Duration.ofMillis(1));
+    // Refused by name (internal/closure/workflow.go): the marker of
+    // the workflow's own code in a closure. sleep converts (🎯T46).
+    Workflow.randomUUID();
     return Workflow.newActivityStub(Tasks.class, ActivityOptions.newBuilder()
         .setStartToCloseTimeout(Duration.ofSeconds(5)).build()).greet(value);
   }
@@ -139,22 +139,22 @@ import io.temporal.spring.boot.ActivityImpl;
 	if flow["io/temporal/spring/boot/ActivityImpl"] {
 		t.Errorf("the workflow inherited the activity implementation's blockers: %v", flow)
 	}
-	sleeps := func(names map[string]bool) bool {
+	marks := func(names map[string]bool) bool {
 		for n := range names {
-			if strings.Contains(n, "io/temporal/workflow/Workflow.sleep") {
+			if strings.Contains(n, "io/temporal/workflow/Workflow.randomUUID") {
 				return true
 			}
 		}
 		return false
 	}
-	if sleeps(start) {
-		t.Errorf("GET /start inherited the workflow's Workflow.sleep: %v", start)
+	if marks(start) {
+		t.Errorf("GET /start inherited the workflow's Workflow.randomUUID: %v", start)
 	}
-	if !sleeps(flow) {
-		t.Errorf("the workflow lost its own blocker io/temporal/workflow/Workflow.sleep: %v", flow)
+	if !marks(flow) {
+		t.Errorf("the workflow lost its own blocker io/temporal/workflow/Workflow.randomUUID: %v", flow)
 	}
 	// A locally allocated implementation is a local call.
-	if !sleeps(local) {
+	if !marks(local) {
 		t.Errorf("GET /local calls the implementation it allocated, but its closure lost it: %v", local)
 	}
 	// A stub held in a field, or passed in, is not traced: refused.

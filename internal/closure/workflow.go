@@ -249,8 +249,6 @@ var workflowTemporal = map[string]string{
 	"io/temporal/workflow/Workflow.await":                          "Workflow.await waits for state a signal or update handler changes, and handlers are not modelled (🎯T41)",
 	"io/temporal/workflow/Workflow.registerListener":               "dynamic signal, query and update handlers are not modelled (🎯T41)",
 	"io/temporal/workflow/Workflow.newLocalActivityStub":           "local activities are not modelled",
-	"io/temporal/workflow/Workflow.sleep":                          "timers are not modelled: the Java SDK names each timer from the run's UUID counter and the Go SDK gives no way to set a timer's id, so neither SDK could replay the other's history",
-	"io/temporal/workflow/Workflow.newTimer":                       "timers are not modelled: the Java SDK names each timer from the run's UUID counter and the Go SDK gives no way to set a timer's id, so neither SDK could replay the other's history",
 	"io/temporal/workflow/Workflow.randomUUID":                     "the workflow's random UUIDs are not modelled until the Java SDK's seeding is reproduced and recorded",
 	"io/temporal/workflow/Workflow.newRandom":                      "the workflow's Random is not modelled until the Java SDK's seeding is reproduced and recorded",
 	"io/temporal/workflow/Workflow.continueAsNew":                  "continue-as-new is not modelled",
@@ -263,6 +261,12 @@ var workflowTemporal = map[string]string{
 // workflowTemporalRefusal is why the profile names a Temporal workflow
 // member, or "".
 func workflowTemporalRefusal(owner, name string) string {
+	// newTimer returns Promise and sleep waits on it. Promise stays
+	// refused (🎯T41) except get, which is that wait. thenApply,
+	// isCompleted and the rest stay refused with the type.
+	if owner == "io/temporal/workflow/Promise" && name == "get" {
+		return ""
+	}
 	if why, ok := workflowTemporal[owner+"."+name]; ok {
 		return why
 	}

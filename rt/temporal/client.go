@@ -159,9 +159,11 @@ func startOptions(o *WorkflowOptions) client.StartWorkflowOptions {
 
 // javaRequests brings each request the Go SDK sends to the form the Java
 // SDK sends, where the server records the difference in the history.
-// Each rule here was found by TestStartFromGoMatchesJVM or
-// TestActivityFromGoMatchesJVM comparing the two histories; a request
-// not listed passes unchanged.
+// Each rule here was found by TestStartFromGoMatchesJVM,
+// TestActivityFromGoMatchesJVM or TestWorkflowFromGoMatchesJVM comparing
+// the two histories; a request not listed passes unchanged. Timer ids
+// are rewritten on the way out and translated on the way back
+// (timer_wire.go): the Go SDK will not let a caller set one.
 func javaRequests(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
 	switch r := req.(type) {
 	case *workflowservice.StartWorkflowExecutionRequest:
@@ -218,7 +220,12 @@ func javaRequests(ctx context.Context, method string, req, reply any, cc *grpc.C
 			r.WorkerVersion = &commonpb.WorkerVersionStamp{}
 		}
 	}
-	return invoker(ctx, method, req, reply, cc, opts...)
+	timerIDs.outgoing(req)
+	if err := invoker(ctx, method, req, reply, cc, opts...); err != nil {
+		return err
+	}
+	timerIDs.incoming(req, reply)
+	return nil
 }
 
 // javaStickyQueue names a worker's sticky queue as the Java SDK does,

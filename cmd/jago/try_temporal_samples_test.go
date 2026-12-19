@@ -16,8 +16,9 @@ import (
 // The Temporal Java SDK's samples (testdata/temporal-samples, 🎯T41):
 // each workflow feature jago does not model is refused by name at its
 // place, with the reason: signal, query and update handlers and update
-// validators at the handler; child workflows, Async and Promise, search
-// attributes, Workflow.await, timers and local activities at the call.
+// validators at the handler; child workflows, Async and Promise (except
+// Promise.get, 🎯T46), search attributes, Workflow.await and local
+// activities at the call.
 // Each sample is its own jar (two define a GreetingWorkflow type), on
 // the public 1.38.0 starter.
 func TestTryTemporalSamples(t *testing.T) {
@@ -78,7 +79,6 @@ func TestTryTemporalSamples(t *testing.T) {
 			}},
 		{name: "query", sources: hello("HelloQuery.java"), workflow: "GreetingWorkflow", want: []string{
 			"@QueryMethod io/temporal/samples/hello/HelloQuery$GreetingWorkflow.queryGreeting()Ljava/lang/String;: query handlers are not modelled",
-			"io/temporal/workflow/Workflow.sleep(Ljava/time/Duration;)V in workflow code: timers are not modelled",
 		}},
 		{name: "child workflow", sources: hello("HelloChild.java"), workflow: "GreetingWorkflow", want: []string{
 			"io/temporal/workflow/Workflow.newChildWorkflowStub(…: child workflows are not modelled",
@@ -86,7 +86,6 @@ func TestTryTemporalSamples(t *testing.T) {
 		}},
 		{name: "Async and Promise", sources: hello("HelloAsync.java"), workflow: "GreetingWorkflow", want: []string{
 			"io/temporal/workflow/Async.function(…: Async and Promise are not modelled",
-			"io/temporal/workflow/Promise.…: Async and Promise are not modelled",
 		}},
 		{name: "search attributes", sources: hello("HelloTypedSearchAttributes.java"), workflow: "GreetingWorkflow", want: []string{
 			"io/temporal/workflow/Workflow.upsertTypedSearchAttributes(…: search attributes are not modelled",

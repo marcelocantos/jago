@@ -52,10 +52,12 @@ import io.temporal.serviceclient.WorkflowServiceStubs;
 import io.temporal.serviceclient.WorkflowServiceStubsOptions;
 import io.temporal.worker.Worker;
 import io.temporal.worker.WorkerFactory;
+import io.temporal.testing.WorkflowReplayer;
 import io.temporal.workflow.Workflow;
 import io.temporal.workflow.WorkflowInfo;
 import io.temporal.workflow.WorkflowInterface;
 import io.temporal.workflow.WorkflowMethod;
+import java.io.File;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -94,11 +96,31 @@ public class Recorder {
             + "|" + i.getAttempt() + "|" + i.getRunId().equals(i.getFirstExecutionRunId())
             + "|" + i.getRunId().equals(i.getOriginalExecutionRunId());
       }
+      // Timers (🎯T46). sleep and newTimer share the run's UUID counter
+      // with the activity below. A zero duration writes no timer.
+      if (value.equals("sleep")) {
+        Workflow.sleep(Duration.ofMillis(1));
+        return "slept";
+      }
+      if (value.equals("timer")) {
+        Workflow.newTimer(Duration.ofMillis(1)).get();
+        return "timer";
+      }
+      if (value.equals("sleep-then")) {
+        Workflow.sleep(Duration.ofMillis(1));
+      }
+      if (value.equals("sleep0")) {
+        Workflow.sleep(Duration.ZERO);
+      }
       ActivityOptions.Builder options = ActivityOptions.newBuilder().setStartToCloseTimeout(Duration.ofSeconds(5));
       if (activityQueue != null) {
         options.setTaskQueue(activityQueue).setRetryOptions(RetryOptions.newBuilder().setMaximumAttempts(1).build());
       }
-      return Workflow.newActivityStub(Tasks.class, options.build()).greet(value);
+      String greeted = Workflow.newActivityStub(Tasks.class, options.build()).greet(value);
+      if (value.equals("then-sleep")) {
+        Workflow.sleep(Duration.ofMillis(1));
+      }
+      return greeted;
     }
   }
 
@@ -135,8 +157,10 @@ public class Recorder {
       case "activity-worker" -> serveQueue(args[1], args[2], w -> w.registerActivitiesImplementations(new TasksImpl()));
       case "start" -> start(args[1], args[2], args[3]);
       case "payloads" -> payloads();
+      case "replay" -> replay(args[1]);
       default -> {
-        System.err.println("usage: Recorder serve | worker <target> | start <target> <id> <input> | payloads");
+        System.err.println(
+            "usage: Recorder serve | worker <target> | start <target> <id> <input> | payloads | replay <history.json>");
         System.exit(2);
       }
     }
@@ -192,6 +216,13 @@ public class Recorder {
     System.out.flush();
     System.in.readAllBytes();
     factory.shutdownNow();
+  }
+
+  // replay checks a history file against FlowImpl, as a JVM worker
+  // would when handed an execution a Go worker had run.
+  static void replay(String path) throws Exception {
+    WorkflowReplayer.replayWorkflowExecution(new File(path), FlowImpl.class);
+    System.out.println("REPLAY ok");
   }
 
   static void start(String target, String id, String input) {

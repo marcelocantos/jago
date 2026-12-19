@@ -24,12 +24,15 @@
 # on rt/temporal.Run. What workflow code may call on Temporal is listed
 # under io/temporal/workflow/Workflow, ActivityOptions and RetryOptions
 # below; each was recorded against the JVM's history
-# (TestWorkflowFromGoMatchesJVM). Workflow.sleep and Workflow.newTimer are
-# not modelled: the Java SDK names timers with the run's random UUIDs,
-# the Go SDK by sequence number and with no way to set them, so a Go
-# worker could not replay a JVM history that holds a timer, nor the JVM
-# a Go one. Workflow.randomUUID and newRandom are not modelled until the
-# Java SDK's seeding is reproduced and recorded.
+# (TestWorkflowFromGoMatchesJVM). Workflow.sleep and
+# Workflow.newTimer(Duration) are timers (🎯T46): the same counter as
+# activity ids, with the Go SDK's timer id rewritten to the Java UUID
+# on the wire (rt/temporal/timer_wire.go). newTimer(Duration,
+# TimerOptions) stays unmodelled: a summary is user metadata the
+# one-argument call does not write. Promise stays unmodelled (🎯T41)
+# except get, the wait on a timer. Workflow.randomUUID and newRandom
+# are not modelled until the Java SDK's seeding is reproduced and
+# recorded.
 pack: temporal
 imports:
   java: rt/java
@@ -71,6 +74,18 @@ types:
       # the workflow replays.
       "getLogger(Ljava/lang/Class;)Lorg/slf4j/Logger;": {go: "temporal.GetLoggerClass($0)"}
       "getLogger(Ljava/lang/String;)Lorg/slf4j/Logger;": {go: "temporal.GetLogger($0)"}
+      # sleep(Duration) and sleep(long). A positive duration consumes
+      # one id from the run's UUID counter; zero does not (timer.go).
+      "sleep(Ljava/time/Duration;)V": {go: "temporal.Sleep($th, $0)", thread: true}
+      "sleep(J)V": {go: "temporal.SleepMillis($th, $0)", thread: true}
+      "newTimer(Ljava/time/Duration;)Lio/temporal/workflow/Promise;": {go: "temporal.NewTimer($th, $0)", thread: true}
+  # Promise is refused except get (internal/closure/workflow.go). The
+  # Go type is the timer's promise: newTimer is the only modelled call
+  # that returns one.
+  io/temporal/workflow/Promise:
+    go: "*temporal.TimerPromise"
+    members:
+      "get()Ljava/lang/Object;": {go: "$recv.Get($th)", thread: true}
   # The getters recorded against the JVM (TestWorkflowFromGoMatchesJVM,
   # input "info"); the rest (the parent, the cron schedule, search
   # attributes, the continued run) are refused until recorded.

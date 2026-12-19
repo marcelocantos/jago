@@ -77,6 +77,9 @@ func TestNoiseFields(t *testing.T) {
 		"activityTaskFailedEventAttributes.identity pid@host",
 		"workflowExecutionFailedEventAttributes.failure.activityFailureInfo.activityId uuid3",
 		"workflowExecutionFailedEventAttributes.failure.activityFailureInfo.identity pid@host",
+		"timerStartedEventAttributes.timerId uuid3",
+		"timerFiredEventAttributes.timerId uuid3",
+		"timerCanceledEventAttributes.timerId uuid3",
 	}
 	var got []string
 	for _, f := range NoiseFields {

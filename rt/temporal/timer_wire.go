@@ -1,0 +1,396 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package temporal
+
+import (
+	"fmt"
+	"strconv"
+	"sync"
+
+	commandpb "go.temporal.io/api/command/v1"
+	commonpb "go.temporal.io/api/common/v1"
+	enumspb "go.temporal.io/api/enums/v1"
+	historypb "go.temporal.io/api/history/v1"
+	"go.temporal.io/api/workflowservice/v1"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
+)
+
+// timerIDs rewrites timer ids on the worker's gRPC connection.
+//
+// The Go SDK names a timer with the event id of the start command and
+// matches a replayed command to its history event by that string
+// (internal_task_handlers.go, isCommandMatchEvent, v1.53.0). The Java
+// SDK names it with WorkflowStateMachines.randomUUID, the same counter
+// as activity ids. The server stores the id it is sent and both
+// replayers require the command's id to equal the event's, so a Go
+// worker's timers have to leave the process as Java ids and come back
+// as the event-id strings the SDK has already put on its commands.
+//
+// The counter is not stored when a command is sent. The events those
+// commands become are counted when a history is folded, and a stored
+// counter would count them twice. A full history (it carries event 1
+// or WorkflowExecutionStarted) recounts from zero; ids already assigned
+// to commands stay, so a fetch that has not yet recorded an in-flight
+// timer does not forget the id the command was given.
+var timerIDs = &timerWire{
+	byRun:   map[string]*timerRun{},
+	byToken: map[string]*timerRun{},
+}
+
+// timerWire is the process-wide runs. The worker's polls and the
+// starter's history reads share a client, so a run is keyed by its
+// current run id and a task token is only how the completion that
+// follows a poll finds the run.
+type timerWire struct {
+	mu      sync.Mutex
+	byRun   map[string]*timerRun
+	byToken map[string]*timerRun
+}
+
+// timerRun is one execution's timer ids.
+type timerRun struct {
+	currentRunID  string
+	originalRunID string
+	next          int64
+	applied       int64
+	// goToJava maps the Go SDK's timer id (the start event's id, in
+	// decimal) to the Java UUID written for it.
+	goToJava map[string]string
+}
+
+func (w *timerWire) run(id string) *timerRun {
+	r := w.byRun[id]
+	if r == nil {
+		r = &timerRun{currentRunID: id, goToJava: map[string]string{}}
+		w.byRun[id] = r
+	}
+	return r
+}
+
+func (w *timerWire) evict(run *timerRun) {
+	delete(w.byRun, run.currentRunID)
+	for token, r := range w.byToken {
+		if r == run {
+			delete(w.byToken, token)
+		}
+	}
+}
+
+// outgoing rewrites the timer ids of a completed workflow task's
+// commands. The run is the one the poll that carried this task token
+// was for.
+func (w *timerWire) outgoing(req any) {
+	completed, ok := req.(*workflowservice.RespondWorkflowTaskCompletedRequest)
+	if !ok || len(completed.GetCommands()) == 0 {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	run := w.byToken[string(completed.GetTaskToken())]
+	if run == nil {
+		return
+	}
+	run.rewriteCommands(completed.GetCommands())
+}
+
+// incoming translates timer ids in a history the SDK is about to match
+// against its commands. A mismatched id is left as stored, so the SDK's
+// own nondeterminism error names it; Replay reports the mismatch itself
+// because a history file never passes through here.
+func (w *timerWire) incoming(req, reply any) {
+	if reply == nil {
+		return
+	}
+	switch resp := reply.(type) {
+	case *workflowservice.PollWorkflowTaskQueueResponse:
+		w.notePoll(resp)
+	case *workflowservice.RespondWorkflowTaskCompletedResponse:
+		// The SDK sets ReturnNewWorkflowTask, so the completion's
+		// response carries the next task and its history.
+		if task := resp.GetWorkflowTask(); task != nil {
+			w.notePoll(task)
+		}
+	case *workflowservice.GetWorkflowExecutionHistoryResponse:
+		var runID string
+		if greq, ok := req.(*workflowservice.GetWorkflowExecutionHistoryRequest); ok {
+			runID = greq.GetExecution().GetRunId()
+		}
+		w.noteGet(runID, resp)
+	}
+}
+
+func (w *timerWire) notePoll(resp *workflowservice.PollWorkflowTaskQueueResponse) {
+	runID := resp.GetWorkflowExecution().GetRunId()
+	token := string(resp.GetTaskToken())
+	if runID == "" && token == "" {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	var run *timerRun
+	switch {
+	case runID != "":
+		run = w.run(runID)
+	default:
+		run = w.byToken[token]
+	}
+	if run == nil {
+		return
+	}
+	events := resp.GetHistory().GetEvents()
+	run.fold(events)
+	if token != "" {
+		w.byToken[token] = run
+	}
+	if historyTerminal(events) {
+		w.evict(run)
+	}
+}
+
+func (w *timerWire) noteGet(runID string, resp *workflowservice.GetWorkflowExecutionHistoryResponse) {
+	if runID == "" || resp == nil {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	run := w.run(runID)
+	var events []*historypb.HistoryEvent
+	if len(resp.RawHistory) > 0 {
+		// The SDK prefers raw history over History and decodes it
+		// itself, so the bytes have to carry the translated ids.
+		decoded := make([][]*historypb.HistoryEvent, len(resp.RawHistory))
+		for i, blob := range resp.RawHistory {
+			evs, err := decodeHistoryBlob(blob)
+			if err != nil {
+				return
+			}
+			decoded[i] = evs
+			events = append(events, evs...)
+		}
+		run.fold(events)
+		for i, blob := range resp.RawHistory {
+			if err := encodeHistoryBlob(blob, decoded[i]); err != nil {
+				resp.RawHistory = nil
+				resp.History = &historypb.History{Events: events}
+				break
+			}
+		}
+	} else if resp.History != nil {
+		events = resp.History.GetEvents()
+		run.fold(events)
+	}
+	if historyTerminal(events) {
+		w.evict(run)
+	}
+}
+
+func historyTerminal(events []*historypb.HistoryEvent) bool {
+	for _, e := range events {
+		switch e.GetEventType() {
+		case enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED,
+			enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_FAILED,
+			enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_TIMED_OUT,
+			enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_CANCELED,
+			enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_TERMINATED,
+			enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_CONTINUED_AS_NEW:
+			return true
+		}
+	}
+	return false
+}
+
+// translateTimerIDs checks a history file's timer ids against the Java
+// SDK's and rewrites each match to the event-id string the Go SDK's
+// replayer compares. The replayer takes the history in process, so the
+// gRPC interceptor never sees it. A mismatch is returned untranslated:
+// rewriting by position would let a changed id replay.
+func translateTimerIDs(h *historypb.History) error {
+	if h == nil {
+		return nil
+	}
+	r := &timerRun{goToJava: map[string]string{}}
+	return r.fold(h.GetEvents())
+}
+
+// rewriteCommands assigns each StartTimer the Java id of its counter
+// slot and each CancelTimer the id its start was given. next is not
+// stored: the history that comes back counts the same commands.
+func (r *timerRun) rewriteCommands(cmds []*commandpb.Command) {
+	if r.originalRunID == "" {
+		return
+	}
+	if r.goToJava == nil {
+		r.goToJava = map[string]string{}
+	}
+	n := r.next
+	for _, c := range cmds {
+		switch {
+		case c.GetScheduleActivityTaskCommandAttributes() != nil:
+			n++
+		case c.GetStartTimerCommandAttributes() != nil:
+			a := c.GetStartTimerCommandAttributes()
+			id := javaTimerID(r.originalRunID, n)
+			r.goToJava[a.GetTimerId()] = id
+			a.TimerId = id
+			n++
+		case c.GetCancelTimerCommandAttributes() != nil:
+			a := c.GetCancelTimerCommandAttributes()
+			if id := r.goToJava[a.GetTimerId()]; id != "" {
+				a.TimerId = id
+			}
+		}
+	}
+}
+
+// fold counts the activities and timers in events and translates timer
+// ids that are the Java SDK's. An event already counted is translated
+// again when this copy of it still carries the Java id, and is not
+// counted again. The first mismatch is returned; later events are still
+// counted so a bad id does not shift every slot after it.
+func (r *timerRun) fold(events []*historypb.HistoryEvent) error {
+	if r.goToJava == nil {
+		r.goToJava = map[string]string{}
+	}
+	if fullHistory(events) {
+		r.next = 0
+		r.applied = 0
+		for _, e := range events {
+			a := e.GetWorkflowExecutionStartedEventAttributes()
+			if a == nil {
+				continue
+			}
+			if id := a.GetOriginalExecutionRunId(); id != "" {
+				r.originalRunID = id
+			} else if r.currentRunID != "" {
+				r.originalRunID = r.currentRunID
+			}
+			break
+		}
+	}
+	var mismatch error
+	for _, e := range events {
+		advance := e.GetEventId() > r.applied
+		if err := r.apply(e, advance); err != nil && mismatch == nil {
+			mismatch = err
+		}
+		if id := e.GetEventId(); id > r.applied {
+			r.applied = id
+		}
+	}
+	return mismatch
+}
+
+func fullHistory(events []*historypb.HistoryEvent) bool {
+	for _, e := range events {
+		if e.GetEventId() == 1 || e.GetWorkflowExecutionStartedEventAttributes() != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *timerRun) apply(e *historypb.HistoryEvent, advance bool) error {
+	switch {
+	case e.GetActivityTaskScheduledEventAttributes() != nil:
+		if advance {
+			r.next++
+		}
+		return nil
+	case e.GetTimerStartedEventAttributes() != nil:
+		return r.timerStarted(e, e.GetTimerStartedEventAttributes(), advance)
+	case e.GetTimerFiredEventAttributes() != nil:
+		a := e.GetTimerFiredEventAttributes()
+		return r.timerRef(&a.TimerId, a.GetStartedEventId())
+	case e.GetTimerCanceledEventAttributes() != nil:
+		a := e.GetTimerCanceledEventAttributes()
+		return r.timerRef(&a.TimerId, a.GetStartedEventId())
+	default:
+		return nil
+	}
+}
+
+func (r *timerRun) timerStarted(e *historypb.HistoryEvent, a *historypb.TimerStartedEventAttributes, advance bool) error {
+	goID := strconv.FormatInt(e.GetEventId(), 10)
+	if !advance {
+		return r.timerRef(&a.TimerId, e.GetEventId())
+	}
+	n := r.next
+	r.next++
+	if r.originalRunID == "" {
+		if a.GetTimerId() == goID {
+			return nil
+		}
+		return fmt.Errorf("rt/temporal: timer id %q but the history has no original execution run id", a.GetTimerId())
+	}
+	want := javaTimerID(r.originalRunID, n)
+	r.goToJava[goID] = want
+	got := a.GetTimerId()
+	if got == goID {
+		return nil
+	}
+	if got != want {
+		return fmt.Errorf("rt/temporal: timer id %q is not the Java SDK's id %q (%s:%d)", got, want, r.originalRunID, n)
+	}
+	a.TimerId = goID
+	return nil
+}
+
+// timerRef translates a fired or cancelled timer's id, or a started
+// timer's id on a copy that was already counted. The Go id is the
+// start event's id. An id that is already that string is left alone.
+func (r *timerRun) timerRef(id *string, startedEventID int64) error {
+	goID := strconv.FormatInt(startedEventID, 10)
+	if *id == goID {
+		return nil
+	}
+	want := r.goToJava[goID]
+	if want == "" {
+		return fmt.Errorf("rt/temporal: timer id %q (started event %s) does not match a timer this run started", *id, goID)
+	}
+	if *id != want {
+		return fmt.Errorf("rt/temporal: timer id %q is not the Java SDK's id %q (started event %s)", *id, want, goID)
+	}
+	*id = goID
+	return nil
+}
+
+func decodeHistoryBlob(b *commonpb.DataBlob) ([]*historypb.HistoryEvent, error) {
+	if b == nil || len(b.GetData()) == 0 {
+		return nil, nil
+	}
+	h := &historypb.History{}
+	var err error
+	switch b.GetEncodingType() {
+	case enumspb.ENCODING_TYPE_PROTO3:
+		err = proto.Unmarshal(b.GetData(), h)
+	case enumspb.ENCODING_TYPE_JSON:
+		err = protojson.Unmarshal(b.GetData(), h)
+	default:
+		err = fmt.Errorf("rt/temporal: history encoding %s", b.GetEncodingType())
+	}
+	if err != nil {
+		return nil, err
+	}
+	return h.GetEvents(), nil
+}
+
+func encodeHistoryBlob(b *commonpb.DataBlob, events []*historypb.HistoryEvent) error {
+	h := &historypb.History{Events: events}
+	var data []byte
+	var err error
+	switch b.GetEncodingType() {
+	case enumspb.ENCODING_TYPE_PROTO3:
+		data, err = proto.Marshal(h)
+	case enumspb.ENCODING_TYPE_JSON:
+		data, err = protojson.Marshal(h)
+	default:
+		err = fmt.Errorf("rt/temporal: history encoding %s", b.GetEncodingType())
+	}
+	if err != nil {
+		return err
+	}
+	b.Data = data
+	return nil
+}

@@ -46,8 +46,11 @@ func TestTryTemporalWorkflowDeterminism(t *testing.T) {
 		{name: "Workflow.getInfo and a replay-aware logger convert", edit: flow(
 			"private static final org.slf4j.Logger log = Workflow.getLogger(FlowImpl.class);",
 			"log.info(\"run {} attempt {}\", Workflow.getInfo().getWorkflowId(), Workflow.getInfo().getAttempt());")},
-		{name: "a timer", edit: flow("", "Workflow.sleep(Duration.ofSeconds(1));"),
-			want: "io/temporal/workflow/Workflow.sleep(Ljava/time/Duration;)V"},
+		{name: "Workflow.sleep converts", edit: flow("", "Workflow.sleep(Duration.ofSeconds(1));")},
+		{name: "Workflow.sleep(long) converts", edit: flow("", "Workflow.sleep(1);")},
+		{name: "Workflow.newTimer().get() converts", edit: flow("", "Workflow.newTimer(Duration.ofMillis(1)).get();")},
+		{name: "Promise.isCompleted stays refused", edit: flow("", "Workflow.newTimer(Duration.ofMillis(1)).isCompleted();"),
+			want: "io/temporal/workflow/Promise.isCompleted()Z"},
 		{name: "a wall clock", edit: flow("", "value += java.time.Instant.now();"),
 			want: "java/time/Instant.now()Ljava/time/Instant; in workflow code"},
 		{name: "the system clock", edit: flow("", "value += System.currentTimeMillis();"),

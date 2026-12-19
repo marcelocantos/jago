@@ -343,13 +343,12 @@ const (
 	// FormRandomUUID is a random (version 4) UUID, as both SDKs make
 	// request ids and sticky queue suffixes.
 	FormRandomUUID Form = "uuid4"
-	// FormJavaActivityID is the Java SDK's activity id:
+	// FormJavaActivityID is the Java SDK's activity or timer id:
 	// WorkflowStateMachines.randomUUID, the name-based (version 3) UUID
 	// of "<originalExecutionRunId>:<n>", n counting the execution's
 	// calls (javap, temporal-sdk 1.38.0). The value must be one of
-	// these for the run's own id: the Go SDK numbers activities
-	// instead, and a Go workflow (🎯T39) that does not count as Java
-	// does could not replay the JVM's histories.
+	// these for the run's own id. Which call took which n is not
+	// checked here; replay rejects a timer in the wrong slot.
 	FormJavaActivityID Form = "uuid3"
 	// FormStickyQueue is a sticky task queue, identity:uuid4, as the
 	// Java SDK names it. A workflow task on the workflow's own queue
@@ -377,6 +376,9 @@ var NoiseFields = []NoiseField{
 	{"activityTaskFailedEventAttributes.identity", FormIdentity, "the activity worker's process"},
 	{"workflowExecutionFailedEventAttributes.failure.activityFailureInfo.activityId", FormJavaActivityID, "the failed activity's id, as scheduled"},
 	{"workflowExecutionFailedEventAttributes.failure.activityFailureInfo.identity", FormIdentity, "the failed activity's worker process"},
+	{"timerStartedEventAttributes.timerId", FormJavaActivityID, "the workflow's seeded random, the same counter as an activity id"},
+	{"timerFiredEventAttributes.timerId", FormJavaActivityID, "the started timer's id"},
+	{"timerCanceledEventAttributes.timerId", FormJavaActivityID, "the cancelled timer's id"},
 }
 
 var noiseByPath = func() map[string]NoiseField {
@@ -474,9 +476,11 @@ func forms(r Run, h map[string]string) []string {
 	return out
 }
 
-// javaActivityIDs maps each Java SDK activity id the run can make to
-// the counter n that made it: one per counter value up to the number
-// of events, each call taking one.
+// javaActivityIDs maps each Java SDK id the run can make, for an
+// activity or a timer, to the counter n that made it: one per counter
+// value up to the number of events, each call taking one. The set is not
+// the slot for a timer: a timer in the wrong slot still has this form;
+// replay is what rejects it.
 func javaActivityIDs(r Run) map[string]int {
 	out := map[string]int{}
 	if len(r.Events) == 0 {

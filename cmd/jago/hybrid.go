@@ -121,7 +121,7 @@ func runHybrid(args []string) error {
 	signal.Notify(signals, syscall.SIGTERM, os.Interrupt)
 	stop := func(p *os.Process) {
 		if p != nil {
-			p.Signal(syscall.SIGTERM)
+			_ = p.Signal(syscall.SIGTERM)
 		}
 	}
 	// Wait for the Java service to answer.
@@ -141,9 +141,11 @@ func runHybrid(args []string) error {
 			return fmt.Errorf("hybrid: the %s service exited before it was ready: %v", who, statuses[who])
 		case s := <-signals:
 			stop(jproc.Process)
+			waitExit(exited, 1, shutdownGrace, func() { _ = jproc.Kill() })
 			return fmt.Errorf("hybrid: %v before the Java service was ready", s)
 		case <-ctx.Done():
 			stop(jproc.Process)
+			waitExit(exited, 1, shutdownGrace, func() { _ = jproc.Kill() })
 			return fmt.Errorf("hybrid: the Java service did not answer %s within %v", probe, *timeout)
 		case <-time.After(200 * time.Millisecond):
 		}
@@ -153,6 +155,7 @@ func runHybrid(args []string) error {
 	gproc.Stdout, gproc.Stderr = os.Stdout, os.Stderr
 	if err := gproc.Start(); err != nil {
 		stop(jproc.Process)
+		waitExit(exited, 1, shutdownGrace, func() { _ = jproc.Kill() })
 		return fmt.Errorf("hybrid: starting the Go binary: %w", err)
 	}
 	go func() {
@@ -169,21 +172,14 @@ func runHybrid(args []string) error {
 	}
 	stop(gproc.Process)
 	stop(jproc.Process)
-	deadline := time.After(30 * time.Second)
 	remaining := 2
 	if first != "" {
 		remaining = 1
 	}
-	for remaining > 0 {
-		select {
-		case <-exited:
-			remaining--
-		case <-deadline:
-			gproc.Kill()
-			jproc.Kill()
-			remaining = 0
-		}
-	}
+	waitExit(exited, remaining, shutdownGrace, func() {
+		_ = gproc.Kill()
+		_ = jproc.Kill()
+	})
 	if first != "" {
 		if err := statuses[first]; err != nil {
 			var ee *exec.ExitError
@@ -195,6 +191,29 @@ func runHybrid(args []string) error {
 		}
 	}
 	return nil
+}
+
+// shutdownGrace is how long a service or a user-invoked build is given
+// to exit after SIGTERM or SIGINT before it is killed.
+const shutdownGrace = 30 * time.Second
+
+// waitExit waits for n processes to report on exited. If they are still
+// running after grace, kill runs. The caller has already asked them to stop.
+func waitExit(exited <-chan string, n int, grace time.Duration, kill func()) {
+	if n <= 0 {
+		return
+	}
+	timer := time.NewTimer(grace)
+	defer timer.Stop()
+	for n > 0 {
+		select {
+		case <-exited:
+			n--
+		case <-timer.C:
+			kill()
+			return
+		}
+	}
 }
 
 func freePort() (int, error) {

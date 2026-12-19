@@ -244,6 +244,11 @@ var archiveHandoffs = map[string]bool{
 	// rt/config decides its properties at run time.
 	"github.com/marcelocantos/jago/internal/build.CheckWiring": true,
 	"github.com/marcelocantos/jago/internal/gen.PlanWiring":    true,
+	// The JPA witness load (jago closure and jago try -jpa-witness,
+	// jago jpa) reads class files (app.Classes), jar names (app.Jars) and
+	// spring.Index.Operations, and hashes the jar file; through
+	// jpawrite.Resolve likewise. It decides no property.
+	"github.com/marcelocantos/jago/internal/jparead.Load": true,
 	// Generic container helpers copy what they are given and read no
 	// resource themselves.
 	"slices.Collect": true, "slices.Sorted": true, "maps.Keys": true,

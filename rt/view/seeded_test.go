@@ -92,7 +92,9 @@ func copyViewPackage(dest string) error {
 		if err != nil {
 			return err
 		}
-		if path == "." {
+		// This file is left out: its one test is the one the copy skips,
+		// and it imports internal/child, which module m cannot.
+		if path == "." || path == "seeded_test.go" {
 			return nil
 		}
 		target := filepath.Join(dest, path)

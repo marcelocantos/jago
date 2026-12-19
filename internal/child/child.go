@@ -18,11 +18,14 @@
 // does, leaves the group and is not covered.
 //
 // A SameGroup command stays in this process's group, so a signal to the
-// supervisor still reaches it (jago hybrid). Its guard is its parent:
-// the guard is armed, and only then forks the command. The guard kills
-// that child itself, before it reaps it, so the pid cannot have been
-// reused. Wait reports the guard's encoding of the status: a signal is
-// 128 plus the signal number.
+// supervisor still reaches it (jago hybrid). Its guard is its parent, a
+// re-exec of this binary: the guard is armed, and only then starts the
+// command. The guard ignores the signals aimed at a supervisor's group.
+// The command is started with those signals put back to their default,
+// so the service can be stopped. The guard signals the command only when
+// this process dies, and only before reaping it, so a pid is never
+// signalled once it can have been reused. Wait reports the guard's
+// encoding of the status: a signal is 128 plus the signal number.
 //
 // Killing "go test" does not kill the test binary it started, so a test
 // binary that imports this package also exits when the go command goes
@@ -58,72 +61,16 @@ read -r _ || true
 kill -9 0
 `
 
-// sameScript is the guard of a SameGroup command, and the command's
-// parent. $1 is how many extra files follow the two protocol fds; the
-// rest of "$@" is the command. The command is forked only after the
-// parent has armed this guard, and this guard is the process that kills
-// and reaps it.
-//
-// Dash has file descriptors 0-9 only. 0-2 stay the command's standard
-// files, 3 and 4 arrive as the status and death pipes and are moved to
-// 8 and 9, and the command's extra files then move down onto 3 and up.
-// That leaves room for three extra files (they arrive on 5, 6 and 7).
-const sameScript = `n=$1
-shift
-trap '' HUP INT QUIT TERM PIPE
-exec 8>&3 9<&4 || exit 1
-printf 'ready\n' >&8 || exit 1
-# A closed pipe must not count as permission to run. Dash can report a
-# successful read when the writer dies without sending a line.
-line=
-read -r line <&9 || exit 1
-if [ "$line" != go ]; then
-  exit 1
-fi
-(
-  i=0
-  while [ "$i" -lt "$n" ]; do
-    from=$((5 + i))
-    to=$((3 + i))
-    eval "exec $to<&$from $from>&-"
-    i=$((i + 1))
-  done
-  exec 8>&- 9>&-
-  if [ "$n" -lt 1 ]; then exec 3>&-; fi
-  if [ "$n" -lt 2 ]; then exec 4>&-; fi
-  exec "$@"
-) &
-child=$!
-# Dying before wait still kills the child. PIPE is ignored so a write to
-# a parent that has already gone takes this exit, rather than SIGPIPE,
-# which would not run the trap.
-trap 'kill -9 "$child" 2>/dev/null' EXIT
-exec 0<&- 1>&- 2>&-
-printf 'armed %s\n' "$child" >&8 || exit 1
-exec 8>&-
-# The parent may already be dead by the time this runs. Kill the child
-# from here, while it is still unreaped: a signal delivered before wait
-# is consumed by its trap and wait then blocks with the child alive.
-(
-  trap '' HUP INT QUIT TERM PIPE
-  read -r _ <&9 || true
-  kill -9 "$child" 2>/dev/null || true
-) &
-reader=$!
-exec 9<&-
-wait "$child"
-st=$?
-# Reaped. Drop the exit kill before anything else can exit this shell,
-# then stop the watcher so it cannot kill a pid that has been reused.
-trap - EXIT
-kill -9 "$reader" 2>/dev/null || true
-wait "$reader" 2>/dev/null || true
-exit "$st"
-`
-
-// sameGroupMaxExtra is the number of extra files sameScript can carry.
-// A fourth would land on descriptor 8, which is the guard's status pipe.
+// sameGroupMaxExtra is how many extra files a SameGroup command may have.
+// The trampoline that puts the command's signals back to their default
+// is a shell with descriptors 0-9, and one of those tells the guard the
+// command is past that point. Three extras fit beside it.
 const sameGroupMaxExtra = 3
+
+// guardArg is the re-exec marker. init exits into the guard before any
+// other work when this is Args[1]. The process's command line contains
+// it, which is how tests tell the guard from the command.
+const guardArg = "jago-child-guard"
 
 // guardShell runs the guard: dash where there is one, which costs half
 // what macOS's /bin/sh does to start.
@@ -316,9 +263,9 @@ func (c *Cmd) startSameGroup() error {
 	if err != nil {
 		return err
 	}
-	script := sameScript
-	if c.useScript != "" {
-		script = c.useScript
+	exe, err := os.Executable()
+	if err != nil {
+		return fmt.Errorf("child guard: %w", err)
 	}
 	deathR, deathW, err := os.Pipe()
 	if err != nil {
@@ -330,8 +277,10 @@ func (c *Cmd) startSameGroup() error {
 		deathW.Close()
 		return fmt.Errorf("child guard: %w", err)
 	}
-	args := append([]string{"-c", script, "jago-child-guard", strconv.Itoa(len(c.ExtraFiles))}, argv...)
-	guard := exec.Command(c.shell(), args...)
+	// useScript is the group guard's script. SameGroup's guard is this
+	// binary, not a shell, so a test cannot replace it.
+	args := append([]string{guardArg, c.shell(), strconv.Itoa(len(c.ExtraFiles))}, argv...)
+	guard := exec.Command(exe, args...)
 	guard.Stdin, guard.Stdout, guard.Stderr = c.Stdin, c.Stdout, c.Stderr
 	guard.Dir, guard.Env = c.Dir, c.Env
 	guard.ExtraFiles = append([]*os.File{statusW, deathR}, c.ExtraFiles...)
@@ -362,6 +311,10 @@ func (c *Cmd) startSameGroup() error {
 		_ = guard.Wait()
 		return fmt.Errorf("child guard: %w", err)
 	}
+	// The command is forked only after the guard reads "go", and this
+	// process learns its pid only from "armed". Parent death in between
+	// is same-go.
+	c.at("same-go", guard.Process.Pid)
 	line, err := in.ReadString('\n')
 	statusR.Close()
 	if err != nil {
@@ -593,6 +546,11 @@ const orphanPoll = 200 * time.Millisecond
 const holdInitEnv = "JAGO_CHILD_HOLD_INIT"
 
 func init() {
+	// Before the test-orphan poll. A re-exec'd guard must not wait on
+	// the go command, and must not return into the program it guards.
+	if len(os.Args) > 1 && os.Args[1] == guardArg {
+		os.Exit(runGuard(os.Args[2:]))
+	}
 	if !startedByGoTest(os.Args[1:]) {
 		return
 	}

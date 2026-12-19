@@ -138,7 +138,7 @@ func TestSameGroupDiesDuringStart(t *testing.T) {
 		return
 	}
 	for _, sh := range shells() {
-		for _, stage := range []string{"same-ready", "same-armed"} {
+		for _, stage := range []string{"same-ready", "same-go", "same-armed"} {
 			t.Run(filepath.Base(sh)+"/"+stage, func(t *testing.T) {
 				marker := fmt.Sprintf("jago-child-die-%s-%s-%d", filepath.Base(sh), stage, time.Now().UnixNano())
 				cmd := exec.Command(os.Args[0], "-test.run=^TestSameGroupDiesDuringStart$", "-test.paniconexit0")
@@ -338,6 +338,196 @@ func parentOf(t *testing.T, pid int) (int, bool) {
 	}
 	return n, true
 }
+
+// TestSameGroupTermStopsIt is the service stop. The guard ignores TERM so
+// a signal aimed at this process's group does not tear the guard down;
+// the command itself must still die.
+func TestSameGroupTermStopsIt(t *testing.T) {
+	for _, sh := range shells() {
+		t.Run(sh, func(t *testing.T) {
+			c := Command("/bin/sleep", "30")
+			c.SameGroup = true
+			c.useShell = sh
+			if err := c.Start(); err != nil {
+				t.Fatal(err)
+			}
+			pid := c.Process.Pid
+			if err := c.Signal(syscall.SIGTERM); err != nil {
+				t.Fatal(err)
+			}
+			done := make(chan error, 1)
+			go func() { done <- c.Wait() }()
+			select {
+			case err := <-done:
+				var exit *exec.ExitError
+				if !errors.As(err, &exit) || exit.ExitCode() != 128+int(syscall.SIGTERM) {
+					t.Fatalf("Wait: %v", err)
+				}
+			case <-time.After(2 * time.Second):
+				_ = c.Kill()
+				<-done
+				t.Fatal("SIGTERM did not stop the command")
+			}
+			requireGone(t, []int{pid})
+		})
+	}
+}
+
+// TestSameGroupStdin is the command's standard input. A background job
+// in the guard used to have its input replaced with /dev/null.
+func TestSameGroupStdin(t *testing.T) {
+	for _, sh := range shells() {
+		t.Run(sh, func(t *testing.T) {
+			c := Command("/bin/cat")
+			c.SameGroup = true
+			c.useShell = sh
+			c.Stdin = bytes.NewReader([]byte("hello\n"))
+			out, err := c.Output()
+			if err != nil || string(out) != "hello\n" {
+				t.Fatalf("stdin: %q %v", out, err)
+			}
+		})
+	}
+}
+
+// TestSameGroupReapedPidIsNotSignaled closes the death pipe after the
+// command has been reaped and after a new process owns its pid. The
+// guard must not signal that process.
+func TestSameGroupReapedPidIsNotSignaled(t *testing.T) {
+	for _, sh := range shells() {
+		t.Run(sh, func(t *testing.T) {
+			dir := t.TempDir()
+			hold := filepath.Join(dir, "hold")
+			c := Command("/bin/true")
+			c.SameGroup = true
+			c.useShell = sh
+			c.Env = append(os.Environ(), "JAGO_CHILD_AFTER_REAP_HOLD="+hold)
+			if err := c.Start(); err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				os.Remove(hold)
+				c.hold.Close()
+				c.Wait()
+			})
+			text := waitFile(t, hold)
+			pid, err := strconv.Atoi(strings.TrimSpace(string(text)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			sleeper, burn := reusePID(t, dir, pid)
+			t.Cleanup(func() {
+				_ = syscall.Kill(sleeper, syscall.SIGKILL)
+				_ = syscall.Kill(burn, syscall.SIGKILL)
+			})
+			stamp, ok := procStamp(sleeper)
+			if !ok {
+				t.Fatal("reused pid has no stamp")
+			}
+			// Parent death, after the pid belongs to the sleeper.
+			if err := c.hold.Close(); err != nil {
+				t.Fatal(err)
+			}
+			time.Sleep(300 * time.Millisecond)
+			got, ok := procStamp(sleeper)
+			state := pidState(sleeper)
+			if !ok || got != stamp || strings.Contains(state, "Z") || state == "" {
+				t.Fatalf("pid %d was signaled after reuse (stamp %q -> %q, known %v, state %q)", sleeper, stamp, got, ok, state)
+			}
+			os.Remove(hold)
+		})
+	}
+}
+
+// reusePID returns a live process whose pid is target, and the burner
+// that forked it. The burner is paused so it does not exit and take the
+// sleeper with it.
+func reusePID(t *testing.T, dir string, target int) (sleeper, burn int) {
+	t.Helper()
+	src := filepath.Join(dir, "burn.c")
+	bin := filepath.Join(dir, "burn")
+	if err := os.WriteFile(src, []byte(burnSource), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command("cc", "-O2", "-o", bin, src).CombinedOutput(); err != nil {
+		t.Fatalf("cc: %v\n%s", err, out)
+	}
+	cmd := exec.Command(bin, strconv.Itoa(target))
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	buf := make([]byte, 32)
+	n, err := out.Read(buf)
+	if err != nil {
+		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+		t.Fatal(err)
+	}
+	pid, err := strconv.Atoi(strings.TrimSpace(string(buf[:n])))
+	if err != nil || pid != target {
+		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+		t.Fatalf("burner: %q", buf[:n])
+	}
+	// The sleeper left this group after printing. Stop the burners.
+	_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	return pid, cmd.Process.Pid
+}
+
+func pidState(pid int) string {
+	out, err := exec.Command("ps", "-p", strconv.Itoa(pid), "-o", "state=").Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
+}
+
+const burnSource = `#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+static int target;
+
+static void worker(void) {
+	for (;;) {
+		pid_t p = fork();
+		if (p < 0) _exit(1);
+		if (p == 0) {
+			if (getpid() == target) {
+				/* Leave the burner group before announcing, so the
+				   test can stop the burners without killing us. */
+				setpgid(0, 0);
+				printf("%d\n", (int)getpid());
+				fflush(stdout);
+				for (;;) pause();
+			}
+			_exit(0);
+		}
+		if (p == target) {
+			for (;;) pause();
+		}
+		waitpid(p, 0, 0);
+	}
+}
+
+int main(int argc, char **argv) {
+	int i;
+	if (argc != 2) return 2;
+	target = atoi(argv[1]);
+	for (i = 0; i < 7; i++) {
+		pid_t w = fork();
+		if (w < 0) return 1;
+		if (w == 0) worker();
+	}
+	worker();
+	return 0;
+}
+`
 
 func waitFile(t *testing.T, path string) []byte {
 	t.Helper()

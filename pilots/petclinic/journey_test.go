@@ -10,7 +10,6 @@ import (
 	"encoding/json"
 	"maps"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -21,11 +20,13 @@ import (
 	"time"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 func run(t *testing.T, dir string, env []string, code int, command string, args ...string) string {
 	t.Helper()
-	cmd := exec.CommandContext(t.Context(), command, args...)
+	cmd := child.CommandContext(t.Context(), command, args...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), env...)
 	out, err := cmd.CombinedOutput()

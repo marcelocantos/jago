@@ -207,6 +207,12 @@ the witness); indentation; the reader's limits. The parser is a port of
 Jackson's UTF-8 parser: the same tokens, the same errors at the same
 positions.
 
+A `java.time` text is resolved as JDK 21's `Parsed.resolve` does it under
+STRICT and SMART: every field is range-checked and cross-checked
+(`resolve_table_test.go`). Two gaps remain. A `VV` zone followed by
+characters a zone id may hold is not parsed (`VV-MM`), and a region zone
+with a repeated year, or a year outside 1–9999, is refused.
+
 ## Beans are constructed by the translated constructor
 
 Jackson builds a bean by calling its constructor (its default

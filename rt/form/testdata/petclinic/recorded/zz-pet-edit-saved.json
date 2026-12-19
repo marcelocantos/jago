@@ -1,0 +1,205 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/owners/4/pets/5/edit",
+  "body": "id=5&name=Renamed&birthDate=2001-01-01&type=dog"
+ },
+ "status": 302,
+ "location": "/owners/4;jsessionid=7880388AAC072E47DB97C710387EA3B4",
+ "seen": {
+  "headers": [
+   [
+    "Host",
+    "127.0.0.1:60990"
+   ],
+   [
+    "User-Agent",
+    "Go-http-client/1.1"
+   ],
+   [
+    "Content-Length",
+    "47"
+   ],
+   [
+    "Accept",
+    "text/html"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ],
+   [
+    "X-Case",
+    "zz-pet-edit-saved"
+   ],
+   [
+    "Accept-Encoding",
+    "gzip"
+   ]
+  ],
+  "uriVars": {
+   "ownerId": "4",
+   "petId": "5"
+  }
+ },
+ "events": [
+  {
+   "event": "modelAttribute",
+   "name": "owner",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Owner",
+    "id": 4,
+    "firstName": "Harold",
+    "lastName": "Davis",
+    "address": "563 Friendly St.",
+    "city": "Windsor",
+    "telephone": "6085553198",
+    "pets": [
+     {
+      "class": "org.springframework.samples.petclinic.owner.Pet",
+      "id": 5,
+      "name": "Iggy",
+      "birthDate": "2010-11-30",
+      "type": "lizard"
+     }
+    ]
+   }
+  },
+  {
+   "event": "modelAttribute",
+   "name": "pet",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Pet",
+    "id": 5,
+    "name": "Iggy",
+    "birthDate": "2010-11-30",
+    "type": "lizard"
+   }
+  },
+  {
+   "event": "modelAttribute",
+   "name": "types",
+   "value": {
+    "class": "java.util.ArrayList",
+    "text": "[bird, cat, dog, hamster, lizard, snake]"
+   }
+  },
+  {
+   "event": "initBinder",
+   "objectName": "owner",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "pet",
+   "allowedFields": [
+    "name",
+    "birthDate",
+    "type"
+   ]
+  },
+  {
+   "event": "enter",
+   "method": "processUpdateForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 4,
+     "firstName": "Harold",
+     "lastName": "Davis",
+     "address": "563 Friendly St.",
+     "city": "Windsor",
+     "telephone": "6085553198",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 5,
+       "name": "Iggy",
+       "birthDate": "2010-11-30",
+       "type": "lizard"
+      }
+     ]
+    },
+    {
+     "class": "org.springframework.samples.petclinic.owner.Pet",
+     "id": 5,
+     "name": "Renamed",
+     "birthDate": "2001-01-01",
+     "type": "dog"
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "pet",
+     "errors": [],
+     "suppressedFields": [
+      "xCase",
+      "petId",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "id",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ]
+  },
+  {
+   "event": "exit",
+   "method": "processUpdateForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 4,
+     "firstName": "Harold",
+     "lastName": "Davis",
+     "address": "563 Friendly St.",
+     "city": "Windsor",
+     "telephone": "6085553198",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 5,
+       "name": "Renamed",
+       "birthDate": "2001-01-01",
+       "type": "dog"
+      }
+     ]
+    },
+    {
+     "class": "org.springframework.samples.petclinic.owner.Pet",
+     "id": 5,
+     "name": "Renamed",
+     "birthDate": "2001-01-01",
+     "type": "dog"
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "pet",
+     "errors": [],
+     "suppressedFields": [
+      "xCase",
+      "petId",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "id",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ],
+   "returned": "redirect:/owners/{ownerId}"
+  }
+ ]
+}

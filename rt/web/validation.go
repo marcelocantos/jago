@@ -64,6 +64,8 @@ type Constraint struct {
 	Custom CustomValidator
 
 	pattern *regexp.Regexp
+	// exact says pattern matches what the JVM's does; see javaregexp.go.
+	exact bool
 }
 
 // FieldError is org.springframework.validation.FieldError.
@@ -315,6 +317,10 @@ func (c *Constraint) interpolate(tmpl string) string {
 	return b.String()
 }
 
+// ExactPattern reports that the constraint's regular expression is in
+// the subset proven to match as the JVM's does.
+func (c *Constraint) ExactPattern() bool { return c.exact }
+
 // check compiles what a constraint needs and reports one it does not
 // implement.
 func (c *Constraint) check() error {
@@ -336,11 +342,11 @@ func (c *Constraint) check() error {
 		if flags, _ := c.Attrs["flags"].([]any); len(flags) > 0 {
 			return fmt.Errorf("web: not implemented: flags on %s", c.Annotation)
 		}
-		re, err := javaRegexp(expr)
+		re, exact, err := constraintRegexp(expr)
 		if err != nil {
 			return err
 		}
-		c.pattern = re
+		c.pattern, c.exact = re, exact
 	}
 	return nil
 }

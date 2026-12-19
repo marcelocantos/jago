@@ -1,0 +1,167 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/owners/new",
+  "body": "firstName=Jo&lastName=Bloggs&address=1+High+St&city=Sydney&telephone=0123456789&id=99&foo=bar&FirstName=Other&pets%5B0%5D.name=X&firstName.x=y&firstName%5B0%5D=z&new=false&class.name=n"
+ },
+ "status": 302,
+ "location": "/owners/13;jsessionid=BDA3312AB29652786AAB843CD9043B60",
+ "seen": {
+  "headers": [
+   [
+    "Host",
+    "127.0.0.1:60990"
+   ],
+   [
+    "User-Agent",
+    "Go-http-client/1.1"
+   ],
+   [
+    "Content-Length",
+    "184"
+   ],
+   [
+    "Accept",
+    "text/html"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ],
+   [
+    "X-Case",
+    "owner-new-extra-fields"
+   ],
+   [
+    "Accept-Encoding",
+    "gzip"
+   ]
+  ]
+ },
+ "events": [
+  {
+   "event": "initBinder",
+   "objectName": "ownerId",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "modelAttribute",
+   "name": "owner",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Owner",
+    "id": null,
+    "firstName": null,
+    "lastName": null,
+    "address": null,
+    "city": null,
+    "telephone": null,
+    "pets": []
+   }
+  },
+  {
+   "event": "initBinder",
+   "objectName": "owner",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "target",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "enter",
+   "method": "processCreationForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": null,
+     "firstName": "Jo",
+     "lastName": "Bloggs",
+     "address": "1 High St",
+     "city": "Sydney",
+     "telephone": "0123456789",
+     "pets": []
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "owner",
+     "errors": [],
+     "suppressedFields": [
+      "new",
+      "acceptEncoding",
+      "FirstName",
+      "firstName[0]",
+      "foo",
+      "userAgent",
+      "xCase",
+      "firstName.x",
+      "pets[0].name",
+      "contentLength",
+      "id",
+      "class.name",
+      "contentType"
+     ]
+    }
+   ]
+  },
+  {
+   "event": "exit",
+   "method": "processCreationForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 13,
+     "firstName": "Jo",
+     "lastName": "Bloggs",
+     "address": "1 High St",
+     "city": "Sydney",
+     "telephone": "0123456789",
+     "pets": []
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "owner",
+     "errors": [],
+     "suppressedFields": [
+      "new",
+      "acceptEncoding",
+      "FirstName",
+      "firstName[0]",
+      "foo",
+      "userAgent",
+      "xCase",
+      "firstName.x",
+      "pets[0].name",
+      "contentLength",
+      "id",
+      "class.name",
+      "contentType"
+     ]
+    }
+   ],
+   "returned": "redirect:/owners/13"
+  }
+ ]
+}

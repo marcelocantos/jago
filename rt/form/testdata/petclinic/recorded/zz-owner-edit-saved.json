@@ -1,0 +1,191 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/owners/2/edit",
+  "body": "city=Perth"
+ },
+ "status": 302,
+ "location": "/owners/2;jsessionid=ABA94DCEC449F2BB1536D1955192C67A",
+ "seen": {
+  "headers": [
+   [
+    "Host",
+    "127.0.0.1:60990"
+   ],
+   [
+    "User-Agent",
+    "Go-http-client/1.1"
+   ],
+   [
+    "Content-Length",
+    "10"
+   ],
+   [
+    "Accept",
+    "text/html"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+   ],
+   [
+    "X-Case",
+    "zz-owner-edit-saved"
+   ],
+   [
+    "Accept-Encoding",
+    "gzip"
+   ]
+  ],
+  "uriVars": {
+   "ownerId": "2"
+  }
+ },
+ "events": [
+  {
+   "event": "initBinder",
+   "objectName": "ownerId",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "modelAttribute",
+   "name": "owner",
+   "value": {
+    "class": "org.springframework.samples.petclinic.owner.Owner",
+    "id": 2,
+    "firstName": "Betty",
+    "lastName": "Davis",
+    "address": "638 Cardinal Ave.",
+    "city": "Sun Prairie",
+    "telephone": "6085551749",
+    "pets": [
+     {
+      "class": "org.springframework.samples.petclinic.owner.Pet",
+      "id": 2,
+      "name": "Basil",
+      "birthDate": "2012-08-06",
+      "type": "hamster"
+     }
+    ]
+   }
+  },
+  {
+   "event": "initBinder",
+   "objectName": "owner",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "ownerId",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "initBinder",
+   "objectName": "target",
+   "allowedFields": [
+    "firstName",
+    "lastName",
+    "address",
+    "city",
+    "telephone"
+   ]
+  },
+  {
+   "event": "enter",
+   "method": "processUpdateOwnerForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 2,
+     "firstName": "Betty",
+     "lastName": "Davis",
+     "address": "638 Cardinal Ave.",
+     "city": "Perth",
+     "telephone": "6085551749",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 2,
+       "name": "Basil",
+       "birthDate": "2012-08-06",
+       "type": "hamster"
+      }
+     ]
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "owner",
+     "errors": [],
+     "suppressedFields": [
+      "xCase",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ]
+  },
+  {
+   "event": "exit",
+   "method": "processUpdateOwnerForm",
+   "locale": "en",
+   "beans": [
+    {
+     "class": "org.springframework.samples.petclinic.owner.Owner",
+     "id": 2,
+     "firstName": "Betty",
+     "lastName": "Davis",
+     "address": "638 Cardinal Ave.",
+     "city": "Perth",
+     "telephone": "6085551749",
+     "pets": [
+      {
+       "class": "org.springframework.samples.petclinic.owner.Pet",
+       "id": 2,
+       "name": "Basil",
+       "birthDate": "2012-08-06",
+       "type": "hamster"
+      }
+     ]
+    }
+   ],
+   "bindingResults": [
+    {
+     "objectName": "owner",
+     "errors": [],
+     "suppressedFields": [
+      "xCase",
+      "acceptEncoding",
+      "userAgent",
+      "contentLength",
+      "ownerId",
+      "contentType"
+     ]
+    }
+   ],
+   "returned": "redirect:/owners/{ownerId}"
+  }
+ ]
+}

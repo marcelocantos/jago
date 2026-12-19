@@ -321,3 +321,7 @@ jdbcBoot ?= 3.5.16
     go vet . ./internal/build ./rt/web
     go test -count=1 -run '^TestHandlerHeaderIsOptIn$$' ./rt/web
     go test -count=1 -v -timeout 20m -run '^(TestIdentity|TestConverterSources|TestEditedConverter|TestSeedVerifiedReplay)' ./internal/build
+
+# Server-rendered pages and form binding (rt/view, rt/form; T29.7).
+!form-test:
+    make form-test

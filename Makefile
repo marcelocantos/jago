@@ -269,3 +269,16 @@ translate-gen-check:
 translate-test:
 	GOWORK=off go vet ./internal/translate/... ./rt/java/...
 	GOWORK=off go test -count=1 ./internal/translate/... ./rt/java/...
+
+# --- server-rendered pages and forms (rt/view, rt/form, T29.7) ----------
+# The tests compare with responses recorded from PetClinic's jar; no JVM.
+.PHONY: form-test
+form-test:
+	go vet ./rt/view/... ./rt/form/...
+	go test -count=1 ./rt/view/... ./rt/form/...
+
+# Seeds faults into rt/form one at a time (go test -overlay; the tree is
+# not edited) and requires a test to fail for each.
+.PHONY: form-mutate
+form-mutate:
+	go run ./rt/form/internal/mutate

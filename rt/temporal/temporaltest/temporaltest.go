@@ -118,7 +118,7 @@ func (s *Server) Stop() {
 
 // sweepStale removes labelled servers whose owner process has gone.
 func sweepStale(ctx context.Context) {
-	out, err := exec.CommandContext(ctx, "docker", "ps", "-a", "--filter", "label="+Label,
+	out, err := child.CommandContext(ctx, "docker", "ps", "-a", "--filter", "label="+Label,
 		"--format", `{{.ID}} {{.Label "`+LabelPID+`"}}`).Output()
 	if err != nil {
 		return
@@ -134,7 +134,7 @@ func sweepStale(ctx context.Context) {
 		}
 	}
 	if len(dead) > 0 {
-		exec.CommandContext(ctx, "docker", append([]string{"rm", "-f", "-v"}, dead...)...).Run()
+		child.CommandContext(ctx, "docker", append([]string{"rm", "-f", "-v"}, dead...)...).Run()
 	}
 }
 

@@ -6,12 +6,12 @@ package runner
 import (
 	"context"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/oracle/internal/model"
 	"github.com/marcelocantos/jago/oracle/internal/suite"
 )
@@ -60,7 +60,7 @@ func recordLatestart(t *testing.T, extra string) *model.Case {
 	root := runnerRoot(t)
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "latestart")
-	build := exec.Command("go", "build", "-o", bin, "./oracle/internal/runner/testdata/latestart")
+	build := child.Test(t, "go", "build", "-o", bin, "./oracle/internal/runner/testdata/latestart")
 	build.Dir = root
 	build.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := build.CombinedOutput(); err != nil {

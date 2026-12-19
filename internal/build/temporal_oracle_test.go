@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -17,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/cut"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
@@ -44,7 +44,7 @@ func TestOracleTemporalReplay(t *testing.T) {
 		t.Logf("keeping %s", dir)
 	}
 	src := filepath.Join(root, "rt", "temporal", "testdata", "service")
-	gradle := exec.Command("gradle", "-q", "--offline", "--no-daemon", "-p", src, "bootJar", "printClasspath",
+	gradle := child.Test(t, "gradle", "-q", "--offline", "--no-daemon", "-p", src, "bootJar", "printClasspath",
 		"-PfixtureBuildDir="+filepath.Join(dir, "build"), "--project-cache-dir", filepath.Join(dir, "gradle-project"))
 	gradle.Env = append(os.Environ(), "JAVA_HOME="+home)
 	if out, err := gradle.CombinedOutput(); err != nil {
@@ -97,7 +97,7 @@ facts: %s
 	}
 
 	oracle := filepath.Join(dir, "jago-oracle")
-	buildOracle := exec.Command("go", "build", "-o", oracle, "./oracle/cmd/jago-oracle")
+	buildOracle := child.Test(t, "go", "build", "-o", oracle, "./oracle/cmd/jago-oracle")
 	buildOracle.Dir = root
 	buildOracle.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := buildOracle.CombinedOutput(); err != nil {
@@ -117,7 +117,7 @@ facts: %s
 	env := append(os.Environ(), "JAVA_HOME="+home, "JAGO_TEMPORAL_FIXTURE_JAR="+jar, "JAGO_TEMPORAL_BIN="+res.Binary, "GOWORK=off")
 	run := func(args ...string) (string, error) {
 		t.Helper()
-		cmd := exec.Command(oracle, args...)
+		cmd := child.Test(t, oracle, args...)
 		cmd.Dir = root
 		cmd.Env = env
 		var buf bytes.Buffer
@@ -228,7 +228,7 @@ facts: %s
 				errc <- s.name + ": " + why
 				return
 			}
-			cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-tags", cut.ProbeTags, "-o", bin, ".")
+			cmd := child.Test(t, "go", "build", "-trimpath", "-buildvcs=false", "-tags", cut.ProbeTags, "-o", bin, ".")
 			cmd.Dir = gen
 			cmd.Env = reproducibleEnv()
 			if out, err := cmd.CombinedOutput(); err != nil {

@@ -71,6 +71,7 @@ var (
 
 func TestMain(m *testing.M) {
 	flag.Parse()
+	sectest.ShareServer()
 	startEarlyLines()
 	code := m.Run()
 	sectest.CloseShared()

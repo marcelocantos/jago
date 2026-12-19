@@ -42,18 +42,36 @@ func (db *Database) OnClose(f func()) { db.onClose = append(db.onClose, f) }
 // transcripts are cut from has the same entries between the same marks
 // as in a container of its own. A use that arrives while another still
 // holds the server starts a container of its own, as before.
+//
+// Sharing is opt-in: a shared container outlives every Database that
+// used it, so only a process that removes it at exit may share one. A
+// process that has not called ShareServer (the fixture recorder, a
+// test package without a TestMain that calls CloseShared) gets a
+// container of its own for each database, which Close removes.
 var shared struct {
-	mu     sync.Mutex
-	pg     *harness.Postgres
-	inUse  bool
-	serial int
+	mu      sync.Mutex
+	enabled bool
+	pg      *harness.Postgres
+	inUse   bool
+	serial  int
 }
 
-// CloseShared removes the shared container. TestMain calls it when the
-// run is over.
+// ShareServer lets this process's databases share one container. The
+// caller must call CloseShared when it is done with them, as
+// rt/security's TestMain does around m.Run.
+func ShareServer() {
+	shared.mu.Lock()
+	defer shared.mu.Unlock()
+	shared.enabled = true
+}
+
+// CloseShared removes the shared container and ends sharing: a database
+// opened afterwards gets a container of its own. TestMain calls it when
+// the run is over.
 func CloseShared() {
 	shared.mu.Lock()
 	defer shared.mu.Unlock()
+	shared.enabled = false
 	if shared.pg != nil {
 		shared.pg.Close()
 		shared.pg = nil
@@ -104,11 +122,12 @@ func StartDatabase(ctx context.Context, dir, set string) (*Database, error) {
 	return db, nil
 }
 
-// openDatabase is an empty database: in the shared server when it is
-// free, otherwise in a container of its own.
+// openDatabase is an empty database: in the shared server when this
+// process shares one and it is free, otherwise in a container of its
+// own.
 func openDatabase(ctx context.Context) (*Database, error) {
 	shared.mu.Lock()
-	if shared.inUse {
+	if !shared.enabled || shared.inUse {
 		shared.mu.Unlock()
 		pg, err := harness.StartPostgres(ctx)
 		if err != nil {

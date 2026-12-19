@@ -254,6 +254,8 @@ type Case struct {
 	Workflow []WorkflowExecution `json:"workflow,omitempty"`
 	// Temporal is set when the suite declared a Temporal server, so an
 	// empty workflow list is a declared channel that recorded nothing.
+	// The recording notes "no workflow recorded"; comparison passes when
+	// both sides are empty and fails, naming the counts, when they differ.
 	Temporal bool `json:"temporal,omitempty"`
 	// Induced lists the failures and holds the oracle armed, and whether
 	// each caught its moment. Compared with the transaction channel.

@@ -118,10 +118,63 @@ func TestNoWorkflowRecorded(t *testing.T) {
 	ref.Temporal = true
 	cand := histCase("start")
 	cand.Temporal = true
-	_, _, err := WorkflowReport(ref, cand, &model.CaseNoise{})
-	if err != "no workflow recorded" {
+	diffs, lenient, err := WorkflowReport(ref, cand, &model.CaseNoise{})
+	if err != "" {
 		t.Fatalf("empty Temporal case: %q", err)
 	}
+	if len(diffs) != 0 {
+		t.Fatalf("empty Temporal case diffs:\n%s", diffText(diffs))
+	}
+	if !strings.Contains(strings.Join(lenient, "\n"), "no workflow recorded") {
+		t.Fatalf("empty Temporal case omitted the note: %v", lenient)
+	}
+	rep := CompareCase(startCase(ref), startCase(cand), &model.CaseNoise{}, opts)
+	if rep.Result != model.ResultPass {
+		t.Fatalf("both sides empty: %s %s", rep.Result, rep.Error)
+	}
+	if !strings.Contains(strings.Join(rep.Lenient, "\n"), "no workflow recorded") {
+		t.Fatalf("pass omitted the note: %v", rep.Lenient)
+	}
+}
+
+func TestReferenceWorkflowCandidateNoneFails(t *testing.T) {
+	refExec := loadHist(t, "JVM-reference")
+	control := loadHist(t, "JVM-control")
+	ref := histCase("start", refExec)
+	ref.Temporal = true
+	cand := histCase("start")
+	cand.Temporal = true
+	diffs, _, err := WorkflowReport(ref, cand, noiseOf(control))
+	if err != "" {
+		t.Fatalf("could not be judged: %s", err)
+	}
+	text := diffText(diffs)
+	if !strings.Contains(text, "workflow") || !strings.Contains(text, "1") || !strings.Contains(text, "0") {
+		t.Fatalf("count difference not named:\n%s", text)
+	}
+	rep := CompareCase(startCase(ref), startCase(cand), noiseOf(control), opts)
+	if rep.Result != model.ResultFail {
+		t.Fatalf("reference started a workflow and the candidate did not: %s %s", rep.Result, rep.Error)
+	}
+	found := false
+	for _, d := range rep.Differences {
+		if d.Channel == model.ChanWorkflow && strings.Contains(d.Note, "1") && strings.Contains(d.Note, "0") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("FAIL did not name the execution counts: %+v", rep.Differences)
+	}
+}
+
+func startCase(c *model.Case) *model.Case {
+	out := *c
+	out.HTTP = []model.Exchange{{
+		Step: 0, Name: "start", Method: "GET", Path: "/start",
+		RequestBody: model.Body{Kind: "empty"}, Status: 200,
+		Body: model.Body{Kind: "empty"},
+	}}
+	return &out
 }
 
 func TestWorkflowRecordedHistoriesMatch(t *testing.T) {

@@ -166,7 +166,9 @@ func javaRequests(ctx context.Context, method string, req, reply any, cc *grpc.C
 	switch r := req.(type) {
 	case *workflowservice.StartWorkflowExecutionRequest:
 		// The Go SDK names the task queue's kind NORMAL; the Java SDK
-		// leaves it unspecified, and the server keeps it as sent.
+		// leaves it unspecified. Server 1.33.0 records TASK_QUEUE_KIND_NORMAL
+		// either way, so this rewrite matches the Java request form; it is
+		// not a history difference.
 		r.TaskQueue = javaTaskQueue(r.TaskQueue)
 	case *workflowservice.PollActivityTaskQueueRequest:
 		// The Go SDK reports its binary's checksum as the worker's build

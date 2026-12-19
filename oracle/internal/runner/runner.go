@@ -573,7 +573,9 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 			return err
 		}
 		if len(r.rec.Workflow) == 0 {
-			return fmt.Errorf("no workflow recorded")
+			// A health check, a read, or a rejected request can rightly
+			// start none. The recording notes that; comparison judges it.
+			r.rec.Notes = append(r.rec.Notes, "no workflow recorded")
 		}
 	}
 	if killed && (r.hung.Load() || r.rec.TxStopStep != nil) {
@@ -709,9 +711,19 @@ func (r *caseRun) finishWorkflows(ctx context.Context) error {
 	return r.readWorkflows(ctx, step)
 }
 
+// visibilityLag is how long a start can take to appear in a listing
+// after the server has accepted it. 59ms was measured; 100ms covers it.
+const visibilityLag = 100 * time.Millisecond
+
 // failLateWorkflows fails the case when an execution appears, or a
 // recorded history grows, after the final read and the service stop.
+// One listing straight after stop can miss a start during shutdown, so
+// the listing waits out that visibility lag once.
 func (r *caseRun) failLateWorkflows(ctx context.Context) error {
+	waitContext(ctx, visibilityLag)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	execs, err := r.temporal.Executions(ctx)
 	if err != nil {
 		return fmt.Errorf("workflow history after stop: %w", err)

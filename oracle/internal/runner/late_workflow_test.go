@@ -29,10 +29,22 @@ func TestLateWorkflowStartIsRecorded(t *testing.T) {
 	}
 }
 
-func TestTemporalCaseWithNoWorkflowFails(t *testing.T) {
+func TestTemporalCaseWithNoWorkflowNotes(t *testing.T) {
 	rec := recordLatestart(t, "-none")
-	if rec.Error == "" || !strings.Contains(rec.Error, "no workflow recorded") {
+	if rec.Error != "" {
 		t.Fatalf("a Temporal case with no execution: error %q", rec.Error)
+	}
+	if len(rec.Workflow) != 0 {
+		t.Fatalf("recorded %d executions, want none", len(rec.Workflow))
+	}
+	found := false
+	for _, n := range rec.Notes {
+		if strings.Contains(n, "no workflow recorded") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("a Temporal case with no execution omitted the note: %v", rec.Notes)
 	}
 }
 

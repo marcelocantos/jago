@@ -88,6 +88,9 @@ func Case(w io.Writer, c *model.Case) {
 	for _, a := range c.Anomalies {
 		fmt.Fprintf(w, "   ANOMALY: %s\n", a)
 	}
+	for _, n := range c.Notes {
+		fmt.Fprintf(w, "   NOTE: %s\n", n)
+	}
 	for i := range c.Steps {
 		fmt.Fprintf(w, "-- step %s\n", c.StepName(i))
 		for _, ex := range c.HTTP {

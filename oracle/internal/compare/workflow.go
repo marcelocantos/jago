@@ -19,9 +19,9 @@ import (
 // A suite with no workflow channel returns nil, nil.
 func WorkflowControl(ref *model.Case, controls []*model.Case) ([]model.WorkflowExecution, []string) {
 	if ref == nil || (len(ref.Workflow) == 0 && !anyWorkflow(controls)) {
-		if workflowDeclared(ref, controls...) {
-			return nil, []string{"no workflow recorded"}
-		}
+		// Both the reference and every control recorded none: a health
+		// check or a rejection can rightly start no workflow. Noise has
+		// nothing to derive; comparison notes the empty channel.
 		return nil, nil
 	}
 	var errs []string
@@ -64,14 +64,27 @@ func workflowDeclared(ref *model.Case, more ...*model.Case) bool {
 func WorkflowReport(ref, cand *model.Case, noise *model.CaseNoise) (diffs []model.Difference, lenient []string, err string) {
 	if ref == nil || (len(ref.Workflow) == 0 && (cand == nil || len(cand.Workflow) == 0)) {
 		if workflowDeclared(ref, cand) {
-			return nil, nil, "no workflow recorded"
+			return nil, []string{"no workflow recorded"}, ""
 		}
 		return nil, nil, ""
 	}
 	if cand == nil {
 		return nil, nil, ""
 	}
-	if noise == nil || (len(ref.Workflow) > 0 && len(noise.WorkflowControl) == 0) {
+	// One side empty: the execution-count difference names the counts.
+	// Control histories are only needed when both sides recorded some.
+	if len(ref.Workflow) == 0 || len(cand.Workflow) == 0 {
+		hold := &model.Case{Steps: ref.Steps}
+		if noise != nil {
+			hold.Workflow = noise.WorkflowControl
+		}
+		lenient = workflowLenient()
+		for _, line := range workflowDiffs(ref, hold, cand, "") {
+			diffs = append(diffs, parseWorkflowDiff(ref, line))
+		}
+		return diffs, lenient, ""
+	}
+	if noise == nil || len(noise.WorkflowControl) == 0 {
 		return nil, nil, "workflow: the noise file has no control history for this case; derive the noise again"
 	}
 	lenient = workflowLenient()

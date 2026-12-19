@@ -13,12 +13,15 @@
       "reason": "Critical path, not the sum of the steps. Quiet-ish runs: cv 5861 (load 49.7) took 135s and cv 5869 (load 162) 159s; per package rt/kafka 40s and 45s, cmd/jago TestTryKafka 7s and 9s, internal/build TestGeneratedKafkaListenerMatchesJVM 79s and 92s, the rest (offline bootJar, vet, kafkatest) a few seconds. The steps share only the listener jar, so laid across 16 cores the path is the jar plus the E2E: about 85s, rounded to 90s. The gap between 90s and the measured ~135s is that the rule runs the three test steps one after another; running them at once needs evidence they do not collide over the broker or ports, and is not done here. The E2E's 79s is measured, not yet derived from its work (one Go build, one JVM start, one broker). cv 5876 ran over 10m at load 105 because it waited for capacity and was starved, not because the work grew."
     },
     "oracle-temporal": {
-      "floor": "2m",
-      "reason": "One test. It builds the fixture, boots the witness, compiles the generated binary, records the JVM, derives noise from one control, and replays the hybrid; those steps stay serial because the reference is an input of the replay. The seeded replays then run together, each in its own build directory. Measured at 62s warm (TestOracleTemporalReplay, seven seeds caught) and 146s on the first run of this tree. 146s rounded up to 2m. The previous 4m floor was the serial four-seed run at 221s.",
+      "floor": "150s",
+      "reason": "One test. It builds the fixture, boots the witness, compiles the generated binary, records the JVM, derives noise from one control, and replays the hybrid; those steps stay serial because the reference is an input of the replay. The seeded replays then run together, each in its own build directory. Measured at 62s warm (TestOracleTemporalReplay, seven seeds caught) and 146s on the first run of this tree. The floor is 146s rounded up to 150s. A later run of 95s (cv 6168) was warm. The previous 4m floor was the serial four-seed run at 221s.",
       "volume": {
         "measure": "test function",
         "command": "grep -R --include='*_test.go' -E '^func TestOracleTemporalReplay' internal/build | wc -l"
-      }
+      },
+      "changes": [
+        {"at": "2026-12-19", "field": "floor", "from": "2m", "to": "150s", "reason": "146s on the first run of this tree is not 2m rounded up; the floor is 146s rounded up to 150s"}
+      ]
     },
     "temporal-test": {
       "floor": "85s",

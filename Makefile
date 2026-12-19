@@ -67,7 +67,7 @@ release-cross-build:
 	done
 
 # Cheap confidentiality scan: tracked files against the local term list
-# at ~/.config/jago/confidential-terms (mode 600). The list is never
+# at ~/.config/confidential-terms (mode 600). The list is never
 # committed. Runs first so a leak fails in seconds, before the suite.
 confidential-check:
 	scripts/confidential-check.sh

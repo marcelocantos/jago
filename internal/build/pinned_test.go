@@ -8,12 +8,12 @@ import (
 	"bytes"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/internal/jdk"
 )
@@ -32,7 +32,7 @@ func classes(t *testing.T, name, source string) map[string]string {
 		t.Fatal(err)
 	}
 	out := filepath.Join(dir, "out")
-	if log, err := exec.Command(javac, "--release", "17", "-d", out, src).CombinedOutput(); err != nil {
+	if log, err := child.Command(javac, "--release", "17", "-d", out, src).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, log)
 	}
 	files := map[string]string{}
@@ -90,7 +90,7 @@ func bytecode(t *testing.T, work string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command(javap, "-c", "-p", filepath.Join(work, "javac", "classes", "shop", "Order.class")).CombinedOutput()
+	out, err := child.Command(javap, "-c", "-p", filepath.Join(work, "javac", "classes", "shop", "Order.class")).CombinedOutput()
 	if err != nil {
 		t.Fatalf("javap: %v\n%s", err, out)
 	}

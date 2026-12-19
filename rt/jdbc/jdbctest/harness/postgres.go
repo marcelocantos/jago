@@ -357,7 +357,7 @@ func (p *Peer) Close() { p.conn.Close(context.Background()) }
 // process no longer exists. Containers without an owner label (started
 // by an older harness) are left alone, as are those whose owner lives.
 func sweepStale(ctx context.Context) {
-	out, err := exec.CommandContext(ctx, "docker", "ps", "-a", "--filter", "label="+Label,
+	out, err := child.CommandContext(ctx, "docker", "ps", "-a", "--filter", "label="+Label,
 		"--format", `{{.ID}} {{.Label "`+OwnerLabel+`"}}`).Output()
 	if err != nil {
 		return
@@ -373,7 +373,7 @@ func sweepStale(ctx context.Context) {
 		}
 	}
 	if len(dead) > 0 {
-		exec.CommandContext(ctx, "docker", append([]string{"rm", "-f", "-v"}, dead...)...).Run()
+		child.CommandContext(ctx, "docker", append([]string{"rm", "-f", "-v"}, dead...)...).Run()
 	}
 }
 

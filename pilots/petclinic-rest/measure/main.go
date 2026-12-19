@@ -33,6 +33,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // participant is what to leave out for one decision.
@@ -190,7 +192,7 @@ func measure(p participant, jar, jarSum, javaHome, omitJar, oracle, suite, stand
 		omitted = append(omitted, k+" -> "+v)
 	}
 	reportFile := filepath.Join(dir, "report.json")
-	cmd := exec.Command(oracle, "replay", "--suite", filepath.Join(suite, "suite.yaml"), "--stand", stand,
+	cmd := child.Command(oracle, "replay", "--suite", filepath.Join(suite, "suite.yaml"), "--stand", stand,
 		"--ref", filepath.Join(suite, "reference"), "--noise", filepath.Join(suite, "reference", "noise.json"),
 		"--report", reportFile, "--repeat=false")
 	cmd.Env = append(os.Environ(), "JAVA_HOME="+javaHome, "PILOT_JAR="+jar, "MEASURE_JAR="+omitJar,
@@ -301,7 +303,7 @@ func buildOmitJar(jar, javaHome, work string) (string, error) {
 		}
 	}
 	run := func(name string, args ...string) error {
-		if o, err := exec.Command(name, args...).CombinedOutput(); err != nil {
+		if o, err := child.Command(name, args...).CombinedOutput(); err != nil {
 			return fmt.Errorf("%s: %v\n%s", name, err, o)
 		}
 		return nil

@@ -59,14 +59,16 @@ func scratchDir() string {
 
 func TestMain(m *testing.M) {
 	flag.Parse()
-	prebuilt := make(chan struct{})
+	// Fixtures boot before any test runs. A serial test that calls
+	// t.Setenv (TestLifecycleProxyAndPrivateInit sets
+	// SPRING_AOP_PROXY_TARGET_CLASS=false) would otherwise leak into a
+	// witness boot still running in the background, and
+	// TestT9UnmodelledParticipantIsAQuestion would then accept a
+	// registrar measurement that omitted only stampFilter.
 	if fullRun() {
-		go func() { defer close(prebuilt); prebuildFixtures() }()
-	} else {
-		close(prebuilt)
+		prebuildFixtures()
 	}
 	code := m.Run()
-	<-prebuilt
 	if seed.dir != "" {
 		os.RemoveAll(seed.dir)
 	}
@@ -100,15 +102,13 @@ func fullRun() bool {
 	return os.Getenv("JAGO_TEST_NO_PREBUILD") == ""
 }
 
-// prebuildFixtures builds the gradle fixtures together. Each is a
-// gradle run and a booted JVM (several seconds, and a quarter of a
+// prebuildFixtures builds the gradle fixtures before the tests. Each is
+// a gradle run and a booted JVM (several seconds, and a quarter of a
 // minute under load), and the tests used to wait for them one at a
 // time as each first needed one: about nine of them end to end. They
-// share nothing but the seed's scratch directory and gradle home, and
-// each has its own project cache. They run one at a time: concurrent
-// witness boots made TestT9UnmodelledParticipantIsAQuestion accept a
-// registrar measurement that omitted only stampFilter. The builds still
-// overlap the tests.
+// share nothing but the seed's scratch directory, and each has its own
+// project cache. They run one at a time, and before m.Run, so a
+// witness boot cannot inherit a serial test's t.Setenv.
 func prebuildFixtures() {
 	var t prebuildT
 	seedApp(t)
@@ -154,9 +154,7 @@ func java21() (string, error) {
 }
 
 // fixtureBuildMu keeps gradle and the witness boot of one fixture from
-// overlapping another's. Concurrent witness boots made
-// TestT9UnmodelledParticipantIsAQuestion accept a registrar measurement
-// that omitted only stampFilter.
+// overlapping another's when a filtered run builds them on demand.
 var fixtureBuildMu sync.Mutex
 
 // seedApp builds the seeded application (both variants) and records its

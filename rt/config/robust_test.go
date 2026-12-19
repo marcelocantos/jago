@@ -9,54 +9,45 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+	"time"
+
+	"github.com/marcelocantos/jago/rt/config/internal/robusttest"
 )
 
-// exercise loads the inputs and reads everything it can, failing the
-// test on a panic or when the call uses more than inputCPUBound of CPU.
-// Whatever the input, Load answers or fails, and so does every read.
-// Boot's YAML loader lifts the alias and code-point limits, so those
-// limits do not bound this path; a quadratic scan shows up as CPU time.
-// A wall-clock hang check failed under load (cv 6102: "long placeholder
-// chain: took longer than 5s").
+// Bound Load and all reads, including inputs where Boot lifts YAML limits.
 func exercise(t *testing.T, what string, args *Args, files map[string]string, extra ...string) {
 	t.Helper()
-	start := cpuNow(t)
-	defer func() {
-		if r := recover(); r != nil {
-			t.Errorf("%s: panicked: %v", what, r)
-		}
-		if d := cpuNow(t) - start; d > inputCPUBound {
-			t.Fatalf("%s: used %v CPU", what, d)
-		}
-	}()
-	fsys := fstest.MapFS{}
-	for n, c := range files {
-		fsys[n] = &fstest.MapFile{Data: []byte(c)}
-	}
-	args.Classpath = fsys
 	if args.Dir == "" {
 		args.Dir = t.TempDir()
 	}
-	env, err := Load(args)
-	if err != nil {
-		return
-	}
-	// Every key, up to a bound: reading all of a chain of n placeholders
-	// is n² work in Boot too.
-	for i, k := range env.Keys() {
-		if i == 200 {
-			break
+	const loadAndReadBudget = 20 * time.Second
+	robusttest.Check(t, what, loadAndReadBudget, func() {
+		fsys := fstest.MapFS{}
+		for n, c := range files {
+			fsys[n] = &fstest.MapFile{Data: []byte(c)}
 		}
-		env.Lookup(k)
-		env.Bind(k)
-	}
-	env.Bind("")
-	for _, x := range extra {
-		env.Lookup(x)
-		env.Bind(x)
-		env.Accepts(x)
-	}
-	env.ActiveProfiles()
+		args.Classpath = fsys
+		env, err := Load(args)
+		if err != nil {
+			return
+		}
+		// Every key, up to a bound: reading all of a chain of n placeholders
+		// is n² work in Boot too.
+		for i, k := range env.Keys() {
+			if i == 200 {
+				break
+			}
+			env.Lookup(k)
+			env.Bind(k)
+		}
+		env.Bind("")
+		for _, x := range extra {
+			env.Lookup(x)
+			env.Bind(x)
+			env.Accepts(x)
+		}
+		env.ActiveProfiles()
+	})
 }
 
 // Generated inputs from the characters that carry meaning in each syntax.

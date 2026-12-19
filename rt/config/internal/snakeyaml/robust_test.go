@@ -10,6 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/marcelocantos/jago/rt/config/internal/robusttest"
 )
 
 var robustOptions = []Options{
@@ -18,21 +21,19 @@ var robustOptions = []Options{
 	{NestingDepthLimit: 1 << 40, ImplicitTimestamps: true, MaxAliasesForCollections: 3, CodePointLimit: 1000},
 }
 
-// composeChecked runs ComposeAll under every option set and checks what must
-// hold whatever the input: no internal failure, results shaped as
-// documented, and the CPU-time bound. Boot's option set lifts the alias
-// and code-point limits (yamlparse.go), so those limits do not bound
-// Boot inputs; NestingDepthLimit still does, and a quadratic scan shows
-// up as CPU time. A wall-clock bound is load-sensitive.
+// Check shape, internal failures and termination even when Boot lifts
+// the alias and code-point limits.
 func composeChecked(t testing.TB, name string, data []byte) {
 	t.Helper()
 	for i := range robustOptions {
 		opts := robustOptions[i]
-		start := cpuNow(t)
-		docs, err := ComposeAll(data, &opts)
-		if d := cpuNow(t) - start; d > inputCPUBound {
-			t.Fatalf("%s (options %d, %d bytes): used %v CPU", name, i, len(data), d)
-		}
+		var docs []*Node
+		var err error
+		// Preserve the original five-second scan bound in CPU time.
+		const scanBudget = 5 * time.Second
+		robusttest.Check(t, fmt.Sprintf("%s (options %d, %d bytes)", name, i, len(data)), scanBudget, func() {
+			docs, err = ComposeAll(data, &opts)
+		})
 		if err != nil {
 			e, ok := err.(*Error)
 			if !ok {
@@ -204,8 +205,8 @@ func TestPathologicalInputs(t *testing.T) {
 
 // TestGeneratedInputs feeds a few thousand deterministic random byte strings
 // made of YAML-significant fragments (and the occasional stray byte) through
-// every option set; 6000 inputs is the work bound, and none may fail
-// internally.
+// every option set. A small slowdown on every input can exceed the
+// original 20-second budget without tripping a single per-input check.
 func TestGeneratedInputs(t *testing.T) {
 	fragments := []string{
 		"- ", "-", "? ", ": ", ":", ", ", "[", "]", "{", "}", "&a ", "*a", "!t ", "!!str ", "!", "|", ">", "|-", ">+2",
@@ -214,11 +215,15 @@ func TestGeneratedInputs(t *testing.T) {
 		"\u2028", "\u0085", "\ufeff", "\u00a0", "@", "`", "%", "\x01", "\xff", "\xe2\x82", "\xc0\x80",
 	}
 	r := rand.New(rand.NewSource(42))
+	start := robusttest.CPU(t)
 	for i := 0; i < 6000; i++ {
 		var sb strings.Builder
 		for n := 1 + r.Intn(40); n > 0; n-- {
 			sb.WriteString(fragments[r.Intn(len(fragments))])
 		}
 		composeChecked(t, fmt.Sprintf("generated-%d", i), []byte(sb.String()))
+	}
+	if d := robusttest.CPU(t) - start; d > 20*time.Second {
+		t.Errorf("generated inputs used %v CPU", d)
 	}
 }

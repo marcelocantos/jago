@@ -37,6 +37,8 @@ import (
 	"sync"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/marcelocantos/jago/internal/cut"
 )
 
 // laneGo is the plan's lane of an operation that converts. The twelve
@@ -317,7 +319,9 @@ func build(c *config, dir string, edit func(t *tree) error) (string, error) {
 		}
 	}
 	bin := filepath.Join(dir, "bin", "petclinic")
-	cmd := exec.Command("go", "build", "-o", bin, ".")
+	// The tags jago build uses: jago hybrid does not run a binary built
+	// without the probe.
+	cmd := exec.Command("go", "build", "-tags", cut.ProbeTags, "-o", bin, ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := cmd.CombinedOutput(); err != nil {

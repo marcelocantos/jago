@@ -796,7 +796,7 @@ func loadReferences(st *State, work string) ([]*referenceEnv, error) {
 		return nil, err
 	}
 	var out []*referenceEnv
-	for _, rc := range m.ReferenceConfigs {
+	for i, rc := range m.ReferenceConfigs {
 		dir := empty
 		if rc.Dir != "" {
 			dir = m.Path(rc.Dir)
@@ -815,8 +815,12 @@ func loadReferences(st *State, work string) ([]*referenceEnv, error) {
 			return nil, fmt.Errorf("stage 2: reference configuration %q: %w", rc.Name, err)
 		}
 		for _, p := range read {
-			if rc.Dir == "" || !within(dir, p) {
-				return nil, fmt.Errorf("stage 2: reference configuration %q reads %s, which is outside its dir and so not covered by the build identity: put it under the configuration's dir", rc.Name, p)
+			real, err := realPath(p)
+			if err != nil {
+				return nil, fmt.Errorf("stage 2: reference configuration %q: %w", rc.Name, err)
+			}
+			if rc.Dir == "" || !within(dir, p) || !st.inputs.refs[i].files[real] {
+				return nil, fmt.Errorf("stage 2: reference configuration %q reads %s, which the build identity does not cover: it covers the files under the configuration's dir, outside the output and work directories", rc.Name, p)
 			}
 		}
 		if m.Facts == "" {
@@ -1058,7 +1062,7 @@ func frontEnd(st *State, work string) (*model.Model, error) {
 	}
 	trees := filepath.Join(work, "trees")
 	os.RemoveAll(trees)
-	sum, err := frontend.Export(&frontend.Args{SourceRoots: roots, Sources: st.inputs.javaSources(), Classpath: st.inputs.classpathPaths(), OutDir: trees, WorkDir: filepath.Join(work, "javac"), Release: m.Release, JavacArgs: m.JavacArgs})
+	sum, err := frontend.Export(&frontend.Args{SourceRoots: roots, Sources: st.inputs.javaSources(), Classpath: st.inputs.declared, Searched: st.inputs.searched(), OutDir: trees, WorkDir: filepath.Join(work, "javac"), Release: m.Release, JavacArgs: m.JavacArgs})
 	// A change under javac explains its failure better than javac does.
 	if changed := st.inputs.verify(); changed != nil {
 		return nil, fmt.Errorf("stage 4: %w", changed)

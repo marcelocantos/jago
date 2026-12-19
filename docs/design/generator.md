@@ -144,20 +144,46 @@ its findings; they bind the maker as the section above does.
     removed or written since the identity was computed (by hash, size,
     inode, modification and change time, so changed and put back
     counts), the build stops and names it.
-  - What javac reads without the manifest listing it is hashed too: the
-    jars that class-path jars' `Class-Path` manifest headers name,
-    `lombok.config` files above the source roots, and a file or
-    directory a processor option (`-Akey=/path`) names.
-  - `javac_args` is default-deny (`frontend.CheckJavacArgs`): processor
-    options and flags that bring in no input are accepted, and anything
-    else (`-processorpath`, module, source and boot paths, argument
-    files, extra sources, `-J`, `-Xplugin`, `-d`) is refused by name,
-    as is `JDK_JAVAC_OPTIONS` in the environment. So are a `lombok.config`
-    with an `import` and a reference configuration that reads a
-    configuration file outside its `dir`.
+  - **javac and the loaders read only what was resolved and hashed, in
+    the order recorded.** What cannot be held to that is refused.
+    - The class path is recorded as javac builds it: each entry followed
+      at once by what its jar's `Class-Path` manifest header names, and
+      by what those name, so a manifest can place a jar ahead of one
+      listed earlier; a file already there is passed over, and a name
+      that leads nowhere is recorded as absent in its place. javac
+      reports the class path it searched, and the conversion stops if it
+      is not this one.
+    - javac has no source path to search: `-sourcepath` and its working
+      directory are an empty directory, with `-implicit:none`, and it is
+      given the hashed source files by name. It does not take a `.java`
+      found on the class path, however new.
+    - A `lombok.config` above a source root is recorded with that root.
+    - The export plugin is first on javac's class path and is compiled
+      anew for every conversion.
+    - A reference configuration may read only configuration files that
+      were hashed: those under its `dir`, outside the build's output and
+      work directories.
+    - A class-path entry, or a path a processor option names, that holds
+      the output or work directory or is inside one is refused: those
+      are not hashed.
+  - `javac_args` is default-deny (`frontend.CheckJavacArgs`): flags that
+    bring in no input are accepted, and anything else (`-processorpath`,
+    module, source and boot paths, argument files, extra sources, `-J`,
+    `-Xplugin`, `-d`) is refused by name. A processor option is accepted
+    only from a table that says whether its value names files (MapStruct's
+    options, which do not; Spring Boot's `additionalMetadataLocations`,
+    comma-separated absolute paths, hashed in full). Another processor's
+    option is added to the table before it can be used. Also refused:
+    `JDK_JAVAC_OPTIONS`, `JAVA_TOOL_OPTIONS` and `_JAVA_OPTIONS` in the
+    environment, and a `lombok.config` with an `import`.
   - Not covered: the JDK that runs `javac` and the Go toolchain on
     `PATH` that compiles the output (the one that compiled `jago` is
-    covered), and the host platform.
+    covered), and the host platform. An annotation processor that opens a
+    file by a path of its own choosing is not held by any of this. A
+    symbolic link in a *parent* directory of an input that is pointed
+    elsewhere and put back while the build runs is not noticed: each
+    input's own link and file are stamped, the directories on the way to
+    it are not.
 - **Evidence covers the decision and the build.** An `assertion` or
   `replacement` is honoured only when its evidence names a report
   that (a) hashes to the recorded value, (b) passed with no failure

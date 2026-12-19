@@ -4,8 +4,10 @@
 package frontend
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -82,4 +84,84 @@ func TestAnnotationProcessorsAreApplied(t *testing.T) {
 			t.Errorf("MapStruct's generated code should call %s; calls: %v", want, calls)
 		}
 	}
+}
+
+// TestMapStructPinsOutrankJavacArgs: javac takes the last -A, so a
+// javac_args override of the timestamp or version pins must not put
+// the clock or the version back into the export (🎯T25 review).
+func TestMapStructPinsOutrankJavacArgs(t *testing.T) {
+	jars := aptJars(t)
+	export := func(javacArgs []string) map[string][]byte {
+		t.Helper()
+		tmp := t.TempDir()
+		out := filepath.Join(tmp, "trees")
+		if _, err := Export(&Args{SourceRoots: []string{"testdata/apt"}, Classpath: jars, OutDir: out, WorkDir: tmp, JavacArgs: javacArgs}); err != nil {
+			t.Fatal(err)
+		}
+		return treeFiles(t, out)
+	}
+	pinned := export(nil)
+	overridden := export([]string{
+		"-Amapstruct.suppressGeneratorTimestamp=false",
+		"-Amapstruct.suppressGeneratorVersionInfoComment=false",
+	})
+	if !equalTrees(pinned, overridden) {
+		t.Errorf("a javac_args override of the MapStruct pins changed the export")
+	}
+	for name, data := range overridden {
+		if bytes.Contains(data, []byte(`"date"`)) {
+			t.Errorf("%s still carries a generator timestamp", name)
+		}
+	}
+}
+
+func aptJars(t *testing.T) []string {
+	t.Helper()
+	libs := os.Getenv("JAGO_APT_LIBS")
+	if libs == "" {
+		if os.Getenv("JAGO_SKIP_APT") == "1" {
+			t.Skip("JAGO_SKIP_APT=1")
+		}
+		t.Fatal("JAGO_APT_LIBS is not set: run `make frontend-apt-test`")
+	}
+	jars, err := filepath.Glob(filepath.Join(libs, "*.jar"))
+	if err != nil || len(jars) < 3 {
+		t.Fatalf("expected lombok, mapstruct and mapstruct-processor jars in %s", libs)
+	}
+	return jars
+}
+
+func treeFiles(t *testing.T, dir string) map[string][]byte {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := map[string][]byte{}
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") || e.Name() == "summary.json" {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[e.Name()] = data
+	}
+	if len(files) == 0 {
+		t.Fatal("export wrote no trees")
+	}
+	return files
+}
+
+func equalTrees(a, b map[string][]byte) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for name, data := range a {
+		if !bytes.Equal(data, b[name]) {
+			return false
+		}
+	}
+	return true
 }

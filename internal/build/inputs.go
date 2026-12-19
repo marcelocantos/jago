@@ -27,7 +27,9 @@ import (
 // conversion reads from outside the converter and its decisions, listed
 // once. The build identity is computed from it, javac is handed its
 // lists, and verify reports whether any of it is no longer what was
-// hashed. The identity and the conversion therefore cannot read
+// hashed. javac and the loaders are held to it: they read only what was
+// resolved and hashed, in the order recorded, and what cannot be held to
+// that is refused. The identity and the conversion therefore cannot read
 // different things.
 type inputs struct {
 	m *Manifest
@@ -40,23 +42,26 @@ type inputs struct {
 
 	jar           string
 	classpathFile string
-	classpath     []inputFile
-	// named are what class-path jars' manifests name: javac reads them
-	// though nothing lists them.
-	named     []inputFile
+	// declared are the class-path file's entries, which javac is handed.
+	declared []string
+	// classpath is the class path javac makes of them, in its order:
+	// with what the jars' manifests name, and the names that lead
+	// nowhere.
+	classpath []inputFile
 	javacArgs []string // as the identity records them
 	sources   []sourceTree
-	// configs are the lombok.config files above the source roots, which
-	// the processor reads for the sources under them.
-	configs []aboveFile
-	refs    []refInput
+	refs      []refInput
 }
 
 type inputFile struct{ path, sum string }
 
 type sourceTree struct {
-	sum  string
-	java []string
+	sum string
+	// files are every file hashed; java those of them javac is given.
+	files, java []string
+	// configs are the lombok.config files above the root, which the
+	// processor reads for the sources under it.
+	configs []aboveFile
 }
 
 type aboveFile struct {
@@ -66,7 +71,12 @@ type aboveFile struct {
 
 // refInput is the files of one reference configuration: its working
 // directory's hash and its witness facts'.
-type refInput struct{ dir, facts string }
+type refInput struct {
+	dir, facts string
+	// files are the hashed files of the working directory, by the path
+	// they really are at.
+	files map[string]bool
+}
 
 // ownDirs are the directories the manifest has the build write.
 func (m *Manifest) ownDirs() []string {
@@ -103,10 +113,10 @@ func resolve(m *Manifest, own []string) (*inputs, error) {
 		if err != nil {
 			return nil, fmt.Errorf("build identity: source root %s: %w", r, err)
 		}
-		in.sources = append(in.sources, t)
-		if err := in.readAbove(m.Path(r)); err != nil {
+		if t.configs, err = in.readAbove(m.Path(r)); err != nil {
 			return nil, fmt.Errorf("build identity: source root %s: %w", r, err)
 		}
+		in.sources = append(in.sources, t)
 	}
 	for _, rc := range m.ReferenceConfigs {
 		var ref refInput
@@ -115,7 +125,14 @@ func resolve(m *Manifest, own []string) (*inputs, error) {
 			if err != nil {
 				return nil, fmt.Errorf("build identity: working directory of reference configuration %q: %w", rc.Name, err)
 			}
-			ref.dir = t.sum
+			ref.dir, ref.files = t.sum, map[string]bool{}
+			for _, f := range t.files {
+				real, err := realPath(f)
+				if err != nil {
+					return nil, fmt.Errorf("build identity: working directory of reference configuration %q: %w", rc.Name, err)
+				}
+				ref.files[real] = true
+			}
 		}
 		// Facts not yet witnessed are a state of their own (jago plan
 		// runs before jago witness; jago build stops for them later).
@@ -190,6 +207,7 @@ func (in *inputs) tree(root string, stamped bool) (sourceTree, error) {
 			return err
 		}
 		fmt.Fprintf(h, "%q %s\n", rel, sum)
+		t.files = append(t.files, path)
 		if frontend.IsSource(info.Name()) {
 			t.java = append(t.java, path)
 		}
@@ -236,51 +254,120 @@ func (in *inputs) readClasspath() error {
 	sum := sha256.Sum256(data)
 	in.classpathFile = hex.EncodeToString(sum[:])
 	in.seen[file] = in.classpathFile + " " + s
-	entries, err := classpathEntries(file, data)
+	if in.declared, err = classpathEntries(file, data); err != nil {
+		return err
+	}
+	on := map[string]bool{}
+	for _, e := range in.declared {
+		if err := in.addClasspath(on, e, ""); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// addClasspath puts path on the class path as javac does: a jar is
+// followed at once by what its manifest's Class-Path names, and that by
+// what theirs name, ahead of the entries the list has later; a file
+// already there, by the path it really is at, is passed over. namedBy is
+// the jar whose manifest names path, or "" for a declared entry. javac
+// reports the path it made of the declared entries, and the front end
+// stops if it is not this one.
+func (in *inputs) addClasspath(on map[string]bool, path, namedBy string) error {
+	what := "compile class path entry " + path
+	if namedBy != "" {
+		what = path + ", which the manifest of " + namedBy + " names"
+	}
+	if err := in.apart(path); err != nil {
+		return fmt.Errorf("build identity: %s: %w", what, err)
+	}
+	st, err := os.Stat(path)
+	if namedBy != "" && errors.Is(err, fs.ErrNotExist) {
+		// javac keeps a name that leads nowhere in its place; its
+		// arriving is a change.
+		in.seen[path] = absent
+		if !on[path] {
+			on[path] = true
+			in.classpath = append(in.classpath, inputFile{path, absent})
+		}
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("build identity: %s: %w", what, err)
+	}
+	// A file passed over is hashed all the same: a link javac passes over
+	// now is read if it is pointed elsewhere.
+	sum, err := in.entry(path)
+	if err != nil {
+		return fmt.Errorf("build identity: %s: %w", what, err)
+	}
+	real, err := realPath(path)
+	if err != nil {
+		return fmt.Errorf("build identity: %s: %w", what, err)
+	}
+	if on[real] || !st.IsDir() && !javacReads(path) {
+		return nil
+	}
+	on[real] = true
+	in.classpath = append(in.classpath, inputFile{path, sum})
+	names, err := manifestClasspath(path)
+	if err != nil {
+		return fmt.Errorf("build identity: the manifest of compile class path jar %s: %w", path, err)
+	}
+	for _, p := range names {
+		if err := in.addClasspath(on, p, path); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// javacReads reports whether javac puts a file on its class path: a name
+// that says it is an archive, or content that is one.
+func javacReads(path string) bool {
+	if ext := strings.ToLower(filepath.Ext(path)); ext == ".jar" || ext == ".zip" {
+		return true
+	}
+	z, err := zip.OpenReader(path)
+	if err != nil {
+		return false
+	}
+	z.Close()
+	return true
+}
+
+// realPath is where path leads, absolute. A part that is not there stays
+// as named.
+func realPath(path string) (string, error) {
+	real, err := filepath.EvalSymlinks(path)
+	if errors.Is(err, fs.ErrNotExist) && filepath.Dir(path) != path {
+		dir, err := realPath(filepath.Dir(path))
+		if err != nil {
+			return "", err
+		}
+		return filepath.Join(dir, filepath.Base(path)), nil
+	}
+	if err != nil {
+		return "", err
+	}
+	return filepath.Abs(real)
+}
+
+// apart refuses an input that holds the output or work directory or is
+// inside one: those are not hashed, and javac or a processor reads all of
+// what it is given.
+func (in *inputs) apart(path string) error {
+	real, err := realPath(path)
 	if err != nil {
 		return err
 	}
-	looked := map[string]bool{}
-	for _, e := range entries {
-		sum, err := in.entry(e)
+	for _, d := range in.own {
+		own, err := realPath(d)
 		if err != nil {
-			return fmt.Errorf("build identity: compile class path entry %s: %w", e, err)
+			return err
 		}
-		in.classpath = append(in.classpath, inputFile{e, sum})
-		looked[e] = true
-	}
-	// javac follows the Class-Path of each jar's manifest, and of those
-	// jars in turn.
-	queue := slices.Clone(entries)
-	for i := 0; i < len(queue); i++ {
-		names, err := manifestClasspath(queue[i])
-		if err != nil {
-			return fmt.Errorf("build identity: the manifest of compile class path jar %s: %w", queue[i], err)
-		}
-		for _, p := range names {
-			if looked[p] {
-				continue
-			}
-			looked[p] = true
-			st, err := os.Stat(p)
-			// javac passes over a name that leads nowhere; its arriving
-			// is a change.
-			if err != nil {
-				in.seen[p] = absent
-				continue
-			}
-			var sum string
-			if st.IsDir() {
-				t, terr := in.tree(p, true)
-				sum, err = t.sum, terr
-			} else {
-				sum, err = in.file(p)
-			}
-			if err != nil {
-				return fmt.Errorf("build identity: %s, which the manifest of %s names: %w", p, queue[i], err)
-			}
-			in.named = append(in.named, inputFile{p, sum})
-			queue = append(queue, p)
+		if within(own, real) || within(real, own) {
+			return fmt.Errorf("it overlaps the build's output or work directory %s, which the build identity does not cover: move one of them", d)
 		}
 	}
 	return nil
@@ -364,6 +451,9 @@ func (in *inputs) readJavacArgs() error {
 	in.javacArgs = slices.Clone(in.m.JavacArgs)
 	recorded := map[int]bool{}
 	for _, f := range files {
+		if err := in.apart(f.Path); err != nil {
+			return fmt.Errorf("build identity: javac_args: %s: %w", in.m.JavacArgs[f.Arg], err)
+		}
 		sum, err := in.entry(f.Path)
 		if err != nil {
 			return fmt.Errorf("build identity: javac_args: %s: %w", in.m.JavacArgs[f.Arg], err)
@@ -379,27 +469,28 @@ func (in *inputs) readJavacArgs() error {
 
 // readAbove hashes the lombok.config files in the directories above a
 // source root: the processor reads them.
-func (in *inputs) readAbove(root string) error {
+func (in *inputs) readAbove(root string) ([]aboveFile, error) {
 	dir, err := filepath.Abs(root)
 	if err != nil {
-		return err
+		return nil, err
 	}
+	var configs []aboveFile
 	for up := 1; filepath.Dir(dir) != dir; up++ {
 		dir = filepath.Dir(dir)
 		p := filepath.Join(dir, "lombok.config")
 		sum, err := in.optional(p)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if sum == absent {
 			continue
 		}
 		if err := noImports(p); err != nil {
-			return err
+			return nil, err
 		}
-		in.configs = append(in.configs, aboveFile{up, sum})
+		configs = append(configs, aboveFile{up, sum})
 	}
-	return nil
+	return configs, nil
 }
 
 // noImports refuses a lombok.config that brings in another file, which
@@ -417,22 +508,23 @@ func noImports(path string) error {
 	return nil
 }
 
-// classpathPaths are the declared entries, for javac.
-func (in *inputs) classpathPaths() []string {
-	var out []string
+// searched are the class path's paths in javac's order.
+func (in *inputs) searched() []string {
+	out := []string{}
 	for _, e := range in.classpath {
 		out = append(out, e.path)
 	}
 	return out
 }
 
-// javaSources are the files javac is to compile.
+// javaSources are the files javac is to compile: root by root as the
+// manifest lists them, each in frontend.Walk's order. Never nil: a list
+// that is empty says there is nothing to compile.
 func (in *inputs) javaSources() []string {
-	var out []string
+	out := []string{}
 	for _, t := range in.sources {
 		out = append(out, t.java...)
 	}
-	sort.Strings(out)
 	return out
 }
 

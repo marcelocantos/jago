@@ -18,6 +18,7 @@ import com.sun.source.util.TaskEvent;
 import com.sun.source.util.TaskListener;
 import com.sun.source.util.TreePath;
 import com.sun.source.util.Trees;
+import com.sun.tools.javac.api.BasicJavacTask;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.Writer;
@@ -51,6 +52,9 @@ import javax.lang.model.type.UnionType;
 import javax.lang.model.type.WildcardType;
 import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
+import javax.tools.JavaFileManager;
+import javax.tools.StandardJavaFileManager;
+import javax.tools.StandardLocation;
 
 /**
  * A javac plugin that writes every top-level class's attributed tree
@@ -103,6 +107,7 @@ public final class ExportPlugin implements Plugin {
         private final Types types;
         private final Elements elements;
         private final Path out;
+        private final StandardJavaFileManager files;
         private final Set<String> written = new HashSet<>();
         private final Map<Class<?>, List<Method>> props = new HashMap<>();
         private final Map<Element, Integer> localIds = new IdentityHashMap<>();
@@ -138,6 +143,23 @@ public final class ExportPlugin implements Plugin {
             this.types = task.getTypes();
             this.elements = task.getElements();
             this.out = out;
+            // javac's own file manager: the paths it searches, with what
+            // jars' manifests name. jago holds them to what it hashed.
+            this.files = (StandardJavaFileManager) ((BasicJavacTask) task).getContext().get(JavaFileManager.class);
+        }
+
+        private void paths(StringBuilder sb, StandardLocation location) {
+            sb.append('[');
+            Iterable<? extends Path> found = files.getLocationAsPaths(location);
+            if (found != null) {
+                String comma = "";
+                for (Path p : found) {
+                    sb.append(comma);
+                    quote(sb, p.toString());
+                    comma = ",";
+                }
+            }
+            sb.append(']');
         }
 
         void analyzed(CompilationUnitTree cu, TypeElement type) {
@@ -193,7 +215,11 @@ public final class ExportPlugin implements Plugin {
                     }
                     quote(sb, unresolved.get(i));
                 }
-                sb.append("]}\n");
+                sb.append("],\"class_path\":");
+                paths(sb, StandardLocation.CLASS_PATH);
+                sb.append(",\"source_path\":");
+                paths(sb, StandardLocation.SOURCE_PATH);
+                sb.append("}\n");
                 Files.writeString(out.resolve("summary.json"), sb.toString(), StandardCharsets.UTF_8);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);

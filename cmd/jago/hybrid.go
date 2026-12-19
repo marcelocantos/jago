@@ -103,6 +103,9 @@ func runHybrid(args []string) error {
 	}
 	javaArgs = append(javaArgs, "--server.port="+strconv.Itoa(port), "--server.address=127.0.0.1")
 	jproc := child.Command(java, javaArgs...)
+	// Both services stay in this process's group: whoever runs jago hybrid,
+	// the oracle included, signals them and counts them as its own.
+	jproc.SameGroup = true
 	jproc.Stdout, jproc.Stderr = os.Stdout, os.Stderr
 	if err := jproc.Start(); err != nil {
 		return fmt.Errorf("hybrid: starting the Java service: %w", err)
@@ -146,6 +149,7 @@ func runHybrid(args []string) error {
 		}
 	}
 	gproc := child.Command(*goBin, append(append([]string{}, spring...), "--jago.upstream.url="+upstream)...)
+	gproc.SameGroup = true
 	gproc.Stdout, gproc.Stderr = os.Stdout, os.Stderr
 	if err := gproc.Start(); err != nil {
 		stop(jproc.Process)

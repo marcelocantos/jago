@@ -40,6 +40,14 @@ func TestHang(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitPids(t, pids)
+	lone := Test(t, "/bin/sh", "-c", "while :; do :; done")
+	lone.SameGroup = true
+	if err := lone.Start(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(pids+".lone", []byte(strconv.Itoa(lone.Process.Pid)), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(pids+".binary", []byte(strconv.Itoa(os.Getpid())), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -106,6 +114,7 @@ func TestNothingSurvivesTheTest(t *testing.T) {
 			}
 			binary := waitPids(t, pidFile+".binary")
 			pids := append(waitPids(t, pidFile), binary...)
+			pids = append(pids, waitPids(t, pidFile+".lone")...)
 			var err error
 			switch how {
 			case "SIGKILL go test":
@@ -170,6 +179,22 @@ func TestGroupDies(t *testing.T) {
 			pids = start(t, Test(t, "/bin/sh", "-c", spin, "spin", pidFile), pidFile)
 		})
 		requireGone(t, pids)
+	})
+	t.Run("same group", func(t *testing.T) {
+		c := Command("/bin/sh", "-c", "while :; do :; done")
+		c.SameGroup = true
+		if err := c.Start(); err != nil {
+			t.Fatal(err)
+		}
+		pid := c.Process.Pid
+		if g, err := syscall.Getpgid(pid); err != nil || g != syscall.Getpgrp() || c.Pgid() != g {
+			t.Errorf("group %d, %v; Pgid %d; want this process's, %d", g, err, c.Pgid(), syscall.Getpgrp())
+		}
+		if err := c.Kill(); err != nil {
+			t.Fatal(err)
+		}
+		_ = c.Wait()
+		requireGone(t, []int{pid})
 	})
 	t.Run("grandchild left after exit", func(t *testing.T) {
 		out, err := Command("/bin/sh", "-c", `sleep 600 >/dev/null 2>&1 & echo $!`).Output()

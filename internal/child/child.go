@@ -7,13 +7,13 @@
 // left running after its test spins or holds a port until somebody
 // finds it.
 //
-// Each child has a process group of its own, led by a guard: a shell
-// that reads a pipe only this process holds. The group is killed when
-// the child has been waited for, when its context ends, when Kill is
-// called, and, by the guard, when this process dies however it dies,
-// SIGKILL included, because the pipe then closes. The child joins the
-// group as it is forked, so there is no moment at which it runs
-// unguarded. A descendant that puts itself in a new session or process
+// Each child has a process group of its own (but see Cmd.SameGroup, for
+// a supervisor's children), led by a guard: a shell that reads a pipe
+// only this process holds. The group is killed when the child has been
+// waited for, when its context ends, when Kill is called, and, by the
+// guard, when this process dies however it dies, SIGKILL included,
+// because the pipe then closes. The child joins the group as it is
+// forked, so there is no moment at which it runs unguarded. A descendant that puts itself in a new session or process
 // group, as a Gradle daemon does, leaves the group and is not covered.
 //
 // Killing "go test" does not kill the test binary it started, so a test
@@ -38,6 +38,10 @@ import (
 // for the pipe to close and kills its own group, itself included.
 const guardScript = `trap '' HUP INT QUIT TERM; read -r _; kill -9 0`
 
+// loneGuardScript is the guard of a SameGroup child: it is told the pid
+// and kills that process alone.
+const loneGuardScript = `trap '' HUP INT QUIT TERM; read -r pid || exit 0; read -r _; kill -9 "$pid"`
+
 // guardShell runs guardScript: dash where there is one, which costs half
 // what macOS's /bin/sh does to start.
 var guardShell = sync.OnceValue(func() string {
@@ -57,6 +61,14 @@ const waitDelay = 30 * time.Second
 // ones declared here.
 type Cmd struct {
 	*exec.Cmd
+
+	// SameGroup keeps the child in this process's group instead of giving
+	// it one of its own, as a supervisor's children must be: a signal to
+	// the supervisor's group still reaches them, and whoever owns that
+	// group, as the oracle owns a stand's, still counts them as its own
+	// (jago hybrid). The child still dies with this process; what it
+	// starts itself is left to the group. Set it before Start.
+	SameGroup bool
 
 	mu     sync.Mutex
 	waited bool      // somebody has called Wait
@@ -113,7 +125,11 @@ func (c *Cmd) Start() error {
 	if err != nil {
 		return fmt.Errorf("child guard: %w", err)
 	}
-	guard := exec.Command(guardShell(), "-c", guardScript, "jago-child-guard")
+	script := guardScript
+	if c.SameGroup {
+		script = loneGuardScript
+	}
+	guard := exec.Command(guardShell(), "-c", script, "jago-child-guard")
 	guard.Stdin = r
 	guard.Env = []string{}
 	guard.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
@@ -127,16 +143,25 @@ func (c *Cmd) Start() error {
 	c.guard, c.hold = guard, w
 	c.mu.Unlock()
 
-	if c.SysProcAttr == nil {
-		c.SysProcAttr = &syscall.SysProcAttr{}
+	if !c.SameGroup {
+		if c.SysProcAttr == nil {
+			c.SysProcAttr = &syscall.SysProcAttr{}
+		}
+		c.SysProcAttr.Setpgid, c.SysProcAttr.Pgid = true, guard.Process.Pid
 	}
-	c.SysProcAttr.Setpgid, c.SysProcAttr.Pgid = true, guard.Process.Pid
 	if c.WaitDelay == 0 {
 		c.WaitDelay = waitDelay
 	}
 	if err := c.Cmd.Start(); err != nil {
 		c.release()
 		return err
+	}
+	if c.SameGroup {
+		if _, err := fmt.Fprintln(w, c.Process.Pid); err != nil {
+			_ = c.Kill()
+			_ = c.Wait()
+			return fmt.Errorf("child guard: %w", err)
+		}
 	}
 	return nil
 }
@@ -190,27 +215,39 @@ func (c *Cmd) CombinedOutput() ([]byte, error) {
 }
 
 // Pgid is the id of the child's process group, which is not the child's
-// pid: the guard leads it. It is 0 before Start and once the group is
-// gone.
+// pid: the guard leads it, or, for a SameGroup child, it is this
+// process's. It is 0 before Start and once the child has been waited
+// for.
 func (c *Cmd) Pgid() int {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.guard == nil {
 		return 0
 	}
+	if c.SameGroup {
+		return syscall.Getpgrp()
+	}
 	return c.guard.Process.Pid
 }
 
-// Kill kills the child and everything in its group.
+// Kill kills the child and everything in its group; a SameGroup child
+// is killed alone.
 func (c *Cmd) Kill() error { return c.Signal(syscall.SIGKILL) }
 
 // Signal sends sig to the child's whole group; c.Process.Signal reaches
-// the child alone. After the group is gone it is os.ErrProcessDone.
+// the child alone, and a SameGroup child's Signal does the same. After
+// the group is gone it is os.ErrProcessDone.
 func (c *Cmd) Signal(sig syscall.Signal) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.guard == nil {
 		return os.ErrProcessDone
+	}
+	if c.SameGroup {
+		if c.Process == nil {
+			return os.ErrProcessDone
+		}
+		return c.Process.Signal(sig)
 	}
 	// The guard has not been waited for, so its pid still names this
 	// group and no other.

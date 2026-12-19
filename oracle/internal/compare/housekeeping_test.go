@@ -126,7 +126,7 @@ func atStartup(c *model.Case, sqls ...string) *model.Case {
 }
 
 // TestHousekeepingStaysNarrowAtStartup is the J46 ruling's narrowness
-// (J72, D30, D35). The reference's start reads an application relation
+// (J73, D30, D35). The reference's start reads an application relation
 // and asks the catalog once, as a JPA provider's start does; a hybrid
 // candidate asks the catalog once more from a second process's pool and
 // passes. A candidate that drops the real startup read, puts the catalog

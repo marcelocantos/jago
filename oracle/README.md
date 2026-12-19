@@ -167,7 +167,7 @@ D47 and D48 in [DECISIONS.md](DECISIONS.md):
 ## Changed for the hybrid stands (17 December 2026)
 
 D50 to D54 in [DECISIONS.md](DECISIONS.md), from the first PetClinic
-REST replay after the catalog ruling and a reviewer's finding on bodies (docs/judgement-calls.md J72):
+REST replay after the catalog ruling and a reviewer's finding on bodies (docs/judgement-calls.md J73):
 
 - **Driver housekeeping is set aside wherever it is sent and by
   whichever process.** A hybrid stand has two processes with a driver

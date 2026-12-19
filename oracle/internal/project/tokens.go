@@ -25,7 +25,7 @@ const (
 // A run of letters, digits and underscores with a letter in it is one
 // word, even when it starts with digits: a random id (a session cookie's
 // hex) starts with a digit or a letter by chance, and splitting it there
-// would make its token count a matter of chance too (J72). A number is a
+// would make its token count a matter of chance too (J73). A number is a
 // run of digits not followed by a letter.
 var tokenRE = regexp.MustCompile(`(?i)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})|(` +
 	timestampPattern + `)|([0-9_]*[A-Za-z_][A-Za-z0-9_]*)|(\d+(?:\.\d+)?)|([^A-Za-z0-9_])`)

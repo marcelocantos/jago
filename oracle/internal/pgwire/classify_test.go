@@ -204,6 +204,7 @@ func TestHousekeepingIsAnExactForm(t *testing.T) {
 		"/* unterminated",
 		"/* a /* b */ still open",
 		"set application_name = 'x', secret",
+		"SET extra_float_digits = 3+4",
 		"set extra_float_digits = 3 -- '\n, 4",
 	}
 	for _, sql := range compared {
@@ -229,6 +230,7 @@ func TestHousekeepingIsAnExactForm(t *testing.T) {
 		"select current_catalog; select current_schema()",
 		"SET application_name = 'PostgreSQL JDBC Driver'",
 		"set extra_float_digits = 3",
+		"SET extra_float_digits = -1",
 		"SET DateStyle TO 'ISO, MDY'",
 	} {
 		if got := Classify(sql, ""); got != KindHousekeeping {
@@ -246,6 +248,11 @@ func TestSplitStatementsReadsLikePostgreSQL(t *testing.T) {
 		"select '/*'; select 3":                       {"select '/*'", "select 3"},
 		"select $a$ ' $a$; select 4":                  {"select $a$ ' $a$", "select 4"},
 		"select x$a$; select 5":                       {"select x$a$", "select 5"},
+		"SELECT 1$$;$$; SELECT 2":                     {"SELECT 1$$;$$", "SELECT 2"},
+		"SELECT $1$q$;$q$; SELECT 2":                  {"SELECT $1$q$;$q$", "SELECT 2"},
+		"SELECT x1$q$; SELECT 2":                      {"SELECT x1$q$", "SELECT 2"},
+		`SELECT $E'\';'; SELECT 2`:                    {`SELECT $E'\';'`, "SELECT 2"},
+		`SELECT x$E'\'; SELECT 2`:                     {`SELECT x$E'\'`, "SELECT 2"},
 		`select "a""b;"; select 6`:                    {`select "a""b;"`, "select 6"},
 		"select U&'d\\0061t;'; select 7":              {"select U&'d\\0061t;'", "select 7"},
 		"select 1 -- ' ; \r; select 8":                {"select 1 -- ' ;", "select 8"},

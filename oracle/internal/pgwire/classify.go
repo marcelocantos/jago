@@ -44,7 +44,7 @@ const driverSetting = `(?:extra_float_digits|application_name|client_encoding|da
 
 // A setting's value is one literal: a quoted string, a number or a word.
 // Anything else after it (a list, a comment, an expression) is compared.
-const settingValue = `(?:'(?:[^']|'')*'|[a-z0-9_.+-]+)`
+const settingValue = `(?:'(?:[^']|'')*'|[a-z_][a-z0-9_]*|[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[+-]?[0-9]+)?)`
 
 var driverSettingRE = regexp.MustCompile(`(?i)^(?:reset ` + driverSetting + `|set (?:session |local )?` + driverSetting + `(?: *= *| to )` + settingValue + `)$`)
 
@@ -151,7 +151,7 @@ var driverMetadataQueries = func() map[string]bool {
 // the driver's SQL:2003 list. Only that literal array varies in the
 // otherwise fixed statement. Its content may be anything that cannot end
 // the literal (no quote, no backslash): pgjdbc's list holds "end-exec",
-// which an earlier pattern of keyword characters missed (J72).
+// which an earlier pattern of keyword characters missed (J73).
 var hibernateKeywordsRE = regexp.MustCompile(`^select string_agg\(word, ','\) from pg_catalog\.pg_get_keywords\(\) where word <> all \('\{[^'\\]*\}'::text\[\]\)$`)
 
 var validationQueryRE = regexp.MustCompile(`^select 1( as [a-z_][a-z0-9_]*)?$`)
@@ -235,9 +235,19 @@ type span struct {
 // refuse the text, and the caller must not take it as understood.
 func scanSQL(sql string) (spans []span, ok bool) {
 	n := len(sql)
+	escapeQuote := -1
 	for i := 0; i < n; i++ {
 		c := sql[i]
 		switch {
+		case isIdent(c) && c != '$' && !(c >= '0' && c <= '9'):
+			// Consume the whole identifier. A dollar inside it cannot
+			// start a quote, and a trailing E cannot prefix a string.
+			if (c == 'E' || c == 'e') && i+1 < n && sql[i+1] == '\'' {
+				escapeQuote = i + 1
+			}
+			for i+1 < n && isIdent(sql[i+1]) {
+				i++
+			}
 		case c == '-' && i+1 < n && sql[i+1] == '-':
 			j := i + 2
 			for j < n && sql[j] != '\n' && sql[j] != '\r' {
@@ -265,7 +275,7 @@ func scanSQL(sql string) (spans []span, ok bool) {
 			spans = append(spans, span{i, j, true})
 			i = j - 1
 		case c == '\'' || c == '"':
-			escapes := c == '\'' && i > 0 && (sql[i-1] == 'E' || sql[i-1] == 'e') && (i < 2 || !isIdent(sql[i-2]))
+			escapes := i == escapeQuote
 			j := i + 1
 			closed := false
 			for j < n {
@@ -289,7 +299,7 @@ func scanSQL(sql string) (spans []span, ok bool) {
 			}
 			spans = append(spans, span{i, j, false})
 			i = j - 1
-		case c == '$' && (i == 0 || !isIdent(sql[i-1])):
+		case c == '$':
 			j := i + 1
 			if j < n && sql[j] >= '0' && sql[j] <= '9' {
 				continue // a parameter, $1

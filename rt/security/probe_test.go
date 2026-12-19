@@ -26,6 +26,9 @@ import (
 // pack lacks, or passes the wrong type, fails here and not in a
 // converted service.
 func TestProbeTranslatesAndBuilds(t *testing.T) {
+	// Translation, javac and go build only: no UseVersion, so it can
+	// share the end of the run with the other translation tests.
+	t.Parallel()
 	if _, err := jdk.Home(); err != nil {
 		t.Fatalf("the translator's front end needs a JDK: %v", err)
 	}

@@ -141,6 +141,9 @@ var reviewRound2 = filepath.Join("..", "..", "docs", "reviews", "rt-security-rou
 // the Go: zero diagnostics at either stage. The review found the form
 // chain refused for want of eight FormLoginConfigurer members.
 func TestReviewSourcesTranslate(t *testing.T) {
+	// Translation, javac and go build only: no UseVersion, so it can
+	// share the end of the run with the other translation tests.
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds the recorder and runs javac")
 	}
@@ -175,6 +178,9 @@ func TestReviewSourcesTranslate(t *testing.T) {
 // application's listeners for authentication events. The eight
 // form-login members the review found refused now translate.
 func TestRefusedAtTranslation(t *testing.T) {
+	// Translation, javac and go build only: no UseVersion, so it can
+	// share the end of the run with the other translation tests.
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("builds the recorder and runs javac")
 	}

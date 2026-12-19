@@ -481,6 +481,9 @@ func init() {
 				if err != nil {
 					panic(err)
 				}
+				if w.db != nil {
+					w.db.OnClose(func() { ds.Close() })
+				}
 				w.config.AuthenticationManagerBuilder().JdbcAuthentication().
 					DataSource(ds).
 					UsersByUsernameQuery("select uname, pwd, active from sec_users where uname = ?").

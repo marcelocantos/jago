@@ -169,6 +169,7 @@ func buildPilot(db *sectest.Database, line bootLine, name string) (*sectest.Cont
 	if err != nil {
 		return nil, nil, err
 	}
+	db.OnClose(func() { ds.Close() })
 	// Boot's default user exists beside the application's configuration
 	// and is not consulted: the global builder is configured.
 	defaultUser := security.DefaultUserDetailsManager(mapEnv{"spring.security.user.name": "boot", "spring.security.user.password": "bootpw"}, nil)

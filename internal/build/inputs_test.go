@@ -7,11 +7,11 @@ import (
 	"archive/zip"
 	"bytes"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/child"
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/internal/jdk"
 )
@@ -28,7 +28,7 @@ func tinyProject(t *testing.T) (*Manifest, string) {
 		t.Fatal(err)
 	}
 	classes := filepath.Join(dir, "classes")
-	if out, err := exec.Command(javac, "-d", classes, filepath.Join(dir, "src", "shop", "Order.java")).CombinedOutput(); err != nil {
+	if out, err := child.Command(javac, "-d", classes, filepath.Join(dir, "src", "shop", "Order.java")).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}
 	class, err := os.ReadFile(filepath.Join(classes, "shop", "Order.class"))

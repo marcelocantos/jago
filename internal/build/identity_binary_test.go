@@ -7,12 +7,13 @@ import (
 	"errors"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/child"
 )
 
 // TestEditedConverterHasAnotherBuildIdentity is the check on the real
@@ -32,7 +33,7 @@ func TestEditedConverterHasAnotherBuildIdentity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
+	cmd := child.Command("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
 		"go.mod", "go.sum", "*.go", "cmd", "internal", "packs", "rt")
 	cmd.Dir = repo
 	out, err := cmd.Output()
@@ -71,7 +72,7 @@ func TestEditedConverterHasAnotherBuildIdentity(t *testing.T) {
 			t.Fatalf("%s is not among the converter's files", edited)
 		}
 		bin := filepath.Join(src, "jago.bin")
-		build := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", bin, "./cmd/jago")
+		build := child.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", bin, "./cmd/jago")
 		build.Dir = src
 		build.Env = append(os.Environ(), "GOWORK=off")
 		if data, err := build.CombinedOutput(); err != nil {
@@ -83,7 +84,7 @@ func TestEditedConverterHasAnotherBuildIdentity(t *testing.T) {
 	}
 	identityOf = func(t *testing.T, src, bin string) string {
 		t.Helper()
-		run := exec.Command(bin, "build", "-work", filepath.Join(src, "work"), "-o", filepath.Join(src, "out"), filepath.Join(dir, "jago.yaml"))
+		run := child.Command(bin, "build", "-work", filepath.Join(src, "work"), "-o", filepath.Join(src, "out"), filepath.Join(dir, "jago.yaml"))
 		data, _ := run.CombinedOutput()
 		id := regexp.MustCompile(`jago: build identity ([0-9a-f]{64})`).FindSubmatch(data)
 		if id == nil || run.ProcessState.ExitCode() != 3 {
